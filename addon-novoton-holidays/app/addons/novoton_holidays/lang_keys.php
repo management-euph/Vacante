@@ -1382,4 +1382,20 @@ return [
         'en' => 'We could not check the price with the hotel just now. Please try again in a moment.',
         'ro' => 'Nu am putut verifica prețul cu hotelul în acest moment. Vă rugăm să încercați din nou peste câteva momente.',
     ],
+    'novoton_holidays.hotels_deleted' => [
+        'en' => 'Hotels deleted: [n]. A hotel Novoton still lists comes back on the next hotel list sync.',
+        'ro' => 'Hoteluri șterse: [n]. Un hotel pe care Novoton încă îl listează revine la următoarea sincronizare a listei de hoteluri.',
+    ],
+    'novoton_holidays.hotels_delete_skipped' => [
+        'en' => 'Not deleted: [n] hotel(s) that have a product. Only hotels without a product can be deleted.',
+        'ro' => 'Nu au fost șterse: [n] hotel(uri) care au produs. Se pot șterge doar hotelurile fără produs.',
+    ],
+    'novoton_holidays.hotels_confirm_delete_one' => [
+        'en' => 'Delete [hotel]? Its Novoton data (details, packages, prices, facilities) is removed. If Novoton still lists the hotel, the next hotel list sync adds it back.',
+        'ro' => 'Ștergeți [hotel]? Datele Novoton (detalii, pachete, prețuri, facilități) sunt eliminate. Dacă Novoton încă listează hotelul, următoarea sincronizare a listei de hoteluri îl adaugă din nou.',
+    ],
+    'novoton_holidays.hotels_confirm_delete_bulk' => [
+        'en' => 'Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync.',
+        'ro' => 'Ștergeți hotelurile selectate care nu au produs? Datele Novoton (detalii, pachete, prețuri, facilități) sunt eliminate; hotelurile cu produs sunt sărite. Hotelurile pe care Novoton încă le listează revin la următoarea sincronizare a listei de hoteluri.',
+    ],
 ];

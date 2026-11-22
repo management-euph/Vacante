@@ -406,6 +406,34 @@ if (($mode === 'enable_products' || $mode === 'disable_products') && $_SERVER['R
 }
 
 /**
+ * Mode: delete — the selected hotels that have no CS-Cart product
+ * (HotelListingRepository::deleteHotelsWithoutProduct). A hotel with a
+ * product is skipped. A hotel Novoton still lists comes back on the next
+ * hotel list sync.
+ */
+if ($mode === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
+        return [CONTROLLER_STATUS_DENIED];
+    }
+    $selected = $nvtHotelsSelected();
+    if ($selected === []) {
+        fn_set_notification('W', __('warning'), __('novoton_holidays.hotels_none_selected'));
+
+        return [CONTROLLER_STATUS_REDIRECT, $nvtHotelsBack()];
+    }
+    $deleted = count((new HotelListingRepository())->deleteHotelsWithoutProduct($selected));
+    $skipped = count($selected) - $deleted;
+    if ($deleted > 0) {
+        fn_set_notification('N', __('notice'), __('novoton_holidays.hotels_deleted', ['[n]' => $deleted]));
+    }
+    if ($skipped > 0) {
+        fn_set_notification('W', __('warning'), __('novoton_holidays.hotels_delete_skipped', ['[n]' => $skipped]));
+    }
+
+    return [CONTROLLER_STATUS_REDIRECT, $nvtHotelsBack()];
+}
+
+/**
  * Mode: manage — the hotels, their sync state and their products.
  */
 if ($mode === 'manage') {

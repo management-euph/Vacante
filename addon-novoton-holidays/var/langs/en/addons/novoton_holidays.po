@@ -3347,3 +3347,19 @@ msgstr "Too many booking requests. Please try again later."
 msgctxt "Languages::novoton_holidays.price_check_unavailable"
 msgid "We could not check the price with the hotel just now. Please try again in a moment."
 msgstr "We could not check the price with the hotel just now. Please try again in a moment."
+
+msgctxt "Languages::novoton_holidays.hotels_deleted"
+msgid "Hotels deleted: [n]. A hotel Novoton still lists comes back on the next hotel list sync."
+msgstr "Hotels deleted: [n]. A hotel Novoton still lists comes back on the next hotel list sync."
+
+msgctxt "Languages::novoton_holidays.hotels_delete_skipped"
+msgid "Not deleted: [n] hotel(s) that have a product. Only hotels without a product can be deleted."
+msgstr "Not deleted: [n] hotel(s) that have a product. Only hotels without a product can be deleted."
+
+msgctxt "Languages::novoton_holidays.hotels_confirm_delete_one"
+msgid "Delete [hotel]? Its Novoton data (details, packages, prices, facilities) is removed. If Novoton still lists the hotel, the next hotel list sync adds it back."
+msgstr "Delete [hotel]? Its Novoton data (details, packages, prices, facilities) is removed. If Novoton still lists the hotel, the next hotel list sync adds it back."
+
+msgctxt "Languages::novoton_holidays.hotels_confirm_delete_bulk"
+msgid "Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync."
+msgstr "Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync."

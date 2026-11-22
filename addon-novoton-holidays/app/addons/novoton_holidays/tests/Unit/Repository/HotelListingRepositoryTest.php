@@ -130,6 +130,74 @@ final class HotelListingRepositoryTest extends TestCase
         self::assertSame([self::NOW, ['110291', '2906']], $queries[0][1], 'each hotel once, empty ids left out');
     }
 
+    public function testDeleteRemovesOnlyTheHotelsWithoutAProduct(): void
+    {
+        $queries = [];
+        $asked = [];
+        DbStub::$getFields = static function (string $q, ...$p) use (&$asked): array {
+            $asked[] = [$q, $p];
+
+            return ['2906'];
+        };
+        DbStub::$query = static function (string $q, ...$p) use (&$queries): int {
+            $queries[] = [$q, $p];
+
+            return 1;
+        };
+
+        $deleted = (new HotelListingRepository())->deleteHotelsWithoutProduct(['110291', '', '2906', '2906']);
+
+        self::assertSame(['2906'], $deleted, '110291 has a product: kept');
+        self::assertStringContainsString('p.product_id IS NULL FOR UPDATE', $asked[0][0]);
+        self::assertSame([['110291', '2906']], $asked[0][1], 'each hotel once, empty ids left out');
+        $statements = array_map(static fn (array $q): string => preg_replace('/\s+/', ' ', $q[0]) ?? '', $queries);
+        self::assertSame([
+            'START TRANSACTION',
+            'DELETE FROM ?:novoton_hotel_facilities WHERE hotel_id IN (?a)',
+            'DELETE FROM ?:novoton_hotel_packages WHERE hotel_id IN (?a)',
+            'DELETE FROM ?:novoton_hotel_images WHERE hotel_id IN (?a)',
+            'DELETE FROM ?:novoton_hotels WHERE hotel_id IN (?a)',
+            'COMMIT',
+        ], $statements);
+        self::assertSame([['2906']], $queries[4][1]);
+    }
+
+    public function testDeletingOnlyHotelsWithProductsDeletesNothing(): void
+    {
+        $queries = [];
+        DbStub::$getFields = static fn (): array => [];
+        DbStub::$query = static function (string $q) use (&$queries): int {
+            $queries[] = $q;
+
+            return 1;
+        };
+
+        self::assertSame([], (new HotelListingRepository())->deleteHotelsWithoutProduct(['110291']));
+        self::assertSame(['START TRANSACTION', 'COMMIT'], $queries);
+        self::assertSame([], (new HotelListingRepository())->deleteHotelsWithoutProduct([]), 'nothing selected');
+    }
+
+    public function testAFailedDeleteRollsBack(): void
+    {
+        $queries = [];
+        DbStub::$getFields = static fn (): array => ['2906'];
+        DbStub::$query = static function (string $q) use (&$queries): int {
+            $queries[] = $q;
+            if (str_contains($q, 'novoton_hotel_images')) {
+                throw new \RuntimeException('lock wait timeout');
+            }
+
+            return 1;
+        };
+
+        try {
+            (new HotelListingRepository())->deleteHotelsWithoutProduct(['2906']);
+            self::fail('the error reaches the caller');
+        } catch (\RuntimeException) {
+        }
+        self::assertSame('ROLLBACK', end($queries));
+    }
+
     public function testNothingSelectedQueuesNothing(): void
     {
         DbStub::$query = static function (): int {

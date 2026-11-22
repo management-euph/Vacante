@@ -195,6 +195,10 @@
                                     <li>{btn type="list" text=__("novoton_holidays.hotels_enable_product") href="novoton_hotels.enable_products?hotel_id=`$h.id_url`&`$back`" method="POST"}</li>
                                 {/if}
                             {/if}
+                            {if !$h.product_id || $h.product_deleted}
+                            <li class="divider"></li>
+                            <li>{btn type="list" text="{__("delete")}…" class="cm-confirm text-error" data=["data-ca-confirm-text" => __("novoton_holidays.hotels_confirm_delete_one", ["[hotel]" => $h.name])] href="novoton_hotels.delete?hotel_id=`$h.id_url`&`$back`" method="POST"}</li>
+                            {/if}
                         {/capture}
                         {dropdown content=$smarty.capture.tools_list}
                     </td>

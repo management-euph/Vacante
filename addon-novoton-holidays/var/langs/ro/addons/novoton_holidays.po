@@ -3347,3 +3347,19 @@ msgstr "Prea multe cereri de rezervare. Vă rugăm să încercați mai târziu."
 msgctxt "Languages::novoton_holidays.price_check_unavailable"
 msgid "We could not check the price with the hotel just now. Please try again in a moment."
 msgstr "Nu am putut verifica prețul cu hotelul în acest moment. Vă rugăm să încercați din nou peste câteva momente."
+
+msgctxt "Languages::novoton_holidays.hotels_deleted"
+msgid "Hotels deleted: [n]. A hotel Novoton still lists comes back on the next hotel list sync."
+msgstr "Hoteluri șterse: [n]. Un hotel pe care Novoton încă îl listează revine la următoarea sincronizare a listei de hoteluri."
+
+msgctxt "Languages::novoton_holidays.hotels_delete_skipped"
+msgid "Not deleted: [n] hotel(s) that have a product. Only hotels without a product can be deleted."
+msgstr "Nu au fost șterse: [n] hotel(uri) care au produs. Se pot șterge doar hotelurile fără produs."
+
+msgctxt "Languages::novoton_holidays.hotels_confirm_delete_one"
+msgid "Delete [hotel]? Its Novoton data (details, packages, prices, facilities) is removed. If Novoton still lists the hotel, the next hotel list sync adds it back."
+msgstr "Ștergeți [hotel]? Datele Novoton (detalii, pachete, prețuri, facilități) sunt eliminate. Dacă Novoton încă listează hotelul, următoarea sincronizare a listei de hoteluri îl adaugă din nou."
+
+msgctxt "Languages::novoton_holidays.hotels_confirm_delete_bulk"
+msgid "Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync."
+msgstr "Ștergeți hotelurile selectate care nu au produs? Datele Novoton (detalii, pachete, prețuri, facilități) sunt eliminate; hotelurile cu produs sunt sărite. Hotelurile pe care Novoton încă le listează revin la următoarea sincronizare a listei de hoteluri."

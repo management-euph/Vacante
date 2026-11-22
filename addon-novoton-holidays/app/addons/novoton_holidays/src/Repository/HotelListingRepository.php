@@ -322,6 +322,51 @@ final class HotelListingRepository
     }
 
     /**
+     * Deletes the hotels among these that have no CS-Cart product (none
+     * linked, or the linked product was deleted): the hotel row and its
+     * facilities, packages and photo records (the foreign keys cascade the
+     * first two; a store whose keys are missing still loses them). A hotel
+     * with a product is left as it is.
+     *
+     * Nothing is asked of Novoton, and nothing keeps a hotel away: a later
+     * hotel_list or offers_update run that still finds it adds it again.
+     *
+     * @param list<string> $hotelIds
+     *
+     * @return list<string> the hotels deleted
+     */
+    public function deleteHotelsWithoutProduct(array $hotelIds): array
+    {
+        $hotelIds = array_values(array_unique(array_filter($hotelIds, static fn (string $id): bool => $id !== '')));
+        if ($hotelIds === []) {
+            return [];
+        }
+
+        db_query('START TRANSACTION');
+        try {
+            // FOR UPDATE: a product linked meanwhile keeps its hotel.
+            $deletable = TypeCoerce::toStringList(db_get_fields(
+                'SELECT h.hotel_id FROM ?:novoton_hotels h ' . self::JOINS . '
+                 WHERE h.hotel_id IN (?a) AND p.product_id IS NULL FOR UPDATE',
+                $hotelIds,
+            ));
+            if ($deletable !== []) {
+                db_query('DELETE FROM ?:novoton_hotel_facilities WHERE hotel_id IN (?a)', $deletable);
+                db_query('DELETE FROM ?:novoton_hotel_packages WHERE hotel_id IN (?a)', $deletable);
+                db_query('DELETE FROM ?:novoton_hotel_images WHERE hotel_id IN (?a)', $deletable);
+                db_query('DELETE FROM ?:novoton_hotels WHERE hotel_id IN (?a)', $deletable);
+            }
+            db_query('COMMIT');
+        } catch (\Throwable $e) {
+            db_query('ROLLBACK');
+
+            throw $e;
+        }
+
+        return $deletable;
+    }
+
+    /**
      * The last answer Novoton sent for each of these hotels (hotel_data, the
      * hotelinfo JSON), for the API error panel: a failed request leaves no
      * answer, so this is the one before it.
