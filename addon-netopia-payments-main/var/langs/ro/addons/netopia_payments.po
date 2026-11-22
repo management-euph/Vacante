@@ -150,11 +150,11 @@ msgstr "Șterge fișierul cheii"
 
 msgctxt "Languages::netopia_email_order_id_label"
 msgid "Order"
-msgstr "Comanda"
+msgstr "Rezervarea"
 
 msgctxt "Languages::netopia_email_order_total_label"
 msgid "Order total"
-msgstr "Total comandă"
+msgstr "Total rezervare"
 
 msgctxt "Languages::netopia_email_refund_amount_label"
 msgid "Refunded amount"
@@ -554,15 +554,15 @@ msgstr "Dacă ați plătit deja, vă rugăm să ignorați acest mesaj."
 
 msgctxt "Languages::netopia_payment_retry_email_heading"
 msgid "Complete the payment for order #[order]"
-msgstr "Finalizați plata pentru comanda #[order]"
+msgstr "Finalizați plata pentru rezervarea #[order]"
 
 msgctxt "Languages::netopia_payment_retry_email_intro"
 msgid "The card payment for order #[order] did not go through. You can try again using the button below."
-msgstr "Plata cu cardul pentru comanda #[order] nu a reușit. Puteți încerca din nou folosind butonul de mai jos."
+msgstr "Plata cu cardul pentru rezervarea #[order] nu a reușit. Puteți încerca din nou folosind butonul de mai jos."
 
 msgctxt "Languages::netopia_payment_retry_email_subject"
 msgid "Complete the payment for order #[order]"
-msgstr "Finalizați plata pentru comanda #[order]"
+msgstr "Finalizați plata pentru rezervarea #[order]"
 
 msgctxt "Languages::netopia_payments"
 msgid "NETOPIA Payments"
@@ -662,19 +662,19 @@ msgstr "Suma va apărea pe card în câteva zile lucrătoare, în funcție de ba
 
 msgctxt "Languages::netopia_refund_email_heading"
 msgid "Refund for order #[order]"
-msgstr "Rambursare pentru comanda #[order]"
+msgstr "Rambursare pentru rezervarea #[order]"
 
 msgctxt "Languages::netopia_refund_email_intro_full"
 msgid "Hello [customer_name], we have fully refunded order #[order]: [amount]."
-msgstr "Bună ziua [customer_name], am rambursat integral comanda #[order]: [amount]."
+msgstr "Bună ziua [customer_name], am rambursat integral rezervarea #[order]: [amount]."
 
 msgctxt "Languages::netopia_refund_email_intro_partial"
 msgid "Hello [customer_name], we have refunded [amount] for order #[order]."
-msgstr "Bună ziua [customer_name], am rambursat [amount] pentru comanda #[order]."
+msgstr "Bună ziua [customer_name], am rambursat [amount] pentru rezervarea #[order]."
 
 msgctxt "Languages::netopia_refund_email_subject"
 msgid "Refund for order #[order]"
-msgstr "Rambursare pentru comanda #[order]"
+msgstr "Rambursare pentru rezervarea #[order]"
 
 msgctxt "Languages::netopia_refund_full"
 msgid "full refund"

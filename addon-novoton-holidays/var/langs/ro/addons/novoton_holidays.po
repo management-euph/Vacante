@@ -3002,7 +3002,7 @@ msgstr "Hotelul a confirmat camerele cerute"
 
 msgctxt "Languages::novoton_holidays.request_confirmed_body"
 msgid "For order #[order_id], [hotel] has confirmed these rooms for [from] – [to]:"
-msgstr "Pentru comanda #[order_id], [hotel] a confirmat aceste camere pentru [from] – [to]:"
+msgstr "Pentru rezervarea #[order_id], [hotel] a confirmat aceste camere pentru [from] – [to]:"
 
 msgctxt "Languages::novoton_holidays.request_confirmed_amount"
 msgid "These rooms come to [amount]."
@@ -3010,11 +3010,11 @@ msgstr "Valoarea acestor camere: [amount]."
 
 msgctxt "Languages::novoton_holidays.request_confirmed_pay"
 msgid "If you pay by bank transfer, you can pay order #[order_id] now: [total], with the bank details from your order email."
-msgstr "Dacă plătești prin transfer bancar, poți plăti acum comanda #[order_id]: [total], cu datele bancare din emailul comenzii."
+msgstr "Dacă plătești prin transfer bancar, poți plăti acum rezervarea #[order_id]: [total], cu datele bancare din emailul rezervării."
 
 msgctxt "Languages::novoton_holidays.request_confirmed_paid"
 msgid "We have received the payment for your order: there is nothing more to do."
-msgstr "Am primit plata comenzii: nu mai ai nimic de făcut."
+msgstr "Am primit plata rezervării: nu mai ai nimic de făcut."
 
 msgctxt "Languages::novoton_holidays.request_confirmed_thanks"
 msgid "Thank you, and have a lovely stay!"

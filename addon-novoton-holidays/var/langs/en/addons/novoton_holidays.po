@@ -3002,7 +3002,7 @@ msgstr "The hotel confirmed the rooms you requested"
 
 msgctxt "Languages::novoton_holidays.request_confirmed_body"
 msgid "For order #[order_id], [hotel] has confirmed these rooms for [from] – [to]:"
-msgstr "For order #[order_id], [hotel] has confirmed these rooms for [from] – [to]:"
+msgstr "For booking #[order_id], [hotel] has confirmed these rooms for [from] – [to]:"
 
 msgctxt "Languages::novoton_holidays.request_confirmed_amount"
 msgid "These rooms come to [amount]."
@@ -3010,11 +3010,11 @@ msgstr "These rooms come to [amount]."
 
 msgctxt "Languages::novoton_holidays.request_confirmed_pay"
 msgid "If you pay by bank transfer, you can pay order #[order_id] now: [total], with the bank details from your order email."
-msgstr "If you pay by bank transfer, you can pay order #[order_id] now: [total], with the bank details from your order email."
+msgstr "If you pay by bank transfer, you can pay booking #[order_id] now: [total], with the bank details from your booking email."
 
 msgctxt "Languages::novoton_holidays.request_confirmed_paid"
 msgid "We have received the payment for your order: there is nothing more to do."
-msgstr "We have received the payment for your order: there is nothing more to do."
+msgstr "We have received the payment for your booking: there is nothing more to do."
 
 msgctxt "Languages::novoton_holidays.request_confirmed_thanks"
 msgid "Thank you, and have a lovely stay!"

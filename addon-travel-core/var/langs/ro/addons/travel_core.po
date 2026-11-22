@@ -1460,7 +1460,7 @@ msgstr "Datele turiștilor"
 
 msgctxt "Languages::travel_core.step_checkout"
 msgid "Checkout"
-msgstr "Finalizare comandă"
+msgstr "Finalizare rezervare"
 
 msgctxt "Languages::travel_core.guest_names_airline"
 msgid "Names, gender and date of birth go to the airline; a mistake can only be corrected for a fee."
@@ -1516,7 +1516,7 @@ msgstr "Vă rugăm să alegeți o opțiune."
 
 msgctxt "Languages::travel_core.cta_note"
 msgid "You won't be charged yet — you'll review everything at checkout."
-msgstr "Nu plătiți încă — veți verifica totul la finalizarea comenzii."
+msgstr "Nu plătiți încă — veți verifica totul la finalizarea rezervării."
 
 msgctxt "Languages::travel_core.field_required_named"
 msgid "Please fill in the [field] field."
@@ -2004,7 +2004,7 @@ msgstr "Pentru această rezervare nu mai este posibilă plata unui avans (termen
 
 msgctxt "Languages::travel_core.deposit_cart_note"
 msgid "Paid now: the deposit. You pay the balance later from the link in your order and in our reminder emails."
-msgstr "Acum plătiți avansul. Restul îl plătiți mai târziu, din linkul din comandă și din emailurile de reamintire."
+msgstr "Acum plătiți avansul. Restul îl plătiți mai târziu, din linkul din rezervare și din emailurile de reamintire."
 
 msgctxt "Languages::travel_core.paid_with_deposit"
 msgid "Paid with a deposit"
@@ -2016,11 +2016,11 @@ msgstr "Plătiți restul"
 
 msgctxt "Languages::travel_core.pay_balance_note"
 msgid "You choose how to pay at checkout."
-msgstr "Alegeți modul de plată la finalizarea comenzii."
+msgstr "Alegeți modul de plată la finalizarea rezervării."
 
 msgctxt "Languages::travel_core.balance_paid"
 msgid "Balance paid (order #[order_id])"
-msgstr "Rest achitat (comanda #[order_id])"
+msgstr "Rest achitat (rezervarea #[order_id])"
 
 msgctxt "Languages::travel_core.balance_cancelled"
 msgid "Balance cancelled"
@@ -2040,11 +2040,11 @@ msgstr "Link de plată pentru client"
 
 msgctxt "Languages::travel_core.balance_payment_for"
 msgid "Balance payment for order #[order_id]"
-msgstr "Plata restului pentru comanda #[order_id]"
+msgstr "Plata restului pentru rezervarea #[order_id]"
 
 msgctxt "Languages::travel_core.balance_added_to_cart"
 msgid "The balance of order #[order_id] is ready to pay. Choose how you want to pay."
-msgstr "Restul de plată pentru comanda #[order_id] este pregătit. Alegeți modul de plată."
+msgstr "Restul de plată pentru rezervarea #[order_id] este pregătit. Alegeți modul de plată."
 
 msgctxt "Languages::travel_core.balance_link_invalid"
 msgid "This payment link is not valid."
@@ -2064,7 +2064,7 @@ msgstr "Reamintire: restul de [amount] pentru [hotel] până la [date]"
 
 msgctxt "Languages::travel_core.balance_reminder_body"
 msgid "Hello [name],\n\nThank you for your booking at [hotel] (order #[order_id]).\n\nTotal: [total]\nDeposit paid: [deposit]\nBalance: [amount], due by [date]\n\nPay it here, with any of our payment methods:\n[link]\n\nIf you have already paid, please ignore this email."
-msgstr "Bună ziua, [name],\n\nVă mulțumim pentru rezervarea la [hotel] (comanda #[order_id]).\n\nTotal: [total]\nAvans plătit: [deposit]\nRest de plată: [amount], până la [date]\n\nÎl puteți plăti aici, prin oricare dintre metodele noastre de plată:\n[link]\n\nDacă ați plătit deja, vă rugăm să ignorați acest email."
+msgstr "Bună ziua, [name],\n\nVă mulțumim pentru rezervarea #[order_id] la [hotel].\n\nTotal: [total]\nAvans plătit: [deposit]\nRest de plată: [amount], până la [date]\n\nÎl puteți plăti aici, prin oricare dintre metodele noastre de plată:\n[link]\n\nDacă ați plătit deja, vă rugăm să ignorați acest email."
 
 msgctxt "Languages::travel_core.split_total"
 msgid "Total"
@@ -2072,7 +2072,7 @@ msgstr "Total"
 
 msgctxt "Languages::travel_core.deposit_order_total"
 msgid "Order total"
-msgstr "Total comandă"
+msgstr "Total rezervare"
 
 msgctxt "Languages::travel_core.deposit_paid_now"
 msgid "Deposit — paid now"

@@ -567,7 +567,7 @@ return [
     ],
     'travel_core.step_checkout' => [
         'en' => 'Checkout',
-        'ro' => 'Finalizare comandă',
+        'ro' => 'Finalizare rezervare',
     ],
     'travel_core.guest_names_airline' => [
         'en' => 'Names, gender and date of birth go to the airline; a mistake can only be corrected for a fee.',
@@ -629,7 +629,7 @@ return [
     ],
     'travel_core.cta_note' => [
         'en' => 'You won\'t be charged yet — you\'ll review everything at checkout.',
-        'ro' => 'Nu plătiți încă — veți verifica totul la finalizarea comenzii.',
+        'ro' => 'Nu plătiți încă — veți verifica totul la finalizarea rezervării.',
     ],
     'travel_core.field_required_named' => [
         'en' => 'Please fill in the [field] field.',
@@ -1116,8 +1116,8 @@ return [
     ],
     // Deposit bookings: cart, order, emails, pay-balance page (BalanceService).
     'travel_core.deposit_cart_note' => [
-        'en' => 'Paid now: the deposit. You pay the balance later from the link in your order and in our reminder emails.',
-        'ro' => 'Acum plătiți avansul. Restul îl plătiți mai târziu, din linkul din comandă și din emailurile de reamintire.',
+        'en' => 'Paid now: the deposit. You pay the balance later from the link in your booking and in our reminder emails.',
+        'ro' => 'Acum plătiți avansul. Restul îl plătiți mai târziu, din linkul din rezervare și din emailurile de reamintire.',
     ],
     'travel_core.paid_with_deposit' => [
         'en' => 'Paid with a deposit',
@@ -1129,11 +1129,11 @@ return [
     ],
     'travel_core.pay_balance_note' => [
         'en' => 'You choose how to pay at checkout.',
-        'ro' => 'Alegeți modul de plată la finalizarea comenzii.',
+        'ro' => 'Alegeți modul de plată la finalizarea rezervării.',
     ],
     'travel_core.balance_paid' => [
-        'en' => 'Balance paid (order #[order_id])',
-        'ro' => 'Rest achitat (comanda #[order_id])',
+        'en' => 'Balance paid (booking #[order_id])',
+        'ro' => 'Rest achitat (rezervarea #[order_id])',
     ],
     'travel_core.balance_cancelled' => [
         'en' => 'Balance cancelled',
@@ -1152,12 +1152,12 @@ return [
         'ro' => 'Link de plată pentru client',
     ],
     'travel_core.balance_payment_for' => [
-        'en' => 'Balance payment for order #[order_id]',
-        'ro' => 'Plata restului pentru comanda #[order_id]',
+        'en' => 'Balance payment for booking #[order_id]',
+        'ro' => 'Plata restului pentru rezervarea #[order_id]',
     ],
     'travel_core.balance_added_to_cart' => [
-        'en' => 'The balance of order #[order_id] is ready to pay. Choose how you want to pay.',
-        'ro' => 'Restul de plată pentru comanda #[order_id] este pregătit. Alegeți modul de plată.',
+        'en' => 'The balance of booking #[order_id] is ready to pay. Choose how you want to pay.',
+        'ro' => 'Restul de plată pentru rezervarea #[order_id] este pregătit. Alegeți modul de plată.',
     ],
     'travel_core.balance_link_invalid' => [
         'en' => 'This payment link is not valid.',
@@ -1178,7 +1178,7 @@ return [
     'travel_core.balance_reminder_body' => [
         'en' => 'Hello [name],
 
-Thank you for your booking at [hotel] (order #[order_id]).
+Thank you for your booking #[order_id] at [hotel].
 
 Total: [total]
 Deposit paid: [deposit]
@@ -1190,7 +1190,7 @@ Pay it here, with any of our payment methods:
 If you have already paid, please ignore this email.',
         'ro' => 'Bună ziua, [name],
 
-Vă mulțumim pentru rezervarea la [hotel] (comanda #[order_id]).
+Vă mulțumim pentru rezervarea #[order_id] la [hotel].
 
 Total: [total]
 Avans plătit: [deposit]
@@ -1208,8 +1208,8 @@ Dacă ați plătit deja, vă rugăm să ignorați acest email.',
     ],
     // Order summary with a deposit (components/deposit_totals.tpl).
     'travel_core.deposit_order_total' => [
-        'en' => 'Order total',
-        'ro' => 'Total comandă',
+        'en' => 'Booking total',
+        'ro' => 'Total rezervare',
     ],
     'travel_core.deposit_paid_now' => [
         'en' => 'Deposit — paid now',

@@ -267,8 +267,8 @@ return [
         'ro' => 'Acest sejur nu a putut fi adăugat în coș — încercați din nou sau contactați-ne.',
     ],
     'eurosite.added_to_cart' => [
-        'en' => 'Your stay was added to the cart — complete checkout to confirm the reservation.',
-        'ro' => 'Sejurul a fost adăugat în coș — finalizați comanda pentru a confirma rezervarea.',
+        'en' => 'Your stay was added to the cart — complete your booking to confirm it.',
+        'ro' => 'Sejurul a fost adăugat în coș — finalizați rezervarea pentru a o confirma.',
     ],
     'eurosite.whitelist_names_missing' => [
         'en' => 'The country catalog has codes but no names. Run the \'countries\' sync to refill it.',
