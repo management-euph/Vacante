@@ -723,8 +723,8 @@ msgid "Novoton: availability rules"
 msgstr "Novoton: availability rules"
 
 msgctxt "SettingsTooltips::travel_core::availability_mode_novoton"
-msgid "Off: this supplier's hotels are not classified. Report only: the rules classify its hotels and list what they would hide or show, without changing any product."
-msgstr "Off: this supplier's hotels are not classified. Report only: the rules classify its hotels and list what they would hide or show, without changing any product."
+msgid "Off: this supplier's hotels are not classified. Report only: the rules classify its hotels and list what they would hide or show, without changing any product. Automatic: hotels with no availability for the months set below, gone from the supplier's list or marked closed are hidden (the page stays, and can still be booked from a link) and shown again when offers return; a run that would hide many at once (over 10, or 5% of the hotels) waits for you to confirm. Switch to it once the \"would hide\" list on the Hotel availability page looks right."
+msgstr "Off: this supplier's hotels are not classified. Report only: the rules classify its hotels and list what they would hide or show, without changing any product. Automatic: hotels with no availability for the months set below, gone from the supplier's list or marked closed are hidden (the page stays, and can still be booked from a link) and shown again when offers return; a run that would hide many at once (over 10, or 5% of the hotels) waits for you to confirm. Switch to it once the \"would hide\" list on the Hotel availability page looks right."
 
 msgctxt "SettingsOptions::travel_core::availability_mode_eurosite"
 msgid "Eurosite: availability rules"
@@ -1362,6 +1362,10 @@ msgctxt "Languages::travel_core.cancel_cost_title"
 msgid "How much will it cost to cancel?"
 msgstr "How much will it cost to cancel?"
 
+msgctxt "Languages::travel_core.cancel_today_costs"
+msgid "If you cancel today, you pay"
+msgstr "If you cancel today, you pay"
+
 msgctxt "Languages::travel_core.cancel_you_will_pay"
 msgid "If you cancel, you'll pay"
 msgstr "If you cancel, you'll pay"
@@ -1450,10 +1454,6 @@ msgctxt "Languages::travel_core.booking_progress"
 msgid "Booking progress"
 msgstr "Booking progress"
 
-msgctxt "Languages::travel_core.step_search"
-msgid "Search"
-msgstr "Search"
-
 msgctxt "Languages::travel_core.step_guest_details"
 msgid "Guest details"
 msgstr "Guest details"
@@ -1462,9 +1462,17 @@ msgctxt "Languages::travel_core.step_checkout"
 msgid "Checkout"
 msgstr "Checkout"
 
-msgctxt "Languages::travel_core.step_confirmation"
-msgid "Confirmation"
-msgstr "Confirmation"
+msgctxt "Languages::travel_core.guest_names_airline"
+msgid "Names, gender and date of birth go to the airline; a mistake can only be corrected for a fee."
+msgstr "Names, gender and date of birth go to the airline; a mistake can only be corrected for a fee."
+
+msgctxt "Languages::travel_core.trip_included"
+msgid "Included"
+msgstr "Included"
+
+msgctxt "Languages::travel_core.trip_not_included"
+msgid "Not included"
+msgstr "Not included"
 
 msgctxt "Languages::travel_core.guest_names_hint"
 msgid "Enter each name exactly as it appears on the guest's ID card or passport."
@@ -1526,17 +1534,25 @@ msgctxt "Languages::travel_core.who_is_staying"
 msgid "Who is staying?"
 msgstr "Who is staying?"
 
-msgctxt "Languages::travel_core.step_guests"
-msgid "Guests"
-msgstr "Guests"
+msgctxt "Languages::travel_core.step_offer"
+msgid "Offer"
+msgstr "Offer"
+
+msgctxt "Languages::travel_core.step_offer_back"
+msgid "Back to the offer, to change the room or the dates"
+msgstr "Back to the offer, to change the room or the dates"
+
+msgctxt "Languages::travel_core.step_details"
+msgid "Booking details"
+msgstr "Booking details"
+
+msgctxt "Languages::travel_core.back_to_offer"
+msgid "Back to the offer"
+msgstr "Back to the offer"
 
 msgctxt "Languages::travel_core.step_payment"
 msgid "Payment"
 msgstr "Payment"
-
-msgctxt "Languages::travel_core.step_search_back"
-msgid "Back to your search results"
-msgstr "Back to your search results"
 
 msgctxt "Languages::travel_core.step_locked_hint"
 msgid "Enter the guest details first"
@@ -1958,6 +1974,10 @@ msgctxt "Languages::travel_core.split_balance"
 msgid "Balance"
 msgstr "Balance"
 
+msgctxt "Languages::travel_core.option_selected"
+msgid "Selected"
+msgstr "Selected"
+
 msgctxt "Languages::travel_core.pay_mode_legend"
 msgid "How would you like to pay?"
 msgstr "How would you like to pay?"
@@ -1984,7 +2004,7 @@ msgstr "A deposit is no longer possible for this booking (the supplier's payment
 
 msgctxt "Languages::travel_core.deposit_cart_note"
 msgid "Paid now: the deposit. You pay the balance later from the link in your order and in our reminder emails."
-msgstr "Paid now: the deposit. You pay the balance later from the link in your order and in our reminder emails."
+msgstr "Paid now: the deposit. You pay the balance later from the link in your booking and in our reminder emails."
 
 msgctxt "Languages::travel_core.paid_with_deposit"
 msgid "Paid with a deposit"
@@ -2000,7 +2020,7 @@ msgstr "You choose how to pay at checkout."
 
 msgctxt "Languages::travel_core.balance_paid"
 msgid "Balance paid (order #[order_id])"
-msgstr "Balance paid (order #[order_id])"
+msgstr "Balance paid (booking #[order_id])"
 
 msgctxt "Languages::travel_core.balance_cancelled"
 msgid "Balance cancelled"
@@ -2020,11 +2040,11 @@ msgstr "Customer pay link"
 
 msgctxt "Languages::travel_core.balance_payment_for"
 msgid "Balance payment for order #[order_id]"
-msgstr "Balance payment for order #[order_id]"
+msgstr "Balance payment for booking #[order_id]"
 
 msgctxt "Languages::travel_core.balance_added_to_cart"
 msgid "The balance of order #[order_id] is ready to pay. Choose how you want to pay."
-msgstr "The balance of order #[order_id] is ready to pay. Choose how you want to pay."
+msgstr "The balance of booking #[order_id] is ready to pay. Choose how you want to pay."
 
 msgctxt "Languages::travel_core.balance_link_invalid"
 msgid "This payment link is not valid."
@@ -2044,7 +2064,7 @@ msgstr "Reminder: balance of [amount] for [hotel] due by [date]"
 
 msgctxt "Languages::travel_core.balance_reminder_body"
 msgid "Hello [name],\n\nThank you for your booking at [hotel] (order #[order_id]).\n\nTotal: [total]\nDeposit paid: [deposit]\nBalance: [amount], due by [date]\n\nPay it here, with any of our payment methods:\n[link]\n\nIf you have already paid, please ignore this email."
-msgstr "Hello [name],\n\nThank you for your booking at [hotel] (order #[order_id]).\n\nTotal: [total]\nDeposit paid: [deposit]\nBalance: [amount], due by [date]\n\nPay it here, with any of our payment methods:\n[link]\n\nIf you have already paid, please ignore this email."
+msgstr "Hello [name],\n\nThank you for your booking #[order_id] at [hotel].\n\nTotal: [total]\nDeposit paid: [deposit]\nBalance: [amount], due by [date]\n\nPay it here, with any of our payment methods:\n[link]\n\nIf you have already paid, please ignore this email."
 
 msgctxt "Languages::travel_core.split_total"
 msgid "Total"
@@ -2052,7 +2072,7 @@ msgstr "Total"
 
 msgctxt "Languages::travel_core.deposit_order_total"
 msgid "Order total"
-msgstr "Order total"
+msgstr "Booking total"
 
 msgctxt "Languages::travel_core.deposit_paid_now"
 msgid "Deposit — paid now"
@@ -2610,6 +2630,10 @@ msgctxt "Languages::travel_core.availability_mode_report"
 msgid "Report only"
 msgstr "Report only"
 
+msgctxt "Languages::travel_core.availability_mode_automatic"
+msgid "Automatic"
+msgstr "Automatic"
+
 msgctxt "Languages::travel_core.availability_state_bookable"
 msgid "Bookable"
 msgstr "Bookable"
@@ -2706,6 +2730,30 @@ msgctxt "Languages::travel_core.availability_mail_first"
 msgid "[n] hotels classified for the first time."
 msgstr "[n] hotels classified for the first time."
 
+msgctxt "Languages::travel_core.availability_mail_hidden"
+msgid "Hidden by the availability rules: [n]"
+msgstr "Hidden by the availability rules: [n]"
+
+msgctxt "Languages::travel_core.availability_mail_shown"
+msgid "Shown again, their offers are back: [n]"
+msgstr "Shown again, their offers are back: [n]"
+
+msgctxt "Languages::travel_core.availability_mail_released"
+msgid "Changed by hand after the rules hid them, now left as you set them: [n]"
+msgstr "Changed by hand after the rules hid them, now left as you set them: [n]"
+
+msgctxt "Languages::travel_core.availability_mail_braked"
+msgid "Not hidden: [n] hotels would have been hidden at once, more than one run may hide. Check them on the Hotel availability page and confirm there."
+msgstr "Not hidden: [n] hotels would have been hidden at once, more than one run may hide. Check them on the Hotel availability page and confirm there."
+
+msgctxt "Languages::travel_core.availability_mail_would_hide"
+msgid "Would be hidden in Automatic mode: [n]"
+msgstr "Would be hidden in Automatic mode: [n]"
+
+msgctxt "Languages::travel_core.availability_mail_subject_gate"
+msgid "Hotel availability: [n] hotels hidden, shown or held back"
+msgstr "Hotel availability: [n] hotels hidden, shown or held back"
+
 msgctxt "Languages::travel_core.availability_mail_changes"
 msgid "Changes"
 msgstr "Changes"
@@ -2727,8 +2775,208 @@ msgid "Hotel availability"
 msgstr "Hotel availability"
 
 msgctxt "Languages::travel_core.availability_page_intro"
-msgid "Report only: each supplier hotel's state from the weekly review. Nothing here hides or changes a product."
-msgstr "Report only: each supplier hotel's state from the weekly review. Nothing here hides or changes a product."
+msgid "Each supplier hotel's state from the weekly review, and its product. In Report only nothing here hides or changes a product; in Automatic mode the rules hide and show products, and your decision on a hotel wins."
+msgstr "Each supplier hotel's state from the weekly review, and its product. In Report only nothing here hides or changes a product; in Automatic mode the rules hide and show products, and your decision on a hotel wins."
+
+msgctxt "Languages::travel_core.availability_gate_filter"
+msgid "Product"
+msgstr "Product"
+
+msgctxt "Languages::travel_core.availability_gate_would_hide"
+msgid "Would be hidden"
+msgstr "Would be hidden"
+
+msgctxt "Languages::travel_core.availability_gate_hidden"
+msgid "Hidden by the rules"
+msgstr "Hidden by the rules"
+
+msgctxt "Languages::travel_core.availability_gate_released"
+msgid "Left as you set it"
+msgstr "Left as you set it"
+
+msgctxt "Languages::travel_core.availability_gate_override"
+msgid "With your decision"
+msgstr "With your decision"
+
+msgctxt "Languages::travel_core.availability_gate_next_review"
+msgid "Hidden at the next review"
+msgstr "Hidden at the next review"
+
+msgctxt "Languages::travel_core.availability_product"
+msgid "Product"
+msgstr "Product"
+
+msgctxt "Languages::travel_core.availability_tile_hidden"
+msgid "Hidden by the rules: [n]"
+msgstr "Hidden by the rules: [n]"
+
+msgctxt "Languages::travel_core.availability_tile_would_hide"
+msgid "Would be hidden in Automatic mode: [n]"
+msgstr "Would be hidden in Automatic mode: [n]"
+
+msgctxt "Languages::travel_core.availability_tile_released"
+msgid "Left as you set them: [n]"
+msgstr "Left as you set them: [n]"
+
+msgctxt "Languages::travel_core.availability_tile_override"
+msgid "Your decisions: [n]"
+msgstr "Your decisions: [n]"
+
+msgctxt "Languages::travel_core.availability_braked"
+msgid "The last review would have hidden [n] hotels at once, more than one run may hide (over [min], or [percent]% of the visible hotels), so it hid none."
+msgstr "The last review would have hidden [n] hotels at once, more than one run may hide (over [min], or [percent]% of the visible hotels), so it hid none."
+
+msgctxt "Languages::travel_core.availability_braked_check"
+msgid "Check the list"
+msgstr "Check the list"
+
+msgctxt "Languages::travel_core.availability_hide_now"
+msgid "Hide these [n] hotels now"
+msgstr "Hide these [n] hotels now"
+
+msgctxt "Languages::travel_core.availability_gate_applied"
+msgid "[hidden] hotels hidden, [shown] shown again."
+msgstr "[hidden] hotels hidden, [shown] shown again."
+
+msgctxt "Languages::travel_core.availability_gate_not_automatic"
+msgid "This supplier is not in Automatic mode: nothing was hidden."
+msgstr "This supplier is not in Automatic mode: nothing was hidden."
+
+msgctxt "Languages::travel_core.availability_override_label"
+msgid "Your decision for [hotel]"
+msgstr "Your decision for [hotel]"
+
+msgctxt "Languages::travel_core.availability_override_none"
+msgid "The rules decide"
+msgstr "The rules decide"
+
+msgctxt "Languages::travel_core.availability_override_keep_visible"
+msgid "Keep visible"
+msgstr "Keep visible"
+
+msgctxt "Languages::travel_core.availability_override_keep_hidden"
+msgid "Keep hidden"
+msgstr "Keep hidden"
+
+msgctxt "Languages::travel_core.availability_override_closed"
+msgid "Closed"
+msgstr "Closed"
+
+msgctxt "Languages::travel_core.availability_override_note"
+msgid "Note (optional)"
+msgstr "Note (optional)"
+
+msgctxt "Languages::travel_core.availability_override_saved"
+msgid "Your decision for [hotel] is saved."
+msgstr "Your decision for [hotel] is saved."
+
+msgctxt "Languages::travel_core.availability_override_hidden"
+msgid "The product is hidden now."
+msgstr "The product is hidden now."
+
+msgctxt "Languages::travel_core.availability_override_shown"
+msgid "The product is visible again."
+msgstr "The product is visible again."
+
+msgctxt "Languages::travel_core.availability_override_report"
+msgid "It applies once this supplier is in Automatic mode."
+msgstr "It applies once this supplier is in Automatic mode."
+
+msgctxt "Languages::travel_core.availability_gate_propose_closed"
+msgid "Proposed to close"
+msgstr "Proposed to close"
+
+msgctxt "Languages::travel_core.availability_tile_propose_closed"
+msgid "Proposed to close: [n]"
+msgstr "Proposed to close: [n]"
+
+msgctxt "Languages::travel_core.availability_propose_closed"
+msgid "Gone from the supplier's list for [months] months: proposed to close."
+msgstr "Gone from the supplier's list for [months] months: proposed to close."
+
+msgctxt "Languages::travel_core.availability_mail_propose_closed"
+msgid "Gone from the supplier's list for 6 months, proposed to close: [n]"
+msgstr "Gone from the supplier's list for 6 months, proposed to close: [n]"
+
+msgctxt "Languages::travel_core.availability_redirect_resort"
+msgid "its resort page"
+msgstr "its resort page"
+
+msgctxt "Languages::travel_core.availability_redirect_active"
+msgid "Its page redirects (301) to [target]."
+msgstr "Its page redirects (301) to [target]."
+
+msgctxt "Languages::travel_core.availability_redirect_scheduled"
+msgid "Its page redirects (301) to [target] from [date]."
+msgstr "Its page redirects (301) to [target] from [date]."
+
+msgctxt "Languages::travel_core.availability_redirect_report"
+msgid "Its page redirects to [target] from [date], once this supplier is in Automatic mode."
+msgstr "Its page redirects to [target] from [date], once this supplier is in Automatic mode."
+
+msgctxt "Languages::travel_core.availability_redirect_waits_not_hidden"
+msgid "The redirect waits: the product is not hidden."
+msgstr "The redirect waits: the product is not hidden."
+
+msgctxt "Languages::travel_core.availability_redirect_waits_bookings"
+msgid "The redirect waits: a stay booked there is not over yet."
+msgstr "The redirect waits: a stay booked there is not over yet."
+
+msgctxt "Languages::travel_core.availability_redirect_waits_balance"
+msgid "The redirect waits: a balance for it is still to be paid."
+msgstr "The redirect waits: a balance for it is still to be paid."
+
+msgctxt "Languages::travel_core.availability_redirect_waits_no_target"
+msgid "The redirect waits: there is no active page to send it to (resort page or product)."
+msgstr "The redirect waits: there is no active page to send it to (resort page or product)."
+
+msgctxt "Languages::travel_core.availability_redirect_target"
+msgid "Product code (empty: the resort page)"
+msgstr "Product code (empty: the resort page)"
+
+msgctxt "Languages::travel_core.availability_redirect_from_label"
+msgid "Redirect from"
+msgstr "Redirect from"
+
+msgctxt "Languages::travel_core.availability_redirect_saved"
+msgid "The redirect for [hotel] is saved."
+msgstr "The redirect for [hotel] is saved."
+
+msgctxt "Languages::travel_core.availability_redirect_unknown"
+msgid "The hotel was not found."
+msgstr "The hotel was not found."
+
+msgctxt "Languages::travel_core.availability_redirect_not_closed"
+msgid "Mark the hotel closed first."
+msgstr "Mark the hotel closed first."
+
+msgctxt "Languages::travel_core.availability_redirect_bad_target"
+msgid "No product has that code, or it is this hotel or another closed one."
+msgstr "No product has that code, or it is this hotel or another closed one."
+
+msgctxt "Languages::travel_core.availability_redirect_bad_date"
+msgid "The date is not valid."
+msgstr "The date is not valid."
+
+msgctxt "Languages::travel_core.availability_sort_demand"
+msgid "Most wanted"
+msgstr "Most wanted"
+
+msgctxt "Languages::travel_core.availability_demand"
+msgid "Page views: [views] · waiting to be notified: [waiting] · requests in 12 months: [requests]"
+msgstr "Page views: [views] · waiting to be notified: [waiting] · requests in 12 months: [requests]"
+
+msgctxt "Languages::travel_core.availability_purchasing_list"
+msgid "Purchasing list (CSV)"
+msgstr "Purchasing list (CSV)"
+
+msgctxt "Languages::travel_core.availability_purchasing_list_hint"
+msgid "The hotels this supplier does not offer while their resort sells, most wanted first: for the account manager, to ask for allotment or a contract."
+msgstr "The hotels this supplier does not offer while their resort sells, most wanted first: for the account manager, to ask for allotment or a contract."
+
+msgctxt "Languages::travel_core.availability_override_failed"
+msgid "The decision could not be saved: the hotel was not found."
+msgstr "The decision could not be saved: the hotel was not found."
 
 msgctxt "Languages::travel_core.availability_state"
 msgid "State"
@@ -3046,17 +3294,33 @@ msgctxt "Languages::travel_core.pdpa_all_photos"
 msgid "All photos ([n])"
 msgstr "All photos ([n])"
 
-msgctxt "Languages::travel_core.pdpa_summary_label"
-msgid "Search summary"
-msgstr "Search summary"
+msgctxt "Languages::travel_core.pdpa_sticky_label"
+msgid "Quick navigation"
+msgstr "Quick navigation"
 
-msgctxt "Languages::travel_core.pdpa_change"
-msgid "Change"
-msgstr "Change"
+msgctxt "Languages::travel_core.pdpa_back_to_top"
+msgid "back to the top"
+msgstr "back to the top"
 
-msgctxt "Languages::travel_core.pdpa_rooms_link"
-msgid "Rooms"
-msgstr "Rooms"
+msgctxt "Languages::travel_core.pdpa_show_map_new_tab"
+msgid "Show on map (opens in a new tab)"
+msgstr "Show on map (opens in a new tab)"
+
+msgctxt "Languages::travel_core.pdpa_check_availability"
+msgid "Check availability"
+msgstr "Check availability"
+
+msgctxt "Languages::travel_core.pdpa_choose_room"
+msgid "Select a room"
+msgstr "Select a room"
+
+msgctxt "Languages::travel_core.pdpa_add_favourite"
+msgid "Add to favourites"
+msgstr "Add to favourites"
+
+msgctxt "Languages::travel_core.pdpa_sections_label"
+msgid "Sections of the page"
+msgstr "Sections of the page"
 
 msgctxt "Languages::travel_core.add_date"
 msgid "Add date"
@@ -3215,8 +3479,8 @@ msgid "[percent]% deposit now, the rest by [date]"
 msgstr "[percent]% deposit now, the rest by [date]"
 
 msgctxt "Languages::travel_core.pdpa_r_pay_on_request"
-msgid "You pay nothing until the hotel confirms"
-msgstr "You pay nothing until the hotel confirms"
+msgid "If the hotel does not confirm, you pay nothing: anything paid is refunded"
+msgstr "If the hotel does not confirm, you pay nothing: anything paid is refunded"
 
 msgctxt "Languages::travel_core.pdpa_r_terms"
 msgid "Payment and cancellation terms"
@@ -3233,6 +3497,106 @@ msgstr "Non-refundable"
 msgctxt "Languages::travel_core.pdpa_r_free_until"
 msgid "Free cancellation until [date] inclusive"
 msgstr "Free cancellation until [date] inclusive"
+
+msgctxt "Languages::travel_core.pdpa_r_free_until_time"
+msgid "Free cancellation until [date], [time]"
+msgstr "Free cancellation until [date], [time]"
+
+msgctxt "Languages::travel_core.pdpa_r_free_tomorrow"
+msgid "Free cancellation until tomorrow ([date]), [time]"
+msgstr "Free cancellation until tomorrow ([date]), [time]"
+
+msgctxt "Languages::travel_core.pdpa_r_free_today"
+msgid "Free cancellation until today, [time]"
+msgstr "Free cancellation until today, [time]"
+
+msgctxt "Languages::travel_core.pdpa_r_penalty_now"
+msgid "Cancelling costs [amount] from today ([what])"
+msgstr "Cancelling costs [amount] from today ([what])"
+
+msgctxt "Languages::travel_core.pdpa_r_penalty_now_plain"
+msgid "Cancelling costs [amount] from today"
+msgstr "Cancelling costs [amount] from today"
+
+msgctxt "Languages::travel_core.pdpa_r_what_first_nights"
+msgid "the first night|the first [n] nights"
+msgstr "the first night|the first [n] nights"
+
+msgctxt "Languages::travel_core.pdpa_r_what_nights_avg"
+msgid "one night at the average rate|[n] nights at the average rate"
+msgstr "one night at the average rate|[n] nights at the average rate"
+
+msgctxt "Languages::travel_core.pdpa_r_what_percent"
+msgid "[percent] of the price"
+msgstr "[percent] of the price"
+
+msgctxt "Languages::travel_core.pdpa_r_no_free_lead"
+msgid "No free cancellation"
+msgstr "No free cancellation"
+
+msgctxt "Languages::travel_core.pdpa_r_no_free_today"
+msgid "from today."
+msgstr "from today."
+
+msgctxt "Languages::travel_core.pdpa_r_nrf_lead"
+msgid "Non-refundable:"
+msgstr "Non-refundable:"
+
+msgctxt "Languages::travel_core.pdpa_r_nrf_warn"
+msgid "if you cancel, you get no refund."
+msgstr "if you cancel, you get no refund."
+
+msgctxt "Languages::travel_core.tl_until_time"
+msgid "Until [date], [time]"
+msgstr "Until [date], [time]"
+
+msgctxt "Languages::travel_core.tl_until_tomorrow"
+msgid "Until tomorrow ([date]), [time]"
+msgstr "Until tomorrow ([date]), [time]"
+
+msgctxt "Languages::travel_core.tl_until_today"
+msgid "Until today, [time]"
+msgstr "Until today, [time]"
+
+msgctxt "Languages::travel_core.tl_last_from"
+msgid "From [date], and no-show"
+msgstr "From [date], and no-show"
+
+msgctxt "Languages::travel_core.tl_last_arrival"
+msgid "From [date] (arrival day), and no-show"
+msgstr "From [date] (arrival day), and no-show"
+
+msgctxt "Languages::travel_core.tl_last_today"
+msgid "From today, and no-show"
+msgstr "From today, and no-show"
+
+msgctxt "Languages::travel_core.tl_cost_first_nights"
+msgid "Costs the first night|Costs the first [n] nights"
+msgstr "Costs the first night|Costs the first [n] nights"
+
+msgctxt "Languages::travel_core.tl_cost_nights_avg"
+msgid "Costs one night at the average rate|Costs [n] nights at the average rate"
+msgstr "Costs one night at the average rate|Costs [n] nights at the average rate"
+
+msgctxt "Languages::travel_core.tl_cost_all"
+msgid "Costs the full price"
+msgstr "Costs the full price"
+
+msgctxt "Languages::travel_core.tl_cost_percent"
+msgid "Costs [percent] of the price"
+msgstr "Costs [percent] of the price"
+
+msgctxt "Languages::travel_core.tl_cost"
+msgid "Costs"
+msgstr "Costs"
+
+msgctxt "Languages::travel_core.tl_cutoff_note"
+msgid "Deadlines run until [time] on the day shown, Romanian time."
+msgstr "Deadlines run until [time] on the day shown, Romanian time."
+
+msgctxt "Languages::travel_core.tl_terms_close"
+msgid "Close the terms"
+msgstr "Close the terms"
 
 msgctxt "Languages::travel_core.pdpa_r_per_night"
 msgid "≈ [price] / night"
@@ -3395,12 +3759,12 @@ msgid "The hotel confirms availability within 48 h."
 msgstr "The hotel confirms availability within 48 h."
 
 msgctxt "Languages::travel_core.pdpa_r_request_step2_lead"
-msgid "You pay nothing"
-msgstr "You pay nothing"
+msgid "You don't pay for a room the hotel does not confirm:"
+msgstr "You don't pay for a room the hotel does not confirm:"
 
 msgctxt "Languages::travel_core.pdpa_r_request_step2"
-msgid "until the hotel confirms."
-msgstr "until the hotel confirms."
+msgid "anything paid is refunded."
+msgstr "anything paid is refunded."
 
 msgctxt "Languages::travel_core.pdpa_r_request_step3_lead"
 msgid "If the hotel doesn't confirm,"
@@ -3566,6 +3930,306 @@ msgctxt "Languages::travel_core.bv_technical_hint"
 msgid "Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting."
 msgstr "Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting."
 
+msgctxt "Languages::travel_core.pdpa_m_tabs"
+msgid "Rooms searched"
+msgstr "Rooms searched"
+
+msgctxt "Languages::travel_core.pdpa_m_tabs_groups"
+msgid "Rooms searched, grouped by their guests"
+msgstr "Rooms searched, grouped by their guests"
+
+msgctxt "Languages::travel_core.pdpa_m_room"
+msgid "Room [n]"
+msgstr "Room [n]"
+
+msgctxt "Languages::travel_core.pdpa_m_rooms_one"
+msgid "[n] room"
+msgstr "[n] room"
+
+msgctxt "Languages::travel_core.pdpa_m_rooms_few"
+msgid "[n] rooms"
+msgstr "[n] rooms"
+
+msgctxt "Languages::travel_core.pdpa_m_rooms_many"
+msgid "[n] rooms"
+msgstr "[n] rooms"
+
+msgctxt "Languages::travel_core.pdpa_m_numbers"
+msgid "Rooms [numbers]"
+msgstr "Rooms [numbers]"
+
+msgctxt "Languages::travel_core.pdpa_m_ages_one"
+msgid "([ages] year)"
+msgstr "([ages] year)"
+
+msgctxt "Languages::travel_core.pdpa_m_ages_few"
+msgid "([ages] years)"
+msgstr "([ages] years)"
+
+msgctxt "Languages::travel_core.pdpa_m_ages_many"
+msgid "([ages] years)"
+msgstr "([ages] years)"
+
+msgctxt "Languages::travel_core.pdpa_m_state_todo_one"
+msgid "Not chosen"
+msgstr "Not chosen"
+
+msgctxt "Languages::travel_core.pdpa_m_state_todo_many"
+msgid "Not chosen"
+msgstr "Not chosen"
+
+msgctxt "Languages::travel_core.pdpa_m_state_now"
+msgid "Choosing now"
+msgstr "Choosing now"
+
+msgctxt "Languages::travel_core.pdpa_m_state_part"
+msgid "[chosen] of [size] chosen · [left] to go"
+msgstr "[chosen] of [size] chosen · [left] to go"
+
+msgctxt "Languages::travel_core.pdpa_m_state_done_one"
+msgid "Chosen,"
+msgstr "Chosen,"
+
+msgctxt "Languages::travel_core.pdpa_m_state_done_many"
+msgid "Chosen,"
+msgstr "Chosen,"
+
+msgctxt "Languages::travel_core.pdpa_m_head_room"
+msgid "Room [n] · [guests]"
+msgstr "Room [n] · [guests]"
+
+msgctxt "Languages::travel_core.pdpa_m_head_group"
+msgid "[rooms] for [guests] each"
+msgstr "[rooms] for [guests] each"
+
+msgctxt "Languages::travel_core.pdpa_m_sub_two"
+msgid "Your choice is for both rooms."
+msgstr "Your choice is for both rooms."
+
+msgctxt "Languages::travel_core.pdpa_m_sub_many"
+msgid "Your choice is for all [n] rooms. You can also take different types: choose how many rooms of each."
+msgstr "Your choice is for all [n] rooms. You can also take different types: choose how many rooms of each."
+
+msgctxt "Languages::travel_core.pdpa_m_by_room"
+msgid "Choose each room separately"
+msgstr "Choose each room separately"
+
+msgctxt "Languages::travel_core.pdpa_m_by_group"
+msgid "One choice for the whole group"
+msgstr "One choice for the whole group"
+
+msgctxt "Languages::travel_core.pdpa_m_sub_rooms"
+msgid "You choose each room in turn. You can go back to one choice for the whole group at any time."
+msgstr "You choose each room in turn. You can go back to one choice for the whole group at any time."
+
+msgctxt "Languages::travel_core.pdpa_m_strip"
+msgid "Rooms [numbers], one by one"
+msgstr "Rooms [numbers], one by one"
+
+msgctxt "Languages::travel_core.pdpa_m_strip_prev"
+msgid "Previous rooms"
+msgstr "Previous rooms"
+
+msgctxt "Languages::travel_core.pdpa_m_strip_next"
+msgid "Next rooms"
+msgstr "Next rooms"
+
+msgctxt "Languages::travel_core.pdpa_m_state_now_count"
+msgid "Choosing now · [chosen] of [size]"
+msgstr "Choosing now · [chosen] of [size]"
+
+msgctxt "Languages::travel_core.pdpa_m_qty"
+msgid "Rooms"
+msgstr "Rooms"
+
+msgctxt "Languages::travel_core.pdpa_m_qty_of"
+msgid "of [n]"
+msgstr "of [n]"
+
+msgctxt "Languages::travel_core.pdpa_m_qty_less"
+msgid "One room fewer"
+msgstr "One room fewer"
+
+msgctxt "Languages::travel_core.pdpa_m_qty_more"
+msgid "One room more"
+msgstr "One room more"
+
+msgctxt "Languages::travel_core.pdpa_m_total_rooms"
+msgid "Total · [rooms] · [nights]"
+msgstr "Total · [rooms] · [nights]"
+
+msgctxt "Languages::travel_core.pdpa_m_per_room"
+msgid "[price] / room"
+msgstr "[price] / room"
+
+msgctxt "Languages::travel_core.pdpa_m_choose_room"
+msgid "Choose for Room [n]"
+msgstr "Choose for Room [n]"
+
+msgctxt "Languages::travel_core.pdpa_m_choose_rooms"
+msgid "Choose for [rooms]"
+msgstr "Choose for [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_chosen"
+msgid "Chosen"
+msgstr "Chosen"
+
+msgctxt "Languages::travel_core.pdpa_m_chosen_rooms"
+msgid "Chosen · [rooms]"
+msgstr "Chosen · [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_cap"
+msgid "Enough for [n] of the [size] rooms"
+msgstr "Enough for [n] of the [size] rooms"
+
+msgctxt "Languages::travel_core.pdpa_m_sold_out"
+msgid "No rooms of this type left"
+msgstr "No rooms of this type left"
+
+msgctxt "Languages::travel_core.pdpa_m_request_step1_lead"
+msgid "Only this room is on request."
+msgstr "Only this room is on request."
+
+msgctxt "Languages::travel_core.pdpa_m_request_step1"
+msgid "The other rooms you choose are booked at once."
+msgstr "The other rooms you choose are booked at once."
+
+msgctxt "Languages::travel_core.pdpa_m_request_step2_lead"
+msgid "The hotel replies within 48 h."
+msgstr "The hotel replies within 48 h."
+
+msgctxt "Languages::travel_core.pdpa_m_request_step2"
+msgid "If it is not confirmed, you don't pay for it: anything paid for it is refunded."
+msgstr "If it is not confirmed, you don't pay for it: anything paid for it is refunded."
+
+msgctxt "Languages::travel_core.pdpa_m_request_step3_lead"
+msgid "If the hotel does not confirm it,"
+msgstr "If the hotel does not confirm it,"
+
+msgctxt "Languages::travel_core.pdpa_m_request_step3"
+msgid "we email you similar alternatives for it; the other rooms stay booked."
+msgstr "we email you similar alternatives for it; the other rooms stay booked."
+
+msgctxt "Languages::travel_core.pdpa_m_done"
+msgid "[what] chosen for [rooms]: +[amount]."
+msgstr "[what] chosen for [rooms]: +[amount]."
+
+msgctxt "Languages::travel_core.pdpa_m_done_left"
+msgid "[left] more to choose for [guests] each."
+msgstr "[left] more to choose for [guests] each."
+
+msgctxt "Languages::travel_core.pdpa_m_undo"
+msgid "Undo"
+msgstr "Undo"
+
+msgctxt "Languages::travel_core.pdpa_m_undo_aria"
+msgid "Undo the choice for [rooms]"
+msgstr "Undo the choice for [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_all_done"
+msgid "All [n] rooms are chosen."
+msgstr "All [n] rooms are chosen."
+
+msgctxt "Languages::travel_core.pdpa_m_suggest_lead"
+msgid "For the other [rooms], the closest:"
+msgstr "For the other [rooms], the closest:"
+
+msgctxt "Languages::travel_core.pdpa_m_suggest"
+msgid "[room] · [meal], [price] a room ([diff] compared with [was])."
+msgstr "[room] · [meal], [price] a room ([diff] compared with [was])."
+
+msgctxt "Languages::travel_core.pdpa_m_suggest_btn"
+msgid "Choose for [rooms] ([n] × [price] = [total])"
+msgstr "Choose for [rooms] ([n] × [price] = [total])"
+
+msgctxt "Languages::travel_core.pdpa_m_suggest_all"
+msgid "See all types"
+msgstr "See all types"
+
+msgctxt "Languages::travel_core.pdpa_m_bar"
+msgid "Rooms chosen"
+msgstr "Rooms chosen"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_progress"
+msgid "Rooms chosen: [n] of [total]"
+msgstr "Rooms chosen: [n] of [total]"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_more"
+msgid "See your choices ([n])"
+msgstr "See your choices ([n])"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_pick"
+msgid "[rooms]: [room] · [meal]"
+msgstr "[rooms]: [room] · [meal]"
+
+msgctxt "Languages::travel_core.pdpa_m_change"
+msgid "Change"
+msgstr "Change"
+
+msgctxt "Languages::travel_core.pdpa_m_change_aria"
+msgid "Change the choice for [rooms]"
+msgstr "Change the choice for [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_so_far"
+msgid "Total so far"
+msgstr "Total so far"
+
+msgctxt "Languages::travel_core.pdpa_m_total"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "Languages::travel_core.pdpa_m_goto"
+msgid "Go to [rooms]"
+msgstr "Go to [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_book"
+msgid "Book [rooms] · [total]"
+msgstr "Book [rooms] · [total]"
+
+msgctxt "Languages::travel_core.pdpa_m_book_aria"
+msgid "Book [rooms], total [total] for [nights]"
+msgstr "Book [rooms], total [total] for [nights]"
+
+msgctxt "Languages::travel_core.pdpa_m_book_mixed"
+msgid "Book [booked] · request [requested]"
+msgstr "Book [booked] · request [requested]"
+
+msgctxt "Languages::travel_core.pdpa_m_book_mixed_aria"
+msgid "Book [booked] now and request [requested] from the hotel; total [total]"
+msgstr "Book [booked] now and request [requested] from the hotel; total [total]"
+
+msgctxt "Languages::travel_core.pdpa_m_request_part"
+msgid "of which [amount] on request"
+msgstr "of which [amount] on request"
+
+msgctxt "Languages::travel_core.pdpa_m_reply_48h_for"
+msgid "Reply within 48 h for [rooms]"
+msgstr "Reply within 48 h for [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step1_lead"
+msgid "The rooms confirmed at once are booked now"
+msgstr "The rooms confirmed at once are booked now"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step1"
+msgid "and paid when you book."
+msgstr "and paid when you book."
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step2_lead"
+msgid "The rooms on request wait for the hotel:"
+msgstr "The rooms on request wait for the hotel:"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step2"
+msgid "it replies within 48 h. You don't pay for them unless confirmed: anything paid for them is refunded."
+msgstr "it replies within 48 h. You don't pay for them unless confirmed: anything paid for them is refunded."
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step3_lead"
+msgid "If the hotel does not confirm them,"
+msgstr "If the hotel does not confirm them,"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step3"
+msgid "we email you similar alternatives; the rooms booked stay booked."
+msgstr "we email you similar alternatives; the rooms booked stay booked."
+
 msgctxt "Languages::travel_core.edit_booking_title"
 msgid "Edit booking details #[id]"
 msgstr "Edit booking details #[id]"
@@ -3581,3 +4245,1243 @@ msgstr "Cancel"
 msgctxt "Languages::travel_core.same_surname"
 msgid "Same last name as Adult 1 for every guest"
 msgstr "Same last name as Adult 1 for every guest"
+
+msgctxt "Languages::travel_core.list_view_list"
+msgid "Travel Core: hotel cards, list"
+msgstr "Travel Core: hotel cards, list"
+
+msgctxt "Languages::travel_core.list_view_grid"
+msgid "Travel Core: hotel cards, grid"
+msgstr "Travel Core: hotel cards, grid"
+
+msgctxt "Languages::travel_core.list_cta_product"
+msgid "See details"
+msgstr "See details"
+
+msgctxt "Languages::travel_core.list_cta_hotel"
+msgid "See availability"
+msgstr "See availability"
+
+msgctxt "Languages::travel_core.list_from"
+msgid "from"
+msgstr "from"
+
+msgctxt "Languages::travel_core.list_per_night"
+msgid "/ night · indicative price"
+msgstr "/ night · indicative price"
+
+msgctxt "Languages::travel_core.list_for_two"
+msgid "for 2 adults"
+msgstr "for 2 adults"
+
+msgctxt "Languages::travel_core.list_price_with_dates"
+msgid "You see the price once you pick dates."
+msgstr "You see the price once you pick dates."
+
+msgctxt "Languages::travel_core.list_shown"
+msgid "Showing [from]–[to] of [total]"
+msgstr "Showing [from]–[to] of [total]"
+
+msgctxt "Languages::travel_core.list_load_more"
+msgid "Load [count] more"
+msgstr "Load [count] more"
+
+msgctxt "Languages::travel_core.list_footnote"
+msgid "Indicative prices for one night and 2 adults, from the latest prices we know; you see the final price once you pick dates."
+msgstr "Indicative prices for one night and 2 adults, from the latest prices we know; you see the final price once you pick dates."
+
+msgctxt "Languages::travel_core.list_facilities"
+msgid "Facilities"
+msgstr "Facilities"
+
+msgctxt "Languages::travel_core.list_all_destinations"
+msgid "All destinations ([n])"
+msgstr "All destinations ([n])"
+
+msgctxt "Languages::travel_core.list_fewer_destinations"
+msgid "Fewer destinations"
+msgstr "Fewer destinations"
+
+msgctxt "Languages::travel_core.departure_from"
+msgid "Departure from"
+msgstr "Departure from"
+
+msgctxt "Languages::travel_core.departure_date"
+msgid "Departure date"
+msgstr "Departure date"
+
+msgctxt "Languages::travel_core.departures_from"
+msgid "Departures from [city], [month]:"
+msgstr "Departures from [city], [month]:"
+
+msgctxt "Languages::travel_core.circuit_prices_note"
+msgid "Total prices for 2 adults, with the transport and the accommodation; your group's price comes with the rooms."
+msgstr "Total prices for 2 adults, with the transport and the accommodation; your group's price comes with the rooms."
+
+msgctxt "Languages::travel_core.no_departures"
+msgid "No departures from [city] in the coming months."
+msgstr "No departures from [city] in the coming months."
+
+msgctxt "Languages::travel_core.loading_departures"
+msgid "Loading the departures…"
+msgstr "Loading the departures…"
+
+msgctxt "Languages::travel_core.departures_error"
+msgid "The departures cannot be loaded right now. Please try again."
+msgstr "The departures cannot be loaded right now. Please try again."
+
+msgctxt "Languages::travel_core.choose_departure_date"
+msgid "Choose a departure date"
+msgstr "Choose a departure date"
+
+msgctxt "Languages::travel_core.circuit_see_price"
+msgid "Check availability"
+msgstr "Check availability"
+
+msgctxt "Languages::travel_core.circuit_modify"
+msgid "Change"
+msgstr "Change"
+
+msgctxt "Languages::travel_core.circuit_rooms_title"
+msgid "Room for the whole circuit"
+msgstr "Room for the whole circuit"
+
+msgctxt "Languages::travel_core.circuit_rooms_departure"
+msgid "departure [date]"
+msgstr "departure [date]"
+
+msgctxt "Languages::travel_core.circuit_outbound"
+msgid "Outbound"
+msgstr "Outbound"
+
+msgctxt "Languages::travel_core.circuit_inbound"
+msgid "Return"
+msgstr "Return"
+
+msgctxt "Languages::travel_core.circuit_hotels_stars"
+msgid "[stars]★ hotels on the route"
+msgstr "[stars]★ hotels on the route"
+
+msgctxt "Languages::travel_core.circuit_hotels"
+msgid "Accommodation on the route"
+msgstr "Accommodation on the route"
+
+msgctxt "Languages::travel_core.circuit_nights_one"
+msgid "[n] night"
+msgstr "[n] night"
+
+msgctxt "Languages::travel_core.circuit_nights_few"
+msgid "[n] nights"
+msgstr "[n] nights"
+
+msgctxt "Languages::travel_core.circuit_nights_many"
+msgid "[n] nights"
+msgstr "[n] nights"
+
+msgctxt "Languages::travel_core.circuit_per_person"
+msgid "≈ [price] / person"
+msgstr "≈ [price] / person"
+
+msgctxt "Languages::travel_core.circuit_for_one_adult"
+msgid "for 1 adult"
+msgstr "for 1 adult"
+
+msgctxt "Languages::travel_core.circuit_book"
+msgid "Book"
+msgstr "Book"
+
+msgctxt "Languages::travel_core.circuit_loading_rooms"
+msgid "Looking for the rooms…"
+msgstr "Looking for the rooms…"
+
+msgctxt "Languages::travel_core.circuit_rooms_error"
+msgid "The rooms cannot be loaded right now. Please try again."
+msgstr "The rooms cannot be loaded right now. Please try again."
+
+msgctxt "Languages::travel_core.circuit_no_rooms"
+msgid "No rooms left for this departure. Choose another date."
+msgstr "No rooms left for this departure. Choose another date."
+
+msgctxt "Languages::travel_core.circuit_rooms_ages"
+msgid "Choose each child's age to see the price."
+msgstr "Choose each child's age to see the price."
+
+msgctxt "Languages::travel_core.circuit_menu_label"
+msgid "About the circuit"
+msgstr "About the circuit"
+
+msgctxt "Languages::travel_core.circuit_menu_program"
+msgid "Day by day"
+msgstr "Day by day"
+
+msgctxt "Languages::travel_core.circuit_menu_include"
+msgid "What's included"
+msgstr "What's included"
+
+msgctxt "Languages::travel_core.circuit_menu_stays"
+msgid "Accommodation"
+msgstr "Accommodation"
+
+msgctxt "Languages::travel_core.circuit_menu_notes"
+msgid "Good to know"
+msgstr "Good to know"
+
+msgctxt "Languages::travel_core.circuit_day"
+msgid "Day [n]"
+msgstr "Day [n]"
+
+msgctxt "Languages::travel_core.circuit_hotel"
+msgid "hotel"
+msgstr "hotel"
+
+msgctxt "Languages::travel_core.circuit_night"
+msgid "Night [n]"
+msgstr "Night [n]"
+
+msgctxt "Languages::travel_core.circuit_nights_range"
+msgid "Nights [from]–[to]"
+msgstr "Nights [from]–[to]"
+
+msgctxt "Languages::travel_core.circuit_or_similar"
+msgid "or similar"
+msgstr "or similar"
+
+msgctxt "Languages::travel_core.circuit_included"
+msgid "Included"
+msgstr "Included"
+
+msgctxt "Languages::travel_core.circuit_not_included"
+msgid "Not included"
+msgstr "Not included"
+
+msgctxt "Languages::travel_core.circuit_group_min_one"
+msgid "The circuit leaves with at least [n] traveller; if not enough sign up, we offer you another date or refund what you paid."
+msgstr "The circuit leaves with at least [n] traveller; if not enough sign up, we offer you another date or refund what you paid."
+
+msgctxt "Languages::travel_core.circuit_group_min_few"
+msgid "The circuit leaves with at least [n] travellers; if not enough sign up, we offer you another date or refund what you paid."
+msgstr "The circuit leaves with at least [n] travellers; if not enough sign up, we offer you another date or refund what you paid."
+
+msgctxt "Languages::travel_core.circuit_group_min_many"
+msgid "The circuit leaves with at least [n] travellers; if not enough sign up, we offer you another date or refund what you paid."
+msgstr "The circuit leaves with at least [n] travellers; if not enough sign up, we offer you another date or refund what you paid."
+
+msgctxt "Languages::travel_core.circuit_age_min_one"
+msgid "Travellers must be at least [n] year old."
+msgstr "Travellers must be at least [n] year old."
+
+msgctxt "Languages::travel_core.circuit_age_min_few"
+msgid "Travellers must be at least [n] years old."
+msgstr "Travellers must be at least [n] years old."
+
+msgctxt "Languages::travel_core.circuit_age_min_many"
+msgid "Travellers must be at least [n] years old."
+msgstr "Travellers must be at least [n] years old."
+
+msgctxt "Languages::travel_core.circuit_age_max_one"
+msgid "Travellers must be at most [n] year old."
+msgstr "Travellers must be at most [n] year old."
+
+msgctxt "Languages::travel_core.circuit_age_max_few"
+msgid "Travellers must be at most [n] years old."
+msgstr "Travellers must be at most [n] years old."
+
+msgctxt "Languages::travel_core.circuit_age_max_many"
+msgid "Travellers must be at most [n] years old."
+msgstr "Travellers must be at most [n] years old."
+
+msgctxt "Languages::travel_core.circuit_menu_excursions"
+msgid "Optional excursions"
+msgstr "Optional excursions"
+
+msgctxt "Languages::travel_core.circuit_highlights"
+msgid "Why you'll love this trip"
+msgstr "Why you'll love this trip"
+
+msgctxt "Languages::travel_core.circuit_expand_all"
+msgid "Expand all days"
+msgstr "Expand all days"
+
+msgctxt "Languages::travel_core.circuit_collapse_all"
+msgid "Collapse all days"
+msgstr "Collapse all days"
+
+msgctxt "Languages::travel_core.circuit_day_highlight"
+msgid "Highlight"
+msgstr "Highlight"
+
+msgctxt "Languages::travel_core.circuit_day_photo"
+msgid "Day [n], photo [m]"
+msgstr "Day [n], photo [m]"
+
+msgctxt "Languages::travel_core.circuit_excursions_intro"
+msgid "Not included in the price: you book and pay for them separately."
+msgstr "Not included in the price: you book and pay for them separately."
+
+msgctxt "Languages::travel_core.circuit_excursion_price"
+msgid "[price] / person"
+msgstr "[price] / person"
+
+msgctxt "Languages::travel_core.circuit_price_notes"
+msgid "Discounts and supplements"
+msgstr "Discounts and supplements"
+
+msgctxt "Languages::travel_core.circuit_documents"
+msgid "Documents"
+msgstr "Documents"
+
+msgctxt "Languages::travel_core.circuit_new_tab"
+msgid "opens in a new tab"
+msgstr "opens in a new tab"
+
+msgctxt "Languages::travel_core.circuit_difficulty"
+msgid "Difficulty"
+msgstr "Difficulty"
+
+msgctxt "Languages::travel_core.circuit_difficulty_1"
+msgid "Easy"
+msgstr "Easy"
+
+msgctxt "Languages::travel_core.circuit_difficulty_2"
+msgid "Light"
+msgstr "Light"
+
+msgctxt "Languages::travel_core.circuit_difficulty_3"
+msgid "Moderate"
+msgstr "Moderate"
+
+msgctxt "Languages::travel_core.circuit_difficulty_4"
+msgid "Demanding"
+msgstr "Demanding"
+
+msgctxt "Languages::travel_core.circuit_difficulty_5"
+msgid "Challenging"
+msgstr "Challenging"
+
+msgctxt "Languages::travel_core.circuit_difficulty_level"
+msgid "Level [n] of 5"
+msgstr "Level [n] of 5"
+
+msgctxt "Languages::travel_core.circuit_hotel_stars"
+msgid "[n]★ hotel"
+msgstr "[n]★ hotel"
+
+msgctxt "Languages::travel_core.circuit_hotels_range"
+msgid "[min]–[max]★ hotels"
+msgstr "[min]–[max]★ hotels"
+
+msgctxt "Languages::travel_core.circuit_age_range"
+msgid "Age [min]–[max]"
+msgstr "Age [min]–[max]"
+
+msgctxt "Languages::travel_core.circuit_age_from"
+msgid "Age [n]+"
+msgstr "Age [n]+"
+
+msgctxt "Languages::travel_core.circuit_age_up_to"
+msgid "Age up to [n]"
+msgstr "Age up to [n]"
+
+msgctxt "Languages::travel_core.circuit_from_per_person"
+msgid "/ person"
+msgstr "/ person"
+
+msgctxt "Languages::travel_core.circuit_from_note"
+msgid "indicative price, per person for 2 adults"
+msgstr "indicative price, per person for 2 adults"
+
+msgctxt "Languages::travel_core.circuit_price_includes"
+msgid "What the price includes"
+msgstr "What the price includes"
+
+msgctxt "Languages::travel_core.circuit_flight_options"
+msgid "Flight options"
+msgstr "Flight options"
+
+msgctxt "Languages::travel_core.circuit_transport_details"
+msgid "See the flights"
+msgstr "See the flights"
+
+msgctxt "Languages::travel_core.circuit_month_title"
+msgid "Choose the month"
+msgstr "Choose the month"
+
+msgctxt "Languages::travel_core.circuit_no_departures_month"
+msgid "No departure"
+msgstr "No departure"
+
+msgctxt "Languages::travel_core.circuit_use_flight"
+msgid "Show this flight's rooms"
+msgstr "Show this flight's rooms"
+
+msgctxt "Languages::travel_core.circuit_flights_loading"
+msgid "Looking for the flights of this date…"
+msgstr "Looking for the flights of this date…"
+
+msgctxt "Languages::travel_core.circuit_flight_from_price"
+msgid "from [price]"
+msgstr "from [price]"
+
+msgctxt "Languages::travel_core.circuit_extras_at_booking"
+msgid "Optional extras, chosen when you book:"
+msgstr "Optional extras, chosen when you book:"
+
+msgctxt "Languages::travel_core.circuit_admin_tab"
+msgid "Circuit"
+msgstr "Circuit"
+
+msgctxt "Languages::travel_core.circuit_admin_readonly"
+msgid "Read-only: this content comes from the supplier."
+msgstr "Read-only: this content comes from the supplier."
+
+msgctxt "Languages::travel_core.circuit_admin_readonly_text"
+msgid "Every [provider] circuits sync replaces it, so it cannot be edited here. To change it, change the circuit at the supplier."
+msgstr "Every [provider] circuits sync replaces it, so it cannot be edited here. To change it, change the circuit at the supplier."
+
+msgctxt "Languages::travel_core.circuit_admin_id"
+msgid "Supplier, circuit ID"
+msgstr "Supplier, circuit ID"
+
+msgctxt "Languages::travel_core.circuit_admin_transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::travel_core.circuit_admin_duration"
+msgid "Days / nights"
+msgstr "Days / nights"
+
+msgctxt "Languages::travel_core.circuit_admin_group"
+msgid "Group size"
+msgstr "Group size"
+
+msgctxt "Languages::travel_core.circuit_admin_age"
+msgid "Age"
+msgstr "Age"
+
+msgctxt "Languages::travel_core.circuit_admin_day_title"
+msgid "Title"
+msgstr "Title"
+
+msgctxt "Languages::travel_core.circuit_admin_meals"
+msgid "Meals"
+msgstr "Meals"
+
+msgctxt "Languages::travel_core.circuit_admin_photos"
+msgid "Photos"
+msgstr "Photos"
+
+msgctxt "Languages::travel_core.circuit_admin_notes"
+msgid "Notes and where the page shows them"
+msgstr "Notes and where the page shows them"
+
+msgctxt "Languages::travel_core.circuit_admin_note_title"
+msgid "Title from the supplier"
+msgstr "Title from the supplier"
+
+msgctxt "Languages::travel_core.circuit_admin_shown_in"
+msgid "Shown in"
+msgstr "Shown in"
+
+msgctxt "Languages::travel_core.circuit_admin_section_highlights"
+msgid "Highlights"
+msgstr "Highlights"
+
+msgctxt "Languages::travel_core.circuit_admin_section_excursions"
+msgid "Optional excursions"
+msgstr "Optional excursions"
+
+msgctxt "Languages::travel_core.circuit_admin_section_prices"
+msgid "Discounts and supplements"
+msgstr "Discounts and supplements"
+
+msgctxt "Languages::travel_core.circuit_admin_section_notes"
+msgid "Good to know"
+msgstr "Good to know"
+
+msgctxt "Languages::travel_core.circuit_admin_departures"
+msgid "Departures from today ([n])"
+msgstr "Departures from today ([n])"
+
+msgctxt "Languages::travel_core.circuit_admin_supplier_price"
+msgid "Supplier price, 2 adults"
+msgstr "Supplier price, 2 adults"
+
+msgctxt "Languages::travel_core.circuit_admin_availability"
+msgid "Availability"
+msgstr "Availability"
+
+msgctxt "Languages::travel_core.circuit_admin_more_departures"
+msgid "[n] more departures."
+msgstr "[n] more departures."
+
+msgctxt "Languages::travel_core.circuit_admin_no_departures"
+msgid "No departure saved: run the circuits sync."
+msgstr "No departure saved: run the circuits sync."
+
+msgctxt "Languages::travel_core.circuit_route"
+msgid "Route"
+msgstr "Route"
+
+msgctxt "Languages::travel_core.circuit_days_one"
+msgid "[n] day"
+msgstr "[n] day"
+
+msgctxt "Languages::travel_core.circuit_days_few"
+msgid "[n] days"
+msgstr "[n] days"
+
+msgctxt "Languages::travel_core.circuit_days_many"
+msgid "[n] days"
+msgstr "[n] days"
+
+msgctxt "Languages::travel_core.circuit_flight"
+msgid "Flight"
+msgstr "Flight"
+
+msgctxt "Languages::travel_core.circuit_flight_from"
+msgid "Flight from [city]"
+msgstr "Flight from [city]"
+
+msgctxt "Languages::travel_core.circuit_bus"
+msgid "Coach"
+msgstr "Coach"
+
+msgctxt "Languages::travel_core.circuit_bus_from"
+msgid "Coach from [city]"
+msgstr "Coach from [city]"
+
+msgctxt "Languages::travel_core.circuit_departs_from"
+msgid "Departure from [city]"
+msgstr "Departure from [city]"
+
+msgctxt "Languages::travel_core.circuit_group_range_one"
+msgid "Group of [min]–[max] person"
+msgstr "Group of [min]–[max] person"
+
+msgctxt "Languages::travel_core.circuit_group_range_few"
+msgid "Group of [min]–[max] people"
+msgstr "Group of [min]–[max] people"
+
+msgctxt "Languages::travel_core.circuit_group_range_many"
+msgid "Group of [min]–[max] people"
+msgstr "Group of [min]–[max] people"
+
+msgctxt "Languages::travel_core.circuit_group_from_one"
+msgid "Group of at least [n] person"
+msgstr "Group of at least [n] person"
+
+msgctxt "Languages::travel_core.circuit_group_from_few"
+msgid "Group of at least [n] people"
+msgstr "Group of at least [n] people"
+
+msgctxt "Languages::travel_core.circuit_group_from_many"
+msgid "Group of at least [n] people"
+msgstr "Group of at least [n] people"
+
+msgctxt "Languages::travel_core.circuit_group_up_to_one"
+msgid "Group of up to [n] person"
+msgstr "Group of up to [n] person"
+
+msgctxt "Languages::travel_core.circuit_group_up_to_few"
+msgid "Group of up to [n] people"
+msgstr "Group of up to [n] people"
+
+msgctxt "Languages::travel_core.circuit_group_up_to_many"
+msgid "Group of up to [n] people"
+msgstr "Group of up to [n] people"
+
+msgctxt "Languages::travel_core.circuit_terms_at_booking"
+msgid "You see the cancellation and payment terms when you book."
+msgstr "You see the cancellation and payment terms when you book."
+
+msgctxt "Languages::travel_core.package_switch_label"
+msgid "How you travel"
+msgstr "How you travel"
+
+msgctxt "Languages::travel_core.package_stay_only"
+msgid "Accommodation only"
+msgstr "Accommodation only"
+
+msgctxt "Languages::travel_core.package_by_bus"
+msgid "By coach"
+msgstr "By coach"
+
+msgctxt "Languages::travel_core.package_by_plane"
+msgid "By plane"
+msgstr "By plane"
+
+msgctxt "Languages::travel_core.package_nights"
+msgid "Nights"
+msgstr "Nights"
+
+msgctxt "Languages::travel_core.package_prices_note_flight"
+msgid "Total prices for [party], with the return flight and the accommodation."
+msgstr "Total prices for [party], with the return flight and the accommodation."
+
+msgctxt "Languages::travel_core.package_prices_note_bus"
+msgid "Total prices for [party], with the return coach trip and the accommodation."
+msgstr "Total prices for [party], with the return coach trip and the accommodation."
+
+msgctxt "Languages::travel_core.package_rooms_title"
+msgid "Rooms and prices"
+msgstr "Rooms and prices"
+
+msgctxt "Languages::travel_core.package_same_transport"
+msgid "the transport is the same for every room"
+msgstr "the transport is the same for every room"
+
+msgctxt "Languages::travel_core.package_flight_choice"
+msgid "[count] flights leave that day: choose the room under the flight you want."
+msgstr "[count] flights leave that day: choose the room under the flight you want."
+
+msgctxt "Languages::travel_core.package_included_flight"
+msgid "Included: the return flight · [nights] at the hotel"
+msgstr "Included: the return flight · [nights] at the hotel"
+
+msgctxt "Languages::travel_core.package_included_bus"
+msgid "Included: a coach seat, return · [nights] at the hotel"
+msgstr "Included: a coach seat, return · [nights] at the hotel"
+
+msgctxt "Languages::travel_core.package_direct"
+msgid "direct"
+msgstr "direct"
+
+msgctxt "Languages::travel_core.package_with_stops"
+msgid "with a stop"
+msgstr "with a stop"
+
+msgctxt "Languages::travel_core.package_loading_rooms"
+msgid "Looking for the prices of this departure… it can take up to half a minute."
+msgstr "Looking for the prices of this departure… it can take up to half a minute."
+
+msgctxt "Languages::travel_core.jobs_title"
+msgid "Scheduled jobs"
+msgstr "Scheduled jobs"
+
+msgctxt "Languages::travel_core.jobs_intro"
+msgid "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job's crontab line, URL or CLI command with the real key."
+msgstr "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job's crontab line, URL or CLI command with the real key."
+
+msgctxt "Languages::travel_core.jobs_col_job"
+msgid "Job"
+msgstr "Job"
+
+msgctxt "Languages::travel_core.jobs_col_schedule"
+msgid "Schedule"
+msgstr "Schedule"
+
+msgctxt "Languages::travel_core.jobs_col_last_run"
+msgid "Last run"
+msgstr "Last run"
+
+msgctxt "Languages::travel_core.jobs_col_actions"
+msgid "Actions"
+msgstr "Actions"
+
+msgctxt "Languages::travel_core.jobs_recommended"
+msgid "Recommended"
+msgstr "Recommended"
+
+msgctxt "Languages::travel_core.jobs_sched_every_minutes"
+msgid "Every [n] min"
+msgstr "Every [n] min"
+
+msgctxt "Languages::travel_core.jobs_sched_hourly"
+msgid "Hourly at :[minute]"
+msgstr "Hourly at :[minute]"
+
+msgctxt "Languages::travel_core.jobs_sched_every_hours"
+msgid "Every [n] hours at :[minute]"
+msgstr "Every [n] hours at :[minute]"
+
+msgctxt "Languages::travel_core.jobs_sched_daily"
+msgid "Daily [time]"
+msgstr "Daily [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_twice_daily"
+msgid "Daily [time] and [time2]"
+msgstr "Daily [time] and [time2]"
+
+msgctxt "Languages::travel_core.jobs_sched_every_days"
+msgid "Every [n] days, [time]"
+msgstr "Every [n] days, [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_monthly"
+msgid "Monthly on day [day], [time]"
+msgstr "Monthly on day [day], [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_sun"
+msgid "Sundays [time]"
+msgstr "Sundays [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_mon"
+msgid "Mondays [time]"
+msgstr "Mondays [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_tue"
+msgid "Tuesdays [time]"
+msgstr "Tuesdays [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_wed"
+msgid "Wednesdays [time]"
+msgstr "Wednesdays [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_thu"
+msgid "Thursdays [time]"
+msgstr "Thursdays [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_fri"
+msgid "Fridays [time]"
+msgstr "Fridays [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_sat"
+msgid "Saturdays [time]"
+msgstr "Saturdays [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_raw"
+msgid "[cron]"
+msgstr "[cron]"
+
+msgctxt "Languages::travel_core.jobs_sched_on_demand"
+msgid "On demand"
+msgstr "On demand"
+
+msgctxt "Languages::travel_core.jobs_state_ok"
+msgid "On time"
+msgstr "On time"
+
+msgctxt "Languages::travel_core.jobs_state_late"
+msgid "Late"
+msgstr "Late"
+
+msgctxt "Languages::travel_core.jobs_state_failed"
+msgid "Failed"
+msgstr "Failed"
+
+msgctxt "Languages::travel_core.jobs_state_running"
+msgid "Running"
+msgstr "Running"
+
+msgctxt "Languages::travel_core.jobs_state_stalled"
+msgid "Stalled"
+msgstr "Stalled"
+
+msgctxt "Languages::travel_core.jobs_state_never"
+msgid "No runs yet"
+msgstr "No runs yet"
+
+msgctxt "Languages::travel_core.jobs_finished_at"
+msgid "Finished [date]"
+msgstr "Finished [date]"
+
+msgctxt "Languages::travel_core.jobs_started_at"
+msgid "Started [date]"
+msgstr "Started [date]"
+
+msgctxt "Languages::travel_core.jobs_stalled_hint"
+msgid "Started [date] and never finished"
+msgstr "Started [date] and never finished"
+
+msgctxt "Languages::travel_core.jobs_run"
+msgid "Run"
+msgstr "Run"
+
+msgctxt "Languages::travel_core.jobs_more_actions"
+msgid "More actions"
+msgstr "More actions"
+
+msgctxt "Languages::travel_core.jobs_copy_crontab_line"
+msgid "Copy crontab line"
+msgstr "Copy crontab line"
+
+msgctxt "Languages::travel_core.jobs_copy_url"
+msgid "Copy URL"
+msgstr "Copy URL"
+
+msgctxt "Languages::travel_core.jobs_copy_cli"
+msgid "Copy CLI command"
+msgstr "Copy CLI command"
+
+msgctxt "Languages::travel_core.jobs_copied"
+msgid "Copied"
+msgstr "Copied"
+
+msgctxt "Languages::travel_core.jobs_copy_failed"
+msgid "Copy failed"
+msgstr "Copy failed"
+
+msgctxt "Languages::travel_core.jobs_check_status"
+msgid "Check status"
+msgstr "Check status"
+
+msgctxt "Languages::travel_core.jobs_force_full"
+msgid "Force full sync"
+msgstr "Force full sync"
+
+msgctxt "Languages::travel_core.jobs_force_full_confirm"
+msgid "Run a full sync of [job] now? It re-reads every hotel and makes many API calls."
+msgstr "Run a full sync of [job] now? It re-reads every hotel and makes many API calls."
+
+msgctxt "Languages::travel_core.jobs_redo_all"
+msgid "Redo all hotels"
+msgstr "Redo all hotels"
+
+msgctxt "Languages::travel_core.jobs_redo_all_confirm"
+msgid "Run [job] again for every hotel, including the ones already done? It continues in the scheduled runs until every hotel is done."
+msgstr "Run [job] again for every hotel, including the ones already done? It continues in the scheduled runs until every hotel is done."
+
+msgctxt "Languages::travel_core.jobs_reset_progress"
+msgid "Reset progress…"
+msgstr "Reset progress…"
+
+msgctxt "Languages::travel_core.jobs_reset_confirm"
+msgid "Reset the progress of [job]? Its next run starts again from the first hotel."
+msgstr "Reset the progress of [job]? Its next run starts again from the first hotel."
+
+msgctxt "Languages::travel_core.jobs_menu_needs_key"
+msgid "Set the cron key in Travel Core to copy commands."
+msgstr "Set the cron key in Travel Core to copy commands."
+
+msgctxt "Languages::travel_core.jobs_on_demand_title"
+msgid "Other jobs, run on demand ([n])"
+msgstr "Other jobs, run on demand ([n])"
+
+msgctxt "Languages::travel_core.jobs_commands_title"
+msgid "All commands"
+msgstr "All commands"
+
+msgctxt "Languages::travel_core.jobs_commands_hint"
+msgid "CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown."
+msgstr "CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown."
+
+msgctxt "Languages::travel_core.jobs_format_label"
+msgid "Command format"
+msgstr "Command format"
+
+msgctxt "Languages::travel_core.jobs_format_cli"
+msgid "CLI (php)"
+msgstr "CLI (php)"
+
+msgctxt "Languages::travel_core.jobs_format_url"
+msgid "URL"
+msgstr "URL"
+
+msgctxt "Languages::travel_core.jobs_plan_label"
+msgid "Plan"
+msgstr "Plan"
+
+msgctxt "Languages::travel_core.jobs_copy_all"
+msgid "Copy all"
+msgstr "Copy all"
+
+msgctxt "Languages::travel_core.jobs_key_hidden_note"
+msgid "The key is hidden here; Copy copies the real one. Anyone with the key can start these jobs; rotate it on Travel Core → Tools."
+msgstr "The key is hidden here; Copy copies the real one. Anyone with the key can start these jobs; rotate it on Travel Core → Tools."
+
+msgctxt "Languages::travel_core.jobs_open_tools"
+msgid "Open Travel Core → Tools"
+msgstr "Open Travel Core → Tools"
+
+msgctxt "Languages::travel_core.jobs_no_key_title"
+msgid "No cron key is set"
+msgstr "No cron key is set"
+
+msgctxt "Languages::travel_core.jobs_no_key_body"
+msgid "Scheduled runs are refused until the shared cron key is set in Travel Core. Run still works from here."
+msgstr "Scheduled runs are refused until the shared cron key is set in Travel Core. Run still works from here."
+
+msgctxt "Languages::travel_core.jobs_set_key"
+msgid "Generate one on Travel Core → Tools"
+msgstr "Generate one on Travel Core → Tools"
+
+msgctxt "Languages::travel_core.jobs_tile_failing"
+msgid "Failing: [n]"
+msgstr "Failing: [n]"
+
+msgctxt "Languages::travel_core.jobs_tile_late"
+msgid "Late: [n]"
+msgstr "Late: [n]"
+
+msgctxt "Languages::travel_core.jobs_tile_never"
+msgid "No runs yet: [n]"
+msgstr "No runs yet: [n]"
+
+msgctxt "Languages::travel_core.jobs_tile_ok"
+msgid "All on time"
+msgstr "All on time"
+
+msgctxt "Languages::travel_core.jobs_tile_note"
+msgid "On time: [ok] · late: [late] · no runs yet: [never]"
+msgstr "On time: [ok] · late: [late] · no runs yet: [never]"
+
+msgctxt "Languages::travel_core.jobs_tile_open"
+msgid "See the jobs ↓"
+msgstr "See the jobs ↓"
+
+msgctxt "Languages::travel_core.package_searching"
+msgid "Searching…"
+msgstr "Searching…"
+
+msgctxt "Languages::travel_core.fmc_tab_hotels"
+msgid "Hotels"
+msgstr "Hotels"
+
+msgctxt "Languages::travel_core.fmc_tab_circuits"
+msgid "Circuits"
+msgstr "Circuits"
+
+msgctxt "Languages::travel_core.fmc_tab_packages"
+msgid "Packages"
+msgstr "Packages"
+
+msgctxt "Languages::travel_core.fmc_packages_soon"
+msgid "Nothing to map for packages yet."
+msgstr "Nothing to map for packages yet."
+
+msgctxt "Languages::travel_core.fmc_intro"
+msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
+msgstr "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
+
+msgctxt "Languages::travel_core.fmc_group"
+msgid "Feature group for circuits"
+msgstr "Feature group for circuits"
+
+msgctxt "Languages::travel_core.fmc_group_any"
+msgid "Any group (all features)"
+msgstr "Any group (all features)"
+
+msgctxt "Languages::travel_core.fmc_group_hint"
+msgid "Only the features of this group are offered below. Save after changing it."
+msgstr "Only the features of this group are offered below. Save after changing it."
+
+msgctxt "Languages::travel_core.fmc_col_fact"
+msgid "Circuit detail"
+msgstr "Circuit detail"
+
+msgctxt "Languages::travel_core.fmc_col_feature"
+msgid "CS-Cart feature"
+msgstr "CS-Cart feature"
+
+msgctxt "Languages::travel_core.fmc_col_type"
+msgid "Feature style"
+msgstr "Feature style"
+
+msgctxt "Languages::travel_core.fmc_col_rule"
+msgid "How the value is made"
+msgstr "How the value is made"
+
+msgctxt "Languages::travel_core.fmc_not_mapped"
+msgid "Not mapped"
+msgstr "Not mapped"
+
+msgctxt "Languages::travel_core.fmc_not_linked"
+msgid "Not linked"
+msgstr "Not linked"
+
+msgctxt "Languages::travel_core.fmc_field_transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::travel_core.fmc_field_duration"
+msgid "Duration (nights)"
+msgstr "Duration (nights)"
+
+msgctxt "Languages::travel_core.fmc_field_countries"
+msgid "Countries visited"
+msgstr "Countries visited"
+
+msgctxt "Languages::travel_core.fmc_field_month"
+msgid "Departure month"
+msgstr "Departure month"
+
+msgctxt "Languages::travel_core.fmc_field_departure_city"
+msgid "Departure city"
+msgstr "Departure city"
+
+msgctxt "Languages::travel_core.fmc_field_tags"
+msgid "Tags"
+msgstr "Tags"
+
+msgctxt "Languages::travel_core.fmc_rule_transport"
+msgid "The value you link below to flight and to bus. An unlinked one is left out."
+msgstr "The value you link below to flight and to bus. An unlinked one is left out."
+
+msgctxt "Languages::travel_core.fmc_rule_duration"
+msgid "The number of nights, in the feature's own style: the number for a Number feature, the matching value of a list (e.g. \"7 nights\"; created when missing)."
+msgstr "The number of nights, in the feature's own style: the number for a Number feature, the matching value of a list (e.g. \"7 nights\"; created when missing)."
+
+msgctxt "Languages::travel_core.fmc_rule_countries"
+msgid "Each destination is looked up in the static destinations and rolled up to its country. A missing value is created."
+msgstr "Each destination is looked up in the static destinations and rolled up to its country. A missing value is created."
+
+msgctxt "Languages::travel_core.fmc_rule_month"
+msgid "The months with a departure still on sale, as the values you link below. Refreshed on each circuits sync."
+msgstr "The months with a departure still on sale, as the values you link below. Refreshed on each circuits sync."
+
+msgctxt "Languages::travel_core.fmc_rule_departure_city"
+msgid "The cities the circuit leaves from, as the provider prices them. A missing value is created."
+msgstr "The cities the circuit leaves from, as the provider prices them. A missing value is created."
+
+msgctxt "Languages::travel_core.fmc_rule_tags"
+msgid "The provider's tags, by name. A missing value is created."
+msgstr "The provider's tags, by name. A missing value is created."
+
+msgctxt "Languages::travel_core.fmc_type_S"
+msgid "List, one value"
+msgstr "List, one value"
+
+msgctxt "Languages::travel_core.fmc_type_N"
+msgid "Number list, one value"
+msgstr "Number list, one value"
+
+msgctxt "Languages::travel_core.fmc_type_E"
+msgid "List, one value"
+msgstr "List, one value"
+
+msgctxt "Languages::travel_core.fmc_type_M"
+msgid "Checkboxes, several values"
+msgstr "Checkboxes, several values"
+
+msgctxt "Languages::travel_core.fmc_type_O"
+msgid "Number"
+msgstr "Number"
+
+msgctxt "Languages::travel_core.fmc_type_T"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "Languages::travel_core.fmc_transport_values"
+msgid "Transport values"
+msgstr "Transport values"
+
+msgctxt "Languages::travel_core.fmc_month_values"
+msgid "Month values"
+msgstr "Month values"
+
+msgctxt "Languages::travel_core.fmc_month_hint"
+msgid "Link each calendar month to one of the values you filled in on the feature (e.g. \"May\" or \"May 2027\")."
+msgstr "Link each calendar month to one of the values you filled in on the feature (e.g. \"May\" or \"May 2027\")."
+
+msgctxt "Languages::travel_core.fmc_values_first"
+msgid "Choose its feature above and save; the feature's values then appear here to be linked."
+msgstr "Choose its feature above and save; the feature's values then appear here to be linked."
+
+msgctxt "Languages::travel_core.fmc_saved"
+msgid "The circuit feature mapping was saved."
+msgstr "The circuit feature mapping was saved."
+
+msgctxt "Languages::travel_core.fmc_apply"
+msgid "Apply to all circuits"
+msgstr "Apply to all circuits"
+
+msgctxt "Languages::travel_core.fmc_apply_hint"
+msgid "Writes the mapped features to every circuit product now. The circuits sync does it too."
+msgstr "Writes the mapped features to every circuit product now. The circuits sync does it too."
+
+msgctxt "Languages::travel_core.fmc_apply_confirm"
+msgid "Write the mapped features to every circuit product now?"
+msgstr "Write the mapped features to every circuit product now?"
+
+msgctxt "Languages::travel_core.fmc_applied"
+msgid "Features written for [count] circuit products."
+msgstr "Features written for [count] circuit products."
+
+msgctxt "Languages::travel_core.fmc_nothing_mapped"
+msgid "No feature is mapped yet: choose at least one and save."
+msgstr "No feature is mapped yet: choose at least one and save."
+
+msgctxt "Languages::travel_core.fmc_month_1"
+msgid "January"
+msgstr "January"
+
+msgctxt "Languages::travel_core.fmc_month_2"
+msgid "February"
+msgstr "February"
+
+msgctxt "Languages::travel_core.fmc_month_3"
+msgid "March"
+msgstr "March"
+
+msgctxt "Languages::travel_core.fmc_month_4"
+msgid "April"
+msgstr "April"
+
+msgctxt "Languages::travel_core.fmc_month_5"
+msgid "May"
+msgstr "May"
+
+msgctxt "Languages::travel_core.fmc_month_6"
+msgid "June"
+msgstr "June"
+
+msgctxt "Languages::travel_core.fmc_month_7"
+msgid "July"
+msgstr "July"
+
+msgctxt "Languages::travel_core.fmc_month_8"
+msgid "August"
+msgstr "August"
+
+msgctxt "Languages::travel_core.fmc_month_9"
+msgid "September"
+msgstr "September"
+
+msgctxt "Languages::travel_core.fmc_month_10"
+msgid "October"
+msgstr "October"
+
+msgctxt "Languages::travel_core.fmc_month_11"
+msgid "November"
+msgstr "November"
+
+msgctxt "Languages::travel_core.fmc_month_12"
+msgid "December"
+msgstr "December"
+
+msgctxt "Languages::travel_core.fmc_ungrouped"
+msgid "Ungrouped features"
+msgstr "Ungrouped features"
+
+msgctxt "Languages::travel_core.fmc_field_included"
+msgid "Included in the price"
+msgstr "Included in the price"
+
+msgctxt "Languages::travel_core.fmc_field_not_included"
+msgid "Not included in the price"
+msgstr "Not included in the price"
+
+msgctxt "Languages::travel_core.fmc_rule_included"
+msgid "Each \"included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
+msgstr "Each \"included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
+
+msgctxt "Languages::travel_core.fmc_rule_not_included"
+msgid "Each \"not included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
+msgstr "Each \"not included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
+
+msgctxt "Languages::travel_core.fmc_type_C"
+msgid "Single checkbox (yes/no): cannot hold these values"
+msgstr "Single checkbox (yes/no): cannot hold these values"
+
+msgctxt "Languages::travel_core.fmc_type_D"
+msgid "Date: cannot hold these values"
+msgstr "Date: cannot hold these values"
+
+msgctxt "Languages::travel_core.fmc_type_other"
+msgid "Style not supported here"
+msgstr "Style not supported here"
+
+msgctxt "Languages::travel_core.fmc_not_written"
+msgid "Some mapped features were not written"
+msgstr "Some mapped features were not written"
+
+msgctxt "Languages::travel_core.fmc_field_difficulty"
+msgid "Difficulty"
+msgstr "Difficulty"
+
+msgctxt "Languages::travel_core.fmc_field_group_size"
+msgid "Group size"
+msgstr "Group size"
+
+msgctxt "Languages::travel_core.fmc_field_stars"
+msgid "Hotel stars"
+msgstr "Hotel stars"
+
+msgctxt "Languages::travel_core.fmc_rule_difficulty"
+msgid "The level, 1 (easy) to 5 (challenging), in the feature's own style: the number for a Number feature, the matching value of a list (e.g. „3 – Moderate”, or a value named „Moderate”; created when missing)."
+msgstr "The level, 1 (easy) to 5 (challenging), in the feature's own style: the number for a Number feature, the matching value of a list (e.g. „3 – Moderate”, or a value named „Moderate”; created when missing)."
+
+msgctxt "Languages::travel_core.fmc_rule_group_size"
+msgid "The most people in the group (the fewest when only that is known): the number for a Number feature (best for a range filter), the matching value of a list (e.g. „20 people”; created when missing)."
+msgstr "The most people in the group (the fewest when only that is known): the number for a Number feature (best for a range filter), the matching value of a list (e.g. „20 people”; created when missing)."
+
+msgctxt "Languages::travel_core.fmc_rule_stars"
+msgid "The stars of the hotels on the route: each as a value of a checkbox feature (e.g. „4 stars”; created when missing), the lowest for a one-value list or a Number feature."
+msgstr "The stars of the hotels on the route: each as a value of a checkbox feature (e.g. „4 stars”; created when missing), the lowest for a one-value list or a Number feature."
+
+msgctxt "Languages::travel_core.circuit_admin_status"
+msgid "Status"
+msgstr "Status"
+
+msgctxt "Languages::travel_core.circuit_admin_active"
+msgid "Active"
+msgstr "Active"
+
+msgctxt "Languages::travel_core.circuit_admin_departures_ahead"
+msgid "[n] departures ahead"
+msgstr "[n] departures ahead"
+
+msgctxt "Languages::travel_core.circuit_admin_transport_flight"
+msgid "Flight"
+msgstr "Flight"
+
+msgctxt "Languages::travel_core.circuit_admin_transport_bus"
+msgid "Coach"
+msgstr "Coach"
+
+msgctxt "Languages::travel_core.circuit_admin_days_nights"
+msgid "[days] days / [nights] nights"
+msgstr "[days] days / [nights] nights"
+
+msgctxt "Languages::travel_core.circuit_admin_destinations"
+msgid "Destinations"
+msgstr "Destinations"
+
+msgctxt "Languages::travel_core.circuit_admin_departure_cities"
+msgid "Departure cities"
+msgstr "Departure cities"
+
+msgctxt "Languages::travel_core.circuit_admin_tags"
+msgid "Tags"
+msgstr "Tags"
+
+msgctxt "Languages::travel_core.circuit_admin_difficulty_value"
+msgid "[level] of 5"
+msgstr "[level] of 5"
+
+msgctxt "Languages::travel_core.circuit_admin_travellers"
+msgid "[min]–[max] travellers"
+msgstr "[min]–[max] travellers"
+
+msgctxt "Languages::travel_core.circuit_admin_age_not_required"
+msgid "Not required"
+msgstr "Not required"
+
+msgctxt "Languages::travel_core.circuit_admin_accommodation"
+msgid "Accommodation"
+msgstr "Accommodation"
+
+msgctxt "Languages::travel_core.circuit_admin_media"
+msgid "Photos and documents"
+msgstr "Photos and documents"
+
+msgctxt "Languages::travel_core.circuit_admin_media_value"
+msgid "[photos] photos · [documents] documents"
+msgstr "[photos] photos · [documents] documents"
+
+msgctxt "Languages::travel_core.circuit_admin_not_sent"
+msgid "Not sent by the supplier"
+msgstr "Not sent by the supplier"
+
+msgctxt "Languages::travel_core.circuit_admin_itinerary"
+msgid "Itinerary · [n] days"
+msgstr "Itinerary · [n] days"
+
+msgctxt "Languages::travel_core.circuit_admin_day"
+msgid "Day"
+msgstr "Day"
+
+msgctxt "Languages::travel_core.circuit_admin_text"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "Languages::travel_core.circuit_admin_show"
+msgid "Show"
+msgstr "Show"
+
+msgctxt "Languages::travel_core.circuit_admin_none"
+msgid "None"
+msgstr "None"
+
+msgctxt "Languages::travel_core.circuit_admin_no_program"
+msgid "The supplier sent no day-by-day program for this circuit."
+msgstr "The supplier sent no day-by-day program for this circuit."

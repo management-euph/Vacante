@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Helpers;
 
 use Tygh\Addons\SphinxHolidays\Repository\CircuitRepository;
+use Tygh\Addons\SphinxHolidays\Services\CircuitFeatures;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 
@@ -28,8 +29,78 @@ class CircuitProductFactory
     }
 
     /**
+     * The product's Full description: the API's summary, then its
+     * description, each a paragraph. Both are plain text (line breaks,
+     * quotes), so they are escaped and the breaks kept; a part the API leaves
+     * empty is left out.
+     */
+    public static function fullDescription(string $summary, string $description): string
+    {
+        $paragraphs = [];
+        foreach ([$summary, $description] as $text) {
+            $text = trim($text);
+            if ($text !== '') {
+                $paragraphs[] = '<p>' . nl2br(htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), false) . '</p>';
+            }
+        }
+
+        return implode("\n", $paragraphs);
+    }
+
+    /**
+     * Brings the descriptions of the circuits' products up to date with what
+     * Sphinx says now: the short description is the summary, the full one the
+     * summary then the description (fullDescription()), in every language the
+     * product was made in. Only the two description fields: name, price,
+     * category and images are not touched. A circuit whose summary and
+     * description are both empty keeps its product's text (a bad answer must
+     * not blank a page), and a product already up to date is not written.
+     *
+     * @param list<array<string, mixed>> $circuits normalized rows (circuit_id, summary, description)
+     * @param list<string> $languages the languages the products have descriptions in
+     *
+     * @return int how many products' descriptions changed
+     */
+    public function refreshDescriptions(array $circuits, array $languages): int
+    {
+        if ($circuits === [] || $languages === []) {
+            return 0;
+        }
+        $productIds = $this->circuitRepo->productIds(array_map(
+            static fn (array $circuit): int => TypeCoerce::toInt($circuit['circuit_id'] ?? 0),
+            $circuits,
+        ));
+        $changed = 0;
+        foreach ($circuits as $circuit) {
+            $productId = $productIds[TypeCoerce::toInt($circuit['circuit_id'] ?? 0)] ?? 0;
+            $summary = TypeCoerce::toString($circuit['summary'] ?? '');
+            $description = TypeCoerce::toString($circuit['description'] ?? '');
+            if ($productId <= 0 || (trim($summary) === '' && trim($description) === '')) {
+                continue;
+            }
+            $full = self::fullDescription($summary, $description);
+            $affected = TypeCoerce::toInt(db_query(
+                'UPDATE ?:product_descriptions SET short_description = ?s, full_description = ?s'
+                . ' WHERE product_id = ?i AND lang_code IN (?a)'
+                . ' AND NOT (short_description <=> ?s AND full_description <=> ?s)',
+                $summary,
+                $full,
+                $productId,
+                $languages,
+                $summary,
+                $full,
+            ));
+            if ($affected > 0) {
+                $changed++;
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
      * @param array<string, mixed> $circuit Row from sphinx_circuits
-     * @return array{status: string, product_id: int, reason: string}
+     * @return array{status: string, product_id: int, reason: string, features?: string} features: why mapped features were not written ('' when all were)
      */
     public function createFromCircuit(array $circuit): array
     {
@@ -73,7 +144,10 @@ class CircuitProductFactory
             'main_category' => $categoryId,
             'category_ids' => [$categoryId],
             'short_description' => TypeCoerce::toString($circuit['summary'] ?? ''),
-            'full_description' => TypeCoerce::toString($circuit['description'] ?? ''),
+            'full_description' => self::fullDescription(
+                TypeCoerce::toString($circuit['summary'] ?? ''),
+                TypeCoerce::toString($circuit['description'] ?? ''),
+            ),
         ];
 
         $configuredLanguages = ConfigProvider::getProductLanguages();
@@ -109,7 +183,10 @@ class CircuitProductFactory
         }
 
         $this->circuitRepo->linkToProduct($circuitId, $productId);
+        // Its features, as mapped in Feature Mappings › Circuits.
+        $features = new CircuitFeatures($this->circuitRepo);
+        $features->applyTo($circuitId);
 
-        return ['status' => 'added', 'product_id' => $productId, 'reason' => ''];
+        return ['status' => 'added', 'product_id' => $productId, 'reason' => '', 'features' => implode('; ', $features->notes())];
     }
 }

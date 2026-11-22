@@ -5,11 +5,10 @@ declare(strict_types=1);
  * Sphinx Holidays - Backend Admin Controller
  *
  * Modes:
- *   - manage (default): Dashboard with destination + hotel stats, sync controls
+ *   - manage (default): Dashboard with destination + hotel stats and the scheduled jobs
+ *   - run_job (POST): run one cron job from the dashboard, as the signed-in admin
  *   - destinations: List/filter destinations with pagination
  *   - hotels: List/filter hotels with pagination
- *   - sync_destinations (POST): Trigger destination sync from admin panel
- *   - sync_hotels (POST): Trigger hotel sync from admin panel
  *   - whitelist: the destination whitelist (Travel Core's destination picker:
  *     per country Not sold / All destinations / Only selected, whole regions)
  *   - whitelist_body (AJAX GET): one country's regions and cities, as {html}
@@ -22,15 +21,20 @@ declare(strict_types=1);
  */
 
 use Tygh\Addons\SphinxHolidays\Cron\Commands\AddProductsCommand;
+use Tygh\Addons\SphinxHolidays\Cron\CronDispatcher;
+use Tygh\Addons\SphinxHolidays\Cron\CronPlan;
 use Tygh\Addons\SphinxHolidays\Repository\HotelSkipRepository;
 use Tygh\Addons\SphinxHolidays\Services\CircuitSyncService;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
+use Tygh\Addons\SphinxHolidays\Services\DashboardSummary;
 use Tygh\Addons\SphinxHolidays\Services\DestinationsPicker;
-use Tygh\Addons\SphinxHolidays\Services\DestinationSyncService;
 use Tygh\Addons\SphinxHolidays\Services\HotelSyncService;
 use Tygh\Addons\SphinxHolidays\Services\PackageRouteSyncService;
 use Tygh\Addons\SphinxHolidays\Services\WhitelistPageLoader;
+use Tygh\Addons\TravelCore\Cron\CronHealth;
+use Tygh\Addons\TravelCore\Cron\CronRunLog;
+use Tygh\Addons\TravelCore\Cron\CronRunOutput;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\DestinationPicker;
@@ -83,63 +87,41 @@ function _sphinx_dest_page(array $built, bool $lazy): array
 }
 
 // $mode is set automatically by CS-Cart from the dispatch parameter
-// e.g. dispatch=sphinx_holidays.sync_destinations sets $mode = 'sync_destinations'
+// e.g. dispatch=sphinx_holidays.sync_circuits sets $mode = 'sync_circuits'
 
 // ─── POST handlers ───
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if ($mode === 'sync_destinations') {
-        if (!ConfigProvider::isConfigured()) {
-            fn_set_notification('E', __('error'), __('sphinx_holidays.api_not_configured'));
+    /*
+     * Mode: run_job — run one cron job from the dashboard, as the signed-in admin.
+     *
+     * The dashboard's Run, its ⋯ menu items, Queue images for a scope and
+     * Check one hotel post here (a CS-Cart POST with its security_hash), so
+     * no cron key reaches the browser and a GET cannot start a job. Only what
+     * CronPlan::runParams() allows reaches the command: the job's own
+     * parameters, the flags of an action its menu offers, the scope and hotel
+     * fields. The log streams as plain text in the window the dashboard
+     * opened, as the cron URL prints it (CronRunOutput).
+     */
+    if ($mode === 'run_job') {
+        if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
+            return [CONTROLLER_STATUS_DENIED];
+        }
+        $job = (string) preg_replace('/[^a-z0-9_]/', '', strtolower(RequestCoerce::string($_REQUEST, 'job')));
+        if (!array_key_exists($job, CronDispatcher::getAvailableModes())) {
+            fn_set_notification('E', __('error'), __('sphinx_holidays.jobs_unknown', ['[job]' => $job]));
             return [CONTROLLER_STATUS_REDIRECT, 'sphinx_holidays.manage'];
         }
+        $params = CronPlan::runParams($job, RequestCoerce::string($_REQUEST, 'job_action'), $_REQUEST);
 
-        if (function_exists('set_time_limit')) {
-            set_time_limit(0);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo CronRunOutput::startLine('Sphinx', $job);
+        try {
+            CronRunOutput::dispatch(new CronDispatcher(), $job, $params);
+        } catch (\Throwable $e) {
+            echo 'ERROR: ' . $e->getMessage() . "\n";
         }
-
-        $api = Container::getApi();
-        $repository = Container::getDestinationRepository();
-        $service = new DestinationSyncService($api, $repository);
-
-        $result = $service->sync();
-
-        if (!empty($result['success'])) {
-            fn_set_notification('N', __('notice'), TypeCoerce::toString(__('sphinx_holidays.sync_completed')) . ': ' . TypeCoerce::toInt($result['synced']) . '/' . TypeCoerce::toInt($result['total']));
-        } else {
-            fn_set_notification('E', __('error'), TypeCoerce::toString(__('sphinx_holidays.sync_failed')) . ': ' . (TypeCoerce::toString($result['error']) ?: 'Unknown error'));
-        }
-
-        return [CONTROLLER_STATUS_REDIRECT, 'sphinx_holidays.manage'];
-    }
-
-    if ($mode === 'sync_hotels') {
-        if (!ConfigProvider::isConfigured()) {
-            fn_set_notification('E', __('error'), __('sphinx_holidays.api_not_configured'));
-            return [CONTROLLER_STATUS_REDIRECT, 'sphinx_holidays.manage'];
-        }
-
-        if (function_exists('set_time_limit')) {
-            set_time_limit(0);
-        }
-
-        $api = Container::getApi();
-        $hotelRepo = Container::getHotelRepository();
-        $destRepo = Container::getDestinationRepository();
-        $skipRepo = Container::getHotelSkipRepository();
-        $service = new HotelSyncService($api, $hotelRepo, $destRepo, $skipRepo);
-
-        // The whitelist's destination ids too: with country codes alone the
-        // service syncs every destination of an "Only selected" country.
-        $result = $service->sync(ConfigProvider::getSelectedCountryCodes(), ConfigProvider::getAllowedDestinationIds());
-
-        if (!empty($result['success'])) {
-            fn_set_notification('N', __('notice'), TypeCoerce::toString(__('sphinx_holidays.hotel_sync_completed')) . ': ' . TypeCoerce::toInt($result['synced']) . '/' . TypeCoerce::toInt($result['total']));
-        } else {
-            fn_set_notification('E', __('error'), TypeCoerce::toString(__('sphinx_holidays.hotel_sync_failed')) . ': ' . (TypeCoerce::toString($result['error']) ?: 'Unknown error'));
-        }
-
-        return [CONTROLLER_STATUS_REDIRECT, 'sphinx_holidays.manage'];
+        exit;
     }
 
     if ($mode === 'sync_circuits') {
@@ -189,6 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($mode === 'add_products') {
         $hotelRepo = Container::getHotelRepository();
+        $hotelRepo->unlinkMissingProducts(); // a deleted product's hotel gets a new one
         $unlinked = $hotelRepo->findUnlinked('', 1);
 
         if (empty($unlinked)) {
@@ -564,94 +547,79 @@ if ($mode === 'product_links') {
 if ($mode === 'manage') {
     $destRepo = Container::getDestinationRepository();
     $hotelRepo = Container::getHotelRepository();
-
-    // Destination stats
-    $countsByType = $destRepo->getCountsByType();
-    $totalDestinations = $destRepo->getTotal();
-    $destLastSynced = $destRepo->getLastSyncedAt();
-
-    // Hotel stats
-    $totalHotels = $hotelRepo->getTotal();
-    $hotelsByCountry = $hotelRepo->getCountsByCountry();
-    $hotelLastSynced = $hotelRepo->getLastSyncedAt();
-
-    // Product stats
-    $linkedCount = $hotelRepo->countLinked();
     $skipRepo = Container::getHotelSkipRepository();
-    $skippedCount = $skipRepo->countSkipped();
-    // Waiting for an immediate offer: the availability gate's, not "Retry skipped"'s.
-    $waitingCount = $skipRepo->countSkipped(HotelSkipRepository::SKIP_REASON_NO_AVAILABILITY);
-    $unlinkedCount = $totalHotels - $linkedCount - $skippedCount - $waitingCount;
 
-    // API status
-    $isConfigured = ConfigProvider::isConfigured();
+    // The hotel table: every hotel, those with a product, those waiting for an immediate offer
+    // (the availability gate's, not "Retry skipped"'s), those skipped; the rest: Create products.
+    $totalHotels = $hotelRepo->getTotal();
+    $linkedCount = $hotelRepo->countLinked();
+    $skippedCount = $skipRepo->countSkipped();
+    $waitingCount = $skipRepo->countSkipped(HotelSkipRepository::SKIP_REASON_NO_AVAILABILITY);
     $selectedCountries = ConfigProvider::getSelectedCountryCodes();
 
-    // Recent sync logs (both types)
-    $syncLogRepo = Container::getSyncLogRepository();
-    $syncLogs = $syncLogRepo->getRecent(10);
-
-    $view->assign('counts_by_type', $countsByType);
-    $view->assign('total_destinations', $totalDestinations);
-    $view->assign('dest_last_synced', $destLastSynced);
-    $view->assign('total_hotels', $totalHotels);
-    $view->assign('hotels_by_country', $hotelsByCountry);
-    $view->assign('hotel_last_synced', $hotelLastSynced);
-    $view->assign('linked_products', $linkedCount);
-    $view->assign('unlinked_hotels', $unlinkedCount);
+    // The Sphinx catalog line under the Destinations card.
+    $view->assign('counts_by_type', $destRepo->getCountsByType());
+    $view->assign('dest_last_synced', $destRepo->getLastSyncedAt());
+    $view->assign('hotel_last_synced', $hotelRepo->getLastSyncedAt());
+    // Fix products: each button shows only when it has something to do.
+    $view->assign('unlinked_hotels', $totalHotels - $linkedCount - $skippedCount - $waitingCount);
     $view->assign('skipped_hotels', $skippedCount);
-    $view->assign('waiting_hotels', $waitingCount);
     $view->assign('selected_countries', $selectedCountries);
     $destLoader = new WhitelistPageLoader();
-    $view->assign('sphinx_dest_card', DestinationsPicker::card($destLoader->built(), $destLoader->outside(), TypeCoerce::toString(fn_url('sphinx_holidays.whitelist'))));
+    $destBuilt = $destLoader->built();
+    $view->assign('sphinx_dest_card', DestinationsPicker::card($destBuilt, $destLoader->outside(), TypeCoerce::toString(fn_url('sphinx_holidays.whitelist'))));
+    $view->assign('sphinx_scope_countries', DashboardSummary::scopeCountries($selectedCountries, $destBuilt['countries']));
     // Its hotels per availability state, from Travel Core's weekly review.
     $view->assign('sphinx_availability_card', \Tygh\Addons\TravelCore\Services\AvailabilityCard::build('sphinx'));
-    $view->assign('is_configured', $isConfigured);
+    $view->assign('is_configured', ConfigProvider::isConfigured());
     // Sphinx-shaped products with NO hotel row linked to them — what the
     // relink action actually repairs. (The old gate used the orphan count —
     // hotels whose product was deleted — which relink cannot fix and which is
     // 0 on the far more common "hotel rows lost" store, hiding the button.)
-    $view->assign('unlinked_sphinx_products', $hotelRepo->countUnlinkedProducts(
-        ConfigProvider::getProductCodePrefix(),
-    ));
-    // Hotels with a dead product_id (product deleted from CS-Cart without clearing the link)
-    $view->assign('orphaned_spx_products', $hotelRepo->countOrphanedProducts());
+    $view->assign('unlinked_sphinx_products', $hotelRepo->countUnlinkedProducts(ConfigProvider::getProductCodePrefix()));
+    // Recent sync activity, All or Problems, paged: $search drives common/pagination.tpl.
+    $sphinxActivity = \Tygh\Addons\SphinxHolidays\Services\SyncActivity::page(Container::getSyncLogRepository(), $_REQUEST, time());
+    $view->assign('sphinx_activity', $sphinxActivity);
+    $view->assign('search', $sphinxActivity['search']);
 
-    $view->assign('sync_logs', $syncLogs);
-
-    // Cron URLs for the dashboard.
-    // Use the storefront root (config.http_location) — same as novoton's
-    // dashboard. fn_url('', 'C') returns a URL that already ends in
-    // "index.php" on installs without SEO clean-URLs, so appending
-    // "index.php?..." below produced a broken "index.phpindex.php".
+    // Scheduled jobs: one row per job, in the order they run, from the plan
+    // (Travel Core's shared jobs card draws them). The page never prints a
+    // command with the key in it: they are shown masked, Copy puts the real
+    // one on the clipboard, and Run posts to sphinx_holidays.run_job.
+    // The base is the storefront root (config.http_location), as novoton's:
+    // fn_url('', 'C') ends in "index.php" on installs without SEO URLs.
     $cron_key = ConfigProvider::getCronAccessKey();
     $base_url = TypeCoerce::toString(\Tygh\Registry::get('config.http_location')) . '/';
-    $cron_urls = [
-        'destinations' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=destinations",
-        'hotels' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=hotels",
-        'add_products' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=add_products",
-        'add_circuit_products' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=add_circuit_products",
-        'package_routes' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=package_routes",
-        'circuits' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=circuits",
-        'experiences' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=experiences",
-        'order_status' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=order_status",
-        'cleanup' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=cleanup",
-        'discover_boards' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=discover_boards",
-        'assign_boards' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=assign_boards",
-        'update_products' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=update_products",
-        'reassign_features' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=reassign_features",
-        'enrich_hotel_data' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=enrich_hotel_data",
-        'backfill_hotel_locations' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=backfill_hotel_locations",
-        'geocode_hotels' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=geocode_hotels",
-        'sync_images' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=sync_images",
-        'process_image_queue' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=process_image_queue",
-        'sync_and_upload_images' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=sync_and_upload_images",
-        'diagnose_search' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=diagnose_search",
-        'diagnose_images' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=diagnose_images",
-        'diagnose_seo' => $base_url . "index.php?dispatch=sphinx_cron.run&access_key={$cron_key}&cron_mode=diagnose_seo",
-    ];
-    $view->assign('cron_urls', $cron_urls);
-    $view->assign('cron_key', $cron_key);
+    $planner = new CronPlan($base_url, $cron_key, defined('DIR_ROOT') ? TypeCoerce::toString(DIR_ROOT) : '');
+    $cron_modes = CronDispatcher::getAvailableModes();
+    $cron_records = [];
+    foreach (array_keys($cron_modes) as $cron_mode) {
+        $cron_records[$cron_mode] = CronRunLog::get(CronPlan::ADDON, $cron_mode);
+    }
+    $crontab_cli = $planner->crontab($cron_modes, 'cli', date('Y-m-d'));
+    $job_stages = $planner->stages($cron_modes, $cron_records, [], time());
+    $view->assign('sphinx_job_stages', $job_stages);
+    $view->assign('sphinx_on_demand_jobs', $planner->onDemandRows($cron_modes, $cron_records, time()));
+    $view->assign('sphinx_cron_has_key', $planner->hasKey());
+    $view->assign('sphinx_cron_key', $cron_key);
+    $view->assign('sphinx_crontab_cli', $crontab_cli);
+    $view->assign('sphinx_crontab_url', $planner->crontab($cron_modes, 'url', date('Y-m-d')));
+    $view->assign('sphinx_crontab_masked', $cron_key === '' ? $crontab_cli : str_replace($cron_key, '••••••••', $crontab_cli));
+
+    // At a glance and Needs attention (Services\DashboardSummary), from the
+    // figures above, the jobs' runs and whether a cron request was refused
+    // for a wrong key since the last good scheduled run (Travel Core's CronHealth).
+    $view->assign('sphinx_glance', DashboardSummary::glance(
+        ['total' => $totalHotels, 'linked' => $linkedCount, 'waiting' => $waitingCount, 'skipped' => $skippedCount],
+        $destBuilt,
+        $job_stages,
+    ));
+    $cron_health = CronHealth::assess($cron_records, CronRunLog::lastWrongKeyRefusal(CronPlan::ADDON), time());
+    $view->assign('sphinx_attention', DashboardSummary::attention(
+        $job_stages,
+        $skippedCount,
+        $cron_health['state'] === CronHealth::REFUSED ? $cron_health['wrong_key_at'] : 0,
+    ));
 
 } elseif ($mode === 'destinations') {
     $repository = Container::getDestinationRepository();
@@ -736,6 +704,8 @@ if ($mode === 'manage') {
     $view->assign('sort_url_base', $sortUrlBase);
     $view->assign('last_synced_at', $circuitRepo->getLastSyncedAt());
     $view->assign('total_count', $circuitRepo->countAll());
+    // "Sync now" is enabled only when the API is configured.
+    $view->assign('is_configured', ConfigProvider::isConfigured());
 
 } elseif ($mode === 'package_routes') {
     $routeRepo = Container::getPackageRouteRepository();
@@ -756,4 +726,6 @@ if ($mode === 'manage') {
     $view->assign('sort_url_base', $sortUrlBase);
     $view->assign('last_synced_at', $routeRepo->getLastSyncedAt());
     $view->assign('total_count', $routeRepo->countAll());
+    // "Sync now" is enabled only when the API is configured.
+    $view->assign('is_configured', ConfigProvider::isConfigured());
 }

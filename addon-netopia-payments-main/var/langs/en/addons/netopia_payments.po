@@ -150,11 +150,11 @@ msgstr "Delete key file"
 
 msgctxt "Languages::netopia_email_order_id_label"
 msgid "Order"
-msgstr "Order"
+msgstr "Booking"
 
 msgctxt "Languages::netopia_email_order_total_label"
 msgid "Order total"
-msgstr "Order total"
+msgstr "Booking total"
 
 msgctxt "Languages::netopia_email_refund_amount_label"
 msgid "Refunded amount"
@@ -554,15 +554,15 @@ msgstr "If you have already paid, please ignore this message."
 
 msgctxt "Languages::netopia_payment_retry_email_heading"
 msgid "Complete the payment for order #[order]"
-msgstr "Complete the payment for order #[order]"
+msgstr "Complete the payment for booking #[order]"
 
 msgctxt "Languages::netopia_payment_retry_email_intro"
 msgid "The card payment for order #[order] did not go through. You can try again using the button below."
-msgstr "The card payment for order #[order] did not go through. You can try again using the button below."
+msgstr "The card payment for booking #[order] did not go through. You can try again using the button below."
 
 msgctxt "Languages::netopia_payment_retry_email_subject"
 msgid "Complete the payment for order #[order]"
-msgstr "Complete the payment for order #[order]"
+msgstr "Complete the payment for booking #[order]"
 
 msgctxt "Languages::netopia_payments"
 msgid "NETOPIA Payments"
@@ -662,19 +662,19 @@ msgstr "The amount will appear on your card within a few business days, dependin
 
 msgctxt "Languages::netopia_refund_email_heading"
 msgid "Refund for order #[order]"
-msgstr "Refund for order #[order]"
+msgstr "Refund for booking #[order]"
 
 msgctxt "Languages::netopia_refund_email_intro_full"
 msgid "Hello [customer_name], we have fully refunded order #[order]: [amount]."
-msgstr "Hello [customer_name], we have fully refunded order #[order]: [amount]."
+msgstr "Hello [customer_name], we have fully refunded booking #[order]: [amount]."
 
 msgctxt "Languages::netopia_refund_email_intro_partial"
 msgid "Hello [customer_name], we have refunded [amount] for order #[order]."
-msgstr "Hello [customer_name], we have refunded [amount] for order #[order]."
+msgstr "Hello [customer_name], we have refunded [amount] for booking #[order]."
 
 msgctxt "Languages::netopia_refund_email_subject"
 msgid "Refund for order #[order]"
-msgstr "Refund for order #[order]"
+msgstr "Refund for booking #[order]"
 
 msgctxt "Languages::netopia_refund_full"
 msgid "full refund"

@@ -150,7 +150,6 @@ return [
     'sphinx_holidays.cron_header' => ['en' => 'Cron Settings', 'ro' => 'Setări Cron'],
     'sphinx_holidays.cron_access_key' => ['en' => 'Cron access key (URL: index.php?dispatch=sphinx_cron.run&access_key=KEY&mode=hotels)', 'ro' => 'Cheie acces cron (URL: index.php?dispatch=sphinx_cron.run&access_key=KEY&mode=hotels)'],
     'sphinx_holidays.cron_access_key.tooltip' => ['en' => 'Access key for cron URL: index.php?dispatch=sphinx_cron.run&access_key=KEY&cron_mode=hotels', 'ro' => 'Cheie acces pentru URL cron: index.php?dispatch=sphinx_cron.run&access_key=KEY&cron_mode=hotels'],
-    'sphinx_holidays.cron_commands' => ['en' => 'Cron Commands', 'ro' => 'Comenzi Cron'],
     'sphinx_holidays.debug_header' => ['en' => 'Debug', 'ro' => 'Depanare'],
     'sphinx_holidays.debug_logging' => ['en' => 'Enable debug logging', 'ro' => 'Activează logare depanare'],
     'sphinx_holidays.search_metrics' => ['en' => 'Enable search timing metrics', 'ro' => 'Activează metrici de timp pentru căutare'],
@@ -312,14 +311,6 @@ return [
         'en' => 'Sync Package Routes',
         'ro' => 'Sincronizează Rute Pachete',
     ],
-    'sphinx_holidays.sync_circuits_confirm' => [
-        'en' => 'Sync the circuit catalog from the Sphinx API now?',
-        'ro' => 'Sincronizați acum catalogul de circuite din API-ul Sphinx?',
-    ],
-    'sphinx_holidays.sync_package_routes_confirm' => [
-        'en' => 'Sync package routes from the Sphinx API now?',
-        'ro' => 'Sincronizați acum rutele de pachete din API-ul Sphinx?',
-    ],
     'sphinx_holidays.no_circuits' => [
         'en' => 'No circuits found.',
         'ro' => 'Niciun circuit găsit.',
@@ -404,10 +395,6 @@ return [
         'en' => 'With selected',
         'ro' => 'Cu cele selectate',
     ],
-    'sphinx_holidays.skipped_hotels' => [
-        'en' => 'Skipped hotels',
-        'ro' => 'Hoteluri omise',
-    ],
     'sphinx_holidays.retry_skipped' => [
         'en' => 'Retry skipped hotels',
         'ro' => 'Reîncearcă hotelurile omise',
@@ -457,7 +444,7 @@ return [
     'sphinx_holidays.ph_region' => ['en' => 'Region', 'ro' => 'Regiune'],
     'sphinx_holidays.ph_property_type' => ['en' => 'Hotel / villa / apt', 'ro' => 'Hotel / vilă / apt'],
     'sphinx_holidays.ph_description' => ['en' => 'API description', 'ro' => 'Descriere API'],
-    'sphinx_holidays.ph_rating' => ['en' => 'Guest rating', 'ro' => 'Rating oaspeți'],
+    'sphinx_holidays.ph_rating' => ['en' => 'Guest rating', 'ro' => 'Rating turiști'],
     'sphinx_holidays.ph_facilities' => ['en' => 'Top 3 facilities', 'ro' => 'Top 3 facilități'],
     'sphinx_holidays.ph_boards' => ['en' => 'Meal plans', 'ro' => 'Tipuri masă'],
     'sphinx_holidays.ph_image_url' => ['en' => 'Main image URL', 'ro' => 'URL imagine principală'],
@@ -563,16 +550,6 @@ return [
     'sphinx_holidays.circuits_found' => [
         'en' => 'Circuits found',
         'ro' => 'Circuite găsite',
-    ],
-    'sphinx_holidays.cron_key_not_set' => [
-        // Names Travel Core because the key moved there: one shared cron
-        // secret for all three providers. Without the location this reads as
-        // "something is wrong" with nowhere to go, and the field it used to
-        // mean is no longer on this addon's settings page.
-        'en' => 'Cron key not set — set it in Settings → Travel Core → Cron security key. '
-            . 'It is shared by every travel addon.',
-        'ro' => 'Cheia cron nu este setată — setați-o în Setări → Travel Core → Cheie de securitate cron. '
-            . 'Este partajată de toate addon-urile de turism.',
     ],
     'sphinx_holidays.date' => [
         'en' => 'Date',
@@ -692,6 +669,26 @@ return [
     'sphinx_holidays.offer_unavailable' => [
         'en' => 'This offer is no longer available.',
         'ro' => 'Această ofertă nu mai este disponibilă.',
+    ],
+    'sphinx_holidays.trip_kind_flight' => [
+        'en' => 'Package · flight + hotel',
+        'ro' => 'Pachet · avion + hotel',
+    ],
+    'sphinx_holidays.trip_kind_bus' => [
+        'en' => 'Package · coach + hotel',
+        'ro' => 'Pachet · autocar + hotel',
+    ],
+    'sphinx_holidays.trip_kind_hotel' => [
+        'en' => 'Package',
+        'ro' => 'Pachet',
+    ],
+    'sphinx_holidays.trip_kind_circuit' => [
+        'en' => 'Circuit',
+        'ro' => 'Circuit',
+    ],
+    'sphinx_holidays.trip_return' => [
+        'en' => 'Return',
+        'ro' => 'Întoarcere',
     ],
     'sphinx_holidays.outbound' => [
         'en' => 'Outbound',
@@ -945,24 +942,24 @@ return [
         'ro' => 'Orașe vândute',
     ],
     'sphinx_holidays.dest_tile_cities_note' => [
-        'en' => 'in [n] regions',
-        'ro' => 'în [n] regiuni',
+        'en' => 'in [n] {region|regions}',
+        'ro' => 'în [n] {regiune|regiuni|de regiuni}',
     ],
     'sphinx_holidays.dest_tile_hotels' => [
         'en' => 'Hotels in scope',
         'ro' => 'Hoteluri incluse',
     ],
     'sphinx_holidays.dest_tile_hotels_note' => [
-        'en' => '[n] live products',
-        'ro' => '[n] produse active',
+        'en' => '[n] live {product|products}',
+        'ro' => '[n] {produs activ|produse active|de produse active}',
     ],
     'sphinx_holidays.dest_tile_circuits' => [
         'en' => 'Circuits in scope',
         'ro' => 'Circuite incluse',
     ],
     'sphinx_holidays.dest_tile_circuits_note' => [
-        'en' => '[n] package routes',
-        'ro' => '[n] rute de pachete',
+        'en' => '[n] package {route|routes}',
+        'ro' => '[n] {rută de pachete|rute de pachete|de rute de pachete}',
     ],
     'sphinx_holidays.dest_tile_new' => [
         'en' => 'New destinations to review',
@@ -1065,12 +1062,12 @@ return [
         'ro' => 'Destinații',
     ],
     'sphinx_holidays.dest_card_intro' => [
-        'en' => '[countries] countries, [cities] cities sold.',
-        'ro' => '[countries] țări, [cities] orașe vândute.',
+        'en' => '[countries] {country|countries}, [cities] {city|cities} sold.',
+        'ro' => '[countries] {țară|țări|de țări}, [cities] {oraș vândut|orașe vândute|de orașe vândute}.',
     ],
     'sphinx_holidays.dest_card_cities' => [
-        'en' => '[n] cities',
-        'ro' => '[n] orașe',
+        'en' => '[n] {city|cities}',
+        'ro' => '[n] {oraș|orașe|de orașe}',
     ],
     'sphinx_holidays.dest_col_circuits' => [
         'en' => 'Circuits',
@@ -1087,5 +1084,575 @@ return [
     'sphinx_holidays.dest_alert_outside' => [
         'en' => '[n] live {product is|products are} outside the destination whitelist.',
         'ro' => '[n] {produs activ este|produse active sunt|de produse active sunt} în afara listei de destinații.',
+    ],
+    // The email to the orders department when Sphinx does not confirm a
+    // booking (Services\BookingAlert).
+    'sphinx_holidays.book_alert_subject' => [
+        'en' => 'Sphinx booking #[booking_id] not confirmed (order #[order_id])',
+        'ro' => 'Rezervarea Sphinx #[booking_id] nu e confirmată (comanda #[order_id])',
+    ],
+    'sphinx_holidays.book_alert_failed' => [
+        'en' => 'Sphinx did not make booking #[booking_id] ([what]) of order #[order_id]: [reason]. It is marked failed: once the cause is fixed, retry it under Travel → Bookings.',
+        'ro' => 'Sphinx nu a făcut rezervarea #[booking_id] ([what]) din comanda #[order_id]: [reason]. E marcată eșuată: după ce cauza e rezolvată, o puteți reîncerca din Turism → Rezervări.',
+    ],
+    'sphinx_holidays.book_alert_pending' => [
+        'en' => 'Sphinx gave no clear answer for booking #[booking_id] ([what]) of order #[order_id]: [reason]. It may exist at Sphinx: it stays pending, and the status sync looks it up by the order number. Do not book it again before checking it in Sphinx.',
+        'ro' => 'Sphinx nu a dat un răspuns clar pentru rezervarea #[booking_id] ([what]) din comanda #[order_id]: [reason]. Poate exista deja la Sphinx: rămâne în așteptare, iar sincronizarea stărilor o caută după numărul comenzii. Nu o rezervați din nou înainte de a o verifica în Sphinx.',
+    ],
+    // Package add-to-cart: packages/book wants each traveller's gender and
+    // each child's birth date.
+    'sphinx_holidays.traveller_details_required' => [
+        'en' => 'Please choose each traveller\'s gender, and fill in each child\'s date of birth.',
+        'ro' => 'Alegeți genul fiecărui turist și completați data nașterii fiecărui copil.',
+    ],
+    // Scheduled jobs (Cron\CronPlan: stages, jobs, Sphinx's own ⋯ menu items)
+    // and the dashboard's Queue images for a scope and Check one hotel cards.
+    'sphinx_holidays.jobs_stage_reference' => [
+        'en' => 'Reference data',
+        'ro' => 'Date de referință',
+    ],
+    'sphinx_holidays.jobs_stage_catalogue' => [
+        'en' => 'Catalogue',
+        'ro' => 'Catalog',
+    ],
+    'sphinx_holidays.jobs_stage_products' => [
+        'en' => 'Products',
+        'ro' => 'Produse',
+    ],
+    'sphinx_holidays.jobs_stage_locations' => [
+        'en' => 'Locations and product updates',
+        'ro' => 'Locații și actualizarea produselor',
+    ],
+    'sphinx_holidays.jobs_stage_images' => [
+        'en' => 'Images',
+        'ro' => 'Imagini',
+    ],
+    'sphinx_holidays.jobs_stage_upkeep' => [
+        'en' => 'Bookings and upkeep',
+        'ro' => 'Rezervări și întreținere',
+    ],
+    'sphinx_holidays.jobs_job_destinations' => [
+        'en' => 'Destinations',
+        'ro' => 'Destinații',
+    ],
+    'sphinx_holidays.jobs_job_destinations_desc' => [
+        'en' => 'Countries, regions and cities from Sphinx. Resumes where it stopped.',
+        'ro' => 'Țările, regiunile și orașele din Sphinx. Continuă de unde a rămas.',
+    ],
+    'sphinx_holidays.jobs_job_hotels' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'sphinx_holidays.jobs_job_hotels_desc' => [
+        'en' => 'Hotels in the destinations you sell. Force full sync re-reads every hotel, coordinates too.',
+        'ro' => 'Hotelurile din destinațiile pe care le vinzi. Sincronizarea completă le recitește pe toate, inclusiv coordonatele.',
+    ],
+    'sphinx_holidays.jobs_job_circuits' => [
+        'en' => 'Circuits',
+        'ro' => 'Circuite',
+    ],
+    'sphinx_holidays.jobs_job_circuits_desc' => [
+        'en' => 'The circuit catalogue, incremental. Force full sync re-reads every circuit.',
+        'ro' => 'Catalogul de circuite, incremental. Sincronizarea completă le recitește pe toate.',
+    ],
+    'sphinx_holidays.jobs_job_package_routes' => [
+        'en' => 'Package routes',
+        'ro' => 'Rute pentru pachete',
+    ],
+    'sphinx_holidays.jobs_job_package_routes_desc' => [
+        'en' => 'Flight and bus routes for packages.',
+        'ro' => 'Rutele de zbor și de autocar pentru pachete.',
+    ],
+    'sphinx_holidays.jobs_job_add_products' => [
+        'en' => 'Create products',
+        'ro' => 'Creează produse',
+    ],
+    'sphinx_holidays.jobs_job_add_products_desc' => [
+        'en' => 'A product for each hotel that has none yet. A hotel without an immediate offer waits.',
+        'ro' => 'Un produs pentru fiecare hotel care nu are încă unul. Un hotel fără ofertă imediată așteaptă.',
+    ],
+    'sphinx_holidays.jobs_job_discover_boards' => [
+        'en' => 'Meal plans',
+        'ro' => 'Tipuri de masă',
+    ],
+    'sphinx_holidays.jobs_job_discover_boards_desc' => [
+        'en' => 'Which boards each hotel offers, from the live search API. Batched; resumes where it stopped.',
+        'ro' => 'Tipurile de masă oferite de fiecare hotel, din căutarea live. Pe loturi; continuă de unde a rămas.',
+    ],
+    'sphinx_holidays.jobs_job_assign_boards' => [
+        'en' => 'Assign boards',
+        'ro' => 'Atribuie tipurile de masă',
+    ],
+    'sphinx_holidays.jobs_job_assign_boards_desc' => [
+        'en' => 'Puts the boards found onto the hotels\' products. Batched; resumes where it stopped.',
+        'ro' => 'Pune tipurile de masă găsite pe produsele hotelurilor. Pe loturi; continuă de unde a rămas.',
+    ],
+    'sphinx_holidays.jobs_job_backfill_hotel_locations' => [
+        'en' => 'Hotel locations',
+        'ro' => 'Locațiile hotelurilor',
+    ],
+    'sphinx_holidays.jobs_job_backfill_hotel_locations_desc' => [
+        'en' => 'Re-reads City and Region for stored hotels from the destination tree. No API calls.',
+        'ro' => 'Recitește orașul și regiunea hotelurilor salvate din arborele de destinații. Fără apeluri API.',
+    ],
+    'sphinx_holidays.jobs_job_geocode_hotels' => [
+        'en' => 'Geocode hotels',
+        'ro' => 'Geocodare hoteluri',
+    ],
+    'sphinx_holidays.jobs_job_geocode_hotels_desc' => [
+        'en' => 'City, Region and street from coordinates (OpenStreetMap, one request a second, 100 hotels a run), when the tree and the address cannot tell. Needs geocoding on in Travel Core.',
+        'ro' => 'Orașul, regiunea și strada din coordonate (OpenStreetMap, o cerere pe secundă, 100 de hoteluri pe rulare), când arborele și adresa nu le dau. Necesită geocodarea activă în Travel Core.',
+    ],
+    'sphinx_holidays.jobs_job_update_products' => [
+        'en' => 'Update products',
+        'ro' => 'Actualizează produsele',
+    ],
+    'sphinx_holidays.jobs_job_update_products_desc' => [
+        'en' => 'Carries changed hotel data onto the products: stars, City, Region, boards. Costs nothing when nothing changed.',
+        'ro' => 'Duce pe produse datele schimbate ale hotelurilor: stele, oraș, regiune, tipuri de masă. Nu costă nimic când nu s-a schimbat nimic.',
+    ],
+    'sphinx_holidays.jobs_job_enrich_hotel_data' => [
+        'en' => 'Image data',
+        'ro' => 'Datele imaginilor',
+    ],
+    'sphinx_holidays.jobs_job_enrich_hotel_data_desc' => [
+        'en' => 'Fills in the image list of hotels that have none, from the hotel detail API. A hotel Sphinx has no images for is asked again after 30 days.',
+        'ro' => 'Completează lista de imagini a hotelurilor care nu au, din API-ul de detalii. Un hotel pentru care Sphinx nu are imagini e întrebat din nou după 30 de zile.',
+    ],
+    'sphinx_holidays.jobs_job_sync_images' => [
+        'en' => 'Queue images',
+        'ro' => 'Pune imaginile în coadă',
+    ],
+    'sphinx_holidays.jobs_job_sync_images_desc' => [
+        'en' => 'Queues each hotel\'s images from the database. No API calls. For fewer hotels: Queue images for a scope, below.',
+        'ro' => 'Pune în coadă imaginile fiecărui hotel, din baza de date. Fără apeluri API. Pentru mai puține hoteluri: Pune imaginile în coadă pentru un domeniu, mai jos.',
+    ],
+    'sphinx_holidays.jobs_job_sync_circuit_images' => [
+        'en' => 'Queue circuit images',
+        'ro' => 'Pune în coadă imaginile circuitelor',
+    ],
+    'sphinx_holidays.jobs_job_sync_circuit_images_desc' => [
+        'en' => 'Queues the photos of each circuit that has a product, from the database. No API calls. Only photos Sphinx added since are new.',
+        'ro' => 'Pune în coadă fotografiile fiecărui circuit care are produs, din baza de date. Fără apeluri API. Noi sunt doar fotografiile adăugate de Sphinx între timp.',
+    ],
+    'sphinx_holidays.jobs_job_process_image_queue' => [
+        'en' => 'Download images',
+        'ro' => 'Descarcă imaginile',
+    ],
+    'sphinx_holidays.jobs_job_process_image_queue_desc' => [
+        'en' => 'Downloads and attaches the next 50 queued images.',
+        'ro' => 'Descarcă și atașează următoarele 50 de imagini din coadă.',
+    ],
+    'sphinx_holidays.jobs_job_order_status' => [
+        'en' => 'Booking statuses',
+        'ro' => 'Statusurile rezervărilor',
+    ],
+    'sphinx_holidays.jobs_job_order_status_desc' => [
+        'en' => 'Checks each Sphinx booking\'s status through the Orders API.',
+        'ro' => 'Verifică statusul fiecărei rezervări Sphinx prin API-ul de comenzi.',
+    ],
+    'sphinx_holidays.jobs_job_cleanup' => [
+        'en' => 'Cleanup',
+        'ro' => 'Curățenie',
+    ],
+    'sphinx_holidays.jobs_job_cleanup_desc' => [
+        'en' => 'Expired cache, orphan bookings and old sync logs.',
+        'ro' => 'Cache expirat, rezervări orfane și jurnale de sincronizare vechi.',
+    ],
+    'sphinx_holidays.jobs_job_reassign_features' => [
+        'en' => 'Reassign features',
+        'ro' => 'Reatribuie caracteristicile',
+    ],
+    'sphinx_holidays.jobs_job_reassign_features_desc' => [
+        'en' => 'Re-assigns every product feature (stars, City, Region, boards…) of every linked hotel: the catch-all when something looks stale.',
+        'ro' => 'Reatribuie toate caracteristicile produselor (stele, oraș, regiune, tipuri de masă…) pentru fiecare hotel legat: soluția generală când ceva pare învechit.',
+    ],
+    'sphinx_holidays.jobs_job_full' => [
+        'en' => 'Full sync',
+        'ro' => 'Sincronizare completă',
+    ],
+    'sphinx_holidays.jobs_job_full_desc' => [
+        'en' => 'Every sync in one run: repeats the jobs above.',
+        'ro' => 'Toate sincronizările într-o singură rulare: repetă joburile de mai sus.',
+    ],
+    'sphinx_holidays.jobs_job_add_circuit_products' => [
+        'en' => 'Circuit products',
+        'ro' => 'Produse pentru circuite',
+    ],
+    'sphinx_holidays.jobs_job_add_circuit_products_desc' => [
+        'en' => 'Products for the synced circuits that have none yet, so they can be sold.',
+        'ro' => 'Produse pentru circuitele sincronizate care nu au încă unul, ca să poată fi vândute.',
+    ],
+    'sphinx_holidays.jobs_job_experiences' => [
+        'en' => 'Experiences',
+        'ro' => 'Experiențe',
+    ],
+    'sphinx_holidays.jobs_job_experiences_desc' => [
+        'en' => 'The experience catalogue from the Sphinx static API.',
+        'ro' => 'Catalogul de experiențe din API-ul static Sphinx.',
+    ],
+    'sphinx_holidays.jobs_job_calendar_prices' => [
+        'en' => 'Calendar prices',
+        'ro' => 'Prețurile din calendar',
+    ],
+    'sphinx_holidays.jobs_job_calendar_prices_desc' => [
+        'en' => 'The lowest price on each date of the next 60 days, for the booking engine\'s calendar and the products\' prices.',
+        'ro' => 'Cel mai mic preț pe fiecare dată din următoarele 60 de zile, pentru calendarul motorului de rezervare și prețurile produselor.',
+    ],
+    'sphinx_holidays.jobs_job_sync_and_upload_images' => [
+        'en' => 'Queue and download images',
+        'ro' => 'Coadă și descărcare imagini',
+    ],
+    'sphinx_holidays.jobs_job_sync_and_upload_images_desc' => [
+        'en' => 'Queue images and Download images in one run.',
+        'ro' => 'Pune imaginile în coadă și le descarcă, într-o singură rulare.',
+    ],
+    'sphinx_holidays.jobs_job_deduplicate' => [
+        'en' => 'Merge duplicate hotels',
+        'ro' => 'Unește hotelurile duplicate',
+    ],
+    'sphinx_holidays.jobs_job_deduplicate_desc' => [
+        'en' => 'Finds and merges duplicate hotels: same name, type, classification and region.',
+        'ro' => 'Găsește și unește hotelurile duplicate: același nume, tip, clasificare și regiune.',
+    ],
+    'sphinx_holidays.jobs_job_audit_facilities' => [
+        'en' => 'Audit facilities',
+        'ro' => 'Verifică facilitățile',
+    ],
+    'sphinx_holidays.jobs_job_audit_facilities_desc' => [
+        'en' => 'Lists the facility IDs in Sphinx hotels that have no mapping. A report; changes nothing.',
+        'ro' => 'Listează ID-urile de facilități din hotelurile Sphinx care nu au corespondență. Un raport; nu schimbă nimic.',
+    ],
+    'sphinx_holidays.jobs_on_demand_intro' => [
+        'en' => 'Not part of the schedule: each one runs when you start it. Full sync repeats the jobs above.',
+        'ro' => 'Nu fac parte din program: fiecare rulează când îl pornești. Sincronizarea completă repetă joburile de mai sus.',
+    ],
+    'sphinx_holidays.jobs_requeue_images' => [
+        'en' => 'Queue all images again…',
+        'ro' => 'Pune din nou toate imaginile în coadă…',
+    ],
+    'sphinx_holidays.jobs_requeue_images_confirm' => [
+        'en' => 'Queue the images of every hotel again, including the ones that already have them?',
+        'ro' => 'Pui din nou în coadă imaginile tuturor hotelurilor, inclusiv ale celor care le au deja?',
+    ],
+    'sphinx_holidays.jobs_retry_failed_images' => [
+        'en' => 'Retry failed images',
+        'ro' => 'Reîncearcă imaginile eșuate',
+    ],
+    'sphinx_holidays.jobs_unknown' => [
+        'en' => 'Unknown job: [job]',
+        'ro' => 'Job necunoscut: [job]',
+    ],
+    'sphinx_holidays.jobs_scope_title' => [
+        'en' => 'Queue images for a scope',
+        'ro' => 'Pune imaginile în coadă pentru un domeniu',
+    ],
+    'sphinx_holidays.jobs_scope_intro' => [
+        'en' => 'Queue images takes every country you sell; here it runs once, for fewer hotels. The log opens in a new tab.',
+        'ro' => 'Pune imaginile în coadă ia toate țările pe care le vinzi; aici rulează o dată, pentru mai puține hoteluri. Jurnalul se deschide într-un tab nou.',
+    ],
+    'sphinx_holidays.jobs_scope_which' => [
+        'en' => 'Which hotels',
+        'ro' => 'Ce hoteluri',
+    ],
+    'sphinx_holidays.jobs_scope_all' => [
+        'en' => 'Every country you sell',
+        'ro' => 'Toate țările pe care le vinzi',
+    ],
+    'sphinx_holidays.jobs_scope_strict' => [
+        'en' => 'Only the destinations you picked',
+        'ro' => 'Doar destinațiile alese',
+    ],
+    'sphinx_holidays.jobs_scope_country' => [
+        'en' => 'One country',
+        'ro' => 'O țară',
+    ],
+    'sphinx_holidays.jobs_scope_destination' => [
+        'en' => 'One destination',
+        'ro' => 'O destinație',
+    ],
+    'sphinx_holidays.jobs_scope_region' => [
+        'en' => 'One region',
+        'ro' => 'O regiune',
+    ],
+    'sphinx_holidays.jobs_scope_country_label' => [
+        'en' => 'Country (for One country)',
+        'ro' => 'Țara (pentru O țară)',
+    ],
+    'sphinx_holidays.jobs_scope_id' => [
+        'en' => 'Destination or region ID',
+        'ro' => 'ID-ul destinației sau al regiunii',
+    ],
+    'sphinx_holidays.jobs_scope_limit' => [
+        'en' => 'At most this many hotels',
+        'ro' => 'Cel mult atâtea hoteluri',
+    ],
+    'sphinx_holidays.jobs_scope_force' => [
+        'en' => 'Queue hotels that already have images again',
+        'ro' => 'Pune din nou în coadă și hotelurile care au deja imagini',
+    ],
+    'sphinx_holidays.jobs_scope_schedule_hint' => [
+        'en' => 'To schedule a scope, pick it above and press Copy URL or Copy CLI command: they copy Queue images\' command with the scope\'s parameters, for the crontab or a cron service.',
+        'ro' => 'Pentru a programa un domeniu, alege-l mai sus și apasă Copiază URL-ul sau Copiază comanda CLI: copiază comanda jobului Pune imaginile în coadă cu parametrii domeniului, pentru crontab sau un serviciu cron.',
+    ],
+    'sphinx_holidays.jobs_images_how' => [
+        'en' => 'How image sync works',
+        'ro' => 'Cum funcționează sincronizarea imaginilor',
+    ],
+    'sphinx_holidays.jobs_images_step_enrich' => [
+        'en' => 'Image data reads, from the hotel detail API, the image list of each hotel that has none; a hotel Sphinx has no images for is asked again after 30 days.',
+        'ro' => 'Datele imaginilor citesc din API-ul de detalii lista de imagini a fiecărui hotel care nu are; un hotel pentru care Sphinx nu are imagini e întrebat din nou după 30 de zile.',
+    ],
+    'sphinx_holidays.jobs_images_step_queue' => [
+        'en' => 'Queue images adds one queue row per image, from the database; images already queued are skipped, so it is safe to run again.',
+        'ro' => 'Pune imaginile în coadă adaugă un rând în coadă pentru fiecare imagine, din baza de date; imaginile deja în coadă sunt sărite, deci poate rula din nou fără grijă.',
+    ],
+    'sphinx_holidays.jobs_images_step_download' => [
+        'en' => 'Download images takes the next 50 rows every 2 minutes: it downloads each image, attaches it to the product and marks the row done or failed.',
+        'ro' => 'Descarcă imaginile ia următoarele 50 de rânduri la fiecare 2 minute: descarcă fiecare imagine, o atașează la produs și marchează rândul ca terminat sau eșuat.',
+    ],
+    'sphinx_holidays.jobs_check_title' => [
+        'en' => 'Check one hotel',
+        'ro' => 'Verifică un hotel',
+    ],
+    'sphinx_holidays.jobs_check_intro' => [
+        'en' => 'Each check opens in a new tab as a signed-in admin action, with no key in its address.',
+        'ro' => 'Fiecare verificare se deschide într-un tab nou, ca acțiune de administrator autentificat, fără cheie în adresă.',
+    ],
+    'sphinx_holidays.jobs_check_hotel' => [
+        'en' => 'Hotel ID or name',
+        'ro' => 'ID-ul sau numele hotelului',
+    ],
+    'sphinx_holidays.jobs_check_hotel_hint' => [
+        'en' => 'Search API also takes a name (kazbek dubrovnik); the other checks need the hotel\'s ID.',
+        'ro' => 'API-ul de căutare acceptă și un nume (kazbek dubrovnik); celelalte verificări au nevoie de ID-ul hotelului.',
+    ],
+    'sphinx_holidays.jobs_check_search' => [
+        'en' => 'Search API',
+        'ro' => 'API-ul de căutare',
+    ],
+    'sphinx_holidays.jobs_check_images' => [
+        'en' => 'Images',
+        'ro' => 'Imagini',
+    ],
+    'sphinx_holidays.jobs_check_seo' => [
+        'en' => 'SEO fields',
+        'ro' => 'Câmpuri SEO',
+    ],
+    'sphinx_holidays.jobs_check_features' => [
+        'en' => 'Product features',
+        'ro' => 'Caracteristicile produsului',
+    ],
+    'sphinx_holidays.jobs_check_attach' => [
+        'en' => 'Images: also attach them to the product',
+        'ro' => 'Imagini: le atașează și la produs',
+    ],
+    'sphinx_holidays.jobs_check_attach_confirm' => [
+        'en' => 'Attach this hotel\'s images to its product?',
+        'ro' => 'Atașezi imaginile acestui hotel la produsul lui?',
+    ],
+    'sphinx_holidays.jobs_check_apply' => [
+        'en' => 'SEO fields: also write the missing ones',
+        'ro' => 'Câmpuri SEO: le scrie și pe cele lipsă',
+    ],
+    'sphinx_holidays.jobs_check_apply_confirm' => [
+        'en' => 'Write this hotel\'s missing SEO fields?',
+        'ro' => 'Scrii câmpurile SEO lipsă ale acestui hotel?',
+    ],
+    // The dashboard's At a glance tiles, Needs attention and Tools card
+    // (Services\DashboardSummary, views/sphinx_holidays/manage.tpl).
+    'sphinx_holidays.dash_tile_hotels' => [
+        'en' => 'Hotels in scope',
+        'ro' => 'Hoteluri în destinațiile vândute',
+    ],
+    'sphinx_holidays.dash_tile_hotels_cities' => [
+        'en' => 'Cities sold: [n]',
+        'ro' => 'Orașe vândute: [n]',
+    ],
+    'sphinx_holidays.dash_tile_hotels_synced' => [
+        'en' => 'Last hotel sync: [date]',
+        'ro' => 'Ultima sincronizare a hotelurilor: [date]',
+    ],
+    'sphinx_holidays.dash_tile_hotels_open' => [
+        'en' => 'Open hotels',
+        'ro' => 'Deschide hotelurile',
+    ],
+    'sphinx_holidays.dash_tile_products' => [
+        'en' => 'Products',
+        'ro' => 'Produse',
+    ],
+    'sphinx_holidays.dash_tile_products_note' => [
+        'en' => 'Linked to a Sphinx hotel · live in the destinations you sell: [n]',
+        'ro' => 'Legate de un hotel Sphinx · active în destinațiile pe care le vinzi: [n]',
+    ],
+    'sphinx_holidays.dash_tile_products_open' => [
+        'en' => 'See the hotels with a product',
+        'ro' => 'Vezi hotelurile cu produs',
+    ],
+    'sphinx_holidays.dash_tile_unlinked' => [
+        'en' => 'Hotels without a product',
+        'ro' => 'Hoteluri fără produs',
+    ],
+    'sphinx_holidays.dash_tile_unlinked_value' => [
+        'en' => '[n] of [total]',
+        'ro' => '[n] din [total]',
+    ],
+    'sphinx_holidays.dash_tile_unlinked_waiting' => [
+        'en' => 'Waiting for an immediate offer: [n]',
+        'ro' => 'Așteaptă o ofertă imediată: [n]',
+    ],
+    'sphinx_holidays.dash_tile_unlinked_skipped' => [
+        'en' => 'skipped: [n]',
+        'ro' => 'omise: [n]',
+    ],
+    'sphinx_holidays.dash_tile_unlinked_ready' => [
+        'en' => 'ready to create: [n]',
+        'ro' => 'gata de creat: [n]',
+    ],
+    'sphinx_holidays.dash_tile_unlinked_open' => [
+        'en' => 'See which',
+        'ro' => 'Vezi care',
+    ],
+    'sphinx_holidays.dash_attention_title' => [
+        'en' => 'Needs attention ([n])',
+        'ro' => 'Necesită atenție ([n])',
+    ],
+    'sphinx_holidays.dash_attention_refused' => [
+        'en' => 'A cron request with a wrong key was refused on [date]: the crontab is probably still on an old key.',
+        'ro' => 'O cerere cron cu o cheie greșită a fost refuzată pe [date]: crontab-ul folosește probabil încă o cheie veche.',
+    ],
+    'sphinx_holidays.dash_attention_copy_commands' => [
+        'en' => 'Copy the commands again',
+        'ro' => 'Copiază din nou comenzile',
+    ],
+    'sphinx_holidays.dash_attention_failed' => [
+        'en' => '[job] failed on [date].',
+        'ro' => '[job] a eșuat pe [date].',
+    ],
+    'sphinx_holidays.dash_attention_stalled' => [
+        'en' => '[job] started on [date] and never finished.',
+        'ro' => '[job] a pornit pe [date] și nu s-a mai terminat.',
+    ],
+    'sphinx_holidays.dash_attention_never' => [
+        'en' => '[job] has never run.',
+        'ro' => '[job] nu a rulat niciodată.',
+    ],
+    'sphinx_holidays.dash_attention_late' => [
+        'en' => '[job] is late: it last finished on [date]. Schedule: [schedule].',
+        'ro' => '[job] întârzie: s-a terminat ultima dată pe [date]. Program: [schedule].',
+    ],
+    'sphinx_holidays.dash_attention_run' => [
+        'en' => 'Run [job]',
+        'ro' => 'Rulează [job]',
+    ],
+    'sphinx_holidays.dash_attention_skipped' => [
+        'en' => 'Hotels skipped, with no product: [n].',
+        'ro' => 'Hoteluri omise, fără produs: [n].',
+    ],
+    'sphinx_holidays.dash_tools_title' => [
+        'en' => 'Tools',
+        'ro' => 'Instrumente',
+    ],
+    'sphinx_holidays.dash_tools_intro' => [
+        'en' => 'Syncing now is each job\'s Run, under Scheduled jobs: it opens the job\'s log in a new window and leaves this page where it is.',
+        'ro' => 'Sincronizarea imediată se face cu Rulează, la fiecare job din Joburi programate: deschide jurnalul jobului într-o fereastră nouă și lasă pagina aceasta neschimbată.',
+    ],
+    'sphinx_holidays.dash_tools_fix' => [
+        'en' => 'Fix products',
+        'ro' => 'Repară produsele',
+    ],
+    'sphinx_holidays.dash_tools_fix_hint' => [
+        'en' => 'Create products and Re-link existing products show here only when there is something to create or re-link.',
+        'ro' => 'Creare Produse și Reconectează produsele existente apar aici doar când e ceva de creat sau de reconectat.',
+    ],
+    // The dashboard's Recent sync activity table
+    // (Services\SyncActivity, components/activity.tpl).
+    'sphinx_holidays.dash_activity_title' => [
+        'en' => 'Recent sync activity',
+        'ro' => 'Activitate recentă de sincronizare',
+    ],
+    'sphinx_holidays.dash_activity_filter' => [
+        'en' => 'Which runs',
+        'ro' => 'Ce rulări',
+    ],
+    'sphinx_holidays.dash_activity_all' => [
+        'en' => 'All ([n])',
+        'ro' => 'Toate ([n])',
+    ],
+    'sphinx_holidays.dash_activity_problems' => [
+        'en' => 'Problems ([n])',
+        'ro' => 'Probleme ([n])',
+    ],
+    'sphinx_holidays.dash_activity_col_date' => [
+        'en' => 'Date',
+        'ro' => 'Data',
+    ],
+    'sphinx_holidays.dash_activity_col_job' => [
+        'en' => 'Job',
+        'ro' => 'Job',
+    ],
+    'sphinx_holidays.dash_activity_col_run' => [
+        'en' => 'Run',
+        'ro' => 'Rulare',
+    ],
+    'sphinx_holidays.dash_activity_col_items' => [
+        'en' => 'Items',
+        'ro' => 'Elemente',
+    ],
+    'sphinx_holidays.dash_activity_col_not_synced' => [
+        'en' => 'Not synced',
+        'ro' => 'Nesincronizate',
+    ],
+    'sphinx_holidays.dash_activity_col_status' => [
+        'en' => 'Status',
+        'ro' => 'Stare',
+    ],
+    'sphinx_holidays.dash_activity_col_duration' => [
+        'en' => 'Duration',
+        'ro' => 'Durată',
+    ],
+    'sphinx_holidays.dash_activity_full' => [
+        'en' => 'Full',
+        'ro' => 'Completă',
+    ],
+    'sphinx_holidays.dash_activity_incremental' => [
+        'en' => 'Incremental',
+        'ro' => 'Incrementală',
+    ],
+    'sphinx_holidays.dash_activity_ok' => [
+        'en' => 'Completed',
+        'ro' => 'Finalizată',
+    ],
+    'sphinx_holidays.dash_activity_partial' => [
+        'en' => 'Partly done',
+        'ro' => 'Parțial',
+    ],
+    'sphinx_holidays.dash_activity_failed' => [
+        'en' => 'Failed',
+        'ro' => 'Eșuată',
+    ],
+    'sphinx_holidays.dash_activity_stalled' => [
+        'en' => 'Never finished',
+        'ro' => 'Neterminată',
+    ],
+    'sphinx_holidays.dash_activity_running' => [
+        'en' => 'Running',
+        'ro' => 'În curs',
+    ],
+    'sphinx_holidays.dash_activity_rate_limited' => [
+        'en' => 'Rate-limited requests: [n]',
+        'ro' => 'Cereri limitate de API: [n]',
+    ],
+    'sphinx_holidays.dash_activity_show_error' => [
+        'en' => 'Show full error',
+        'ro' => 'Arată eroarea completă',
+    ],
+    'sphinx_holidays.dash_activity_none' => [
+        'en' => 'No sync runs logged yet.',
+        'ro' => 'Nicio sincronizare înregistrată încă.',
+    ],
+    'sphinx_holidays.dash_activity_no_problems' => [
+        'en' => 'No problems in the log.',
+        'ro' => 'Nicio problemă în jurnal.',
     ],
 ];

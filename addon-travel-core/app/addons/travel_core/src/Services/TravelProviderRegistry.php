@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Services;
 
 use Tygh\Addons\TravelCore\Contracts\BookingAdminProviderInterface;
+use Tygh\Addons\TravelCore\Contracts\CircuitProductProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\CronDispatcherInterface;
 use Tygh\Addons\TravelCore\Contracts\HotelAvailabilitySourceInterface;
 use Tygh\Addons\TravelCore\Contracts\HotelProductProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\IndicativePriceSourceInterface;
+use Tygh\Addons\TravelCore\Contracts\PackageModesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\ProviderNormalizerInterface;
+use Tygh\Addons\TravelCore\Dto\Circuit\CircuitDetails;
+use Tygh\Addons\TravelCore\Dto\Circuit\CircuitPage;
 use Tygh\Addons\TravelCore\Dto\Hotel\HotelSeoData;
 
 /**
@@ -44,6 +48,15 @@ class TravelProviderRegistry
 
     /** @var array<string, IndicativePriceSourceInterface> provider name => indicative nightly price source */
     private static array $indicativePrices = [];
+
+    /** @var array<string, CircuitProductProviderInterface> provider name => circuit-product resolver */
+    private static array $circuits = [];
+
+    /** @var array<string, PackageModesProviderInterface> provider name => a hotel's package modes */
+    private static array $packageModes = [];
+
+    /** @var array<string, callable(): array{written: int, notes: list<string>}> provider name => re-applies the circuit feature mapping to its circuit products */
+    private static array $circuitFeatureAppliers = [];
 
     /**
      * Register a travel provider.
@@ -152,6 +165,122 @@ class TravelProviderRegistry
     }
 
     /**
+     * Register the circuit-product resolver for a provider (board 16: a
+     * circuit's product page gets the circuit bar). Ignored unless
+     * register() ran first.
+     */
+    public static function setCircuitProductProvider(string $name, CircuitProductProviderInterface $provider): void
+    {
+        if (isset(self::$providers[$name])) {
+            self::$circuits[$name] = $provider;
+        }
+    }
+
+    /**
+     * The circuit a product is, from the first registered provider that
+     * claims it; null when none does (not a circuit, or no provider sells
+     * circuits). Asked only for a product no provider claims as a hotel.
+     *
+     * @param int $productId CS-Cart product_id
+     * @param string $productCode CS-Cart product_code (may be empty)
+     *
+     * @return CircuitPage|null the circuit, or null when no provider claims the product
+     */
+    public static function resolveCircuit(int $productId, string $productCode): ?CircuitPage
+    {
+        foreach (array_intersect_key(self::$circuits, self::$providers) as $provider) {
+            $circuit = $provider->resolveCircuit($productId, $productCode);
+            if ($circuit !== null) {
+                return $circuit;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * What a circuit's page shows under its rooms (board 16.3), from the
+     * provider that sells it; null when it knows none of it.
+     *
+     * @param CircuitPage $circuit the circuit (resolveCircuit())
+     */
+    public static function circuitDetails(CircuitPage $circuit): ?CircuitDetails
+    {
+        $provider = isset(self::$providers[$circuit->providerName]) ? (self::$circuits[$circuit->providerName] ?? null) : null;
+        $details = $provider?->circuitDetails($circuit->circuitId);
+
+        return $details !== null && !$details->isEmpty() ? $details : null;
+    }
+
+    /**
+     * Register what re-applies the circuit feature mapping (Feature Mappings
+     * › Circuits) to a provider's circuit products: the provider holds the
+     * circuits' facts. Ignored unless register() ran first.
+     *
+     * @param callable(): array{written: int, notes: list<string>} $applier how many products it wrote, and why some features were not written
+     */
+    public static function setCircuitFeatureApplier(string $name, callable $applier): void
+    {
+        if (isset(self::$providers[$name])) {
+            self::$circuitFeatureAppliers[$name] = $applier;
+        }
+    }
+
+    /**
+     * Re-apply the circuit feature mapping to every provider's circuit
+     * products ("Apply to all circuits").
+     *
+     * @return array{written: int, notes: list<string>} how many products were written, and why some features were not
+     */
+    public static function applyCircuitFeatures(): array
+    {
+        $written = 0;
+        $notes = [];
+        foreach (array_intersect_key(self::$circuitFeatureAppliers, self::$providers) as $applier) {
+            $result = $applier();
+            $written += $result['written'];
+            $notes = array_merge($notes, $result['notes']);
+        }
+
+        return ['written' => $written, 'notes' => $notes];
+    }
+
+    /**
+     * Register the package modes of a provider's hotels (board 16.2: the
+     * hotel's page gets "Cu autocarul" / "Cu avionul"). Ignored unless
+     * register() ran first.
+     */
+    public static function setPackageModesProvider(string $name, PackageModesProviderInterface $provider): void
+    {
+        if (isset(self::$providers[$name])) {
+            self::$packageModes[$name] = $provider;
+        }
+    }
+
+    /**
+     * A hotel's package modes, from the provider that sells it; [] when it
+     * has none, the provider sells no packages, or asking failed (the page
+     * then is accommodation only, as before).
+     *
+     * @param string $providerName the hotel's provider (HotelSeoData::$providerName)
+     * @param string $hotelId the provider's hotel id
+     *
+     * @return list<array{transport: string, departures: list<array{id: int, name: string}>}>
+     */
+    public static function packageModes(string $providerName, string $hotelId): array
+    {
+        $provider = isset(self::$providers[$providerName]) ? (self::$packageModes[$providerName] ?? null) : null;
+        if ($provider === null || $hotelId === '') {
+            return [];
+        }
+        try {
+            return $provider->packageModes($hotelId);
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
      * Get the hotel-product resolver for a provider, if registered.
      */
     public static function getHotelProductProvider(string $name): ?HotelProductProviderInterface
@@ -247,7 +376,9 @@ class TravelProviderRegistry
      * own cart lines, for the cart / checkout booking card
      * (ViewModels\CartBookingCardFactory). The resolver gets the line's extra
      * and returns [] for lines it does not own, else
-     * {cancel_windows, payment_rows, cancel_lines, payment_lines}.
+     * {cancel_windows, payment_rows, cancel_lines, payment_lines} and,
+     * optionally, cancel_meta (TermsTimelineFactory::cancellation()'s $meta:
+     * the hour a deadline day ends, the arrival, each night's price).
      *
      * @param callable(array<string, mixed>): array<string, mixed> $resolver
      */
@@ -479,5 +610,8 @@ class TravelProviderRegistry
         self::$orderCardFacts = [];
         self::$availability = [];
         self::$indicativePrices = [];
+        self::$circuits = [];
+        self::$packageModes = [];
+        self::$circuitFeatureAppliers = [];
     }
 }

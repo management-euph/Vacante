@@ -282,6 +282,7 @@
                 `short_description` TEXT DEFAULT NULL,
                 `image_url`         VARCHAR(500) DEFAULT NULL,
                 `images_json`       JSON DEFAULT NULL COMMENT 'All image objects from API [{url, ...}, ...]',
+                `images_checked_at` DATETIME DEFAULT NULL COMMENT 'Last time the hotel API had no images for it (enrich_hotel_data asks again after 30 days)',
                 `product_needs_update` ENUM('Y','N') DEFAULT 'N' COMMENT 'Set to Y when API data differs from CS-Cart product',
                 `amenities_json`    JSON DEFAULT NULL COMMENT 'Array of amenity objects',
                 `tags_json`         JSON DEFAULT NULL COMMENT 'Array of tag objects',
@@ -365,15 +366,15 @@
                 `transport_type`    VARCHAR(50) DEFAULT NULL,
                 `destination_ids`   JSON DEFAULT NULL COMMENT 'Array of destination IDs',
                 `destination_names` VARCHAR(1000) DEFAULT NULL,
-                `departure_ids`     JSON DEFAULT NULL COMMENT 'Array of departure IDs',
-                `departure_names`   VARCHAR(1000) DEFAULT NULL,
                 `image_url`         VARCHAR(500) DEFAULT NULL,
                 `itinerary_json`    JSON DEFAULT NULL COMMENT 'Full itinerary from API',
+                `details_json`      JSON DEFAULT NULL COMMENT 'Included, not included, things to know, group size and age (static API)',
                 `tags_json`         JSON DEFAULT NULL,
                 `min_price`         DECIMAL(10,2) DEFAULT NULL,
                 `currency`          VARCHAR(3) DEFAULT 'EUR',
                 `product_id`        INT UNSIGNED DEFAULT NULL COMMENT 'Linked CS-Cart product ID',
                 `sync_status`       ENUM('active','inactive') NOT NULL DEFAULT 'active',
+                `product_hidden`    ENUM('Y','N') NOT NULL DEFAULT 'N' COMMENT 'Product hidden by the circuits sync (no rate ahead); shown again with the circuit',
                 `last_synced_at`    DATETIME DEFAULT NULL,
                 KEY `idx_sync_status` (`sync_status`),
                 KEY `idx_product` (`product_id`)
@@ -730,6 +731,33 @@
                 ADD KEY `idx_giata` (`giata_id`);
         </item>
 
+        <!-- What a circuit's page shows besides its itinerary (board 16.3):
+             included, not included, things to know, group size and age. -->
+        <item for="upgrade">
+            ALTER TABLE `?:sphinx_circuits`
+                ADD COLUMN `details_json` JSON DEFAULT NULL
+                COMMENT 'Included, not included, things to know, group size and age (static API)'
+                AFTER `itinerary_json`;
+        </item>
+
+        <!-- A circuit Sphinx no longer prices: the sync hides its product and
+             marks it here, so it shows the product again only when it hid it. -->
+        <item for="upgrade">
+            ALTER TABLE `?:sphinx_circuits`
+                ADD COLUMN `product_hidden` ENUM('Y','N') NOT NULL DEFAULT 'N'
+                COMMENT 'Product hidden by the circuits sync (no rate ahead); shown again with the circuit'
+                AFTER `sync_status`;
+        </item>
+
+        <!-- A hotel the API has no images for: enrich_hotel_data asks again
+             only after 30 days, instead of the same first hotels every run. -->
+        <item for="upgrade">
+            ALTER TABLE `?:sphinx_hotels`
+                ADD COLUMN `images_checked_at` DATETIME DEFAULT NULL
+                COMMENT 'Last time the hotel API had no images for it (enrich_hotel_data asks again after 30 days)'
+                AFTER `images_json`;
+        </item>
+
         <!-- Uninstall SQL fallback: guarantees teardown of Sphinx-owned data
              even when the PHP uninstall hook (fn_sphinx_holidays_uninstall)
              does not run. Guarded cross-addon cleanup (travel_api_alias,
@@ -880,16 +908,12 @@
         <item lang="ro" id="sphinx_holidays.sphinx_dashboard"><![CDATA[Panou Sphinx]]></item>
         <item lang="en" id="sphinx_holidays.sync_destinations"><![CDATA[Sync Destinations]]></item>
         <item lang="ro" id="sphinx_holidays.sync_destinations"><![CDATA[Sincronizare Destinații]]></item>
-        <item lang="en" id="sphinx_holidays.sync_destinations_confirm"><![CDATA[This will fetch all destinations from the Sphinx API. Continue?]]></item>
-        <item lang="ro" id="sphinx_holidays.sync_destinations_confirm"><![CDATA[Se vor descărca toate destinațiile din API-ul Sphinx. Continuați?]]></item>
         <item lang="en" id="sphinx_holidays.sync_started"><![CDATA[Destination sync started]]></item>
         <item lang="ro" id="sphinx_holidays.sync_started"><![CDATA[Sincronizarea destinațiilor a început]]></item>
         <item lang="en" id="sphinx_holidays.sync_completed"><![CDATA[Destination sync completed]]></item>
         <item lang="ro" id="sphinx_holidays.sync_completed"><![CDATA[Sincronizarea destinațiilor s-a finalizat]]></item>
         <item lang="en" id="sphinx_holidays.sync_failed"><![CDATA[Destination sync failed]]></item>
         <item lang="ro" id="sphinx_holidays.sync_failed"><![CDATA[Sincronizarea destinațiilor a eșuat]]></item>
-        <item lang="en" id="sphinx_holidays.total_destinations"><![CDATA[Total Destinations]]></item>
-        <item lang="ro" id="sphinx_holidays.total_destinations"><![CDATA[Total Destinații]]></item>
         <item lang="en" id="sphinx_holidays.continents"><![CDATA[Continents]]></item>
         <item lang="ro" id="sphinx_holidays.continents"><![CDATA[Continente]]></item>
         <item lang="en" id="sphinx_holidays.countries"><![CDATA[Countries]]></item>
@@ -922,26 +946,16 @@
         <item lang="ro" id="sphinx_holidays.no_destinations"><![CDATA[Nu s-au găsit destinații. Rulați mai întâi o sincronizare.]]></item>
         <item lang="en" id="sphinx_holidays.api_not_configured"><![CDATA[Sphinx API is not configured. Please set the API key in addon settings.]]></item>
         <item lang="ro" id="sphinx_holidays.api_not_configured"><![CDATA[API-ul Sphinx nu este configurat. Setați cheia API în setările addon-ului.]]></item>
-        <item lang="en" id="sphinx_holidays.sync_log"><![CDATA[Sync Log]]></item>
-        <item lang="ro" id="sphinx_holidays.sync_log"><![CDATA[Jurnal Sincronizare]]></item>
-        <item lang="en" id="sphinx_holidays.items_synced"><![CDATA[Items Synced]]></item>
-        <item lang="ro" id="sphinx_holidays.items_synced"><![CDATA[Elemente Sincronizate]]></item>
         <item lang="en" id="sphinx_holidays.duration"><![CDATA[Duration]]></item>
         <item lang="ro" id="sphinx_holidays.duration"><![CDATA[Durată]]></item>
 
         <!-- Hotels & Hotel Sync -->
         <item lang="en" id="sphinx_holidays.hotels"><![CDATA[Hotels]]></item>
         <item lang="ro" id="sphinx_holidays.hotels"><![CDATA[Hoteluri]]></item>
-        <item lang="en" id="sphinx_holidays.sync_hotels"><![CDATA[Sync Hotels]]></item>
-        <item lang="ro" id="sphinx_holidays.sync_hotels"><![CDATA[Sincronizare Hoteluri]]></item>
-        <item lang="en" id="sphinx_holidays.sync_hotels_confirm"><![CDATA[This will fetch hotels for the selected countries from the Sphinx API. Continue?]]></item>
-        <item lang="ro" id="sphinx_holidays.sync_hotels_confirm"><![CDATA[Se vor descărca hotelurile pentru țările selectate din API-ul Sphinx. Continuați?]]></item>
         <item lang="en" id="sphinx_holidays.hotel_sync_completed"><![CDATA[Hotel sync completed]]></item>
         <item lang="ro" id="sphinx_holidays.hotel_sync_completed"><![CDATA[Sincronizarea hotelurilor s-a finalizat]]></item>
         <item lang="en" id="sphinx_holidays.hotel_sync_failed"><![CDATA[Hotel sync failed]]></item>
         <item lang="ro" id="sphinx_holidays.hotel_sync_failed"><![CDATA[Sincronizarea hotelurilor a eșuat]]></item>
-        <item lang="en" id="sphinx_holidays.total_hotels"><![CDATA[Total Hotels]]></item>
-        <item lang="ro" id="sphinx_holidays.total_hotels"><![CDATA[Total Hoteluri]]></item>
         <item lang="en" id="sphinx_holidays.star_rating"><![CDATA[Stars]]></item>
         <item lang="ro" id="sphinx_holidays.star_rating"><![CDATA[Stele]]></item>
         <item lang="en" id="sphinx_holidays.property_type"><![CDATA[Type]]></item>
@@ -998,12 +1012,6 @@
         <item lang="ro" id="sphinx_holidays.continent"><![CDATA[Continent]]></item>
 
         <!-- Phase 2: Product Integration -->
-        <item lang="en" id="sphinx_holidays.products"><![CDATA[Products]]></item>
-        <item lang="ro" id="sphinx_holidays.products"><![CDATA[Produse]]></item>
-        <item lang="en" id="sphinx_holidays.linked_products"><![CDATA[Linked Products]]></item>
-        <item lang="ro" id="sphinx_holidays.linked_products"><![CDATA[Produse Asociate]]></item>
-        <item lang="en" id="sphinx_holidays.unlinked_hotels"><![CDATA[Unlinked Hotels]]></item>
-        <item lang="ro" id="sphinx_holidays.unlinked_hotels"><![CDATA[Hoteluri Neasociate]]></item>
         <item lang="en" id="sphinx_holidays.create_products"><![CDATA[Create Products]]></item>
         <item lang="ro" id="sphinx_holidays.create_products"><![CDATA[Creare Produse]]></item>
         <item lang="en" id="sphinx_holidays.create_products_confirm"><![CDATA[This will create CS-Cart products for all unlinked Sphinx hotels. Continue?]]></item>
@@ -1016,8 +1024,6 @@
         <item lang="ro" id="sphinx_holidays.no_unlinked_hotels"><![CDATA[Nu s-au găsit hoteluri neasociate. Toate hotelurile au deja produse.]]></item>
         <item lang="en" id="sphinx_holidays.skipped_invalid_country"><![CDATA[skipped — invalid country code]]></item>
         <item lang="ro" id="sphinx_holidays.skipped_invalid_country"><![CDATA[omise — cod de țară invalid]]></item>
-        <item lang="en" id="sphinx_holidays.skipped_hotels"><![CDATA[Skipped hotels]]></item>
-        <item lang="ro" id="sphinx_holidays.skipped_hotels"><![CDATA[Hoteluri omise]]></item>
         <item lang="en" id="sphinx_holidays.retry_skipped"><![CDATA[Retry skipped hotels]]></item>
         <item lang="ro" id="sphinx_holidays.retry_skipped"><![CDATA[Reîncearcă hotelurile omise]]></item>
         <item lang="en" id="sphinx_holidays.retry_skipped_confirm"><![CDATA[This will reset all skipped hotels so they can be processed again. Continue?]]></item>
@@ -1037,14 +1043,8 @@
         <item lang="ro" id="sphinx_holidays.product_languages.tooltip"><![CDATA[Selectați pentru care limbi CS-Cart să se creeze descrierile produselor hoteliere. Hotelurile vor apărea în magazin doar pentru limbile selectate.]]></item>
 
         <!-- Rate Limiting -->
-        <item lang="en" id="sphinx_holidays.rate_limited_requests"><![CDATA[Rate-limited requests]]></item>
-        <item lang="ro" id="sphinx_holidays.rate_limited_requests"><![CDATA[Cereri limitate de rată]]></item>
 
         <!-- Sync Mode + Caching -->
-        <item lang="en" id="sphinx_holidays.sync_mode_incremental"><![CDATA[Incremental]]></item>
-        <item lang="ro" id="sphinx_holidays.sync_mode_incremental"><![CDATA[Incremental]]></item>
-        <item lang="en" id="sphinx_holidays.sync_mode_full"><![CDATA[Full sync]]></item>
-        <item lang="ro" id="sphinx_holidays.sync_mode_full"><![CDATA[Sincronizare completă]]></item>
         <item lang="en" id="sphinx_holidays.cached_result"><![CDATA[Cached result]]></item>
         <item lang="ro" id="sphinx_holidays.cached_result"><![CDATA[Rezultat din cache]]></item>
 
@@ -1137,10 +1137,6 @@
         <item lang="ro" id="sphinx_holidays.sync_circuits"><![CDATA[Sincronizează Circuite]]></item>
         <item lang="en" id="sphinx_holidays.sync_package_routes"><![CDATA[Sync Package Routes]]></item>
         <item lang="ro" id="sphinx_holidays.sync_package_routes"><![CDATA[Sincronizează Rute Pachete]]></item>
-        <item lang="en" id="sphinx_holidays.sync_circuits_confirm"><![CDATA[Sync the circuit catalog from the Sphinx API now?]]></item>
-        <item lang="ro" id="sphinx_holidays.sync_circuits_confirm"><![CDATA[Sincronizați acum catalogul de circuite din API-ul Sphinx?]]></item>
-        <item lang="en" id="sphinx_holidays.sync_package_routes_confirm"><![CDATA[Sync package routes from the Sphinx API now?]]></item>
-        <item lang="ro" id="sphinx_holidays.sync_package_routes_confirm"><![CDATA[Sincronizați acum rutele de pachete din API-ul Sphinx?]]></item>
         <item lang="en" id="sphinx_holidays.no_circuits"><![CDATA[No circuits found.]]></item>
         <item lang="ro" id="sphinx_holidays.no_circuits"><![CDATA[Niciun circuit găsit.]]></item>
         <item lang="en" id="sphinx_holidays.no_package_routes"><![CDATA[No package routes found.]]></item>

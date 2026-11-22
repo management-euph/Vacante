@@ -1,0 +1,326 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tygh\Addons\TravelCore\Tests\Unit\Schema;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The scheduled-jobs cards every provider's dashboard includes
+ * (components/jobs_card.tpl, job_row.tpl, run_job.tpl, commands_card.tpl):
+ * the cron key is never printed or put in a link, every action is a
+ * protected POST to the add-on's own run action, every state is worded,
+ * and every label exists.
+ *
+ * Source-text assertions: the templates render inside CS-Cart's Smarty,
+ * which this repository does not ship.
+ */
+final class JobsCardTemplateTest extends TestCase
+{
+    private const string COMPONENTS = '/design/backend/templates/addons/travel_core/components/';
+
+    private static function repo(): string
+    {
+        return dirname(__DIR__, 6);
+    }
+
+    /** The template without Smarty comments, which may quote what the code must not do. */
+    private static function code(string $name): string
+    {
+        $path = self::repo() . self::COMPONENTS . $name . '.tpl';
+        self::assertFileExists($path);
+
+        return (string) preg_replace('/\{\*.*?\*\}/s', '', (string) file_get_contents($path));
+    }
+
+    /** @return array<string, string> */
+    private static function templates(): array
+    {
+        return [
+            'jobs_card' => self::code('jobs_card'),
+            'job_row' => self::code('job_row'),
+            'run_job' => self::code('run_job'),
+            'commands_card' => self::code('commands_card'),
+            'jobs_tile' => self::code('jobs_tile'),
+        ];
+    }
+
+    public function testNoLinkOrTextCarriesTheCronKey(): void
+    {
+        foreach (self::templates() as $name => $src) {
+            self::assertStringNotContainsString('access_key', $src, "{$name}: the key must not be in the markup");
+            self::assertStringNotContainsString('_cron.run', $src, "{$name}: no link to a public cron URL");
+            self::assertDoesNotMatchRegularExpression('/\son[a-z]+="/i', $src, "{$name}: no inline event handlers");
+            self::assertDoesNotMatchRegularExpression('/<a\b[^>]*\{\$(job|cli|url|key)/', $src, "{$name}: no command in a link");
+        }
+    }
+
+    /** Every place the real commands reach the page is an attribute Copy reads, never visible text. */
+    public function testTheRealCommandsOnlyRideInDataAttributes(): void
+    {
+        $row = self::templates()['job_row'];
+        foreach (['$job.crontab_line', '$job.url', '$job.cli'] as $real) {
+            self::assertStringContainsString('data-copy="{' . $real . '|escape:html}"', $row);
+            self::assertSame(1, substr_count($row, '{' . $real), "{$real} appears outside its data-copy");
+        }
+
+        $card = self::templates()['commands_card'];
+        self::assertStringContainsString('data-crontab-cli="{$cli|escape:html}"', $card);
+        self::assertStringContainsString('data-crontab-url="{$url|escape:html}"', $card);
+        self::assertStringContainsString('data-key="{$key|escape:html}"', $card);
+        self::assertStringContainsString('<pre class="travel-cron-commands__text" data-travel-cron-text>{$masked|escape:html}</pre>', $card);
+        // A plan's texts too: data-crontab-<plan>-cli and -url.
+        self::assertStringContainsString('data-crontab-{$_plan.key|escape:html}-cli="{$_plan.cli|escape:html}"', $card);
+        self::assertStringContainsString('data-crontab-{$_plan.key|escape:html}-url="{$_plan.url|escape:html}"', $card);
+        preg_match_all('/\{\$(cli|url|key|_plan\.cli|_plan\.url)\|escape:html\}/', $card, $m, PREG_OFFSET_CAPTURE);
+        self::assertCount(5, $m[0]);
+        foreach ($m[0] as [$use, $at]) {
+            $before = substr($card, max(0, $at - 50), 50);
+            self::assertMatchesRegularExpression('/data-[a-z{}$._|:-]+="$/', $before, "{$use} is printed outside a data-* attribute");
+        }
+        // A plan's masked text is what the card shows on load, never its real one.
+        self::assertStringContainsString('{$masked = $_plan.masked}', $card);
+        self::assertStringNotContainsString('{$_plan.masked', $card);
+    }
+
+    /**
+     * An add-on with more than one way to schedule its jobs offers them as
+     * plans: one shown at a time, the first on load, each with its hint, and
+     * the switch on its own row, where long names wrap.
+     */
+    public function testTheCommandsCardOffersPlansOneAtATime(): void
+    {
+        $card = self::templates()['commands_card'];
+
+        self::assertStringContainsString('data-plan="{$_plan_key|escape:html}"', $card, 'the plan shown on load');
+        self::assertStringContainsString('data-travel-cron-plan="{$_plan.key|escape:html}" aria-pressed="{if $smarty.foreach.plans.first}true{else}false{/if}"', $card);
+        self::assertStringContainsString('{$_plan.label|escape:html}', $card);
+        self::assertStringContainsString('data-travel-cron-plan-hint="{$_plan.key|escape:html}"{if !$smarty.foreach.plans.first} hidden{/if}>{$_plan.hint|escape:html}', $card);
+        self::assertStringContainsString('<div class="travel-cron-commands__plans" role="group" aria-labelledby="{$card_id}-plans">', $card);
+        self::assertStringContainsString('{__("travel_core.jobs_plan_label")}', $card);
+
+        $css = (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/admin_styles.css');
+        self::assertMatchesRegularExpression('/\.travel-cron-commands__plans \{[^}]*flex-wrap: wrap;/', $css);
+        self::assertMatchesRegularExpression('/\.travel-cron-commands__plans \.btn \{[^}]*white-space: normal;/', $css);
+
+        $js = (string) file_get_contents(self::repo() . '/js/addons/travel_core/cron-jobs.js');
+        self::assertStringContainsString("root.getAttribute('data-plan')", $js);
+    }
+
+    /**
+     * With no cron key, the card sends the admin to the key's card on Travel
+     * Core -> Tools, where Generate mints a strong key in one click: a key
+     * typed by hand into the settings form is how a store ended up with a
+     * weak or blank one. That card offers Generate when there is no key.
+     */
+    public function testWithNoKeyTheCardLeadsToGenerate(): void
+    {
+        $card = self::templates()['jobs_card'];
+        self::assertMatchesRegularExpression(
+            '/\{if !\$has_key\}.*<a href="\{"travel_tools\.manage"\|fn_url\}#travel-cron-key-title">\{__\("travel_core\.jobs_set_key"\)\}<\/a>.*\{\/if\}/s',
+            $card,
+        );
+        self::assertStringNotContainsString('addons.update', $card);
+
+        $tools = (string) file_get_contents(self::repo() . '/design/backend/templates/addons/travel_core/views/travel_tools/manage.tpl');
+        self::assertStringContainsString('<h3 id="travel-cron-key-title">', $tools, 'the link lands on the key\'s card');
+        $noKey = substr($tools, (int) strpos($tools, '{if !$cron_key}'));
+        self::assertStringContainsString('{"travel_tools.generate_cron_key"|fn_url}', substr($noKey, 0, (int) strpos($noKey, '{/if}')), 'with no key, the card offers Generate');
+    }
+
+    /**
+     * CS-Cart escapes every {$…} a template prints, so HTML an add-on hands
+     * a card is printed with nofilter, and nothing else is. A plain {$extra}
+     * showed Novoton's XML feed block as markup, with the real cron key from
+     * its data-copy in plain sight.
+     */
+    public function testOnlyTheAddonsOwnHtmlIsPrintedUnescaped(): void
+    {
+        $card = self::templates()['commands_card'];
+        self::assertStringContainsString('{if $extra}{$extra nofilter}{/if}', $card);
+
+        foreach (self::templates() as $name => $src) {
+            preg_match_all('/\{\$[^}]*\bnofilter\}/', $src, $m);
+            self::assertSame($name === 'commands_card' ? ['{$extra nofilter}'] : [], $m[0], "{$name}: what is printed unescaped");
+        }
+    }
+
+    /**
+     * The jobs' tile in each provider's At a glance row: the same words and
+     * colours on every dashboard, red when a job failed or stalled, amber
+     * when one is late or never ran, a link down to the jobs card.
+     */
+    public function testTheJobsTileReadsTheSameOnEveryDashboard(): void
+    {
+        $tile = self::templates()['jobs_tile'];
+        self::assertStringContainsString('{if $health.tone == "bad"} travel-cron-tile--bad{elseif $health.tone == "warn"} travel-cron-tile--warn{/if}', $tile);
+        foreach (['failing', 'late', 'never', 'ok', 'note', 'open'] as $word) {
+            self::assertStringContainsString('__("travel_core.jobs_tile_' . $word . '"', $tile, $word);
+        }
+        self::assertStringContainsString('<a href="#{$card_id|escape:html}">', $tile);
+
+        $root = dirname(self::repo());
+        foreach ([
+            'addon-novoton-holidays/design/backend/templates/addons/novoton_holidays/views/novoton_holidays/manage.tpl' => 'health=$novoton_job_health card_id="novoton-cron-jobs"',
+            'addon-sphinx-holidays/design/backend/templates/addons/sphinx_holidays/views/sphinx_holidays/manage.tpl' => 'health=$_g.jobs card_id="sphinx-cron-commands"',
+            'addon-eurosite/design/backend/templates/addons/eurosite/views/eurosite/manage.tpl' => 'health=$_g.jobs card_id="eurosite-scheduled-jobs"',
+        ] as $page => $params) {
+            $src = (string) file_get_contents($root . '/' . $page);
+            self::assertStringContainsString('{include file="addons/travel_core/components/jobs_tile.tpl" ' . $params . '}', $src, $page);
+            self::assertStringNotContainsString('dash_tile_jobs_', $src, $page . ': no copy of its own');
+        }
+    }
+
+    /** An add-on can show what is its own under a job's name (a catalog's size, a link to its list). */
+    public function testARowCanCarryTheAddonsOwnExtras(): void
+    {
+        self::assertStringContainsString('{if $row_extra}{include file=$row_extra job=$job}{/if}', self::templates()['job_row']);
+    }
+
+    /** Run, Check status, Force full sync, Redo all and Reset are POSTs with CS-Cart's CSRF token, to the add-on's run action. */
+    public function testEveryActionIsAProtectedPostToTheAddonsRunAction(): void
+    {
+        foreach (self::templates() as $name => $src) {
+            preg_match_all('/<form\b[^>]*>.*?<\/form>/s', $src, $forms);
+            foreach ($forms[0] as $form) {
+                self::assertMatchesRegularExpression('/method="post"/', $form, "{$name}: a form is not a POST");
+                self::assertStringContainsString('name="security_hash"', $form, "{$name}: a POST form without security_hash");
+            }
+        }
+
+        $run = self::templates()['run_job'];
+        self::assertStringContainsString('<input type="hidden" name="dispatch" value="{$run_dispatch|escape:html}" />', $run);
+        self::assertStringContainsString('name="security_hash" value="{$security_hash}"', $run);
+        self::assertStringContainsString('<input type="hidden" name="job" value="{$job|escape:html}" />', $run);
+        self::assertStringContainsString('data-travel-cron-confirm="{$confirm|escape:html}"', $run);
+
+        $row = self::templates()['job_row'];
+        preg_match_all('/\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*\}/', $row, $includes);
+        self::assertCount(6, $includes[0], 'Run, Check status, Redo all, Force full sync, the add-on\'s own items, Reset');
+        foreach ($includes[0] as $include) {
+            self::assertStringContainsString('run_dispatch=$run_dispatch', $include);
+        }
+        self::assertStringContainsString('job=$job.mode label=__("travel_core.jobs_run")', $row);
+        foreach (['status', 'force_full', 'reset', 'force'] as $action) {
+            self::assertStringContainsString('action="' . $action . '"', $row);
+        }
+        // The ones that undo or redo work ask first.
+        self::assertMatchesRegularExpression('/action="force_full"[^}]*confirm=__\("travel_core\.jobs_force_full_confirm"/', $row);
+        self::assertMatchesRegularExpression('/action="reset"[^}]*confirm=__\("travel_core\.jobs_reset_confirm"/', $row);
+        self::assertMatchesRegularExpression('/action="force"[^}]*confirm=__\("travel_core\.jobs_redo_all_confirm"/', $row);
+
+        $card = self::templates()['jobs_card'];
+        self::assertSame(2, substr_count($card, '{include file="addons/travel_core/components/job_row.tpl" job=$job has_key=$has_key run_dispatch=$run_dispatch row_extra=$row_extra|default:""}'), 'the staged rows and the on-demand rows');
+    }
+
+    /** Each menu item shows only for a job that answers it (CronJobPlan's row flags), the add-on's own items included. */
+    public function testEachMenuItemShowsOnlyForAJobThatAnswersIt(): void
+    {
+        $row = self::templates()['job_row'];
+
+        foreach (['has_status' => 'status', 'redo_all' => 'force', 'force_full' => 'force_full', 'resettable' => 'reset'] as $flag => $action) {
+            self::assertMatchesRegularExpression('/\{if \$job\.' . $flag . '\}\s*\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*action="' . $action . '"/', $row, "{$action} is not behind {$flag}");
+        }
+        self::assertStringContainsString('{foreach from=$job.extras item=_extra}', $row);
+        self::assertMatchesRegularExpression('/action=\$_extra\.action label=__\(\$_extra\.label\)[^}]*confirm=\$_confirm\}/', $row);
+        self::assertStringContainsString('{if isset($_extra.confirm)}{$_confirm = __($_extra.confirm, ["[job]" => $_job_name])}{/if}', $row);
+        self::assertStringContainsString('{if $job.has_status || $job.redo_all || $job.force_full || $job.resettable || $job.extras}', $row, 'a divider before any action item');
+    }
+
+    /** Text that comes from a job or the API is printed escaped; the add-on's labels come from its language packs. */
+    public function testRunErrorsAndDescriptionsAreEscaped(): void
+    {
+        $row = self::templates()['job_row'];
+
+        self::assertStringContainsString('{$job.error|escape:html}', $row);
+        self::assertStringContainsString('{$job.description|escape:html}', $row);
+        self::assertDoesNotMatchRegularExpression('/\{\$job\.(error|description)\}/', $row);
+        self::assertStringContainsString('{$_job_name = __($job.name_key)}', $row);
+        self::assertStringContainsString('{__($job.desc_key)}', $row);
+        self::assertStringContainsString('{__($stage.title_key)}', self::templates()['jobs_card']);
+    }
+
+    /** Every state CronJobPlan::health() returns has its own worded pill. */
+    public function testEveryRunStateHasAWordedPill(): void
+    {
+        $row = self::templates()['job_row'];
+
+        foreach (['ok', 'late', 'failed', 'running', 'stalled'] as $state) {
+            self::assertStringContainsString('$job.state == "' . $state . '"', $row);
+            self::assertStringContainsString('__("travel_core.jobs_state_' . $state . '")', $row);
+        }
+        self::assertStringContainsString('__("travel_core.jobs_state_never")', $row);
+    }
+
+    /** Every label the cards use exists, in both languages. */
+    public function testEveryLabelExists(): void
+    {
+        /** @var array<string, array<string, string>> $lang */
+        $lang = require dirname(__DIR__, 3) . '/lang_keys.php';
+
+        $used = [];
+        foreach (self::templates() as $src) {
+            preg_match_all('/__\("(travel_core\.[a-z0-9_]+)"/', $src, $m);
+            $used = [...$used, ...$m[1]];
+        }
+        self::assertContains('travel_core.jobs_copy_url', $used);
+        foreach (array_unique($used) as $key) {
+            self::assertArrayHasKey($key, $lang, "label {$key} is missing from lang_keys.php");
+            self::assertNotSame('', $lang[$key]['en'] ?? '', $key);
+            self::assertNotSame('', $lang[$key]['ro'] ?? '', $key);
+        }
+    }
+
+    /**
+     * The cards load the script that drives them, and its words: inside the
+     * page's capture, so admin AJAX navigation runs it too.
+     */
+    public function testTheCardsLoadTheirScriptAndCarryItsWords(): void
+    {
+        self::assertFileExists(self::repo() . '/js/addons/travel_core/cron-jobs.js');
+        foreach (['jobs_card', 'commands_card'] as $name) {
+            $src = self::templates()[$name];
+            self::assertStringContainsString('{script src="js/addons/travel_core/cron-jobs.js"}', $src, $name);
+            self::assertStringContainsString('data-txt-copied="{__("travel_core.jobs_copied")|escape:html}"', $src, $name);
+            self::assertStringContainsString('data-txt-copy-failed="{__("travel_core.jobs_copy_failed")|escape:html}"', $src, $name);
+        }
+        self::assertStringContainsString('<section id="{$card_id}"', self::templates()['jobs_card'], 'the anchor other pages link to');
+    }
+
+    /**
+     * An open ⋯ menu is lifted out of the jobs card: the card scrolls
+     * sideways, which also clips downwards, and cut off the menus of its last
+     * rows. Pinned to the window, it must sit above the page.
+     */
+    public function testAnOpenMenuIsPinnedAboveThePage(): void
+    {
+        $css = (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/admin_styles.css');
+        self::assertMatchesRegularExpression('/\.travel-cron-card--flush\s*\{[^}]*overflow-x:\s*auto/', $css, 'the card the menus sit in scrolls sideways');
+        self::assertMatchesRegularExpression('/\.travel-cron-menu--floating\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*1000;/', $css);
+
+        $js = (string) file_get_contents(self::repo() . '/js/addons/travel_core/cron-jobs.js');
+        self::assertStringContainsString("document.body.appendChild(menu)", $js);
+        self::assertStringContainsString("menu.classList.add('travel-cron-menu--floating')", $js);
+    }
+
+    /**
+     * At phone width each job stacks instead of scrolling sideways: its name
+     * and description across, schedule and last run under them, Run and ⋯
+     * beside those (the proposal's phone board; checked rendered at 360,
+     * 390 and 600 px when it was built).
+     */
+    public function testJobsStackAtPhoneWidth(): void
+    {
+        $css = (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/admin_styles.css');
+        $at = strpos($css, '@media (max-width: 600px) {');
+        self::assertIsInt($at, 'no phone-width rules');
+        $end = strpos($css, "\n}\n", $at);
+        self::assertIsInt($end);
+        $phone = substr($css, $at, $end - $at);
+
+        self::assertMatchesRegularExpression('/\.travel-cron-jobs__table \.travel-cron-job \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/', $phone);
+        self::assertMatchesRegularExpression('/\.travel-cron-job > td:first-child \{[^}]*grid-column: 1 \/ -1;/', $phone, 'name and description across');
+        self::assertMatchesRegularExpression('/td\.travel-cron-table__actions \{[^}]*grid-column: 2;[^}]*grid-row: 2 \/ span 2;/', $phone, 'Run and ⋯ beside schedule and last run');
+    }
+}

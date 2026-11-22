@@ -109,10 +109,7 @@ function fn_novoton_holidays_check_reservation_status($booking_id = 0): array
     ];
 
     foreach ($bookings as $booking) {
-        // Reservation reference: confirmation id from booking, else the
-        // ResNum learned via resinfo (same precedence as ResInfoCommand).
-        $reservation_ref = TypeCoerce::toString($booking['novoton_confirm_id'] ?? '')
-            ?: TypeCoerce::toString($booking['novoton_res_num'] ?? '');
+        $reservation_ref = \Tygh\Addons\NovotonHolidays\Helpers\ReservationNumber::of($booking);
         if ($reservation_ref === '') continue;
         $result['checked']++;
 
@@ -244,7 +241,12 @@ function fn_novoton_holidays_cron_resinfo(): array
         return ['success' => false, 'error' => 'API not available'];
     }
 
-    $stats = (new \Tygh\Addons\NovotonHolidays\Services\AskBookingPoller($api, _nvt_booking_repo()))->poll();
+    $stats = (new \Tygh\Addons\NovotonHolidays\Services\AskBookingPoller(
+        $api,
+        _nvt_booking_repo(),
+        null,
+        static fn (array $booking, string $status): string => \Tygh\Addons\NovotonHolidays\Services\RequestAnswerMail::forStore()->answered($booking, $status),
+    ))->poll();
 
     return ['success' => true] + $stats;
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\SphinxHolidays\Repository;
 
+use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Repository\RowNarrowingTrait;
 
 /**
@@ -22,6 +23,9 @@ class HotelLinkingRepository
     use RowNarrowingTrait;
     use HotelListingColumnsTrait;
 
+    /** Days before a hotel the API had no images for is asked again. */
+    public const int RECHECK_IMAGES_DAYS = 30;
+
     /**
      * Get hotels that have no images stored (images_json is null/empty/[]).
      * Used by enrich_hotel_data to backfill from the detail API.
@@ -30,7 +34,10 @@ class HotelLinkingRepository
      */
     public function findMissingImages(string $countryCode = '', int $limit = 100): array
     {
-        $cond = "(h.images_json IS NULL OR h.images_json = '' OR h.images_json = '[]')";
+        // A hotel the API had no images for waits RECHECK_IMAGES_DAYS: else
+        // every run asked the same first hotels again and never got further.
+        $cond = "(h.images_json IS NULL OR h.images_json = '' OR h.images_json = '[]')"
+            . db_quote(' AND (h.images_checked_at IS NULL OR h.images_checked_at < ?s)', date('Y-m-d H:i:s', time() - self::RECHECK_IMAGES_DAYS * 86400));
         if ($countryCode !== '') {
             $cond .= db_quote(' AND h.country_code = ?s', $countryCode);
         }
@@ -41,6 +48,34 @@ class HotelLinkingRepository
              FROM ?:sphinx_hotels h
              WHERE h.sync_status = 'active' AND {$cond}
              ORDER BY h.hotel_id ASC {$limitClause}",
+        ));
+    }
+
+    /**
+     * The hotel API had no images for this hotel: findMissingImages() leaves
+     * it out for RECHECK_IMAGES_DAYS.
+     */
+    public function markImagesChecked(string $hotelId): void
+    {
+        db_query(
+            'UPDATE ?:sphinx_hotels SET images_checked_at = ?s WHERE hotel_id = ?s',
+            date('Y-m-d H:i:s'),
+            $hotelId,
+        );
+    }
+
+    /**
+     * Hotels linked to a product that no longer exists (deleted before the
+     * delete hook unlinked them, or straight from the database) are
+     * unlinked, as HotelRepository::unlinkProduct() does, so add_products
+     * makes them a new one: how many.
+     */
+    public function unlinkMissingProducts(): int
+    {
+        return TypeCoerce::toInt(db_query(
+            "UPDATE ?:sphinx_hotels h LEFT JOIN ?:products p ON p.product_id = h.product_id
+             SET h.product_id = NULL, h.gate_hidden = 'N', h.gate_released = 'N'
+             WHERE h.product_id > 0 AND p.product_id IS NULL",
         ));
     }
 

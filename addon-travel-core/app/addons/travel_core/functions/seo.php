@@ -41,7 +41,7 @@ function fn_travel_core_apply_modifier(string $value, string $modifier): string
         'title' => mb_convert_case($value, MB_CASE_TITLE, 'UTF-8'),
         'capitalize' => mb_strtoupper(mb_substr($value, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($value, 1, null, 'UTF-8'),
         'trim' => trim($value),
-        'slug' => TypeCoerce::toString(function_exists('fn_generate_seo_name') ? fn_generate_seo_name($value) : preg_replace('/-{2,}/', '-', trim((string) preg_replace('/[^a-z0-9-]+/', '-', mb_strtolower($value, 'UTF-8')), '-'))),
+        'slug' => fn_travel_core_slugify($value),
         'first' => mb_substr($value, 0, 1, 'UTF-8'),
         'last' => mb_substr($value, -1, 1, 'UTF-8'),
         'abs' => (string) abs((float) $value),
@@ -149,25 +149,68 @@ function fn_travel_core_render_seo_template(string $pattern, array $placeholders
  *
  * @param string $pattern Template string with {{placeholder}} tokens
  * @param array<string, mixed> $placeholders Key => value map (keys without braces)
+ * @param string $langCode the address's language: "&" reads "si" in Romanian, "and" otherwise
  * @return string URL-safe slug
  */
-function fn_travel_core_render_seo_slug(string $pattern, array $placeholders): string
+function fn_travel_core_render_seo_slug(string $pattern, array $placeholders, string $langCode = ''): string
 {
     $rendered = fn_travel_core_render_seo_template($pattern, $placeholders);
     if ($rendered === '') {
         return '';
     }
 
-    // Use CS-Cart's built-in SEO name generator if available
-    if (function_exists('fn_generate_seo_name')) {
-        return TypeCoerce::toString(fn_generate_seo_name($rendered));
+    return fn_travel_core_slugify($rendered, null, $langCode);
+}
+
+/**
+ * A URL-safe address for $value, as CS-Cart makes one: letters with marks
+ * become plain ones ("Gözde Çalış Țărănesc" → "gozde-calis-taranesc"),
+ * "&" a word ("and", "si"), quotes go, spaces and other signs dashes; then CS-Cart's own
+ * fn_generate_name() (app/functions/fn.common.php) sees it, for its
+ * generate_name hooks.
+ *
+ * The address is made whole first: fn_generate_name() converts letters
+ * only through its literal_converter table, and drops whatever is left
+ * outside a-z 0-9 - . (a space becomes a dash only if the table says so).
+ * The generator used to be looked up as fn_generate_seo_name(), which
+ * CS-Cart does not define: marked letters were cut out ("g-zde").
+ *
+ * @param (callable(string): mixed)|null $generate CS-Cart's generator; null = fn_generate_name when defined
+ * @param string $langCode the address's language: "&" reads "si" in Romanian ("hotel-si-spa"), "and" otherwise
+ */
+function fn_travel_core_slugify(string $value, ?callable $generate = null, string $langCode = ''): string
+{
+    $plain = class_exists(\Transliterator::class)
+        ? \Transliterator::create('Any-Latin; Latin-ASCII')?->transliterate($value)
+        : null;
+    if (!is_string($plain)) {
+        $plain = strtr($value, [
+            'ă' => 'a', 'â' => 'a', 'î' => 'i', 'ș' => 's', 'ş' => 's', 'ț' => 't', 'ţ' => 't',
+            'Ă' => 'A', 'Â' => 'A', 'Î' => 'I', 'Ș' => 'S', 'Ş' => 'S', 'Ț' => 'T', 'Ţ' => 'T',
+            'ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'İ' => 'I', 'ö' => 'o', 'ü' => 'u',
+            'Ç' => 'C', 'Ğ' => 'G', 'Ö' => 'O', 'Ü' => 'U', 'ä' => 'a', 'Ä' => 'A', 'ß' => 'ss',
+        ]);
+    }
+    // CS-Cart's own punctuation (literal_converter/general.php): "&" is a
+    // word ("and"; "si" in a Romanian address), quotes go, so a name stays
+    // one word ("O'Hara" → "ohara", "McDonald's" → "mcdonalds"), with the
+    // signs suppliers type for an apostrophe (` ´ ʼ; ’ ‘ are ' by now).
+    $and = strtolower(substr($langCode, 0, 2)) === 'ro' ? 'si' : 'and';
+    $plain = strtr($plain, ['&' => '-' . $and . '-', "'" => '', '"' => '', '`' => '', '´' => '', 'ʼ' => '']);
+    $slug = (string) preg_replace('/[^a-z0-9-]+/', '-', mb_strtolower($plain, 'UTF-8'));
+    $slug = trim((string) preg_replace('/-{2,}/', '-', $slug), '-');
+
+    if ($generate === null && function_exists('fn_generate_name')) {
+        $generate = static fn (string $text): mixed => fn_generate_name($text);
+    }
+    if ($generate !== null && $slug !== '') {
+        $name = TypeCoerce::toString($generate($slug));
+        if ($name !== '') {
+            return $name;
+        }
     }
 
-    // Fallback: basic slug generation
-    $slug = mb_strtolower($rendered, 'UTF-8');
-    $slug = (string) preg_replace('/[^a-z0-9-]+/', '-', $slug);
-    $slug = (string) preg_replace('/-{2,}/', '-', $slug); // collapse multiple dashes
-    return trim($slug, '-');
+    return $slug;
 }
 
 // ============================================================================
@@ -386,10 +429,12 @@ function fn_travel_core_apply_seo_fields(string $addonName, array $placeholders,
 
         // Render the field
         if ($productKey === 'seo_name') {
-            $rendered = fn_travel_core_render_seo_slug($template, $placeholders);
-            // Ensure uniqueness for existing or new products
-            if ($hotelId !== null && function_exists('fn_generate_seo_name')) {
-                // Check for duplicates (append hotel_id suffix if needed)
+            $rendered = fn_travel_core_render_seo_slug($template, $placeholders, $langCode);
+            // Another product holding this address (two hotels of the same
+            // name in one city) gets the hotel id appended. This check used to
+            // need fn_generate_seo_name(), which CS-Cart does not define: it
+            // never ran, and CS-Cart appended "-en" with a notice instead.
+            if ($hotelId !== null && $rendered !== '') {
                 $existing = db_get_field(
                     "SELECT object_id FROM ?:seo_names WHERE name = ?s AND type = 'p' AND object_id != ?i LIMIT 1",
                     $rendered,
@@ -551,7 +596,7 @@ function fn_travel_core_seo_localize(string $addonName, array $placeholders, int
 /**
  * Bulk-apply SEO templates to all existing hotel products for an addon.
  *
- * Respects overwrite mode and field toggles. Uses fn_set_progress() for
+ * Respects overwrite mode and field toggles. Uses fn_set_progress() (fn_travel_core_progress) for
  * CS-Cart's native progress bar in the admin panel.
  *
  * Provider addons supply their own data-fetching and placeholder-building
@@ -600,9 +645,7 @@ function fn_travel_core_seo_bulk_apply(string $addonName, callable $hotelFetcher
             $wroteAny = fn_travel_core_seo_localize($addonName, $placeholders, $productId, $hotelId, $languages);
             $wroteAny ? $updated++ : $skipped++;
 
-            if (function_exists('fn_set_progress')) {
-                fn_set_progress('echo', TypeCoerce::toString($hotel['hotel_name'] ?? $hotel['name'] ?? $hotel['hotel_id'] ?? '') . ' — ' . ($wroteAny ? 'updated' : 'skipped'));
-            }
+            fn_travel_core_progress('echo', TypeCoerce::toString($hotel['hotel_name'] ?? $hotel['name'] ?? $hotel['hotel_id'] ?? '') . ' — ' . ($wroteAny ? 'updated' : 'skipped'));
         }
 
         $offset += $batchSize;

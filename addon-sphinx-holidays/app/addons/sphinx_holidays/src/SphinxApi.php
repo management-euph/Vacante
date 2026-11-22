@@ -144,6 +144,17 @@ class SphinxApi
     }
 
     /**
+     * One circuit of the static catalog, as Sphinx sends it
+     * (GET /api/v1/static/circuits/:id; the circuit is under "data").
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getCircuit(int $circuitId): ?array
+    {
+        return $this->client->get('/api/v1/static/circuits/' . $circuitId);
+    }
+
+    /**
      * Get all experiences (paginated).
      * @return array<string, mixed>|null
      */
@@ -178,6 +189,20 @@ class SphinxApi
     }
 
     /**
+     * The quotes for a circuit departure, or null when Sphinx gave no answer:
+     * a failure, which getCircuitQuote() cannot tell from "no rooms left".
+     *
+     * @param array<string, mixed> $params {circuit_id, departure_date, occupancy, departure_id?}
+     * @return list<array<string, mixed>>|null
+     */
+    public function findCircuitQuotes(array $params): ?array
+    {
+        $response = $this->client->post('/api/v1/circuits/quote', $params);
+
+        return $response === null ? null : $this->decoder->list($response);
+    }
+
+    /**
      * Customize a circuit (add optional services before booking).
      *
      * @param array<string, mixed> $data {offer_id, service_codes}
@@ -196,7 +221,7 @@ class SphinxApi
      */
     public function bookCircuit(array $bookingData): ?array
     {
-        return $this->client->post('/api/v1/circuits/book', $bookingData);
+        return $this->client->postOnce('/api/v1/circuits/book', $bookingData);
     }
 
     /**
@@ -229,7 +254,7 @@ class SphinxApi
      */
     public function bookExperience(array $bookingData): ?array
     {
-        return $this->client->post('/api/v1/experiences/book', $bookingData);
+        return $this->client->postOnce('/api/v1/experiences/book', $bookingData);
     }
 
     // ── Hotel Search & Booking ──
@@ -332,7 +357,7 @@ class SphinxApi
      */
     public function bookHotel(array $bookingData): ?array
     {
-        return $this->client->post('/api/v1/hotels/book', $bookingData);
+        return $this->client->postOnce('/api/v1/hotels/book', $bookingData);
     }
 
     // ── Package Search & Booking ──
@@ -391,7 +416,7 @@ class SphinxApi
      */
     public function bookPackage(array $bookingData): ?array
     {
-        return $this->client->post('/api/v1/packages/book', $bookingData);
+        return $this->client->postOnce('/api/v1/packages/book', $bookingData);
     }
 
     // ── Orders ──
@@ -447,5 +472,20 @@ class SphinxApi
     public function getHttpClient(): SphinxHttpClient
     {
         return $this->client;
+    }
+
+    /** Why the last call answered null: the client's error, '' when none. */
+    public function lastError(): string
+    {
+        return $this->client->getLastError();
+    }
+
+    /**
+     * Whether the last call, which answered null, may still have been
+     * processed (an HTTP 5xx, a timeout): a booking may then exist at Sphinx.
+     */
+    public function lastMaybeProcessed(): bool
+    {
+        return $this->client->maybeProcessed();
     }
 }

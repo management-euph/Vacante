@@ -54,6 +54,29 @@ jobs:
             echo "OK: baseline did not grow."
           fi
 
+  # ── Smarty 5 template compile (the engine of CS-Cart 4.19.1+) ──
+  # A template Smarty 5 refuses to compile takes its whole page down (an
+  # {include} passing scope="…" killed the Design A hotel page with several
+  # rooms). Compiles every add-on template as the store would; see
+  # scripts/compile-templates.php for what CS-Cart adds and how it is allowed.
+  templates:
+    name: Smarty 5 templates compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+
+      - name: Install root dev dependencies
+        run: composer install --no-progress --no-interaction
+
+      - name: Compile every add-on template
+        run: php scripts/compile-templates.php
+
   # ── PHP CS Fixer (dry-run; fails if formatting would change) ──
   phpcsfixer:
     name: PHP CS Fixer (dry-run)
@@ -539,7 +562,12 @@ jobs:
                addon-eurosite/app/addons/eurosite \
                Addon-euph-profile_types/app/addons/euph_profile_types \
                addon-euph-pages-in-blocks/app/addons/euph_pages_in_blocks \
+               dev scripts \
                -path '*/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n 50 php -l
+          # The repo root's own PHP (rector.php, the php-cs-fixer configs).
+          # Qodana does not report a file that does not parse, so this job is
+          # what catches a syntax error in them and in dev/ and scripts/.
+          find . -maxdepth 1 -name '*.php' -print0 | xargs -0 -n 50 php -l
 
   # ── ESLint + Vitest (frontend JS / JSX) ──
   # Lints the addons' standalone JS (addon-*/js) and the React booking-engine
@@ -571,13 +599,15 @@ jobs:
 
   # ── Qodana (JetBrains static analysis) ──
   # THE single Qodana entry point for this repo. Each time a Qodana Cloud
-  # project is connected, its setup automation opens a PR (#1, #94) that adds
-  # a second, ungated workflow (.github/workflows/qodana_code_quality.yml)
+  # project is connected, its setup automation opens a PR (#1, #94, #175)
+  # that adds a second, ungated workflow (.github/workflows/qodana_code_quality.yml)
   # and replaces qodana.yaml with a bare default. Don't merge those: the extra
   # workflow duplicates every scan and bypasses the `needs` gate below, and
   # the bare qodana.yaml drops the exclusions. The token is the Qodana Cloud
-  # project token, in the QODANA_TOKEN secret (or the one the automation
-  # stored for project EUPH-VACANTE-OFFICE).
+  # project token, in the QODANA_TOKEN repository secret, the only one this
+  # job reads: when the project changes (a new trial or licence), paste the
+  # new project's token there. The QODANA_TOKEN_<number> secrets the setup
+  # automation stores are not used.
   # Gated behind the rest of the gauntlet via `needs`, so Qodana runs only
   # AFTER PHPStan / php-cs-fixer / Rector / PHPUnit / Lint / ESLint have all
   # passed — it is the final quality gate, not a parallel one. (If any of those
@@ -599,6 +629,10 @@ jobs:
       - lint
       - eslint
     runs-on: ubuntu-latest
+    # A scan takes about 4 minutes. A hung one (Qodana for PHP 2026.1.6 never
+    # finished "Project opening" when it started with no cache) fails here
+    # instead of holding the PR for GitHub's 6-hour default.
+    timeout-minutes: 20
     permissions:
       contents: write
       pull-requests: write
@@ -608,11 +642,31 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}  # actual PR commit on PRs; empty on push → defaults to the pushed commit
           fetch-depth: 0                                   # full history required for Qodana PR analysis
+      # The PHP packages are installed here, so the IDE skips its own
+      # "composer install" during Project opening (the step where Qodana for
+      # PHP 2026.1.6 hung). The container mounts this checkout as is.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+      - name: Install root dev dependencies
+        run: composer install --no-progress --no-interaction
       - name: 'Qodana Scan'
-        uses: JetBrains/qodana-action@v2026.1
+        # Exact versions, updated on purpose: @v2026.2 is a branch, and the
+        # image tag it would pull moves with every patch release (2026.1
+        # moved from 2026.1.4 to 2026.1.6 on 2026-11-16, and every scan that
+        # started with no cache hung after it). The image is pinned by digest
+        # in qodana.yaml.
+        uses: JetBrains/qodana-action@v2026.2.2
         with:
           pr-mode: false
           upload-result: true   # publish qodana.sarif.json as a build artifact for offline triage
+          # A pull_request run has no cache of its own (refs/pull/N/merge) and
+          # cannot read the head branch's, but it may read the base branch's:
+          # start from that one (push runs keep their own). Keep the version
+          # in this key in step with the action's.
+          additional-cache-key: qodana-2026.2-${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.base_ref) || github.ref }}
         env:
-          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN || secrets.QODANA_TOKEN_1766855460 }}
+          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
           QODANA_ENDPOINT: 'https://qodana.cloud'

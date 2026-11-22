@@ -78,6 +78,28 @@ final class LangPackSyncTest extends TestCase
         self::assertCount(2, $this->queries);
     }
 
+    public function testAReplacedDefaultIsUpdatedOnlyWhereTheStoreStillHasIt(): void
+    {
+        $label = "msgctxt \"Languages::netopia_email_order_id_label\"\nmsgid \"Order\"\nmsgstr \"%s\"\n";
+        file_put_contents($this->dir . '/en/addons/netopia_payments.po', self::po('Order statuses') . "\n" . sprintf($label, 'Booking'));
+        file_put_contents($this->dir . '/ro/addons/netopia_payments.po', self::po('Statusuri comandă') . "\n" . sprintf($label, 'Rezervarea'));
+
+        $this->sync(['en', 'ro', 'de'])->syncIfChanged();
+
+        $updates = array_values(array_filter($this->queries, static fn (array $q): bool => str_starts_with($q['sql'], 'UPDATE')));
+        self::assertSame(
+            [
+                ['Booking', 'en', 'netopia_email_order_id_label', 'Order'],
+                ['Rezervarea', 'ro', 'netopia_email_order_id_label', 'Comanda'],
+                // A language without its own .po was given the English texts.
+                ['Booking', 'de', 'netopia_email_order_id_label', 'Order'],
+            ],
+            array_map(static fn (array $q): array => $q['params'], $updates),
+        );
+        // Only a row still holding the old default changes: an admin's edit stays.
+        self::assertStringContainsString('AND value = ?s', $updates[0]['sql']);
+    }
+
     public function testADatabaseErrorNeverEscapes(): void
     {
         $sync = new LangPackSync(

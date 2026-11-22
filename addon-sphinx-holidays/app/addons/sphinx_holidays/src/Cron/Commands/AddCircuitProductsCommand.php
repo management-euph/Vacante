@@ -55,6 +55,12 @@ class AddCircuitProductsCommand extends AbstractSyncCommand
         $repo = new CircuitRepository();
         $factory = new CircuitProductFactory($repo);
 
+        // A circuit whose product was deleted gets a new one.
+        $orphaned = $repo->unlinkMissingProducts();
+        if ($orphaned > 0) {
+            $this->output("{$orphaned} circuits were linked to a product that no longer exists: unlinked, a new product is made for them.");
+        }
+
         $circuits = $repo->findUnlinked($limit);
 
         if ($circuits === []) {
@@ -78,6 +84,9 @@ class AddCircuitProductsCommand extends AbstractSyncCommand
 
             $suffix = $result['reason'] !== '' ? " ({$result['reason']})" : " -> product #{$result['product_id']}";
             $this->output("  {$circuitId} | {$name}: {$status}{$suffix}");
+            if (($result['features'] ?? '') !== '') {
+                $this->output('      features not written: ' . $result['features']);
+            }
         }
 
         $this->output('');

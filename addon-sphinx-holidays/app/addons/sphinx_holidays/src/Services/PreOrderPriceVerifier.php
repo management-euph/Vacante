@@ -9,8 +9,10 @@ declare(strict_types=1);
  * booking type — each against its own endpoint:
  *  - hotel: verifyHotelOffer;
  *  - package: verifyPackageOffer (customizePackage when services were chosen);
- *  - circuit: no verify endpoint exists, so a fresh getCircuitQuote for the
- *    same departure and guests (customizeCircuit when services were chosen).
+ *  - circuit: no verify endpoint exists. customizeCircuit when services were
+ *    chosen; otherwise a fresh getCircuitQuote for the same departure and
+ *    guests, compared only when it returns this very offer: a fresh quote
+ *    is usually a new offer, and its price is not the booked offer's.
  * Circuit and package offers used to be sent to the HOTEL endpoint, which
  * does not know them: the line was dropped as "unavailable", or never
  * checked. If the offer is no longer available or the price has changed,
@@ -44,6 +46,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Services;
 
 use Tygh\Addons\SphinxHolidays\Helpers\OfferAvailability;
+use Tygh\Addons\SphinxHolidays\Helpers\SearchOccupancyResolver;
 use Tygh\Addons\TravelCore\Contracts\PreOrderPriceVerifierInterface;
 use Tygh\Addons\TravelCore\Enums\PriceComparisonOutcome;
 use Tygh\Addons\TravelCore\Helpers\SessionAccessor;
@@ -67,12 +70,15 @@ class PreOrderPriceVerifier implements PreOrderPriceVerifierInterface
      * {@inheritdoc}
      *
      * Provider-specific keys: unavailable (cart id => offer gone, the hook
-     * removes the line and deletes its booking row) and rejected (cart id =>
+     * removes the line and deletes its booking row), rejected (cart id =>
      * the line may not carry the booking it names, the hook removes the line,
-     * never the row, and blocks the order).
+     * never the row, and blocks the order) and live_prices (booking id =>
+     * what the provider charges for the booked offer now, before commission,
+     * when it differs from the row's base_price: the hook writes it there,
+     * whatever the line is charged, because the book call sends it).
      *
      * @param array<string, mixed> $cart
-     * @return array{allow: bool, corrections: array<int|string, array<string, float|int|string>>, notifications: array<int, array<string, mixed>>, unavailable: array<int|string, array<string, mixed>>, rejected: array<int|string, array<string, mixed>>, reconfirm: bool}
+     * @return array{allow: bool, corrections: array<int|string, array<string, float|int|string>>, notifications: array<int, array<string, mixed>>, unavailable: array<int|string, array<string, mixed>>, rejected: array<int|string, array<string, mixed>>, reconfirm: bool, live_prices: array<int, float>}
      */
     #[\Override]
     public function verify(array $cart): array
@@ -84,6 +90,7 @@ class PreOrderPriceVerifier implements PreOrderPriceVerifierInterface
             'unavailable' => [],  // Cart IDs of unavailable Sphinx offers (to be removed by caller)
             'rejected' => [],     // Cart IDs of lines not bound to their booking (removed by caller, order blocked)
             'reconfirm' => false, // a correction exceeded the absorb allowance — hook must block for re-confirmation
+            'live_prices' => [],  // booking id => the booked offer's live raw price, for the row's base_price
         ];
 
         if (empty($cart['products'])) {
@@ -246,6 +253,13 @@ class PreOrderPriceVerifier implements PreOrderPriceVerifierInterface
                 if ($apiPriceRaw === null || $apiPriceRaw <= 0) {
                     continue;
                 }
+                // What the provider charges for the booked offer now. The row
+                // keeps it (base_price) whether or not the line is corrected
+                // below (a match, an absorbed rise, a lower price): the book
+                // call sends it, and Sphinx refuses another price.
+                if (abs($apiPriceRaw - TypeCoerce::toFloat($row['base_price'] ?? 0)) >= 0.005) {
+                    $result['live_prices'][$bookingId] = $apiPriceRaw;
+                }
             }
 
             // Re-calculate price with commission
@@ -364,8 +378,48 @@ class PreOrderPriceVerifier implements PreOrderPriceVerifierInterface
         if (array_key_exists('children_ages', $row)) {
             $extra['children_ages'] = TypeCoerce::toString($row['children_ages']);
         }
+        // The rooms as booked: a circuit is re-quoted room by room.
+        if (array_key_exists('rooms_data', $row)) {
+            $extra['rooms_data'] = $row['rooms_data'];
+        }
 
         return $extra;
+    }
+
+    /**
+     * The booked rooms as a circuit quote wants them: one occupancy entry
+     * per room of the row's rooms_data when they hold every child age the
+     * booking has, else one room with the totals (a booking of one room,
+     * or stored before several were possible).
+     *
+     * @param array<string, mixed> $extra the line's extra with the trip as booked
+     *
+     * @return list<array{adults: int, children_ages: list<int>}>
+     */
+    private static function bookedOccupancy(array $extra): array
+    {
+        $adults = max(1, TypeCoerce::toInt($extra['adults'] ?? 2));
+        $ages = TypeCoerce::toString($extra['children_ages'] ?? '');
+        $oneRoom = SearchOccupancyResolver::resolve('', $adults, 1, $ages);
+        $rooms = $extra['rooms_data'] ?? '';
+        $perRoom = SearchOccupancyResolver::resolve(is_string($rooms) ? $rooms : (string) json_encode($rooms), $adults, 1, $ages);
+
+        return count($perRoom) > 1 && self::childCount($perRoom) === self::childCount($oneRoom) ? $perRoom : $oneRoom;
+    }
+
+    /**
+     * @param list<array{adults: int, children_ages: list<int>}> $occupancy
+     *
+     * @return int the children it holds, every room together
+     */
+    private static function childCount(array $occupancy): int
+    {
+        $count = 0;
+        foreach ($occupancy as $room) {
+            $count += count($room['children_ages']);
+        }
+
+        return $count;
     }
 
     /**
@@ -412,13 +466,19 @@ class PreOrderPriceVerifier implements PreOrderPriceVerifierInterface
     }
 
     /**
-     * The circuit as the provider prices it now. Circuits have no verify
-     * endpoint (as in BookingRetryService), so this is a fresh quote for the
-     * same departure and guests: none means the departure is gone. The quote
-     * for this offer_id when the provider returns it, else the first — the
-     * one the booking form offered. Chosen services are re-priced by
-     * customizeCircuit (price: null when that fails, never a removal).
+     * The booked circuit offer as the provider prices it now. Circuits have
+     * no verify endpoint. Chosen services are re-priced on this offer by
+     * customizeCircuit. Otherwise a fresh quote for the same departure and
+     * guests: none means the departure is gone (unavailable). A fresh quote
+     * is usually a new offer (a new offer_id), and its price is not this
+     * offer's: it used to be compared all the same (the first quote), so the
+     * line could be charged one offer's price while circuits/book sends the
+     * booked one's. Its price counts only when the quote returns this very
+     * offer; otherwise it is unknown (null: no comparison, the line keeps its
+     * booking's price). A customize failure is never a removal either.
      *
+     * @param \Tygh\Addons\SphinxHolidays\SphinxApi $api the API
+     * @param string $offerId the booked offer
      * @param array<string, mixed> $extra the cart line's extra
      * @return array{unavailable: bool, price: float|null} raw price, before commission
      */
@@ -435,13 +495,7 @@ class PreOrderPriceVerifier implements PreOrderPriceVerifierInterface
         $params = [
             'circuit_id' => TypeCoerce::toInt($extra['hotel_id'] ?? 0),
             'departure_date' => TypeCoerce::toString($extra['check_in'] ?? ''),
-            'occupancy' => [[
-                'adults' => max(1, TypeCoerce::toInt($extra['adults'] ?? 2)),
-                'children_ages' => TypeCoerce::toIntList(array_filter(
-                    explode(',', TypeCoerce::toString($extra['children_ages'] ?? '')),
-                    static fn (string $age): bool => $age !== '',
-                )),
-            ]],
+            'occupancy' => self::bookedOccupancy($extra),
         ];
         $departureId = TypeCoerce::toInt($extra['departure_id'] ?? 0);
         if ($departureId > 0) {
@@ -455,19 +509,20 @@ class PreOrderPriceVerifier implements PreOrderPriceVerifierInterface
         if ($quotes === []) {
             return ['unavailable' => true, 'price' => null];
         }
-        $quote = $quotes[0];
-        foreach ($quotes as $candidate) {
-            if (TypeCoerce::toString($candidate['offer_id'] ?? '') === $offerId) {
-                $quote = $candidate;
-                break;
+        foreach ($quotes as $quote) {
+            if (TypeCoerce::toString($quote['offer_id'] ?? '') === $offerId) {
+                // The services could not be re-priced: this offer's quote
+                // without them would compare wrong.
+                return ['unavailable' => false, 'price' => $services !== [] ? null : OfferAvailability::extractPrice($quote)];
             }
         }
-        if ($services !== []) {
-            // The services could not be re-priced: a base quote would compare wrong.
-            return ['unavailable' => false, 'price' => null];
-        }
+        fn_log_event('general', 'runtime', [
+            'message' => 'Sphinx PreOrderPriceVerifier: the fresh circuit quote is another offer — the booked offer keeps its price',
+            'offer_id' => $offerId,
+            'quotes' => count($quotes),
+        ]);
 
-        return ['unavailable' => false, 'price' => OfferAvailability::extractPrice($quote)];
+        return ['unavailable' => false, 'price' => null];
     }
 
     /** The selling price from a customize answer, null when it has none. */

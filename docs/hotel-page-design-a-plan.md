@@ -42,9 +42,12 @@ their current layout.
    before dates are chosen, no price/reserve column next to the gallery.
 3. **Results on the same page, under the bar, above the tabs** (where the
    inline search already inserts them).
-4. **Real CS-Cart product tabs**, "Descriere" open by default.
-5. **Compact sticky bar after a search** — a region named "Rezumatul
-   căutării": dates · guests · "Schimbă".
+4. **Real CS-Cart product tabs**, kept as the theme's strip; their panels
+   show one under another, each under its tab's title (11 Nov 2026).
+5. **Sticky header on two lines** (11 Nov 2026, replacing the compact
+   "Rezumatul căutării" bar): line 1 once the hero has scrolled off (name,
+   "5 ★", map pin, "Alege datele" / "Alege cameră", favourites heart), line 2
+   the product's tabs once the page's strip has gone under it.
 6. **Room-first results** — the owner's board 13b (29 Oct 2026), which
    replaced the first cards (rate rows per meal group, R1–R3, best 4):
    one card per room type on three columns from 1101 px — the room | its
@@ -163,9 +166,9 @@ an internal code.
   page (`[data-travel-design="a"]`) and asks `booking_config` with
   `design=a`, which adds per-night calendar prices (two adults, shopper's
   currency) from `IndicativePriceSourceInterface::nightlyCalendar()` and the
-  bar's texts. Split Check-in / Check-out fields, "Oaspeți", "Vezi
+  bar's texts. Split Check-in / Check-out fields, "Turiști", "Vezi
   prețurile"; calendar (`variant="a"`): stay header with nights, legend,
-  "Schimbă oaspeții", "Șterge datele", its own search button; opening from
+  "Schimbă turiștii", "Șterge datele", its own search button; opening from
   Check-out moves only the check-out; the check-out day shows no price.
   Shared calendar fixes: even day columns, full-width phone calendar.
   `TRAVEL_CACHE_VER` 9. Test: `DesignASearchBarTest`.
@@ -263,8 +266,224 @@ an internal code.
 - 29 Oct 2026 — the owner dropped the "Oferte speciale" chip (the struck
   price and its badge already say it); Qodana's three "redundant character
   escape" warnings in `pdp-design-a.js` fixed.
-- Next: Novoton rows through `RoomOfferRows`; the title row's after-search
-  state ("10–17 iul. · de la 1.485 €", "Vezi camerele") and the compact
-  summary's price (the section carries `data-cheapest`); the room facts the
-  board shows beyond capacity (area, bed) once a source exists; phase 5
-  (several rooms).
+- 1 Nov 2026 — **phase 5, step 5a: several rooms in Design A (boards
+  13c), Novoton** — committed on the branch, no pull request yet:
+  - travel_core `Results\RoomGroupsBuilder`: the rooms searched grouped by
+    their guests (same adults, same children's ages), one tab per group
+    ("Camerele 1–8 · 2 adulți"), each group's 13b cards priced for its
+    guests and keyed per group; every till counts the group's rooms (at
+    most the rooms left of the type) with its totals. `RateOffer::roomData`
+    (the entry the booking posts per room), `MoneyFormatter::scriptFormat()`
+    (the page's prices in the shopper's currency format).
+  - `components/design_a_groups.tpl` (tabs, panels, the sticky bar, the GET
+    form to today's booking form) and the till's group mode (room counter,
+    "Alege pentru 8 camere"); CSS #61; `pdp-design-a-rooms.js`: choices per
+    group, availability shared across groups (`quota`), the next group
+    opened, "Anulează" instead of a confirmation, the amber partial state,
+    the closest type suggested (same meal, enough rooms, the difference
+    shown, never applied by itself), "Mergi la …" only when the next rooms
+    are not the ones open, "Vezi alegerile", the mixed label "Rezervă 7
+    camere · cere 1". 67 texts en / ro.
+  - Novoton: the multi-room search asks once per distinct occupancy (twelve
+    rooms of three kinds = three requests) and now reads the hotel's quota,
+    so several rooms get "rooms left" and on request like one room;
+    `DesignARates::groups()` / `bookForm()` / `everyRoomPriced()`; the
+    search shows the groups when every room searched has rates (else
+    today's selection says which has none). add_to_cart books as many rooms
+    as the search offers (`ProviderRoomLimit`, 12): it refused more than 5.
+  - Suites: travel_core 1024, Novoton 1166 PHPUnit tests, 313 vitest tests.
+  - **Before phase 5's pull request**: the split booking the owner chose —
+    the instantly confirmed rooms booked now, the on-request rooms
+    requested apart (done 1 Nov 2026, below). Then per-room
+    mode ("Aleg fiecare cameră separat"); Eurosite's whole-group offer
+    (13c.3); the choices kept when the page reloads. (Each room's entry
+    carries its board's supplement, `ext_board_id`, since #113 merged.)
+  - The reservation of several rooms, by Novoton's documented example (two
+    "DBL 2+1" of SLAVEY **** in one hotel_res_RQ): every room of the same
+    hotel, package and stay goes in one request, the package compared as
+    `RoomOfferRows` compares it, so a "+BEACH" a link returned as " BEACH"
+    no longer splits the booking into two reservations; a request mixing
+    them is refused before sending. IdRoom keeps its "+" (the form post
+    sends it as the example's "%2b"; a literal "%2b" matches no room, read
+    with room_price). The guest's "Customer's notes" from checkout are each
+    room's Remark. Guest names, holders, remarks and comments go to Novoton
+    without diacritics, Cyrillic in Bulgarian transliteration
+    (`Api\RequestText`; every request is declared windows-1251, which has
+    no Romanian letters); the booking keeps them as typed. Separate bookings
+    in one order stay separate requests (the owner's call).
+  - **To check on the dev store**: a 6–12-room Novoton booking end to end
+    (booking form, add_to_cart, checkout) — no real reservation can be
+    sent from the session.
+- 1 Nov 2026 — **phase 5, the split booking, step 1 (Novoton's side)**:
+  add_to_cart reads the hotel's quota for a booking of several rooms
+  (`RoomsQuote` with the availability client, `RoomAvailability`; cached
+  3 minutes after the search) and marks each room `on_request`: with N
+  left of a type, its first N rooms are confirmed at once. At the order,
+  the rooms on request go in a hotel_res_RQ of their own, after the rooms
+  confirmed at once (`BookingRoomAssembler`), so Novoton confirms those
+  at once (OK) and asks the hotel only for the others (ASK, followed by
+  `AskBookingPoller`, alternatives on RQ). One room, or a quota that
+  cannot be read: one reservation, as before.
+  - **What the guest pays (the owner's call, 1 Nov 2026)**: checkout
+    charges every room in full, those on request too, a single room on
+    request as well. By card the guest pays when booking and the rooms the
+    hotel does not confirm are refunded; by bank transfer (which takes
+    days) the guest is told when the hotel confirms and pays then, or not
+    if it refuses. The texts say so: the payment line of a rate on request
+    ("Cu cardul acum (returnat dacă nu se confirmă) sau prin transfer,
+    după confirmare"), the steps of a request, and the bar's total with
+    the share on request ("din care … la cerere"), no longer "Nu plătești
+    nimic până confirmă hotelul" or "acum … · restul după confirmare". The
+    rooms on request have their own booking record (G2), whose status and
+    price say what to refund or collect. When the hotel answers
+    (`AskBookingPoller`, `RequestAnswerMail`): confirmed, the guest is
+    emailed (the rooms, their price, the order; an unpaid order can be paid
+    by bank transfer now); refused or cancelled, also as soon as sent, the
+    store is emailed what to refund (paid order) or not to collect (unpaid).
+- 1 Nov 2026 — **phase 5, "Aleg fiecare cameră separat" (board 13c.9)**
+  and a Smarty 5 fix:
+  - The hotel page with several rooms died at compile time ("illegal
+    value … for "scope" attribute"): `design_a_groups.tpl` passed a
+    group's id suffix to `design_a_results.tpl` as `scope`, an `{include}`
+    attribute Smarty 5 keeps for a variable scope. It is `id_suffix` now,
+    and `scripts/compile-templates.php` (`composer templates`, a CI job,
+    the grumphp hook) compiles every add-on template with Smarty 5, as the
+    store does: the old include fails it with the store's own error.
+  - Room by room: a group of several rooms gets "Aleg fiecare cameră
+    separat" in its head; it opens a strip of the group's rooms (one tab
+    each, arrows when they do not fit, arrow keys), the room open named
+    over the cards ("Camera 3 · 2 adulți") and tills without a count that
+    choose for that room ("Alege pentru Camera 3"); a choice opens the next
+    room still to choose, then the next group. The group's tab says
+    "Alegi acum · 2 din 8", each room's tab its price once chosen, the bar
+    one line per room ("Camera 2: … · 660 €", "Schimbă" opens that room),
+    the booking posts each room with what was chosen for it. Switching
+    keeps what is chosen: each choice of the group becomes one per room;
+    "Aleg pentru tot grupul" makes the rooms chosen alike one choice again
+    (a group's rooms have the same guests, so which room takes which
+    number does not matter). The room open is named "Camera N · guests",
+    not the board's "Camera 3 din 8": past the first group a room's number
+    is not its place in the group (Camera 9 of 2).
+  - The bar: "Mergi la …" only when the next rooms to choose are not the
+    open ones (it showed the next group while the open group still had
+    rooms to choose; board 13c.7); on a phone its buttons wrap to a line
+    of their own (the bar scrolled the page sideways at 390 px).
+  - From the owner's UX review (1 Nov 2026): past two lines of choices the
+    bar folds them behind "Vezi alegerile (N)" on a computer too (a 12-room
+    booking made it ≈230 px high; now 78 px), the phone's bar is the board's
+    13c.10 shape (the progress and the total on one line, the buttons
+    under them); the ⓘ of a room on request ("Cum funcționează cererea")
+    opens above its button when the bar or the window's bottom would cover
+    it, and sits over the bar if they meet.
+- 1 Nov 2026 — **cancellation and payment terms (board 14, v2)**, from
+  the owner's Novoton example (Admiral, 9-16 Nov: free until 4 Nov, 2
+  nights 5-8 Nov, 100% from 9 Nov) and UX review:
+  - A Novoton `tillDate` holds until 23:59 that day, Bulgarian time, the
+    same as Romania's (owner): the card says "Anulare gratuită până pe 4
+    nov. 2026, ora 23:59", "… până mâine (4 nov. 2026), ora 23:59" the day
+    before and "Anulare gratuită până azi la ora 23:59" on the day; the
+    list says it once under the periods ("Termenele țin până la ora 23:59
+    a zilei scrise, ora României."). The last period runs on through the
+    arrival and no-show ("Din 9 nov. 2026 (ziua sosirii) și la
+    neprezentare"). `TermsTimelineFactory::cancellation()` takes these as
+    `$meta` (cutoff, check_in, night_shares): a provider without them shows
+    the steps as before.
+  - Past the free days the card says what cancelling costs today ("Anularea
+    costă 220,00 € de azi (primele 2 nopți)") and the till warns over the
+    button ("Fără anulare gratuită de azi."; "Nerambursabil: dacă anulezi,
+    nu primești banii înapoi."), on a line of its own when the till is a row.
+  - "2 nopți" is the stay's first two nights at their own season's price:
+    priceinfo (`NightShares`) rebuilds the quote (785 € = 7 × 110 € + a
+    15 € handling fee, within 1 €, as the admin's price comparison checks)
+    and gives each night's share of the price, the per-stay fees left out:
+    220,00 €, not 224,29 €; 28 Nov - 5 Dec (two seasons) 220 €, not
+    235,71 €. Shares, so the same list holds in lei, with the commission,
+    and for a cart line of several rooms (each room weighed by its price,
+    stored on the line by `add_to_cart`). When priceinfo does not rebuild
+    the quote (or prices a board with a supplement) the amount is the
+    average night, marked "≈" ("2 nopți la prețul mediu"). Open with
+    Novoton: are they the first N nights, and is the handling fee part of
+    the penalty (assumed: yes, no).
+  - "Condiții de plată și anulare": one list (each period's dates, what it
+    costs, the amount on the right), the link's chevron turns; on a phone
+    a bottom sheet with its title, × and "Rezervă · 785,00 €" at its foot
+    (Escape and the backdrop close it; the page under it does not scroll).
+  - No payment method is named in the terms (owner: there may be others):
+    the on-request lines say any sum paid is returned, not how.
+  - The booking form's re-check, the cart and order cards show the same
+    list (deadline hour, arrival, exact nights); an order whose stay began
+    names no "today" in the admin's schedule.
+- 11 Nov 2026 — **sticky header on two lines (#40)**, the owner's mockup
+  ("Sticky bar mockup", desktop frames and anatomy board) for hotels,
+  packages and circuits; it replaces the compact search summary:
+  - Line 1 slides down only once the whole hero has scrolled off (title
+    row, photos, booking box with its departure chips or an open calendar):
+    the name (cut with "…" past 640 px or the room left; hover or keyboard
+    focus shows it whole with the address; a click goes back to the top),
+    "5 ★" (a circuit: its length), the title row's map pin (Google Maps in a
+    new tab), the button and a red heart.
+  - The button: "Alege datele" / "Check availability" before a search ("Alege
+    data plecării" for a circuit or a package by coach or plane), "Alege
+    cameră" / "Select a room" once rooms show; only while what it leads to
+    (the booking box, the rooms) is off screen. The heart clicks the title
+    row's wishlist button (no heart without one) and fills.
+  - Line 2 docks under line 1 once the page's tab strip has gone under the
+    header (line 2 covers it whole): the product's CS-Cart tabs (popup tabs
+    and tabs loaded on demand excluded), following the section
+    across the middle of the screen; a clicked tab holds until the page
+    moves on. The tabs' panels now show one under another, each under its
+    tab's title (`travel-pdpa--stacked`); a click on the page's strip
+    scrolls instead of switching; phones keep the strip (the theme's
+    accordion is opted out).
+  - Every scroll the page makes stops under the header (8 px gap): tabs,
+    "Alege cameră", the circuit menu, the several rooms' "see the room
+    types", the package and circuit bars' offers.
+  - Phones get the same two lines, shorter (52 + 44 px), line 2 scrolling
+    sideways with fading edges.
+  - Tests: `tests/js/pdp-design-a.test.mjs` (what shows when, where scrolls
+    stop, the page wiring), `DesignAProductTemplateTest`.
+  - **To check on the dev store**: a theme sticky header (the header is
+    fixed at the top, z-index 990, under the booking popups); the store's
+    "Product details in tab" setting must be on (without a tab strip there
+    is no line 2); the heart cannot show a hotel saved on an earlier visit
+    (the store's wishlist button keeps no such state either).
+- 12 Nov 2026 — **sticky header, after a review** (six lenses: the header's
+  logic, CS-Cart, the booking engine, layout and accessibility, template and
+  tests, the owner's brief; each fix checked in Chromium on the real CSS
+  and JS):
+  - Scrolls the page does not make itself stop under the header too: the
+    script gives the root a `scroll-padding-top` of what the header covers
+    (focus moving by keyboard, #links, paging) and CS-Cart the same offset
+    for `$.scrollToElm` (a "N reviews" link to its tab, a form's first
+    error); the per-element scroll margins went.
+  - "Alege datele" opens the calendar first and scrolls once the calendar
+    has taken the focus: its focus trap used to cut the scroll short and
+    leave "Vezi prețurile" below the fold. After an inline search the
+    results come into view again once the engine's "searching" row has gone
+    (the engine measures with it, so line 1 used to cover the results'
+    heading and meal filter), unless the visitor has scrolled meanwhile.
+  - The focus follows: a tab to its section's title, "Alege cameră" to the
+    room, the name to the page title.
+  - A link to a tab (`selected_section`, `#tab`) opens on that section; a
+    click on the page's strip goes on to CS-Cart (its dropdowns close) and
+    the theme switches tabs unseen; Sphinx's placeholders are not rooms.
+  - A clicked tab lets go once its scroll is cut short and idle, not on a
+    touch or a sideways wheel on line 2; line 2's fades follow a rotation.
+  - Short windows (a phone held sideways, a zoomed page): no line 2 under
+    480 px of height, no header under 300 px. Phones under 390 px drop the
+    stars (a circuit's length), under 360 px the pin; nothing overlaps and
+    the name keeps a few letters.
+  - The name's tooltip can be hovered and Esc closes it (WCAG 1.4.13);
+    forced colours outline the active tab and keep the pin.
+  - "Alege cameră" on a package or circuit brings the flight (or coach)
+    into view above its rooms, or, with several that day, the rooms' note;
+    Novoton's "Hotel Prices" tab (a pointer back to the search form) is off
+    line 2 and the strip; the name's tooltip adds a circuit's length,
+    transport and departure city, and screen readers hear the name once.
+  - Open: the page's own tab strip keeps the theme's look (the mockup drew
+    it as the navy band); to restyle it as the band if the owner wants.
+- Next: the combined list of several rooms' terms in the bar (board 14.5);
+  Novoton rows through `RoomOfferRows`;
+  the title row's after-search state ("10–17 iul. · de la 1.485 €", "Vezi
+  camerele"); the room facts the board shows beyond capacity (area, bed)
+  once a source exists.

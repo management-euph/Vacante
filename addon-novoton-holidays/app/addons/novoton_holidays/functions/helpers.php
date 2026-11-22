@@ -117,15 +117,16 @@ function fn_novoton_holidays_get_view()
  *                                     template_code, tpl (+ any other keys
  *                                     CS-Cart's mailer accepts).
  * @param string $area                 'A' for admin, 'C' for customer.
+ * @param string|null $lang            the mail's language (the order's); null: the mailer's default
  */
-function fn_novoton_holidays_send_mail(array $params, string $area = 'A'): bool
+function fn_novoton_holidays_send_mail(array $params, string $area = 'A', ?string $lang = null): bool
 {
     try {
         $mailer = \Tygh\Tygh::$app['mailer'];
         if (!is_object($mailer) || !method_exists($mailer, 'send')) {
             return false;
         }
-        return (bool) $mailer->send($params, $area);
+        return (bool) ($lang !== null ? $mailer->send($params, $area, $lang) : $mailer->send($params, $area));
     } catch (\Throwable) {
         return false;
     }
@@ -244,9 +245,7 @@ function fn_novoton_holidays_update_product_prices($product_id): bool|string
 
         $packagesUpdated = 0;
 
-        // Store each package in novoton_hotel_packages, flag for cron recomputation,
-        // and compute min_price inline for immediate product price update.
-        $lowestPrice = null;
+        // Store each package in novoton_hotel_packages, flagged for cron recomputation.
 
         foreach (TypeCoerce::toRowList($packages) as $pkg) {
             $packageId = TypeCoerce::toString($pkg['IdCont'] ?? '');
@@ -280,14 +279,6 @@ function fn_novoton_holidays_update_product_prices($product_id): bool|string
                 $now
             );
 
-            // Compute min_price using canonical method for immediate product price update
-            if (!empty($priceData)) {
-                $mp = \Tygh\Addons\NovotonHolidays\Cron\Commands\PriceComputeCommand::extractMinPrice(TypeCoerce::toStringMap($priceData), date('Y-m-d'));
-                if ($mp !== null && ($lowestPrice === null || $mp < $lowestPrice)) {
-                    $lowestPrice = $mp;
-                }
-            }
-
             $packagesUpdated++;
         }
 
@@ -297,13 +288,9 @@ function fn_novoton_holidays_update_product_prices($product_id): bool|string
         ];
         db_query("UPDATE ?:novoton_hotels SET ?u WHERE hotel_id = ?s", $update_data, $hotel_id);
 
-        // Update CS-Cart product price immediately (don't wait for compute_prices cron)
-        if ($lowestPrice !== null && $lowestPrice > 0) {
-            $commission = ConfigProvider::getCommission();
-            $withComm = $lowestPrice * (1 + ($commission / 100));
-            $withComm = ConfigProvider::isRoundPrices() ? round($withComm) : round($withComm, 2);
-            \Tygh\Addons\NovotonHolidays\Cron\Commands\PriceComputeCommand::writeBasePrice(TypeCoerce::toInt($product_id), $withComm);
-        }
+        // The catalog price right away (don't wait for the compute_prices
+        // cron): the indicative nightly price, as at every supplier (board 15).
+        \Tygh\Addons\NovotonHolidays\Cron\Commands\PriceComputeCommand::updateProductPrice((string) $hotel_id);
 
         return $packagesUpdated > 0 ? true : 'no_data';
 

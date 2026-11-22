@@ -264,7 +264,7 @@ return [
     ],
     'travel_core.seo_ph_rating' => [
         'en' => 'Guest rating',
-        'ro' => 'Nota oaspeților',
+        'ro' => 'Nota turiștilor',
     ],
     'travel_core.seo_ph_facilities' => [
         'en' => 'Top 3 facilities',
@@ -463,6 +463,10 @@ return [
         'en' => 'How much will it cost to cancel?',
         'ro' => 'Cât costă să anulez?',
     ],
+    'travel_core.cancel_today_costs' => [
+        'en' => 'If you cancel today, you pay',
+        'ro' => 'Dacă anulați azi, plătiți',
+    ],
     'travel_core.cancel_you_will_pay' => [
         'en' => "If you cancel, you'll pay",
         'ro' => 'Dacă anulați, veți plăti',
@@ -557,21 +561,25 @@ return [
         'en' => 'Booking progress',
         'ro' => 'Etapele rezervării',
     ],
-    'travel_core.step_search' => [
-        'en' => 'Search',
-        'ro' => 'Căutare',
-    ],
     'travel_core.step_guest_details' => [
         'en' => 'Guest details',
         'ro' => 'Datele turiștilor',
     ],
     'travel_core.step_checkout' => [
         'en' => 'Checkout',
-        'ro' => 'Finalizare comandă',
+        'ro' => 'Finalizare rezervare',
     ],
-    'travel_core.step_confirmation' => [
-        'en' => 'Confirmation',
-        'ro' => 'Confirmare',
+    'travel_core.guest_names_airline' => [
+        'en' => 'Names, gender and date of birth go to the airline; a mistake can only be corrected for a fee.',
+        'ro' => 'Numele, genul și data nașterii ajung la compania aeriană; o greșeală se corectează doar cu taxă.',
+    ],
+    'travel_core.trip_included' => [
+        'en' => 'Included',
+        'ro' => 'Inclus',
+    ],
+    'travel_core.trip_not_included' => [
+        'en' => 'Not included',
+        'ro' => 'Neinclus',
     ],
     'travel_core.guest_names_hint' => [
         'en' => 'Enter each name exactly as it appears on the guest\'s ID card or passport.',
@@ -621,7 +629,7 @@ return [
     ],
     'travel_core.cta_note' => [
         'en' => 'You won\'t be charged yet — you\'ll review everything at checkout.',
-        'ro' => 'Nu plătiți încă — veți verifica totul la finalizarea comenzii.',
+        'ro' => 'Nu plătiți încă — veți verifica totul la finalizarea rezervării.',
     ],
     'travel_core.field_required_named' => [
         'en' => 'Please fill in the [field] field.',
@@ -639,21 +647,29 @@ return [
         'en' => 'Who is staying?',
         'ro' => 'Cine se cazează?',
     ],
-    'travel_core.step_guests' => [
-        'en' => 'Guests',
-        'ro' => 'Oaspeți',
+    'travel_core.step_offer' => [
+        'en' => 'Offer',
+        'ro' => 'Ofertă',
+    ],
+    'travel_core.step_offer_back' => [
+        'en' => 'Back to the offer, to change the room or the dates',
+        'ro' => 'Înapoi la ofertă, pentru a schimba camera sau datele',
+    ],
+    'travel_core.step_details' => [
+        'en' => 'Booking details',
+        'ro' => 'Detalii rezervare',
+    ],
+    'travel_core.back_to_offer' => [
+        'en' => 'Back to the offer',
+        'ro' => 'Înapoi la ofertă',
     ],
     'travel_core.step_payment' => [
         'en' => 'Payment',
         'ro' => 'Plată',
     ],
-    'travel_core.step_search_back' => [
-        'en' => 'Back to your search results',
-        'ro' => 'Înapoi la rezultatele căutării',
-    ],
     'travel_core.step_locked_hint' => [
         'en' => 'Enter the guest details first',
-        'ro' => 'Completați mai întâi datele oaspeților',
+        'ro' => 'Completați mai întâi datele turiștilor',
     ],
     'travel_core.step_current' => [
         'en' => 'current step',
@@ -1070,6 +1086,10 @@ return [
         'ro' => 'Rest de plată',
     ],
     // Booking page: "Pay in full / Pay a deposit" choice (DepositPolicy).
+    'travel_core.option_selected' => [
+        'en' => 'Selected',
+        'ro' => 'Selectat',
+    ],
     'travel_core.pay_mode_legend' => [
         'en' => 'How would you like to pay?',
         'ro' => 'Cum doriți să plătiți?',
@@ -1096,8 +1116,8 @@ return [
     ],
     // Deposit bookings: cart, order, emails, pay-balance page (BalanceService).
     'travel_core.deposit_cart_note' => [
-        'en' => 'Paid now: the deposit. You pay the balance later from the link in your order and in our reminder emails.',
-        'ro' => 'Acum plătiți avansul. Restul îl plătiți mai târziu, din linkul din comandă și din emailurile de reamintire.',
+        'en' => 'Paid now: the deposit. You pay the balance later from the link in your booking and in our reminder emails.',
+        'ro' => 'Acum plătiți avansul. Restul îl plătiți mai târziu, din linkul din rezervare și din emailurile de reamintire.',
     ],
     'travel_core.paid_with_deposit' => [
         'en' => 'Paid with a deposit',
@@ -1109,11 +1129,11 @@ return [
     ],
     'travel_core.pay_balance_note' => [
         'en' => 'You choose how to pay at checkout.',
-        'ro' => 'Alegeți modul de plată la finalizarea comenzii.',
+        'ro' => 'Alegeți modul de plată la finalizarea rezervării.',
     ],
     'travel_core.balance_paid' => [
-        'en' => 'Balance paid (order #[order_id])',
-        'ro' => 'Rest achitat (comanda #[order_id])',
+        'en' => 'Balance paid (booking #[order_id])',
+        'ro' => 'Rest achitat (rezervarea #[order_id])',
     ],
     'travel_core.balance_cancelled' => [
         'en' => 'Balance cancelled',
@@ -1132,12 +1152,12 @@ return [
         'ro' => 'Link de plată pentru client',
     ],
     'travel_core.balance_payment_for' => [
-        'en' => 'Balance payment for order #[order_id]',
-        'ro' => 'Plata restului pentru comanda #[order_id]',
+        'en' => 'Balance payment for booking #[order_id]',
+        'ro' => 'Plata restului pentru rezervarea #[order_id]',
     ],
     'travel_core.balance_added_to_cart' => [
-        'en' => 'The balance of order #[order_id] is ready to pay. Choose how you want to pay.',
-        'ro' => 'Restul de plată pentru comanda #[order_id] este pregătit. Alegeți modul de plată.',
+        'en' => 'The balance of booking #[order_id] is ready to pay. Choose how you want to pay.',
+        'ro' => 'Restul de plată pentru rezervarea #[order_id] este pregătit. Alegeți modul de plată.',
     ],
     'travel_core.balance_link_invalid' => [
         'en' => 'This payment link is not valid.',
@@ -1158,7 +1178,7 @@ return [
     'travel_core.balance_reminder_body' => [
         'en' => 'Hello [name],
 
-Thank you for your booking at [hotel] (order #[order_id]).
+Thank you for your booking #[order_id] at [hotel].
 
 Total: [total]
 Deposit paid: [deposit]
@@ -1170,7 +1190,7 @@ Pay it here, with any of our payment methods:
 If you have already paid, please ignore this email.',
         'ro' => 'Bună ziua, [name],
 
-Vă mulțumim pentru rezervarea la [hotel] (comanda #[order_id]).
+Vă mulțumim pentru rezervarea #[order_id] la [hotel].
 
 Total: [total]
 Avans plătit: [deposit]
@@ -1188,8 +1208,8 @@ Dacă ați plătit deja, vă rugăm să ignorați acest email.',
     ],
     // Order summary with a deposit (components/deposit_totals.tpl).
     'travel_core.deposit_order_total' => [
-        'en' => 'Order total',
-        'ro' => 'Total comandă',
+        'en' => 'Booking total',
+        'ro' => 'Total rezervare',
     ],
     'travel_core.deposit_paid_now' => [
         'en' => 'Deposit — paid now',
@@ -1754,6 +1774,10 @@ Dacă ați plătit deja, vă rugăm să ignorați acest email.',
         'en' => 'Report only',
         'ro' => 'Doar raport',
     ],
+    'travel_core.availability_mode_automatic' => [
+        'en' => 'Automatic',
+        'ro' => 'Automat',
+    ],
     'travel_core.availability_state_bookable' => [
         'en' => 'Bookable',
         'ro' => 'Rezervabil',
@@ -1850,6 +1874,30 @@ Dacă ați plătit deja, vă rugăm să ignorați acest email.',
         'en' => '[n] hotels classified for the first time.',
         'ro' => '[n] hoteluri clasificate pentru prima dată.',
     ],
+    'travel_core.availability_mail_hidden' => [
+        'en' => 'Hidden by the availability rules: [n]',
+        'ro' => 'Ascunse de regulile de disponibilitate: [n]',
+    ],
+    'travel_core.availability_mail_shown' => [
+        'en' => 'Shown again, their offers are back: [n]',
+        'ro' => 'Reafișate, ofertele lor au revenit: [n]',
+    ],
+    'travel_core.availability_mail_released' => [
+        'en' => 'Changed by hand after the rules hid them, now left as you set them: [n]',
+        'ro' => 'Modificate manual după ce regulile le-au ascuns, lăsate cum le-ați setat: [n]',
+    ],
+    'travel_core.availability_mail_braked' => [
+        'en' => 'Not hidden: [n] hotels would have been hidden at once, more than one run may hide. Check them on the Hotel availability page and confirm there.',
+        'ro' => 'Neascunse: [n] hoteluri ar fi fost ascunse deodată, mai multe decât poate ascunde o rulare. Verificați-le în pagina Disponibilitate hoteluri și confirmați de acolo.',
+    ],
+    'travel_core.availability_mail_would_hide' => [
+        'en' => 'Would be hidden in Automatic mode: [n]',
+        'ro' => 'S-ar ascunde în modul Automat: [n]',
+    ],
+    'travel_core.availability_mail_subject_gate' => [
+        'en' => 'Hotel availability: [n] hotels hidden, shown or held back',
+        'ro' => 'Disponibilitate hoteluri: [n] hoteluri ascunse, reafișate sau reținute',
+    ],
     'travel_core.availability_mail_changes' => [
         'en' => 'Changes',
         'ro' => 'Schimbări',
@@ -1871,8 +1919,208 @@ Dacă ați plătit deja, vă rugăm să ignorați acest email.',
         'ro' => 'Disponibilitate hoteluri',
     ],
     'travel_core.availability_page_intro' => [
-        'en' => 'Report only: each supplier hotel\'s state from the weekly review. Nothing here hides or changes a product.',
-        'ro' => 'Doar raport: starea fiecărui hotel al furnizorilor, din revizuirea săptămânală. Nimic de aici nu ascunde și nu modifică produse.',
+        'en' => 'Each supplier hotel\'s state from the weekly review, and its product. In Report only nothing here hides or changes a product; in Automatic mode the rules hide and show products, and your decision on a hotel wins.',
+        'ro' => 'Starea fiecărui hotel al furnizorilor, din revizuirea săptămânală, și produsul lui. În modul Doar raport nimic de aici nu ascunde și nu modifică produse; în modul Automat regulile ascund și afișează produse, iar decizia dvs. pentru un hotel are prioritate.',
+    ],
+    'travel_core.availability_gate_filter' => [
+        'en' => 'Product',
+        'ro' => 'Produs',
+    ],
+    'travel_core.availability_gate_would_hide' => [
+        'en' => 'Would be hidden',
+        'ro' => 'S-ar ascunde',
+    ],
+    'travel_core.availability_gate_hidden' => [
+        'en' => 'Hidden by the rules',
+        'ro' => 'Ascuns de reguli',
+    ],
+    'travel_core.availability_gate_released' => [
+        'en' => 'Left as you set it',
+        'ro' => 'Lăsat cum l-ați setat',
+    ],
+    'travel_core.availability_gate_override' => [
+        'en' => 'With your decision',
+        'ro' => 'Cu decizia dvs.',
+    ],
+    'travel_core.availability_gate_next_review' => [
+        'en' => 'Hidden at the next review',
+        'ro' => 'Se ascunde la următoarea verificare',
+    ],
+    'travel_core.availability_product' => [
+        'en' => 'Product',
+        'ro' => 'Produs',
+    ],
+    'travel_core.availability_tile_hidden' => [
+        'en' => 'Hidden by the rules: [n]',
+        'ro' => 'Ascunse de reguli: [n]',
+    ],
+    'travel_core.availability_tile_would_hide' => [
+        'en' => 'Would be hidden in Automatic mode: [n]',
+        'ro' => 'S-ar ascunde în modul Automat: [n]',
+    ],
+    'travel_core.availability_tile_released' => [
+        'en' => 'Left as you set them: [n]',
+        'ro' => 'Lăsate cum le-ați setat: [n]',
+    ],
+    'travel_core.availability_tile_override' => [
+        'en' => 'Your decisions: [n]',
+        'ro' => 'Deciziile dvs.: [n]',
+    ],
+    'travel_core.availability_braked' => [
+        'en' => 'The last review would have hidden [n] hotels at once, more than one run may hide (over [min], or [percent]% of the visible hotels), so it hid none.',
+        'ro' => 'Ultima verificare ar fi ascuns [n] hoteluri deodată, mai multe decât poate ascunde o rulare (peste [min] sau [percent]% din hotelurile vizibile), așa că nu a ascuns niciunul.',
+    ],
+    'travel_core.availability_braked_check' => [
+        'en' => 'Check the list',
+        'ro' => 'Verificați lista',
+    ],
+    'travel_core.availability_hide_now' => [
+        'en' => 'Hide these [n] hotels now',
+        'ro' => 'Ascunde acum aceste [n] hoteluri',
+    ],
+    'travel_core.availability_gate_applied' => [
+        'en' => '[hidden] hotels hidden, [shown] shown again.',
+        'ro' => '[hidden] hoteluri ascunse, [shown] reafișate.',
+    ],
+    'travel_core.availability_gate_not_automatic' => [
+        'en' => 'This supplier is not in Automatic mode: nothing was hidden.',
+        'ro' => 'Acest furnizor nu este în modul Automat: nu s-a ascuns nimic.',
+    ],
+    'travel_core.availability_override_label' => [
+        'en' => 'Your decision for [hotel]',
+        'ro' => 'Decizia dvs. pentru [hotel]',
+    ],
+    'travel_core.availability_override_none' => [
+        'en' => 'The rules decide',
+        'ro' => 'Decid regulile',
+    ],
+    'travel_core.availability_override_keep_visible' => [
+        'en' => 'Keep visible',
+        'ro' => 'Păstrează vizibil',
+    ],
+    'travel_core.availability_override_keep_hidden' => [
+        'en' => 'Keep hidden',
+        'ro' => 'Păstrează ascuns',
+    ],
+    'travel_core.availability_override_closed' => [
+        'en' => 'Closed',
+        'ro' => 'Închis',
+    ],
+    'travel_core.availability_override_note' => [
+        'en' => 'Note (optional)',
+        'ro' => 'Notă (opțional)',
+    ],
+    'travel_core.availability_override_saved' => [
+        'en' => 'Your decision for [hotel] is saved.',
+        'ro' => 'Decizia dvs. pentru [hotel] a fost salvată.',
+    ],
+    'travel_core.availability_override_hidden' => [
+        'en' => 'The product is hidden now.',
+        'ro' => 'Produsul este ascuns acum.',
+    ],
+    'travel_core.availability_override_shown' => [
+        'en' => 'The product is visible again.',
+        'ro' => 'Produsul este din nou vizibil.',
+    ],
+    'travel_core.availability_override_report' => [
+        'en' => 'It applies once this supplier is in Automatic mode.',
+        'ro' => 'Se aplică după ce acest furnizor trece în modul Automat.',
+    ],
+    'travel_core.availability_gate_propose_closed' => [
+        'en' => 'Proposed to close',
+        'ro' => 'Propuse pentru închidere',
+    ],
+    'travel_core.availability_tile_propose_closed' => [
+        'en' => 'Proposed to close: [n]',
+        'ro' => 'Propuse pentru închidere: [n]',
+    ],
+    'travel_core.availability_propose_closed' => [
+        'en' => 'Gone from the supplier\'s list for [months] months: proposed to close.',
+        'ro' => 'Lipsește din lista furnizorului de [months] luni: propus pentru închidere.',
+    ],
+    'travel_core.availability_mail_propose_closed' => [
+        'en' => 'Gone from the supplier\'s list for 6 months, proposed to close: [n]',
+        'ro' => 'Lipsesc din lista furnizorului de 6 luni, propuse pentru închidere: [n]',
+    ],
+    'travel_core.availability_redirect_resort' => [
+        'en' => 'its resort page',
+        'ro' => 'pagina stațiunii',
+    ],
+    'travel_core.availability_redirect_active' => [
+        'en' => 'Its page redirects (301) to [target].',
+        'ro' => 'Pagina lui redirecționează (301) către [target].',
+    ],
+    'travel_core.availability_redirect_scheduled' => [
+        'en' => 'Its page redirects (301) to [target] from [date].',
+        'ro' => 'Pagina lui redirecționează (301) către [target] din [date].',
+    ],
+    'travel_core.availability_redirect_report' => [
+        'en' => 'Its page redirects to [target] from [date], once this supplier is in Automatic mode.',
+        'ro' => 'Pagina lui redirecționează către [target] din [date], după ce acest furnizor trece în modul Automat.',
+    ],
+    'travel_core.availability_redirect_waits_not_hidden' => [
+        'en' => 'The redirect waits: the product is not hidden.',
+        'ro' => 'Redirecționarea așteaptă: produsul nu este ascuns.',
+    ],
+    'travel_core.availability_redirect_waits_bookings' => [
+        'en' => 'The redirect waits: a stay booked there is not over yet.',
+        'ro' => 'Redirecționarea așteaptă: un sejur rezervat acolo nu s-a încheiat încă.',
+    ],
+    'travel_core.availability_redirect_waits_balance' => [
+        'en' => 'The redirect waits: a balance for it is still to be paid.',
+        'ro' => 'Redirecționarea așteaptă: un rest de plată pentru el nu este achitat încă.',
+    ],
+    'travel_core.availability_redirect_waits_no_target' => [
+        'en' => 'The redirect waits: there is no active page to send it to (resort page or product).',
+        'ro' => 'Redirecționarea așteaptă: nu există o pagină activă spre care să trimită (pagina stațiunii sau un produs).',
+    ],
+    'travel_core.availability_redirect_target' => [
+        'en' => 'Product code (empty: the resort page)',
+        'ro' => 'Cod produs (gol: pagina stațiunii)',
+    ],
+    'travel_core.availability_redirect_from_label' => [
+        'en' => 'Redirect from',
+        'ro' => 'Redirecționează din',
+    ],
+    'travel_core.availability_redirect_saved' => [
+        'en' => 'The redirect for [hotel] is saved.',
+        'ro' => 'Redirecționarea pentru [hotel] a fost salvată.',
+    ],
+    'travel_core.availability_redirect_unknown' => [
+        'en' => 'The hotel was not found.',
+        'ro' => 'Hotelul nu a fost găsit.',
+    ],
+    'travel_core.availability_redirect_not_closed' => [
+        'en' => 'Mark the hotel closed first.',
+        'ro' => 'Marcați mai întâi hotelul ca închis.',
+    ],
+    'travel_core.availability_redirect_bad_target' => [
+        'en' => 'No product has that code, or it is this hotel or another closed one.',
+        'ro' => 'Niciun produs nu are acest cod, sau este chiar acest hotel ori alt hotel închis.',
+    ],
+    'travel_core.availability_redirect_bad_date' => [
+        'en' => 'The date is not valid.',
+        'ro' => 'Data nu este validă.',
+    ],
+    'travel_core.availability_sort_demand' => [
+        'en' => 'Most wanted',
+        'ro' => 'Cele mai căutate',
+    ],
+    'travel_core.availability_demand' => [
+        'en' => 'Page views: [views] · waiting to be notified: [waiting] · requests in 12 months: [requests]',
+        'ro' => 'Vizualizări: [views] · așteaptă anunțul: [waiting] · cereri în 12 luni: [requests]',
+    ],
+    'travel_core.availability_purchasing_list' => [
+        'en' => 'Purchasing list (CSV)',
+        'ro' => 'Listă de achiziții (CSV)',
+    ],
+    'travel_core.availability_purchasing_list_hint' => [
+        'en' => 'The hotels this supplier does not offer while their resort sells, most wanted first: for the account manager, to ask for allotment or a contract.',
+        'ro' => 'Hotelurile pe care acest furnizor nu le oferă deși stațiunea lor se vinde, cele mai căutate primele: pentru managerul de cont, ca să ceară alocare sau contract.',
+    ],
+    'travel_core.availability_override_failed' => [
+        'en' => 'The decision could not be saved: the hotel was not found.',
+        'ro' => 'Decizia nu a putut fi salvată: hotelul nu a fost găsit.',
     ],
     'travel_core.availability_state' => [
         'en' => 'State',
@@ -2217,17 +2465,35 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'All photos ([n])',
         'ro' => 'Toate fotografiile ([n])',
     ],
-    'travel_core.pdpa_summary_label' => [
-        'en' => 'Search summary',
-        'ro' => 'Rezumatul căutării',
+    // Sticky header, two lines (#40): line 1 once the hero has scrolled off,
+    // line 2 (the product's tabs) once the page's own tab strip has passed.
+    'travel_core.pdpa_sticky_label' => [
+        'en' => 'Quick navigation',
+        'ro' => 'Navigare rapidă',
     ],
-    'travel_core.pdpa_change' => [
-        'en' => 'Change',
-        'ro' => 'Modifică',
+    'travel_core.pdpa_back_to_top' => [
+        'en' => 'back to the top',
+        'ro' => 'înapoi sus',
     ],
-    'travel_core.pdpa_rooms_link' => [
-        'en' => 'Rooms',
-        'ro' => 'Camere',
+    'travel_core.pdpa_show_map_new_tab' => [
+        'en' => 'Show on map (opens in a new tab)',
+        'ro' => 'Vezi pe hartă (se deschide într-o filă nouă)',
+    ],
+    'travel_core.pdpa_check_availability' => [
+        'en' => 'Check availability',
+        'ro' => 'Alege datele',
+    ],
+    'travel_core.pdpa_choose_room' => [
+        'en' => 'Select a room',
+        'ro' => 'Alege cameră',
+    ],
+    'travel_core.pdpa_add_favourite' => [
+        'en' => 'Add to favourites',
+        'ro' => 'Adaugă la favorite',
+    ],
+    'travel_core.pdpa_sections_label' => [
+        'en' => 'Sections of the page',
+        'ro' => 'Secțiunile paginii',
     ],
     // Design A search bar and calendar (React engine, design=a booking config).
     'travel_core.add_date' => [
@@ -2244,7 +2510,7 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     ],
     'travel_core.change_guests' => [
         'en' => 'Change guests',
-        'ro' => 'Schimbă oaspeții',
+        'ro' => 'Schimbă turiștii',
     ],
     'travel_core.lowest_prices' => [
         'en' => 'Lowest prices',
@@ -2392,8 +2658,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Avans [percent]% acum, restul până la [date]',
     ],
     'travel_core.pdpa_r_pay_on_request' => [
-        'en' => 'You pay nothing until the hotel confirms',
-        'ro' => 'Nu plătești nimic până confirmă hotelul',
+        'en' => 'If the hotel does not confirm, you pay nothing: anything paid is refunded',
+        'ro' => 'Dacă hotelul nu confirmă, nu plătești: îți returnăm orice sumă achitată',
     ],
     'travel_core.pdpa_r_terms' => [
         'en' => 'Payment and cancellation terms',
@@ -2410,6 +2676,106 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.pdpa_r_free_until' => [
         'en' => 'Free cancellation until [date] inclusive',
         'ro' => 'Anulare gratuită până la [date] inclusiv',
+    ],
+    'travel_core.pdpa_r_free_until_time' => [
+        'en' => 'Free cancellation until [date], [time]',
+        'ro' => 'Anulare gratuită până pe [date], ora [time]',
+    ],
+    'travel_core.pdpa_r_free_tomorrow' => [
+        'en' => 'Free cancellation until tomorrow ([date]), [time]',
+        'ro' => 'Anulare gratuită până mâine ([date]), ora [time]',
+    ],
+    'travel_core.pdpa_r_free_today' => [
+        'en' => 'Free cancellation until today, [time]',
+        'ro' => 'Anulare gratuită până azi la ora [time]',
+    ],
+    'travel_core.pdpa_r_penalty_now' => [
+        'en' => 'Cancelling costs [amount] from today ([what])',
+        'ro' => 'Anularea costă [amount] de azi ([what])',
+    ],
+    'travel_core.pdpa_r_penalty_now_plain' => [
+        'en' => 'Cancelling costs [amount] from today',
+        'ro' => 'Anularea costă [amount] de azi',
+    ],
+    'travel_core.pdpa_r_what_first_nights' => [
+        'en' => 'the first night|the first [n] nights',
+        'ro' => 'prima noapte|primele [n] nopți|primele [n] de nopți',
+    ],
+    'travel_core.pdpa_r_what_nights_avg' => [
+        'en' => 'one night at the average rate|[n] nights at the average rate',
+        'ro' => 'o noapte la prețul mediu|[n] nopți la prețul mediu|[n] de nopți la prețul mediu',
+    ],
+    'travel_core.pdpa_r_what_percent' => [
+        'en' => '[percent] of the price',
+        'ro' => '[percent] din preț',
+    ],
+    'travel_core.pdpa_r_no_free_lead' => [
+        'en' => 'No free cancellation',
+        'ro' => 'Fără anulare gratuită',
+    ],
+    'travel_core.pdpa_r_no_free_today' => [
+        'en' => 'from today.',
+        'ro' => 'de azi.',
+    ],
+    'travel_core.pdpa_r_nrf_lead' => [
+        'en' => 'Non-refundable:',
+        'ro' => 'Nerambursabil:',
+    ],
+    'travel_core.pdpa_r_nrf_warn' => [
+        'en' => 'if you cancel, you get no refund.',
+        'ro' => 'dacă anulezi, nu primești banii înapoi.',
+    ],
+    'travel_core.tl_until_time' => [
+        'en' => 'Until [date], [time]',
+        'ro' => 'Până pe [date], ora [time]',
+    ],
+    'travel_core.tl_until_tomorrow' => [
+        'en' => 'Until tomorrow ([date]), [time]',
+        'ro' => 'Până mâine ([date]), ora [time]',
+    ],
+    'travel_core.tl_until_today' => [
+        'en' => 'Until today, [time]',
+        'ro' => 'Până azi la ora [time]',
+    ],
+    'travel_core.tl_last_from' => [
+        'en' => 'From [date], and no-show',
+        'ro' => 'Din [date] și la neprezentare',
+    ],
+    'travel_core.tl_last_arrival' => [
+        'en' => 'From [date] (arrival day), and no-show',
+        'ro' => 'Din [date] (ziua sosirii) și la neprezentare',
+    ],
+    'travel_core.tl_last_today' => [
+        'en' => 'From today, and no-show',
+        'ro' => 'De azi și la neprezentare',
+    ],
+    'travel_core.tl_cost_first_nights' => [
+        'en' => 'Costs the first night|Costs the first [n] nights',
+        'ro' => 'Costă prima noapte|Costă primele [n] nopți|Costă primele [n] de nopți',
+    ],
+    'travel_core.tl_cost_nights_avg' => [
+        'en' => 'Costs one night at the average rate|Costs [n] nights at the average rate',
+        'ro' => 'Costă o noapte la prețul mediu|Costă [n] nopți la prețul mediu|Costă [n] de nopți la prețul mediu',
+    ],
+    'travel_core.tl_cost_all' => [
+        'en' => 'Costs the full price',
+        'ro' => 'Costă tot prețul',
+    ],
+    'travel_core.tl_cost_percent' => [
+        'en' => 'Costs [percent] of the price',
+        'ro' => 'Costă [percent] din preț',
+    ],
+    'travel_core.tl_cost' => [
+        'en' => 'Costs',
+        'ro' => 'Costă',
+    ],
+    'travel_core.tl_cutoff_note' => [
+        'en' => 'Deadlines run until [time] on the day shown, Romanian time.',
+        'ro' => 'Termenele țin până la ora [time] a zilei scrise, ora României.',
+    ],
+    'travel_core.tl_terms_close' => [
+        'en' => 'Close the terms',
+        'ro' => 'Închide condițiile',
     ],
     'travel_core.pdpa_r_per_night' => [
         'en' => '≈ [price] / night',
@@ -2572,12 +2938,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Hotelul confirmă disponibilitatea în max. 48 h.',
     ],
     'travel_core.pdpa_r_request_step2_lead' => [
-        'en' => 'You pay nothing',
-        'ro' => 'Nu plătești nimic',
+        'en' => 'You don\'t pay for a room the hotel does not confirm:',
+        'ro' => 'Nu plătești o cameră pe care hotelul nu o confirmă:',
     ],
     'travel_core.pdpa_r_request_step2' => [
-        'en' => 'until the hotel confirms.',
-        'ro' => 'până confirmă hotelul.',
+        'en' => 'anything paid is refunded.',
+        'ro' => 'orice sumă achitată îți este returnată.',
     ],
     'travel_core.pdpa_r_request_step3_lead' => [
         'en' => 'If the hotel doesn\'t confirm,',
@@ -2671,7 +3037,7 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     ],
     'travel_core.bv_guest' => [
         'en' => 'Guest',
-        'ro' => 'Oaspete',
+        'ro' => 'Turist',
     ],
     'travel_core.bv_type' => [
         'en' => 'Type',
@@ -2745,6 +3111,310 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting.',
         'ro' => 'Toate câmpurile pe care furnizorul le păstrează pentru această rezervare, ce i s-a trimis furnizorului și ce a răspuns, pentru depanare.',
     ],
+    // Design A, several rooms (components/design_a_groups.tpl, Results\RoomGroupsBuilder,
+    // pdp-design-a-rooms.js). [rooms] / [guests] / [nights] take the *_one / *_few / *_many form
+    // RoomResultsBuilder::form() picks; the script fills the placeholders it builds.
+    'travel_core.pdpa_m_tabs' => [
+        'en' => 'Rooms searched',
+        'ro' => 'Camerele căutate',
+    ],
+    'travel_core.pdpa_m_tabs_groups' => [
+        'en' => 'Rooms searched, grouped by their guests',
+        'ro' => 'Camerele căutate, grupate după turiști',
+    ],
+    'travel_core.pdpa_m_room' => [
+        'en' => 'Room [n]',
+        'ro' => 'Camera [n]',
+    ],
+    'travel_core.pdpa_m_rooms_one' => [
+        'en' => '[n] room',
+        'ro' => '[n] cameră',
+    ],
+    'travel_core.pdpa_m_rooms_few' => [
+        'en' => '[n] rooms',
+        'ro' => '[n] camere',
+    ],
+    'travel_core.pdpa_m_rooms_many' => [
+        'en' => '[n] rooms',
+        'ro' => '[n] de camere',
+    ],
+    'travel_core.pdpa_m_numbers' => [
+        'en' => 'Rooms [numbers]',
+        'ro' => 'Camerele [numbers]',
+    ],
+    'travel_core.pdpa_m_ages_one' => [
+        'en' => '([ages] year)',
+        'ro' => '([ages] an)',
+    ],
+    'travel_core.pdpa_m_ages_few' => [
+        'en' => '([ages] years)',
+        'ro' => '([ages] ani)',
+    ],
+    'travel_core.pdpa_m_ages_many' => [
+        'en' => '([ages] years)',
+        'ro' => '([ages] de ani)',
+    ],
+    'travel_core.pdpa_m_state_todo_one' => [
+        'en' => 'Not chosen',
+        'ro' => 'Nealeasă',
+    ],
+    'travel_core.pdpa_m_state_todo_many' => [
+        'en' => 'Not chosen',
+        'ro' => 'Nealese',
+    ],
+    'travel_core.pdpa_m_state_now' => [
+        'en' => 'Choosing now',
+        'ro' => 'Alegi acum',
+    ],
+    'travel_core.pdpa_m_state_part' => [
+        'en' => '[chosen] of [size] chosen · [left] to go',
+        'ro' => '[chosen] din [size] alese · mai alegi [left]',
+    ],
+    'travel_core.pdpa_m_state_done_one' => [
+        'en' => 'Chosen,',
+        'ro' => 'Aleasă,',
+    ],
+    'travel_core.pdpa_m_state_done_many' => [
+        'en' => 'Chosen,',
+        'ro' => 'Alese,',
+    ],
+    'travel_core.pdpa_m_head_room' => [
+        'en' => 'Room [n] · [guests]',
+        'ro' => 'Camera [n] · [guests]',
+    ],
+    'travel_core.pdpa_m_head_group' => [
+        'en' => '[rooms] for [guests] each',
+        'ro' => '[rooms] pentru câte [guests]',
+    ],
+    'travel_core.pdpa_m_sub_two' => [
+        'en' => 'Your choice is for both rooms.',
+        'ro' => 'Alegerea se aplică la ambele camere.',
+    ],
+    'travel_core.pdpa_m_sub_many' => [
+        'en' => 'Your choice is for all [n] rooms. You can also take different types: choose how many rooms of each.',
+        'ro' => 'Alegerea se aplică la toate cele [n] camere. Poți lua și tipuri diferite: alegi câte camere vrei din fiecare.',
+    ],
+    // Room by room in a group (board 13c.9)
+    'travel_core.pdpa_m_by_room' => [
+        'en' => 'Choose each room separately',
+        'ro' => 'Aleg fiecare cameră separat',
+    ],
+    'travel_core.pdpa_m_by_group' => [
+        'en' => 'One choice for the whole group',
+        'ro' => 'Aleg pentru tot grupul',
+    ],
+    'travel_core.pdpa_m_sub_rooms' => [
+        'en' => 'You choose each room in turn. You can go back to one choice for the whole group at any time.',
+        'ro' => 'Alegi fiecare cameră pe rând. Te poți întoarce oricând la o singură alegere pentru tot grupul.',
+    ],
+    'travel_core.pdpa_m_strip' => [
+        'en' => 'Rooms [numbers], one by one',
+        'ro' => 'Camerele [numbers], una câte una',
+    ],
+    'travel_core.pdpa_m_strip_prev' => [
+        'en' => 'Previous rooms',
+        'ro' => 'Camerele anterioare',
+    ],
+    'travel_core.pdpa_m_strip_next' => [
+        'en' => 'Next rooms',
+        'ro' => 'Camerele următoare',
+    ],
+    'travel_core.pdpa_m_state_now_count' => [
+        'en' => 'Choosing now · [chosen] of [size]',
+        'ro' => 'Alegi acum · [chosen] din [size]',
+    ],
+    'travel_core.pdpa_m_qty' => [
+        'en' => 'Rooms',
+        'ro' => 'Camere',
+    ],
+    'travel_core.pdpa_m_qty_of' => [
+        'en' => 'of [n]',
+        'ro' => 'din [n]',
+    ],
+    'travel_core.pdpa_m_qty_less' => [
+        'en' => 'One room fewer',
+        'ro' => 'O cameră mai puțin',
+    ],
+    'travel_core.pdpa_m_qty_more' => [
+        'en' => 'One room more',
+        'ro' => 'O cameră în plus',
+    ],
+    'travel_core.pdpa_m_total_rooms' => [
+        'en' => 'Total · [rooms] · [nights]',
+        'ro' => 'Total · [rooms] · [nights]',
+    ],
+    'travel_core.pdpa_m_per_room' => [
+        'en' => '[price] / room',
+        'ro' => '[price] / cameră',
+    ],
+    'travel_core.pdpa_m_choose_room' => [
+        'en' => 'Choose for Room [n]',
+        'ro' => 'Alege pentru Camera [n]',
+    ],
+    'travel_core.pdpa_m_choose_rooms' => [
+        'en' => 'Choose for [rooms]',
+        'ro' => 'Alege pentru [rooms]',
+    ],
+    'travel_core.pdpa_m_chosen' => [
+        'en' => 'Chosen',
+        'ro' => 'Aleasă',
+    ],
+    'travel_core.pdpa_m_chosen_rooms' => [
+        'en' => 'Chosen · [rooms]',
+        'ro' => 'Aleasă · [rooms]',
+    ],
+    'travel_core.pdpa_m_cap' => [
+        'en' => 'Enough for [n] of the [size] rooms',
+        'ro' => 'Ajung pentru [n] din cele [size] camere',
+    ],
+    'travel_core.pdpa_m_sold_out' => [
+        'en' => 'No rooms of this type left',
+        'ro' => 'Nu mai sunt camere de acest tip',
+    ],
+    'travel_core.pdpa_m_request_step1_lead' => [
+        'en' => 'Only this room is on request.',
+        'ro' => 'Doar camera aceasta e la cerere.',
+    ],
+    'travel_core.pdpa_m_request_step1' => [
+        'en' => 'The other rooms you choose are booked at once.',
+        'ro' => 'Celelalte camere alese se rezervă imediat.',
+    ],
+    'travel_core.pdpa_m_request_step2_lead' => [
+        'en' => 'The hotel replies within 48 h.',
+        'ro' => 'Hotelul răspunde în max. 48 h.',
+    ],
+    'travel_core.pdpa_m_request_step2' => [
+        'en' => 'If it is not confirmed, you don\'t pay for it: anything paid for it is refunded.',
+        'ro' => 'Dacă nu se confirmă, nu o plătești: orice sumă achitată pentru ea îți este returnată.',
+    ],
+    'travel_core.pdpa_m_request_step3_lead' => [
+        'en' => 'If the hotel does not confirm it,',
+        'ro' => 'Dacă hotelul nu o confirmă,',
+    ],
+    'travel_core.pdpa_m_request_step3' => [
+        'en' => 'we email you similar alternatives for it; the other rooms stay booked.',
+        'ro' => 'îți trimitem pe email alternative similare pentru ea; celelalte camere rămân rezervate.',
+    ],
+    'travel_core.pdpa_m_done' => [
+        'en' => '[what] chosen for [rooms]: +[amount].',
+        'ro' => 'Am ales [what] pentru [rooms]: +[amount].',
+    ],
+    'travel_core.pdpa_m_done_left' => [
+        'en' => '[left] more to choose for [guests] each.',
+        'ro' => 'Mai alegi [left] pentru câte [guests].',
+    ],
+    'travel_core.pdpa_m_undo' => [
+        'en' => 'Undo',
+        'ro' => 'Anulează',
+    ],
+    'travel_core.pdpa_m_undo_aria' => [
+        'en' => 'Undo the choice for [rooms]',
+        'ro' => 'Anulează alegerea pentru [rooms]',
+    ],
+    'travel_core.pdpa_m_all_done' => [
+        'en' => 'All [n] rooms are chosen.',
+        'ro' => 'Toate cele [n] camere sunt alese.',
+    ],
+    'travel_core.pdpa_m_suggest_lead' => [
+        'en' => 'For the other [rooms], the closest:',
+        'ro' => 'Pentru celelalte [rooms], cea mai apropiată:',
+    ],
+    'travel_core.pdpa_m_suggest' => [
+        'en' => '[room] · [meal], [price] a room ([diff] compared with [was]).',
+        'ro' => '[room] · [meal], [price] de cameră ([diff] față de [was]).',
+    ],
+    'travel_core.pdpa_m_suggest_btn' => [
+        'en' => 'Choose for [rooms] ([n] × [price] = [total])',
+        'ro' => 'Alege pentru [rooms] ([n] × [price] = [total])',
+    ],
+    'travel_core.pdpa_m_suggest_all' => [
+        'en' => 'See all types',
+        'ro' => 'Văd toate tipurile',
+    ],
+    'travel_core.pdpa_m_bar' => [
+        'en' => 'Rooms chosen',
+        'ro' => 'Camerele alese',
+    ],
+    'travel_core.pdpa_m_bar_progress' => [
+        'en' => 'Rooms chosen: [n] of [total]',
+        'ro' => 'Camere alese: [n] din [total]',
+    ],
+    'travel_core.pdpa_m_bar_more' => [
+        'en' => 'See your choices ([n])',
+        'ro' => 'Vezi alegerile ([n])',
+    ],
+    'travel_core.pdpa_m_bar_pick' => [
+        'en' => '[rooms]: [room] · [meal]',
+        'ro' => '[rooms]: [room] · [meal]',
+    ],
+    'travel_core.pdpa_m_change' => [
+        'en' => 'Change',
+        'ro' => 'Schimbă',
+    ],
+    'travel_core.pdpa_m_change_aria' => [
+        'en' => 'Change the choice for [rooms]',
+        'ro' => 'Schimbă alegerea pentru [rooms]',
+    ],
+    'travel_core.pdpa_m_so_far' => [
+        'en' => 'Total so far',
+        'ro' => 'Total până acum',
+    ],
+    'travel_core.pdpa_m_total' => [
+        'en' => 'Total',
+        'ro' => 'Total',
+    ],
+    'travel_core.pdpa_m_goto' => [
+        'en' => 'Go to [rooms]',
+        'ro' => 'Mergi la [rooms]',
+    ],
+    'travel_core.pdpa_m_book' => [
+        'en' => 'Book [rooms] · [total]',
+        'ro' => 'Rezervă [rooms] · [total]',
+    ],
+    'travel_core.pdpa_m_book_aria' => [
+        'en' => 'Book [rooms], total [total] for [nights]',
+        'ro' => 'Rezervă [rooms], total [total] pentru [nights]',
+    ],
+    'travel_core.pdpa_m_book_mixed' => [
+        'en' => 'Book [booked] · request [requested]',
+        'ro' => 'Rezervă [booked] · cere [requested]',
+    ],
+    'travel_core.pdpa_m_book_mixed_aria' => [
+        'en' => 'Book [booked] now and request [requested] from the hotel; total [total]',
+        'ro' => 'Rezervă acum [booked] și cere la hotel [requested]; total [total]',
+    ],
+    'travel_core.pdpa_m_request_part' => [
+        'en' => 'of which [amount] on request',
+        'ro' => 'din care [amount] la cerere',
+    ],
+    'travel_core.pdpa_m_reply_48h_for' => [
+        'en' => 'Reply within 48 h for [rooms]',
+        'ro' => 'Răspuns în max. 48 h pentru [rooms]',
+    ],
+    'travel_core.pdpa_m_bar_step1_lead' => [
+        'en' => 'The rooms confirmed at once are booked now',
+        'ro' => 'Camerele cu confirmare imediată se rezervă acum',
+    ],
+    'travel_core.pdpa_m_bar_step1' => [
+        'en' => 'and paid when you book.',
+        'ro' => 'și se plătesc la rezervare.',
+    ],
+    'travel_core.pdpa_m_bar_step2_lead' => [
+        'en' => 'The rooms on request wait for the hotel:',
+        'ro' => 'Camerele la cerere așteaptă hotelul:',
+    ],
+    'travel_core.pdpa_m_bar_step2' => [
+        'en' => 'it replies within 48 h. You don\'t pay for them unless confirmed: anything paid for them is refunded.',
+        'ro' => 'răspunde în max. 48 h. Nu le plătești dacă nu se confirmă: orice sumă achitată pentru ele îți este returnată.',
+    ],
+    'travel_core.pdpa_m_bar_step3_lead' => [
+        'en' => 'If the hotel does not confirm them,',
+        'ro' => 'Dacă hotelul nu le confirmă,',
+    ],
+    'travel_core.pdpa_m_bar_step3' => [
+        'en' => 'we email you similar alternatives; the rooms booked stay booked.',
+        'ro' => 'îți trimitem pe email alternative similare; camerele rezervate rămân rezervate.',
+    ],
     // Editing a cart line's guests (booking_steps.tpl header, booking_form_actions.tpl).
     'travel_core.edit_booking_title' => [
         'en' => 'Edit booking details #[id]',
@@ -2761,6 +3431,1287 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     // Guest form shortcut for families (booking_guest_hint.tpl).
     'travel_core.same_surname' => [
         'en' => 'Same last name as Adult 1 for every guest',
-        'ro' => 'Același nume de familie ca Adult 1 pentru toți oaspeții',
+        'ro' => 'Același nume de familie ca Adult 1 pentru toți turiștii',
+    ],
+    // Hotel list card (board 15): ViewModels\ListCardFactory, components/list_card.tpl,
+    // components/list_view.tpl and the two list views in blocks/product_list_templates/.
+    'travel_core.list_view_list' => [
+        'en' => 'Travel Core: hotel cards, list',
+        'ro' => 'Travel Core: carduri de hotel, listă',
+    ],
+    'travel_core.list_view_grid' => [
+        'en' => 'Travel Core: hotel cards, grid',
+        'ro' => 'Travel Core: carduri de hotel, grilă',
+    ],
+    'travel_core.list_facilities' => [
+        'en' => 'Facilities',
+        'ro' => 'Dotări',
+    ],
+    'travel_core.list_all_destinations' => [
+        'en' => 'All destinations ([n])',
+        'ro' => 'Toate destinațiile ([n])',
+    ],
+    'travel_core.list_fewer_destinations' => [
+        'en' => 'Fewer destinations',
+        'ro' => 'Mai puține destinații',
+    ],
+    'travel_core.list_cta_product' => [
+        'en' => 'See details',
+        'ro' => 'Vezi detalii',
+    ],
+    'travel_core.list_cta_hotel' => [
+        'en' => 'See availability',
+        'ro' => 'Vezi disponibilitățile',
+    ],
+    'travel_core.list_from' => [
+        'en' => 'from',
+        'ro' => 'de la',
+    ],
+    'travel_core.list_per_night' => [
+        'en' => '/ night · indicative price',
+        'ro' => '/ noapte · preț orientativ',
+    ],
+    'travel_core.list_for_two' => [
+        'en' => 'for 2 adults',
+        'ro' => 'pentru 2 adulți',
+    ],
+    'travel_core.list_price_with_dates' => [
+        'en' => 'You see the price once you pick dates.',
+        'ro' => 'Prețul îl vezi după ce alegi datele.',
+    ],
+    'travel_core.list_shown' => [
+        'en' => 'Showing [from]–[to] of [total]',
+        'ro' => 'Afișate [from]–[to] din [total]',
+    ],
+    'travel_core.list_load_more' => [
+        'en' => 'Load [count] more',
+        'ro' => 'Încarcă încă [count]',
+    ],
+    'travel_core.list_footnote' => [
+        'en' => 'Indicative prices for one night and 2 adults, from the latest prices we know; you see the final price once you pick dates.',
+        'ro' => 'Prețuri orientative pentru o noapte și 2 adulți, din ultimele prețuri cunoscute; prețul final îl vezi după ce alegi datele.',
+    ],
+    // The circuit bar on a circuit's product page (board 16.3, CircuitBar.jsx).
+    'travel_core.departure_from' => [
+        'en' => 'Departure from',
+        'ro' => 'Plecare din',
+    ],
+    'travel_core.departure_date' => [
+        'en' => 'Departure date',
+        'ro' => 'Data plecării',
+    ],
+    'travel_core.departures_from' => [
+        'en' => 'Departures from [city], [month]:',
+        'ro' => 'Plecări din [city], [month]:',
+    ],
+    'travel_core.circuit_prices_note' => [
+        'en' => 'Total prices for 2 adults, with the transport and the accommodation; your group\'s price comes with the rooms.',
+        'ro' => 'Prețuri totale pentru 2 adulți, cu transportul și cazarea; prețul pentru grupul tău îl vezi la camere.',
+    ],
+    'travel_core.no_departures' => [
+        'en' => 'No departures from [city] in the coming months.',
+        'ro' => 'Nicio plecare din [city] în lunile următoare.',
+    ],
+    'travel_core.loading_departures' => [
+        'en' => 'Loading the departures…',
+        'ro' => 'Se încarcă plecările…',
+    ],
+    'travel_core.departures_error' => [
+        'en' => 'The departures cannot be loaded right now. Please try again.',
+        'ro' => 'Plecările nu se pot încărca acum. Încearcă din nou.',
+    ],
+    'travel_core.choose_departure_date' => [
+        'en' => 'Choose a departure date',
+        'ro' => 'Alege data plecării',
+    ],
+    'travel_core.circuit_see_price' => [
+        'en' => 'Check availability',
+        'ro' => 'Verifică disponibilitatea',
+    ],
+    // Its rooms: "Camera pentru tot circuitul" (board 16.3, CircuitBar.jsx).
+    'travel_core.circuit_modify' => [
+        'en' => 'Change',
+        'ro' => 'Modifică',
+    ],
+    'travel_core.circuit_rooms_title' => [
+        'en' => 'Room for the whole circuit',
+        'ro' => 'Camera pentru tot circuitul',
+    ],
+    'travel_core.circuit_rooms_departure' => [
+        'en' => 'departure [date]',
+        'ro' => 'plecare [date]',
+    ],
+    'travel_core.circuit_outbound' => [
+        'en' => 'Outbound',
+        'ro' => 'Dus',
+    ],
+    'travel_core.circuit_inbound' => [
+        'en' => 'Return',
+        'ro' => 'Întors',
+    ],
+    'travel_core.circuit_hotels_stars' => [
+        'en' => '[stars]★ hotels on the route',
+        'ro' => 'Hoteluri de [stars]★ pe traseu',
+    ],
+    'travel_core.circuit_hotels' => [
+        'en' => 'Accommodation on the route',
+        'ro' => 'Cazare pe traseu',
+    ],
+    'travel_core.circuit_nights_one' => [
+        'en' => '[n] night',
+        'ro' => '[n] noapte',
+    ],
+    'travel_core.circuit_nights_few' => [
+        'en' => '[n] nights',
+        'ro' => '[n] nopți',
+    ],
+    'travel_core.circuit_nights_many' => [
+        'en' => '[n] nights',
+        'ro' => '[n] de nopți',
+    ],
+    'travel_core.circuit_per_person' => [
+        'en' => '≈ [price] / person',
+        'ro' => '≈ [price] / persoană',
+    ],
+    'travel_core.circuit_for_one_adult' => [
+        'en' => 'for 1 adult',
+        'ro' => 'pentru 1 adult',
+    ],
+    'travel_core.circuit_book' => [
+        'en' => 'Book',
+        'ro' => 'Rezervă',
+    ],
+    'travel_core.circuit_loading_rooms' => [
+        'en' => 'Looking for the rooms…',
+        'ro' => 'Căutăm camerele…',
+    ],
+    'travel_core.circuit_rooms_error' => [
+        'en' => 'The rooms cannot be loaded right now. Please try again.',
+        'ro' => 'Camerele nu se pot încărca acum. Încearcă din nou.',
+    ],
+    'travel_core.circuit_no_rooms' => [
+        'en' => 'No rooms left for this departure. Choose another date.',
+        'ro' => 'Nu mai sunt camere pentru această plecare. Alege altă dată.',
+    ],
+    'travel_core.circuit_rooms_ages' => [
+        'en' => 'Choose each child\'s age to see the price.',
+        'ro' => 'Alege vârsta fiecărui copil ca să vezi prețul.',
+    ],
+    'travel_core.circuit_terms_at_booking' => [
+        'en' => 'You see the cancellation and payment terms when you book.',
+        'ro' => 'Condițiile de anulare și de plată le vezi la rezervare.',
+    ],
+    // Under its rooms: the program, hotels, things to know, inclusions (board 16.3,
+    // components/circuit_details.tpl).
+    'travel_core.circuit_menu_label' => [
+        'en' => 'About the circuit',
+        'ro' => 'Despre circuit',
+    ],
+    'travel_core.circuit_menu_program' => [
+        'en' => 'Day by day',
+        'ro' => 'Program pe zile',
+    ],
+    'travel_core.circuit_menu_include' => [
+        'en' => 'What\'s included',
+        'ro' => 'Ce include',
+    ],
+    'travel_core.circuit_menu_stays' => [
+        'en' => 'Accommodation',
+        'ro' => 'Cazare',
+    ],
+    'travel_core.circuit_menu_notes' => [
+        'en' => 'Good to know',
+        'ro' => 'De știut',
+    ],
+    'travel_core.circuit_day' => [
+        'en' => 'Day [n]',
+        'ro' => 'Ziua [n]',
+    ],
+    'travel_core.circuit_hotel' => [
+        'en' => 'hotel',
+        'ro' => 'hotel',
+    ],
+    'travel_core.circuit_night' => [
+        'en' => 'Night [n]',
+        'ro' => 'Noaptea [n]',
+    ],
+    'travel_core.circuit_nights_range' => [
+        'en' => 'Nights [from]–[to]',
+        'ro' => 'Nopțile [from]–[to]',
+    ],
+    'travel_core.circuit_or_similar' => [
+        'en' => 'or similar',
+        'ro' => 'sau similar',
+    ],
+    'travel_core.circuit_included' => [
+        'en' => 'Included',
+        'ro' => 'Include',
+    ],
+    'travel_core.circuit_not_included' => [
+        'en' => 'Not included',
+        'ro' => 'Nu include',
+    ],
+    'travel_core.circuit_group_min_one' => [
+        'en' => 'The circuit leaves with at least [n] traveller; if not enough sign up, we offer you another date or refund what you paid.',
+        'ro' => 'Circuitul pleacă de la minimum [n] persoană; dacă nu se adună, îți propunem altă dată sau îți returnăm suma plătită.',
+    ],
+    'travel_core.circuit_group_min_few' => [
+        'en' => 'The circuit leaves with at least [n] travellers; if not enough sign up, we offer you another date or refund what you paid.',
+        'ro' => 'Circuitul pleacă de la minimum [n] persoane; dacă nu se adună, îți propunem altă dată sau îți returnăm suma plătită.',
+    ],
+    'travel_core.circuit_group_min_many' => [
+        'en' => 'The circuit leaves with at least [n] travellers; if not enough sign up, we offer you another date or refund what you paid.',
+        'ro' => 'Circuitul pleacă de la minimum [n] de persoane; dacă nu se adună, îți propunem altă dată sau îți returnăm suma plătită.',
+    ],
+    'travel_core.circuit_age_min_one' => [
+        'en' => 'Travellers must be at least [n] year old.',
+        'ro' => 'Turiștii trebuie să aibă cel puțin [n] an.',
+    ],
+    'travel_core.circuit_age_min_few' => [
+        'en' => 'Travellers must be at least [n] years old.',
+        'ro' => 'Turiștii trebuie să aibă cel puțin [n] ani.',
+    ],
+    'travel_core.circuit_age_min_many' => [
+        'en' => 'Travellers must be at least [n] years old.',
+        'ro' => 'Turiștii trebuie să aibă cel puțin [n] de ani.',
+    ],
+    'travel_core.circuit_age_max_one' => [
+        'en' => 'Travellers must be at most [n] year old.',
+        'ro' => 'Turiștii trebuie să aibă cel mult [n] an.',
+    ],
+    'travel_core.circuit_age_max_few' => [
+        'en' => 'Travellers must be at most [n] years old.',
+        'ro' => 'Turiștii trebuie să aibă cel mult [n] ani.',
+    ],
+    'travel_core.circuit_age_max_many' => [
+        'en' => 'Travellers must be at most [n] years old.',
+        'ro' => 'Turiștii trebuie să aibă cel mult [n] de ani.',
+    ],
+    // Under its title: the route, the length, the transport and the group (board 16.3,
+    // components/circuit_facts.tpl).
+    'travel_core.circuit_menu_excursions' => [
+        'en' => 'Optional excursions',
+        'ro' => 'Excursii opționale',
+    ],
+    'travel_core.circuit_highlights' => [
+        'en' => 'Why you\'ll love this trip',
+        'ro' => 'Ce te va încânta',
+    ],
+    'travel_core.circuit_expand_all' => [
+        'en' => 'Expand all days',
+        'ro' => 'Deschide toate zilele',
+    ],
+    'travel_core.circuit_collapse_all' => [
+        'en' => 'Collapse all days',
+        'ro' => 'Închide toate zilele',
+    ],
+    'travel_core.circuit_day_highlight' => [
+        'en' => 'Highlight',
+        'ro' => 'Punct de atracție',
+    ],
+    'travel_core.circuit_day_photo' => [
+        'en' => 'Day [n], photo [m]',
+        'ro' => 'Ziua [n], fotografia [m]',
+    ],
+    'travel_core.circuit_excursions_intro' => [
+        'en' => 'Not included in the price: you book and pay for them separately.',
+        'ro' => 'Nu sunt incluse în preț: se rezervă și se plătesc separat.',
+    ],
+    'travel_core.circuit_excursion_price' => [
+        'en' => '[price] / person',
+        'ro' => '[price] / persoană',
+    ],
+    'travel_core.circuit_price_notes' => [
+        'en' => 'Discounts and supplements',
+        'ro' => 'Reduceri și suplimente',
+    ],
+    'travel_core.circuit_documents' => [
+        'en' => 'Documents',
+        'ro' => 'Documente',
+    ],
+    'travel_core.circuit_new_tab' => [
+        'en' => 'opens in a new tab',
+        'ro' => 'se deschide într-o filă nouă',
+    ],
+    'travel_core.circuit_difficulty' => [
+        'en' => 'Difficulty',
+        'ro' => 'Dificultate',
+    ],
+    'travel_core.circuit_difficulty_1' => [
+        'en' => 'Easy',
+        'ro' => 'Ușor',
+    ],
+    'travel_core.circuit_difficulty_2' => [
+        'en' => 'Light',
+        'ro' => 'Lejer',
+    ],
+    'travel_core.circuit_difficulty_3' => [
+        'en' => 'Moderate',
+        'ro' => 'Moderat',
+    ],
+    'travel_core.circuit_difficulty_4' => [
+        'en' => 'Demanding',
+        'ro' => 'Solicitant',
+    ],
+    'travel_core.circuit_difficulty_5' => [
+        'en' => 'Challenging',
+        'ro' => 'Dificil',
+    ],
+    'travel_core.circuit_difficulty_level' => [
+        'en' => 'Level [n] of 5',
+        'ro' => 'Nivelul [n] din 5',
+    ],
+    'travel_core.circuit_hotel_stars' => [
+        'en' => '[n]★ hotel',
+        'ro' => 'Hotel [n]★',
+    ],
+    'travel_core.circuit_hotels_range' => [
+        'en' => '[min]–[max]★ hotels',
+        'ro' => 'Hoteluri [min]–[max]★',
+    ],
+    'travel_core.circuit_age_range' => [
+        'en' => 'Age [min]–[max]',
+        'ro' => 'Vârsta [min]–[max] ani',
+    ],
+    'travel_core.circuit_age_from' => [
+        'en' => 'Age [n]+',
+        'ro' => 'Vârsta minimă [n] ani',
+    ],
+    'travel_core.circuit_age_up_to' => [
+        'en' => 'Age up to [n]',
+        'ro' => 'Vârsta maximă [n] ani',
+    ],
+    'travel_core.circuit_from_per_person' => [
+        'en' => '/ person',
+        'ro' => '/ persoană',
+    ],
+    'travel_core.circuit_from_note' => [
+        'en' => 'indicative price, per person for 2 adults',
+        'ro' => 'preț orientativ, de persoană pentru 2 adulți',
+    ],
+    'travel_core.circuit_price_includes' => [
+        'en' => 'What the price includes',
+        'ro' => 'Ce include prețul',
+    ],
+    'travel_core.circuit_flight_options' => [
+        'en' => 'Flight options',
+        'ro' => 'Variante de zbor',
+    ],
+    'travel_core.circuit_transport_details' => [
+        'en' => 'See the flights',
+        'ro' => 'Vezi zborurile',
+    ],
+    'travel_core.circuit_month_title' => [
+        'en' => 'Choose the month',
+        'ro' => 'Alege luna',
+    ],
+    'travel_core.circuit_no_departures_month' => [
+        'en' => 'No departure',
+        'ro' => 'Fără plecare',
+    ],
+    'travel_core.circuit_use_flight' => [
+        'en' => 'Show this flight\'s rooms',
+        'ro' => 'Vezi camerele acestui zbor',
+    ],
+    'travel_core.circuit_flights_loading' => [
+        'en' => 'Looking for the flights of this date…',
+        'ro' => 'Căutăm zborurile acestei date…',
+    ],
+    'travel_core.circuit_flight_from_price' => [
+        'en' => 'from [price]',
+        'ro' => 'de la [price]',
+    ],
+    'travel_core.circuit_extras_at_booking' => [
+        'en' => 'Optional extras, chosen when you book:',
+        'ro' => 'Extra opționale, alese la rezervare:',
+    ],
+    'travel_core.circuit_admin_status' => [
+        'en' => 'Status',
+        'ro' => 'Stare',
+    ],
+    'travel_core.circuit_admin_active' => [
+        'en' => 'Active',
+        'ro' => 'Activ',
+    ],
+    'travel_core.circuit_admin_departures_ahead' => [
+        'en' => '[n] departures ahead',
+        'ro' => '[n] plecări viitoare',
+    ],
+    'travel_core.circuit_admin_transport_flight' => [
+        'en' => 'Flight',
+        'ro' => 'Avion',
+    ],
+    'travel_core.circuit_admin_transport_bus' => [
+        'en' => 'Coach',
+        'ro' => 'Autocar',
+    ],
+    'travel_core.circuit_admin_days_nights' => [
+        'en' => '[days] days / [nights] nights',
+        'ro' => '[days] zile / [nights] nopți',
+    ],
+    'travel_core.circuit_admin_destinations' => [
+        'en' => 'Destinations',
+        'ro' => 'Destinații',
+    ],
+    'travel_core.circuit_admin_departure_cities' => [
+        'en' => 'Departure cities',
+        'ro' => 'Orașe de plecare',
+    ],
+    'travel_core.circuit_admin_tags' => [
+        'en' => 'Tags',
+        'ro' => 'Etichete',
+    ],
+    'travel_core.circuit_admin_difficulty_value' => [
+        'en' => '[level] of 5',
+        'ro' => '[level] din 5',
+    ],
+    'travel_core.circuit_admin_travellers' => [
+        'en' => '[min]–[max] travellers',
+        'ro' => '[min]–[max] călători',
+    ],
+    'travel_core.circuit_admin_age_not_required' => [
+        'en' => 'Not required',
+        'ro' => 'Nu se cere',
+    ],
+    'travel_core.circuit_admin_accommodation' => [
+        'en' => 'Accommodation',
+        'ro' => 'Cazare',
+    ],
+    'travel_core.circuit_admin_media' => [
+        'en' => 'Photos and documents',
+        'ro' => 'Fotografii și documente',
+    ],
+    'travel_core.circuit_admin_media_value' => [
+        'en' => '[photos] photos · [documents] documents',
+        'ro' => '[photos] fotografii · [documents] documente',
+    ],
+    'travel_core.circuit_admin_not_sent' => [
+        'en' => 'Not sent by the supplier',
+        'ro' => 'Netrimis de furnizor',
+    ],
+    'travel_core.circuit_admin_itinerary' => [
+        'en' => 'Itinerary · [n] days',
+        'ro' => 'Program · [n] zile',
+    ],
+    'travel_core.circuit_admin_day' => [
+        'en' => 'Day',
+        'ro' => 'Ziua',
+    ],
+    'travel_core.circuit_admin_text' => [
+        'en' => 'Text',
+        'ro' => 'Text',
+    ],
+    'travel_core.circuit_admin_show' => [
+        'en' => 'Show',
+        'ro' => 'Arată',
+    ],
+    'travel_core.circuit_admin_none' => [
+        'en' => 'None',
+        'ro' => 'Niciuna',
+    ],
+    'travel_core.circuit_admin_no_program' => [
+        'en' => 'The supplier sent no day-by-day program for this circuit.',
+        'ro' => 'Furnizorul nu a trimis programul pe zile pentru acest circuit.',
+    ],
+    'travel_core.circuit_admin_tab' => [
+        'en' => 'Circuit',
+        'ro' => 'Circuit',
+    ],
+    'travel_core.circuit_admin_readonly' => [
+        'en' => 'Read-only: this content comes from the supplier.',
+        'ro' => 'Doar citire: conținutul vine de la furnizor.',
+    ],
+    'travel_core.circuit_admin_readonly_text' => [
+        'en' => 'Every [provider] circuits sync replaces it, so it cannot be edited here. To change it, change the circuit at the supplier.',
+        'ro' => 'Fiecare sincronizare a circuitelor [provider] îl înlocuiește, deci nu se poate edita aici. Pentru a-l schimba, modifică circuitul la furnizor.',
+    ],
+    'travel_core.circuit_admin_id' => [
+        'en' => 'Supplier, circuit ID',
+        'ro' => 'Furnizor, ID circuit',
+    ],
+    'travel_core.circuit_admin_transport' => [
+        'en' => 'Transport',
+        'ro' => 'Transport',
+    ],
+    'travel_core.circuit_admin_duration' => [
+        'en' => 'Days / nights',
+        'ro' => 'Zile / nopți',
+    ],
+    'travel_core.circuit_admin_group' => [
+        'en' => 'Group size',
+        'ro' => 'Mărimea grupului',
+    ],
+    'travel_core.circuit_admin_age' => [
+        'en' => 'Age',
+        'ro' => 'Vârstă',
+    ],
+    'travel_core.circuit_admin_day_title' => [
+        'en' => 'Title',
+        'ro' => 'Titlu',
+    ],
+    'travel_core.circuit_admin_meals' => [
+        'en' => 'Meals',
+        'ro' => 'Mese',
+    ],
+    'travel_core.circuit_admin_photos' => [
+        'en' => 'Photos',
+        'ro' => 'Fotografii',
+    ],
+    'travel_core.circuit_admin_notes' => [
+        'en' => 'Notes and where the page shows them',
+        'ro' => 'Note și unde le arată pagina',
+    ],
+    'travel_core.circuit_admin_note_title' => [
+        'en' => 'Title from the supplier',
+        'ro' => 'Titlu de la furnizor',
+    ],
+    'travel_core.circuit_admin_shown_in' => [
+        'en' => 'Shown in',
+        'ro' => 'Afișată în',
+    ],
+    'travel_core.circuit_admin_section_highlights' => [
+        'en' => 'Highlights',
+        'ro' => 'Puncte de atracție',
+    ],
+    'travel_core.circuit_admin_section_excursions' => [
+        'en' => 'Optional excursions',
+        'ro' => 'Excursii opționale',
+    ],
+    'travel_core.circuit_admin_section_prices' => [
+        'en' => 'Discounts and supplements',
+        'ro' => 'Reduceri și suplimente',
+    ],
+    'travel_core.circuit_admin_section_notes' => [
+        'en' => 'Good to know',
+        'ro' => 'De știut',
+    ],
+    'travel_core.circuit_admin_departures' => [
+        'en' => 'Departures from today ([n])',
+        'ro' => 'Plecări de azi încolo ([n])',
+    ],
+    'travel_core.circuit_admin_supplier_price' => [
+        'en' => 'Supplier price, 2 adults',
+        'ro' => 'Preț furnizor, 2 adulți',
+    ],
+    'travel_core.circuit_admin_availability' => [
+        'en' => 'Availability',
+        'ro' => 'Disponibilitate',
+    ],
+    'travel_core.circuit_admin_more_departures' => [
+        'en' => '[n] more departures.',
+        'ro' => 'Încă [n] plecări.',
+    ],
+    'travel_core.circuit_admin_no_departures' => [
+        'en' => 'No departure saved: run the circuits sync.',
+        'ro' => 'Nicio plecare salvată: rulează sincronizarea circuitelor.',
+    ],
+    'travel_core.circuit_route' => [
+        'en' => 'Route',
+        'ro' => 'Traseu',
+    ],
+    'travel_core.circuit_days_one' => [
+        'en' => '[n] day',
+        'ro' => '[n] zi',
+    ],
+    'travel_core.circuit_days_few' => [
+        'en' => '[n] days',
+        'ro' => '[n] zile',
+    ],
+    'travel_core.circuit_days_many' => [
+        'en' => '[n] days',
+        'ro' => '[n] de zile',
+    ],
+    'travel_core.circuit_flight' => [
+        'en' => 'Flight',
+        'ro' => 'Avion',
+    ],
+    'travel_core.circuit_flight_from' => [
+        'en' => 'Flight from [city]',
+        'ro' => 'Avion din [city]',
+    ],
+    'travel_core.circuit_bus' => [
+        'en' => 'Coach',
+        'ro' => 'Autocar',
+    ],
+    'travel_core.circuit_bus_from' => [
+        'en' => 'Coach from [city]',
+        'ro' => 'Autocar din [city]',
+    ],
+    'travel_core.circuit_departs_from' => [
+        'en' => 'Departure from [city]',
+        'ro' => 'Plecare din [city]',
+    ],
+    'travel_core.circuit_group_range_one' => [
+        'en' => 'Group of [min]–[max] person',
+        'ro' => 'Grup [min]–[max] persoană',
+    ],
+    'travel_core.circuit_group_range_few' => [
+        'en' => 'Group of [min]–[max] people',
+        'ro' => 'Grup [min]–[max] persoane',
+    ],
+    'travel_core.circuit_group_range_many' => [
+        'en' => 'Group of [min]–[max] people',
+        'ro' => 'Grup [min]–[max] de persoane',
+    ],
+    'travel_core.circuit_group_from_one' => [
+        'en' => 'Group of at least [n] person',
+        'ro' => 'Grup de minimum [n] persoană',
+    ],
+    'travel_core.circuit_group_from_few' => [
+        'en' => 'Group of at least [n] people',
+        'ro' => 'Grup de minimum [n] persoane',
+    ],
+    'travel_core.circuit_group_from_many' => [
+        'en' => 'Group of at least [n] people',
+        'ro' => 'Grup de minimum [n] de persoane',
+    ],
+    'travel_core.circuit_group_up_to_one' => [
+        'en' => 'Group of up to [n] person',
+        'ro' => 'Grup de maximum [n] persoană',
+    ],
+    'travel_core.circuit_group_up_to_few' => [
+        'en' => 'Group of up to [n] people',
+        'ro' => 'Grup de maximum [n] persoane',
+    ],
+    'travel_core.circuit_group_up_to_many' => [
+        'en' => 'Group of up to [n] people',
+        'ro' => 'Grup de maximum [n] de persoane',
+    ],
+    // The hotel's page in a package mode (board 16.2, PackageBar.jsx, PackageRooms.jsx).
+    'travel_core.package_switch_label' => [
+        'en' => 'How you travel',
+        'ro' => 'Cum călătorești',
+    ],
+    'travel_core.package_stay_only' => [
+        'en' => 'Accommodation only',
+        'ro' => 'Doar cazare',
+    ],
+    'travel_core.package_by_bus' => [
+        'en' => 'By coach',
+        'ro' => 'Cu autocarul',
+    ],
+    'travel_core.package_by_plane' => [
+        'en' => 'By plane',
+        'ro' => 'Cu avionul',
+    ],
+    'travel_core.package_nights' => [
+        'en' => 'Nights',
+        'ro' => 'Nopți',
+    ],
+    'travel_core.package_prices_note_flight' => [
+        'en' => 'Total prices for [party], with the return flight and the accommodation.',
+        'ro' => 'Prețuri totale pentru [party], cu zborul dus-întors și cazarea.',
+    ],
+    'travel_core.package_prices_note_bus' => [
+        'en' => 'Total prices for [party], with the return coach trip and the accommodation.',
+        'ro' => 'Prețuri totale pentru [party], cu autocarul dus-întors și cazarea.',
+    ],
+    'travel_core.package_rooms_title' => [
+        'en' => 'Rooms and prices',
+        'ro' => 'Camere și prețuri',
+    ],
+    'travel_core.package_same_transport' => [
+        'en' => 'the transport is the same for every room',
+        'ro' => 'transportul e același pentru toate camerele',
+    ],
+    'travel_core.package_flight_choice' => [
+        'en' => '[count] flights leave that day: choose the room under the flight you want.',
+        'ro' => 'În ziua aceea pleacă [count] zboruri: alege camera sub zborul dorit.',
+    ],
+    'travel_core.package_included_flight' => [
+        'en' => 'Included: the return flight · [nights] at the hotel',
+        'ro' => 'Inclus: zborul dus-întors · [nights] de cazare',
+    ],
+    'travel_core.package_included_bus' => [
+        'en' => 'Included: a coach seat, return · [nights] at the hotel',
+        'ro' => 'Inclus: loc în autocar dus-întors · [nights] de cazare',
+    ],
+    'travel_core.package_direct' => [
+        'en' => 'direct',
+        'ro' => 'direct',
+    ],
+    'travel_core.package_with_stops' => [
+        'en' => 'with a stop',
+        'ro' => 'cu escală',
+    ],
+    'travel_core.package_loading_rooms' => [
+        'en' => 'Looking for the prices of this departure… it can take up to half a minute.',
+        'ro' => 'Căutăm prețurile pentru această plecare… poate dura până la jumătate de minut.',
+    ],
+    // The providers' scheduled-jobs cards (components/jobs_card.tpl, job_row.tpl,
+    // run_job.tpl, commands_card.tpl) and the schedule words of Cron\CronJobPlan.
+    'travel_core.jobs_title' => [
+        'en' => 'Scheduled jobs',
+        'ro' => 'Joburi programate',
+    ],
+    'travel_core.jobs_intro' => [
+        'en' => 'In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job\'s crontab line, URL or CLI command with the real key.',
+        'ro' => 'În ordinea în care rulează: fiecare etapă are nevoie de cea dinainte. Rulează funcționează ca acțiune de administrator autentificat, așa că cheia cron nu ajunge niciodată în browser. ⋯ copiază linia crontab, URL-ul sau comanda CLI a jobului, cu cheia reală.',
+    ],
+    'travel_core.jobs_col_job' => [
+        'en' => 'Job',
+        'ro' => 'Job',
+    ],
+    'travel_core.jobs_col_schedule' => [
+        'en' => 'Schedule',
+        'ro' => 'Program',
+    ],
+    'travel_core.jobs_col_last_run' => [
+        'en' => 'Last run',
+        'ro' => 'Ultima rulare',
+    ],
+    'travel_core.jobs_col_actions' => [
+        'en' => 'Actions',
+        'ro' => 'Acțiuni',
+    ],
+    'travel_core.jobs_recommended' => [
+        'en' => 'Recommended',
+        'ro' => 'Recomandat',
+    ],
+    'travel_core.jobs_sched_every_minutes' => [
+        'en' => 'Every [n] min',
+        'ro' => 'La fiecare [n] min',
+    ],
+    'travel_core.jobs_sched_hourly' => [
+        'en' => 'Hourly at :[minute]',
+        'ro' => 'Din oră în oră, la :[minute]',
+    ],
+    'travel_core.jobs_sched_every_hours' => [
+        'en' => 'Every [n] hours at :[minute]',
+        'ro' => 'La fiecare [n] ore, la :[minute]',
+    ],
+    'travel_core.jobs_sched_daily' => [
+        'en' => 'Daily [time]',
+        'ro' => 'Zilnic [time]',
+    ],
+    'travel_core.jobs_sched_twice_daily' => [
+        'en' => 'Daily [time] and [time2]',
+        'ro' => 'Zilnic [time] și [time2]',
+    ],
+    'travel_core.jobs_sched_every_days' => [
+        'en' => 'Every [n] days, [time]',
+        'ro' => 'La fiecare [n] zile, [time]',
+    ],
+    'travel_core.jobs_sched_monthly' => [
+        'en' => 'Monthly on day [day], [time]',
+        'ro' => 'Lunar, pe data de [day], [time]',
+    ],
+    'travel_core.jobs_sched_weekly_sun' => [
+        'en' => 'Sundays [time]',
+        'ro' => 'Duminica [time]',
+    ],
+    'travel_core.jobs_sched_weekly_mon' => [
+        'en' => 'Mondays [time]',
+        'ro' => 'Lunea [time]',
+    ],
+    'travel_core.jobs_sched_weekly_tue' => [
+        'en' => 'Tuesdays [time]',
+        'ro' => 'Marțea [time]',
+    ],
+    'travel_core.jobs_sched_weekly_wed' => [
+        'en' => 'Wednesdays [time]',
+        'ro' => 'Miercurea [time]',
+    ],
+    'travel_core.jobs_sched_weekly_thu' => [
+        'en' => 'Thursdays [time]',
+        'ro' => 'Joia [time]',
+    ],
+    'travel_core.jobs_sched_weekly_fri' => [
+        'en' => 'Fridays [time]',
+        'ro' => 'Vinerea [time]',
+    ],
+    'travel_core.jobs_sched_weekly_sat' => [
+        'en' => 'Saturdays [time]',
+        'ro' => 'Sâmbăta [time]',
+    ],
+    'travel_core.jobs_sched_raw' => [
+        'en' => '[cron]',
+        'ro' => '[cron]',
+    ],
+    'travel_core.jobs_sched_on_demand' => [
+        'en' => 'On demand',
+        'ro' => 'La cerere',
+    ],
+    'travel_core.jobs_state_ok' => [
+        'en' => 'On time',
+        'ro' => 'La timp',
+    ],
+    'travel_core.jobs_state_late' => [
+        'en' => 'Late',
+        'ro' => 'Întârziat',
+    ],
+    'travel_core.jobs_state_failed' => [
+        'en' => 'Failed',
+        'ro' => 'Eșuat',
+    ],
+    'travel_core.jobs_state_running' => [
+        'en' => 'Running',
+        'ro' => 'Rulează',
+    ],
+    'travel_core.jobs_state_stalled' => [
+        'en' => 'Stalled',
+        'ro' => 'Blocat',
+    ],
+    'travel_core.jobs_state_never' => [
+        'en' => 'No runs yet',
+        'ro' => 'Nicio rulare încă',
+    ],
+    'travel_core.jobs_finished_at' => [
+        'en' => 'Finished [date]',
+        'ro' => 'Terminat [date]',
+    ],
+    'travel_core.jobs_started_at' => [
+        'en' => 'Started [date]',
+        'ro' => 'Pornit [date]',
+    ],
+    'travel_core.jobs_stalled_hint' => [
+        'en' => 'Started [date] and never finished',
+        'ro' => 'Pornit [date] și neterminat',
+    ],
+    'travel_core.jobs_run' => [
+        'en' => 'Run',
+        'ro' => 'Rulează',
+    ],
+    'travel_core.jobs_more_actions' => [
+        'en' => 'More actions',
+        'ro' => 'Mai multe acțiuni',
+    ],
+    'travel_core.jobs_copy_crontab_line' => [
+        'en' => 'Copy crontab line',
+        'ro' => 'Copiază linia crontab',
+    ],
+    'travel_core.jobs_copy_url' => [
+        'en' => 'Copy URL',
+        'ro' => 'Copiază URL-ul',
+    ],
+    'travel_core.jobs_copy_cli' => [
+        'en' => 'Copy CLI command',
+        'ro' => 'Copiază comanda CLI',
+    ],
+    'travel_core.jobs_copied' => [
+        'en' => 'Copied',
+        'ro' => 'Copiat',
+    ],
+    'travel_core.jobs_copy_failed' => [
+        'en' => 'Copy failed',
+        'ro' => 'Copierea a eșuat',
+    ],
+    'travel_core.jobs_check_status' => [
+        'en' => 'Check status',
+        'ro' => 'Verifică starea',
+    ],
+    'travel_core.jobs_force_full' => [
+        'en' => 'Force full sync',
+        'ro' => 'Forțează sincronizarea completă',
+    ],
+    'travel_core.jobs_force_full_confirm' => [
+        'en' => 'Run a full sync of [job] now? It re-reads every hotel and makes many API calls.',
+        'ro' => 'Rulezi acum sincronizarea completă pentru [job]? Recitește toate hotelurile și face multe apeluri API.',
+    ],
+    'travel_core.jobs_redo_all' => [
+        'en' => 'Redo all hotels',
+        'ro' => 'Refă toate hotelurile',
+    ],
+    'travel_core.jobs_redo_all_confirm' => [
+        'en' => 'Run [job] again for every hotel, including the ones already done? It continues in the scheduled runs until every hotel is done.',
+        'ro' => 'Rulezi din nou [job] pentru fiecare hotel, inclusiv pentru cele deja făcute? Continuă în rulările programate până termină toate hotelurile.',
+    ],
+    'travel_core.jobs_reset_progress' => [
+        'en' => 'Reset progress…',
+        'ro' => 'Resetează progresul…',
+    ],
+    'travel_core.jobs_reset_confirm' => [
+        'en' => 'Reset the progress of [job]? Its next run starts again from the first hotel.',
+        'ro' => 'Resetezi progresul pentru [job]? Următoarea rulare începe din nou de la primul hotel.',
+    ],
+    'travel_core.jobs_menu_needs_key' => [
+        'en' => 'Set the cron key in Travel Core to copy commands.',
+        'ro' => 'Setează cheia cron în Travel Core pentru a copia comenzile.',
+    ],
+    'travel_core.jobs_on_demand_title' => [
+        'en' => 'Other jobs, run on demand ([n])',
+        'ro' => 'Alte joburi, rulate la cerere ([n])',
+    ],
+    'travel_core.jobs_commands_title' => [
+        'en' => 'All commands',
+        'ro' => 'Toate comenzile',
+    ],
+    'travel_core.jobs_commands_hint' => [
+        'en' => 'CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown.',
+        'ro' => 'CLI (php): lipește în crontab-ul serverului sau în cPanel → Cron Jobs. URL: pentru un serviciu cron; adaugă fiecare adresă la ora arătată.',
+    ],
+    'travel_core.jobs_format_label' => [
+        'en' => 'Command format',
+        'ro' => 'Formatul comenzii',
+    ],
+    'travel_core.jobs_format_cli' => [
+        'en' => 'CLI (php)',
+        'ro' => 'CLI (php)',
+    ],
+    'travel_core.jobs_format_url' => [
+        'en' => 'URL',
+        'ro' => 'URL',
+    ],
+    'travel_core.jobs_plan_label' => [
+        'en' => 'Plan',
+        'ro' => 'Plan',
+    ],
+    'travel_core.jobs_copy_all' => [
+        'en' => 'Copy all',
+        'ro' => 'Copiază tot',
+    ],
+    'travel_core.jobs_key_hidden_note' => [
+        'en' => 'The key is hidden here; Copy copies the real one. Anyone with the key can start these jobs; rotate it on Travel Core → Tools.',
+        'ro' => 'Cheia e ascunsă aici; Copiază copiază cheia reală. Oricine are cheia poate porni aceste joburi; o poți schimba în Travel Core → Instrumente.',
+    ],
+    'travel_core.jobs_open_tools' => [
+        'en' => 'Open Travel Core → Tools',
+        'ro' => 'Deschide Travel Core → Instrumente',
+    ],
+    'travel_core.jobs_no_key_title' => [
+        'en' => 'No cron key is set',
+        'ro' => 'Nu este setată nicio cheie cron',
+    ],
+    'travel_core.jobs_no_key_body' => [
+        'en' => 'Scheduled runs are refused until the shared cron key is set in Travel Core. Run still works from here.',
+        'ro' => 'Rulările programate sunt refuzate până când cheia cron comună este setată în Travel Core. Rulează funcționează în continuare de aici.',
+    ],
+    'travel_core.jobs_set_key' => [
+        'en' => 'Generate one on Travel Core → Tools',
+        'ro' => 'Generează una în Travel Core → Instrumente',
+    ],
+    // The jobs' tile in a provider's At a glance row (components/jobs_tile.tpl).
+    'travel_core.jobs_tile_failing' => [
+        'en' => 'Failing: [n]',
+        'ro' => 'Eșuează: [n]',
+    ],
+    'travel_core.jobs_tile_late' => [
+        'en' => 'Late: [n]',
+        'ro' => 'Întârziate: [n]',
+    ],
+    'travel_core.jobs_tile_never' => [
+        'en' => 'No runs yet: [n]',
+        'ro' => 'Încă nerulate: [n]',
+    ],
+    'travel_core.jobs_tile_ok' => [
+        'en' => 'All on time',
+        'ro' => 'Toate la timp',
+    ],
+    'travel_core.jobs_tile_note' => [
+        'en' => 'On time: [ok] · late: [late] · no runs yet: [never]',
+        'ro' => 'La timp: [ok] · întârziate: [late] · încă nerulate: [never]',
+    ],
+    'travel_core.jobs_tile_open' => [
+        'en' => 'See the jobs ↓',
+        'ro' => 'Vezi joburile ↓',
+    ],
+    'travel_core.package_searching' => [
+        'en' => 'Searching…',
+        'ro' => 'Se caută…',
+    ],
+    // Storefront labels that lived only in the .po files, which CS-Cart reads
+    // at install: on a store installed before them they printed as raw keys
+    // ("_travel_core.total_price"). TemplateLangKeysSeededTest keeps every
+    // travel_core label an add-on's template uses in a seeded source.
+    'travel_core.total_price' => [
+        'en' => 'Total price',
+        'ro' => 'Preț total',
+    ],
+    'travel_core.payment_terms' => [
+        'en' => 'Terms of Payment',
+        'ro' => 'Termeni de plată',
+    ],
+    'travel_core.cancellation_policy' => [
+        'en' => 'Cancellation Policy',
+        'ro' => 'Politica de anulare',
+    ],
+    'travel_core.days' => [
+        'en' => 'days',
+        'ro' => 'zile',
+    ],
+    'travel_core.must_be_under_18' => [
+        'en' => 'Must be under 18 years old.',
+        'ro' => 'Trebuie să aibă sub 18 ani.',
+    ],
+    'travel_core.child_age_mismatch' => [
+        'en' => 'The child [guest] will be [actual] years old at check-in, but the offer was priced for age [declared]. The search was re-run with the correct ages — please choose an offer again.',
+        'ro' => 'Copilul [guest] va avea [actual] ani la check-in, dar oferta a fost calculată pentru [declared] ani. Căutarea a fost refăcută cu vârstele corecte — vă rugăm să alegeți din nou o ofertă.',
+    ],
+    // Feature Mappings › Circuits tab (the circuit facts mapped to CS-Cart features).
+    'travel_core.fmc_tab_hotels' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'travel_core.fmc_tab_circuits' => [
+        'en' => 'Circuits',
+        'ro' => 'Circuite',
+    ],
+    'travel_core.fmc_tab_packages' => [
+        'en' => 'Packages',
+        'ro' => 'Pachete',
+    ],
+    'travel_core.fmc_packages_soon' => [
+        'en' => 'Nothing to map for packages yet.',
+        'ro' => 'Nimic de mapat pentru pachete deocamdată.',
+    ],
+    'travel_core.fmc_intro' => [
+        'en' => 'Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart.',
+        'ro' => 'Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al circuitului. Caracteristica își păstrează stilul (număr, text sau listă de valori), deci filtrele din magazin rămân cele configurate în CS-Cart.',
+    ],
+    'travel_core.fmc_group' => [
+        'en' => 'Feature group for circuits',
+        'ro' => 'Grupul de caracteristici pentru circuite',
+    ],
+    'travel_core.fmc_group_any' => [
+        'en' => 'Any group (all features)',
+        'ro' => 'Orice grup (toate caracteristicile)',
+    ],
+    'travel_core.fmc_group_hint' => [
+        'en' => 'Only the features of this group are offered below. Save after changing it.',
+        'ro' => 'Mai jos apar doar caracteristicile acestui grup. Salvați după ce îl schimbați.',
+    ],
+    'travel_core.fmc_col_fact' => [
+        'en' => 'Circuit detail',
+        'ro' => 'Detaliu circuit',
+    ],
+    'travel_core.fmc_col_feature' => [
+        'en' => 'CS-Cart feature',
+        'ro' => 'Caracteristică CS-Cart',
+    ],
+    'travel_core.fmc_col_type' => [
+        'en' => 'Feature style',
+        'ro' => 'Stilul caracteristicii',
+    ],
+    'travel_core.fmc_col_rule' => [
+        'en' => 'How the value is made',
+        'ro' => 'Cum se formează valoarea',
+    ],
+    'travel_core.fmc_not_mapped' => [
+        'en' => 'Not mapped',
+        'ro' => 'Nemapat',
+    ],
+    'travel_core.fmc_not_linked' => [
+        'en' => 'Not linked',
+        'ro' => 'Nelegat',
+    ],
+    'travel_core.fmc_field_transport' => [
+        'en' => 'Transport',
+        'ro' => 'Transport',
+    ],
+    'travel_core.fmc_field_duration' => [
+        'en' => 'Duration (nights)',
+        'ro' => 'Durată (nopți)',
+    ],
+    'travel_core.fmc_field_countries' => [
+        'en' => 'Countries visited',
+        'ro' => 'Țări vizitate',
+    ],
+    'travel_core.fmc_field_month' => [
+        'en' => 'Departure month',
+        'ro' => 'Luna plecării',
+    ],
+    'travel_core.fmc_field_departure_city' => [
+        'en' => 'Departure city',
+        'ro' => 'Oraș de plecare',
+    ],
+    'travel_core.fmc_field_tags' => [
+        'en' => 'Tags',
+        'ro' => 'Etichete',
+    ],
+    'travel_core.fmc_rule_transport' => [
+        'en' => 'The value you link below to flight and to bus. An unlinked one is left out.',
+        'ro' => 'Valoarea pe care o legați mai jos de flight și de bus. Una nelegată este lăsată deoparte.',
+    ],
+    'travel_core.fmc_rule_duration' => [
+        'en' => 'The number of nights, in the feature\'s own style: the number for a Number feature, the matching value of a list (e.g. "7 nights"; created when missing).',
+        'ro' => 'Numărul de nopți, în stilul caracteristicii: numărul pentru o caracteristică Număr, valoarea potrivită dintr-o listă (ex. „7 nopți”; creată dacă lipsește).',
+    ],
+    'travel_core.fmc_rule_countries' => [
+        'en' => 'Each destination is looked up in the static destinations and rolled up to its country. A missing value is created.',
+        'ro' => 'Fiecare destinație este căutată în destinațiile statice și ridicată la țara ei. O valoare lipsă este creată.',
+    ],
+    'travel_core.fmc_rule_month' => [
+        'en' => 'The months with a departure still on sale, as the values you link below. Refreshed on each circuits sync.',
+        'ro' => 'Lunile cu o plecare încă la vânzare, ca valorile pe care le legați mai jos. Actualizate la fiecare sincronizare a circuitelor.',
+    ],
+    'travel_core.fmc_rule_departure_city' => [
+        'en' => 'The cities the circuit leaves from, as the provider prices them. A missing value is created.',
+        'ro' => 'Orașele din care pleacă circuitul, așa cum le tarifează furnizorul. O valoare lipsă este creată.',
+    ],
+    'travel_core.fmc_rule_tags' => [
+        'en' => 'The provider\'s tags, by name. A missing value is created.',
+        'ro' => 'Etichetele furnizorului, după nume. O valoare lipsă este creată.',
+    ],
+    'travel_core.fmc_type_S' => [
+        'en' => 'List, one value',
+        'ro' => 'Listă, o valoare',
+    ],
+    'travel_core.fmc_type_N' => [
+        'en' => 'Number list, one value',
+        'ro' => 'Listă de numere, o valoare',
+    ],
+    'travel_core.fmc_type_E' => [
+        'en' => 'List, one value',
+        'ro' => 'Listă, o valoare',
+    ],
+    'travel_core.fmc_type_M' => [
+        'en' => 'Checkboxes, several values',
+        'ro' => 'Căsuțe, mai multe valori',
+    ],
+    'travel_core.fmc_type_O' => [
+        'en' => 'Number',
+        'ro' => 'Număr',
+    ],
+    'travel_core.fmc_type_T' => [
+        'en' => 'Text',
+        'ro' => 'Text',
+    ],
+    'travel_core.fmc_transport_values' => [
+        'en' => 'Transport values',
+        'ro' => 'Valori pentru transport',
+    ],
+    'travel_core.fmc_month_values' => [
+        'en' => 'Month values',
+        'ro' => 'Valori pentru lună',
+    ],
+    'travel_core.fmc_month_hint' => [
+        'en' => 'Link each calendar month to one of the values you filled in on the feature (e.g. "May" or "May 2027").',
+        'ro' => 'Legați fiecare lună calendaristică de una dintre valorile completate la caracteristică (ex. „Mai” sau „Mai 2027”).',
+    ],
+    'travel_core.fmc_values_first' => [
+        'en' => 'Choose its feature above and save; the feature\'s values then appear here to be linked.',
+        'ro' => 'Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate.',
+    ],
+    'travel_core.fmc_saved' => [
+        'en' => 'The circuit feature mapping was saved.',
+        'ro' => 'Maparea caracteristicilor de circuit a fost salvată.',
+    ],
+    'travel_core.fmc_apply' => [
+        'en' => 'Apply to all circuits',
+        'ro' => 'Aplică tuturor circuitelor',
+    ],
+    'travel_core.fmc_apply_hint' => [
+        'en' => 'Writes the mapped features to every circuit product now. The circuits sync does it too.',
+        'ro' => 'Scrie acum caracteristicile mapate la fiecare produs de circuit. O face și sincronizarea circuitelor.',
+    ],
+    'travel_core.fmc_apply_confirm' => [
+        'en' => 'Write the mapped features to every circuit product now?',
+        'ro' => 'Scrieți acum caracteristicile mapate la fiecare produs de circuit?',
+    ],
+    'travel_core.fmc_applied' => [
+        'en' => 'Features written for [count] circuit products.',
+        'ro' => 'Caracteristici scrise pentru [count] produse de circuit.',
+    ],
+    'travel_core.fmc_nothing_mapped' => [
+        'en' => 'No feature is mapped yet: choose at least one and save.',
+        'ro' => 'Nicio caracteristică nu este mapată încă: alegeți cel puțin una și salvați.',
+    ],
+    'travel_core.fmc_month_1' => [
+        'en' => 'January',
+        'ro' => 'Ianuarie',
+    ],
+    'travel_core.fmc_month_2' => [
+        'en' => 'February',
+        'ro' => 'Februarie',
+    ],
+    'travel_core.fmc_month_3' => [
+        'en' => 'March',
+        'ro' => 'Martie',
+    ],
+    'travel_core.fmc_month_4' => [
+        'en' => 'April',
+        'ro' => 'Aprilie',
+    ],
+    'travel_core.fmc_month_5' => [
+        'en' => 'May',
+        'ro' => 'Mai',
+    ],
+    'travel_core.fmc_month_6' => [
+        'en' => 'June',
+        'ro' => 'Iunie',
+    ],
+    'travel_core.fmc_month_7' => [
+        'en' => 'July',
+        'ro' => 'Iulie',
+    ],
+    'travel_core.fmc_month_8' => [
+        'en' => 'August',
+        'ro' => 'August',
+    ],
+    'travel_core.fmc_month_9' => [
+        'en' => 'September',
+        'ro' => 'Septembrie',
+    ],
+    'travel_core.fmc_month_10' => [
+        'en' => 'October',
+        'ro' => 'Octombrie',
+    ],
+    'travel_core.fmc_month_11' => [
+        'en' => 'November',
+        'ro' => 'Noiembrie',
+    ],
+    'travel_core.fmc_month_12' => [
+        'en' => 'December',
+        'ro' => 'Decembrie',
+    ],
+    'travel_core.fmc_ungrouped' => [
+        'en' => 'Ungrouped features',
+        'ro' => 'Caracteristici fără grup',
+    ],
+    'travel_core.fmc_field_included' => [
+        'en' => 'Included in the price',
+        'ro' => 'Inclus în preț',
+    ],
+    'travel_core.fmc_field_not_included' => [
+        'en' => 'Not included in the price',
+        'ro' => 'Neinclus în preț',
+    ],
+    'travel_core.fmc_rule_included' => [
+        'en' => 'Each "included" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters.',
+        'ro' => 'Fiecare element „inclus” al circuitului, după titlu, ca o valoare a caracteristicii (folosiți o caracteristică cu căsuțe). O valoare lipsă este creată; un titlu este tăiat la 255 de litere.',
+    ],
+    'travel_core.fmc_rule_not_included' => [
+        'en' => 'Each "not included" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters.',
+        'ro' => 'Fiecare element „neinclus” al circuitului, după titlu, ca o valoare a caracteristicii (folosiți o caracteristică cu căsuțe). O valoare lipsă este creată; un titlu este tăiat la 255 de litere.',
+    ],
+    'travel_core.fmc_field_difficulty' => [
+        'en' => 'Difficulty',
+        'ro' => 'Dificultate',
+    ],
+    'travel_core.fmc_field_group_size' => [
+        'en' => 'Group size',
+        'ro' => 'Mărimea grupului',
+    ],
+    'travel_core.fmc_field_stars' => [
+        'en' => 'Hotel stars',
+        'ro' => 'Stelele hotelurilor',
+    ],
+    'travel_core.fmc_rule_difficulty' => [
+        'en' => 'The level, 1 (easy) to 5 (challenging), in the feature\'s own style: the number for a Number feature, the matching value of a list (e.g. „3 – Moderate”, or a value named „Moderate”; created when missing).',
+        'ro' => 'Nivelul, de la 1 (ușor) la 5 (dificil), în stilul caracteristicii: numărul pentru o caracteristică Număr, valoarea potrivită dintr-o listă (de ex. „3 – Moderat” sau o valoare numită „Moderat”; creată dacă lipsește).',
+    ],
+    'travel_core.fmc_rule_group_size' => [
+        'en' => 'The most people in the group (the fewest when only that is known): the number for a Number feature (best for a range filter), the matching value of a list (e.g. „20 people”; created when missing).',
+        'ro' => 'Numărul maxim de persoane din grup (minimul, când doar acesta e cunoscut): numărul pentru o caracteristică Număr (potrivită pentru un filtru pe interval), valoarea potrivită dintr-o listă (de ex. „20 persoane”; creată dacă lipsește).',
+    ],
+    'travel_core.fmc_rule_stars' => [
+        'en' => 'The stars of the hotels on the route: each as a value of a checkbox feature (e.g. „4 stars”; created when missing), the lowest for a one-value list or a Number feature.',
+        'ro' => 'Stelele hotelurilor de pe traseu: fiecare ca valoare a unei caracteristici cu căsuțe (de ex. „4 stele”; creată dacă lipsește), cea mai mică pentru o listă cu o valoare sau o caracteristică Număr.',
+    ],
+    'travel_core.fmc_type_C' => [
+        'en' => 'Single checkbox (yes/no): cannot hold these values',
+        'ro' => 'O singură căsuță (da/nu): nu poate păstra aceste valori',
+    ],
+    'travel_core.fmc_type_D' => [
+        'en' => 'Date: cannot hold these values',
+        'ro' => 'Dată: nu poate păstra aceste valori',
+    ],
+    'travel_core.fmc_type_other' => [
+        'en' => 'Style not supported here',
+        'ro' => 'Stil nesuportat aici',
+    ],
+    'travel_core.fmc_not_written' => [
+        'en' => 'Some mapped features were not written',
+        'ro' => 'Unele caracteristici mapate nu au fost scrise',
     ],
 ];

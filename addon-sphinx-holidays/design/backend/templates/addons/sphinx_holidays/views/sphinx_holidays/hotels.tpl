@@ -102,51 +102,170 @@
 
 {* $sort_url_base is built in the controller with proper URL encoding *}
 
-<form action="{"sphinx_holidays.bulk_update_hotels"|fn_url}" method="post" name="sphinx_bulk_form" id="sphinx_bulk_form">
+{* No dispatch in the action, exactly as every CS-Cart grid posts
+   (views/products/manage.tpl, views/orders/manage.tpl,
+   views/countries/manage.tpl all use action="{""|fn_url}"). A dispatch
+   in the query string wins over the dispatch[...] the clicked action
+   puts in the body, so naming one here sent every action — Delete
+   included — to that one handler. *}
+<form action="{""|fn_url}" method="post" name="sphinx_bulk_form" id="sphinx_bulk_form">
 <input type="hidden" name="security_hash" value="{$security_hash}" />
 <input type="hidden" name="bulk_status" value="active" id="sphinx_bulk_action" />
 
 {if $hotels}
-{* longtap-selection + data-ca-bulkedit-component activate the native
-   selection driver (row click/tap toggles the row checkbox, keeps the
-   selected counter current and fires ce.tap.toggle); bulkedit.js then swaps
-   the default header for the contextual action bar — the same mechanism
-   products.manage uses. *}
-<div class="longtap-selection" data-ca-bulkedit-component="true" data-ca-longtap="true">
-<table class="table table-middle table-striped">
-    <thead data-ca-bulkedit-default-object="true">
+{* CS-Cart's own bulk-edit pattern, as views/products/manage.tpl and
+   common/context_menu_wrapper.tpl build it: the contextual bar is a sticky
+   block ABOVE the table, never a <thead> inside it. (.bulk-edit is
+   position:sticky in the core's css/tygh/utils/bulk_edit.less; nested in a
+   header cell it painted over the rows it belongs to.) bulkedit.js swaps
+   the two: ticking a row shows the bar and collapses the real header to
+   zero height — bulk-edit__thead--collapse, which keeps the column widths
+   instead of hiding the row and making the table jump. *}
+<div id="sphinx_hotels_cm" data-ca-longtap="true">
+
+    {* The bar, as products and categories have it: the selected counter
+       with check all / check none, then the actions, each a dropdown. *}
+    <div class="bulk-edit clearfix hidden"
+         data-ca-bulkedit-expanded-object="true"
+         data-ca-bulkedit-component="expandedObject">
+        <ul class="btn-group bulk-edit__wrapper">
+            <li class="btn bulk-edit__btn bulk-edit__btn--check-items">
+                {* Unticking the last row closes the bar again (bulkedit.js
+                   clicks this disabler on ce.tap.toggle). *}
+                <input class="bulk-edit__btn-content--checkbox hidden bulkedit-disabler"
+                       type="checkbox"
+                       checked
+                       data-ca-bulkedit-enable="[data-ca-bulkedit-default-object=true]"
+                       data-ca-bulkedit-disable="[data-ca-bulkedit-expanded-object=true]" />
+                <span class="bulk-edit__btn-content dropdown-toggle" data-toggle="dropdown">
+                    <span data-ca-longtap-selected-counter="true">0</span>
+                    <span class="mobile-hide">{__("selected")}</span>
+                    <span class="caret mobile-hide"></span>
+                </span>
+                {include file="common/check_items.tpl"
+                    dropdown_menu_class="cm-check-items"
+                    wrap_select_actions_into_dropdown=true
+                    is_check_all_shown=true
+                    elms_container="#sphinx_hotels_cm"
+                }
+            </li>
+
+            {* A short list of actions is a plain dropdown menu, as the
+               orders grid's status menu is. Each item posts the form the way
+               the core's own grids do (js/tygh/core.js, submitForm):
+               cm-submit hands the click to the core, which puts a real
+               <input type="submit" name="{data-ca-dispatch}"> into the form
+               named by data-ca-target-form and clicks it — so the dispatch
+               arrives as the submitter. cm-process-items first refuses when
+               no cm-item box is ticked, and cm-confirm asks before Delete.
+               The status goes in the hidden sphinx_bulk_action, set by the
+               item's own click, which runs before the core's handler. *}
+            <li class="btn bulk-edit__btn bulk-edit__btn--status dropleft-mod">
+                <span class="bulk-edit__btn-content dropdown-toggle" data-toggle="dropdown">
+                    {__("status")}
+                    <span class="caret mobile-hide"></span>
+                </span>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="cm-process-items cm-submit"
+                           data-ca-target-form="sphinx_bulk_form"
+                           data-ca-dispatch="dispatch[sphinx_holidays.bulk_update_hotels]"
+                           onclick="document.getElementById('sphinx_bulk_action').value='active';">
+                            {__("sphinx_holidays.bulk_change_to_active")}
+                        </a>
+                    </li>
+                    <li>
+                        <a class="cm-process-items cm-submit"
+                           data-ca-target-form="sphinx_bulk_form"
+                           data-ca-dispatch="dispatch[sphinx_holidays.bulk_update_hotels]"
+                           onclick="document.getElementById('sphinx_bulk_action').value='inactive';">
+                            {__("sphinx_holidays.bulk_change_to_disabled")}
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="btn bulk-edit__btn bulk-edit__btn--actions dropleft-mod">
+                <span class="bulk-edit__btn-content dropdown-toggle" data-toggle="dropdown">
+                    {__("sphinx_holidays.bulk_actions")}
+                    <span class="caret mobile-hide"></span>
+                </span>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="cm-process-items cm-submit"
+                           data-ca-target-form="sphinx_bulk_form"
+                           data-ca-dispatch="dispatch[sphinx_holidays.bulk_sync_images]">
+                            {__("sphinx_holidays.bulk_sync_images")}
+                        </a>
+                    </li>
+                    <li>
+                        <a class="cm-process-items cm-submit cm-confirm"
+                           data-ca-target-form="sphinx_bulk_form"
+                           data-ca-dispatch="dispatch[sphinx_holidays.bulk_delete_hotels]"
+                           data-ca-confirm-text="{__("sphinx_holidays.bulk_delete_confirm")|escape:html}">
+                            {__("sphinx_holidays.bulk_delete")}
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+<div class="longtap-selection">
+<table class="table table-middle table-striped sphinx-hotels-table" data-ca-main-content>
+    {* The th-text-overflow wrappers below are what let
+       bulk-edit__thead--collapse actually collapse this header when the bar
+       appears, as views/products/manage.tpl does: the core's rule is
+       `th * { height: 0 }`, which does nothing to bare inline content, so
+       every header cell wraps its text the way the core's do.
+
+       The core's companion class thead--overflow-hidden is deliberately NOT
+       used here: it sets max-width:0 on every th, which on this grid's
+       pixel widths squeezes the columns until the labels ellipsise
+       ("Clasi…", "Reg…"). Measured both ways — it changes no column width,
+       only truncates — so the header keeps wrapping instead. *}
+    <thead data-ca-bulkedit-default-object="true"
+           data-ca-bulkedit-component="defaultObject"
+           data-target=".sphinx-hotels-table">
         <tr>
-            {* Bulk-mode toggler: checking it swaps this header for the
-               contextual action bar below. *}
+            {* The header's check-all, and the hidden toggler bulkedit.js
+               clicks to raise the bar. *}
             <th width="30">
-                <input type="checkbox" class="bulkedit-toggler"
-                       data-ca-bulkedit-enable="[data-ca-bulkedit-expanded-object=true]"
-                       data-ca-bulkedit-disable="[data-ca-bulkedit-default-object=true]" />
+                <input type="checkbox" name="check_all" value="Y" class="cm-check-items"
+                       title="{__("check_uncheck_all")}" data-ca-container="#sphinx_hotels_cm" />
+                <input type="checkbox"
+                       class="bulkedit-toggler hide"
+                       data-ca-bulkedit-disable="[data-ca-bulkedit-default-object=true]"
+                       data-ca-bulkedit-enable="[data-ca-bulkedit-expanded-object=true]" />
             </th>
 
-            {* ID — sortable *}
-            <th width="100">
-                <a href="{"`$sort_url_base`&sort_by=hotel_id&sort_order=`$search.sort_order_toggle`"|fn_url}">
-                    ID
-                    {if $search.sort_by == 'hotel_id'}
-                        {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
-                    {/if}
-                </a>
-            </th>
+            {* The thumbnail's own column, titleless, as the Products list
+               has it (views/products/manage.tpl). *}
+            <th width="50" class="table__column-without-title"></th>
 
-            {* Name — sortable *}
-            <th>
-                <a href="{"`$sort_url_base`&sort_by=name&sort_order=`$search.sort_order_toggle`"|fn_url}">
-                    {__("name")}
-                    {if $search.sort_by == 'name'}
-                        {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
-                    {/if}
-                </a>
+            {* Name / ID in one column, both sortable — the "Name / CODE"
+               pairing of CS-Cart's Products list. The wrapper draws the "/"
+               between them (.th-text-overflow-wrapper in tables.less). *}
+            <th width="30%">
+                <div class="th-text-overflow-wrapper">
+                    <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=name&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                        {__("name")}
+                        {if $search.sort_by == 'name'}
+                            {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
+                        {/if}
+                    </a>
+                    <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=hotel_id&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                        ID
+                        {if $search.sort_by == 'hotel_id'}
+                            {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
+                        {/if}
+                    </a>
+                </div>
             </th>
 
             {* Classification — sortable *}
             <th width="100">
-                <a href="{"`$sort_url_base`&sort_by=classification&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=classification&sort_order=`$search.sort_order_toggle`"|fn_url}">
                     {__("sphinx_holidays.classification")}
                     {if $search.sort_by == 'classification'}
                         {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
@@ -156,7 +275,7 @@
 
             {* Country — sortable *}
             <th width="80">
-                <a href="{"`$sort_url_base`&sort_by=country_code&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=country_code&sort_order=`$search.sort_order_toggle`"|fn_url}">
                     {__("sphinx_holidays.country_code")}
                     {if $search.sort_by == 'country_code'}
                         {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
@@ -167,7 +286,7 @@
             {* City — the RESOLVED city (what the product's City feature uses),
                not the raw API address city; sortable *}
             <th width="140">
-                <a href="{"`$sort_url_base`&sort_by=destination_name&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=destination_name&sort_order=`$search.sort_order_toggle`"|fn_url}">
                     {__("sphinx_holidays.city")}
                     {if $search.sort_by == 'destination_name'}
                         {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
@@ -177,7 +296,7 @@
 
             {* Region — the RESOLVED region (product's Region feature), sortable *}
             <th width="140">
-                <a href="{"`$sort_url_base`&sort_by=region_name&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=region_name&sort_order=`$search.sort_order_toggle`"|fn_url}">
                     {__("sphinx_holidays.region")}
                     {if $search.sort_by == 'region_name'}
                         {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
@@ -187,7 +306,7 @@
 
             {* Country — from the hotel API address, sortable *}
             <th width="120">
-                <a href="{"`$sort_url_base`&sort_by=address_country&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=address_country&sort_order=`$search.sort_order_toggle`"|fn_url}">
                     {__("sphinx_holidays.country")}
                     {if $search.sort_by == 'address_country'}
                         {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
@@ -197,7 +316,7 @@
 
             {* Type — sortable *}
             <th width="90">
-                <a href="{"`$sort_url_base`&sort_by=property_type&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=property_type&sort_order=`$search.sort_order_toggle`"|fn_url}">
                     {__("sphinx_holidays.property_type")}
                     {if $search.sort_by == 'property_type'}
                         {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
@@ -206,11 +325,11 @@
             </th>
 
             {* Product link *}
-            <th width="80">{__("sphinx_holidays.product")}</th>
+            <th width="80"><span class="th-text-overflow">{__("sphinx_holidays.product")}</span></th>
 
             {* Status — sortable *}
             <th width="80">
-                <a href="{"`$sort_url_base`&sort_by=sync_status&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=sync_status&sort_order=`$search.sort_order_toggle`"|fn_url}">
                     {__("sphinx_holidays.sync_status")}
                     {if $search.sort_by == 'sync_status'}
                         {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
@@ -220,7 +339,7 @@
 
             {* Last Synced — sortable *}
             <th width="140">
-                <a href="{"`$sort_url_base`&sort_by=last_synced_at&sort_order=`$search.sort_order_toggle`"|fn_url}">
+                <a class="th-text-overflow" href="{"`$sort_url_base`&sort_by=last_synced_at&sort_order=`$search.sort_order_toggle`"|fn_url}">
                     {__("sphinx_holidays.last_synced")}
                     {if $search.sort_by == 'last_synced_at'}
                         {if $search.sort_order == 'asc'}&#9650;{else}&#9660;{/if}
@@ -241,67 +360,6 @@
        the native check_all checkbox so counter/highlight update through the
        same core handlers as a user click; "None" is the core
        bulkedit-deselect handler. *}
-    <thead class="hidden" data-ca-bulkedit-expanded-object="true">
-        <tr>
-            <th width="30">
-                <input type="checkbox" name="check_all" id="sphinx_check_all" class="cm-check-items" title="{__("check_uncheck_all")}" />
-            </th>
-            <th colspan="11">
-                <div class="bulk-edit" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <div class="btn-group dropdown">
-                        <a class="btn dropdown-toggle" data-toggle="dropdown" href="#">
-                            <strong><span data-ca-longtap-selected-counter="true">0</span> {__("sphinx_holidays.selected_count_label")}</strong> <span class="caret"></span>
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li>
-                                <a href="#" onclick="var c = document.getElementById('sphinx_check_all'); if (c) { if (c.checked) { c.click(); } c.click(); } return false;">{__("sphinx_holidays.bulk_select_all")}</a>
-                            </li>
-                            <li>
-                                <a href="#" class="bulkedit-deselect">{__("sphinx_holidays.bulk_select_none")}</a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="btn-group dropdown">
-                        <a class="btn dropdown-toggle" data-toggle="dropdown" href="#">{__("status")} <span class="caret"></span></a>
-                        <ul class="dropdown-menu">
-                            <li>
-                                <button type="submit" class="btn btn-link" name="dispatch[sphinx_holidays.bulk_update_hotels]"
-                                        onclick="document.getElementById('sphinx_bulk_action').value='active';">
-                                    {__("sphinx_holidays.bulk_change_to_active")}
-                                </button>
-                            </li>
-                            <li>
-                                <button type="submit" class="btn btn-link" name="dispatch[sphinx_holidays.bulk_update_hotels]"
-                                        onclick="document.getElementById('sphinx_bulk_action').value='inactive';">
-                                    {__("sphinx_holidays.bulk_change_to_disabled")}
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="btn-group dropdown">
-                        <a class="btn dropdown-toggle" data-toggle="dropdown" href="#">{__("sphinx_holidays.bulk_actions")} <span class="caret"></span></a>
-                        <ul class="dropdown-menu">
-                            <li>
-                                <button type="submit" class="btn btn-link" name="dispatch[sphinx_holidays.bulk_sync_images]">
-                                    {__("sphinx_holidays.bulk_sync_images")}
-                                </button>
-                            </li>
-                            <li>
-                                <button type="submit" class="btn btn-link cm-confirm" name="dispatch[sphinx_holidays.bulk_delete_hotels]"
-                                        data-ca-confirm-text="{__("sphinx_holidays.bulk_delete_confirm")|escape:html}">
-                                    {__("sphinx_holidays.bulk_delete")}
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                    <a href="#" class="bulkedit-disabler btn" style="margin-left:auto;"
-                       data-ca-bulkedit-enable="[data-ca-bulkedit-default-object=true]"
-                       data-ca-bulkedit-disable="[data-ca-bulkedit-expanded-object=true]"
-                       title="{__("close")}">&times;</a>
-                </div>
-            </th>
-        </tr>
-    </thead>
     <tbody>
         {foreach from=$hotels item=hotel}
         <tr class="cm-longtap-target"
@@ -313,22 +371,23 @@
                 <input type="checkbox" name="hotel_ids[]" value="{$hotel.hotel_id|escape:html}" class="cm-item" />
             </td>
 
-            {* Hotel ID *}
-            <td>
-                <code style="font-size: 11px;">{$hotel.hotel_id|escape:html|truncate:18}</code>
+            {* Thumbnail — its own column, so the name gets the full width *}
+            <td style="width:50px;">
+                {if $hotel.image_url}
+                    <img src="{$hotel.image_url|escape:html}" alt="" style="width:40px; height:40px; object-fit:cover; border-radius:3px; display:block;" loading="lazy" />
+                {else}
+                    <div class="no-image" style="width:40px; height:40px; margin:0;">
+                        <span class="cs-icon glyph-image" title="{__("no_image")}"></span>
+                    </div>
+                {/if}
             </td>
 
-            {* Name + thumbnail *}
-            <td>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    {if $hotel.image_url}
-                        <img src="{$hotel.image_url|escape:html}" alt="" style="width:40px; height:40px; object-fit:cover; border-radius:3px; flex-shrink:0;" loading="lazy" />
-                    {else}
-                        <div class="no-image" style="width:40px; height:40px; flex-shrink:0; margin:0;">
-                            <span class="cs-icon glyph-image" title="{__("no_image")}"></span>
-                        </div>
-                    {/if}
-                    <span>{$hotel.name|escape:html}</span>
+            {* Name, with the hotel's ID beneath it — the Products list's
+               name-over-code pairing *}
+            <td class="wrap-word">
+                {$hotel.name|escape:html}
+                <div class="muted" style="margin-top:2px;">
+                    <code style="font-size: 11px;">{$hotel.hotel_id|escape:html|truncate:18}</code>
                 </div>
             </td>
 
@@ -401,7 +460,8 @@
         {/foreach}
     </tbody>
 </table>
-</div>
+</div>{* /longtap-selection *}
+</div>{* /#sphinx_hotels_cm *}
 
 {else}
     <p class="no-items">{__("sphinx_holidays.no_hotels")}</p>

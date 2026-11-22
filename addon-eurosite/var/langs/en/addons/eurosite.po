@@ -192,6 +192,18 @@ msgctxt "SettingsTooltips::eurosite::hide_unavailable_products"
 msgid "Shown again when an Immediate offer returns. A product you hid or disabled by hand is never shown automatically. A hidden product you activate or disable by hand stays as you set it until the hotel has an Immediate offer again."
 msgstr "Shown again when an Immediate offer returns. A product you hid or disabled by hand is never shown automatically. A hidden product you activate or disable by hand stays as you set it until the hotel has an Immediate offer again."
 
+msgctxt "SettingsOptions::eurosite::packages_header"
+msgid "Packages"
+msgstr "Packages"
+
+msgctxt "SettingsOptions::eurosite::package_nights"
+msgid "Packages: nights offered"
+msgstr "Packages: nights offered"
+
+msgctxt "SettingsTooltips::eurosite::package_nights"
+msgid "The stays a hotel's package search offers, in nights, comma separated (e.g. 7, 10, 14). An offer Eurosite returns for a slightly different stay keeps its own dates."
+msgstr "The stays a hotel's package search offers, in nights, comma separated (e.g. 7, 10, 14). An offer Eurosite returns for a slightly different stay keeps its own dates."
+
 msgctxt "Languages::eurosite.addon_name"
 msgid "Eurosite Touring"
 msgstr "Eurosite Touring"
@@ -236,33 +248,9 @@ msgctxt "Languages::eurosite.catalogs"
 msgid "Static-data catalogs"
 msgstr "Static-data catalogs"
 
-msgctxt "Languages::eurosite.catalog"
-msgid "Catalog"
-msgstr "Catalog"
-
-msgctxt "Languages::eurosite.rows"
-msgid "Rows"
-msgstr "Rows"
-
-msgctxt "Languages::eurosite.last_sync"
-msgid "Last sync"
-msgstr "Last sync"
-
 msgctxt "Languages::eurosite.never_synced"
 msgid "never"
 msgstr "never"
-
-msgctxt "Languages::eurosite.sync_now"
-msgid "Sync now"
-msgstr "Sync now"
-
-msgctxt "Languages::eurosite.sync_full"
-msgid "Run full sync"
-msgstr "Run full sync"
-
-msgctxt "Languages::eurosite.sync_full_confirm"
-msgid "Run the full static-data sync now? This makes many API calls."
-msgstr "Run the full static-data sync now? This makes many API calls."
 
 msgctxt "Languages::eurosite.recent_bookings"
 msgid "Recent bookings"
@@ -466,7 +454,7 @@ msgstr "This stay could not be added to the cart — please try again or contact
 
 msgctxt "Languages::eurosite.added_to_cart"
 msgid "Your stay was added to the cart — complete checkout to confirm the reservation."
-msgstr "Your stay was added to the cart — complete checkout to confirm the reservation."
+msgstr "Your stay was added to the cart — complete your booking to confirm it."
 
 msgctxt "Languages::eurosite.whitelist_names_missing"
 msgid "The country catalog has codes but no names. Run the 'countries' sync to refill it."
@@ -480,66 +468,6 @@ msgctxt "Languages::eurosite.last_synced"
 msgid "Last synced"
 msgstr "Last synced"
 
-msgctxt "Languages::eurosite.cron_commands"
-msgid "Scheduled jobs"
-msgstr "Scheduled jobs"
-
-msgctxt "Languages::eurosite.cron_col_mode"
-msgid "Mode"
-msgstr "Mode"
-
-msgctxt "Languages::eurosite.cron_col_description"
-msgid "What it does"
-msgstr "What it does"
-
-msgctxt "Languages::eurosite.cron_col_schedule"
-msgid "Schedule"
-msgstr "Schedule"
-
-msgctxt "Languages::eurosite.cron_col_url"
-msgid "URL"
-msgstr "URL"
-
-msgctxt "Languages::eurosite.cron_col_actions"
-msgid "Actions"
-msgstr "Actions"
-
-msgctxt "Languages::eurosite.run"
-msgid "Run"
-msgstr "Run"
-
-msgctxt "Languages::eurosite.copy"
-msgid "Copy"
-msgstr "Copy"
-
-msgctxt "Languages::eurosite.copy_url"
-msgid "Copy URL"
-msgstr "Copy URL"
-
-msgctxt "Languages::eurosite.copy_cli"
-msgid "Copy CLI"
-msgstr "Copy CLI"
-
-msgctxt "Languages::eurosite.copied"
-msgid "Copied"
-msgstr "Copied"
-
-msgctxt "Languages::eurosite.copy_failed"
-msgid "Copy failed"
-msgstr "Copy failed"
-
-msgctxt "Languages::eurosite.cron_access_key_note"
-msgid "The access key in these URLs is the shared Travel Core cron key — treat them as secrets. Rotating it re-issues the Travel Core, Sphinx and Novoton commands too."
-msgstr "The access key in these URLs is the shared Travel Core cron key — treat them as secrets. Rotating it re-issues the Travel Core, Sphinx and Novoton commands too."
-
-msgctxt "Languages::eurosite.catalogs_and_schedules"
-msgid "Catalogs & schedules"
-msgstr "Catalogs & schedules"
-
-msgctxt "Languages::eurosite.catalogs_hint"
-msgid "One row per job, in the order the full pipeline runs them. Times are server time."
-msgstr "One row per job, in the order the full pipeline runs them. Times are server time."
-
 msgctxt "Languages::eurosite.hotels_need_whitelist"
 msgid "Nothing to fetch: no destinations are whitelisted."
 msgstr "Nothing to fetch: no destinations are whitelisted."
@@ -548,93 +476,497 @@ msgctxt "Languages::eurosite.open_whitelist"
 msgid "Open the whitelist"
 msgstr "Open the whitelist"
 
-msgctxt "Languages::eurosite.copy_crontab_line"
-msgid "Copy crontab line"
-msgstr "Copy crontab line"
+msgctxt "Languages::eurosite.jobs_stage_catalogs"
+msgid "Catalogs"
+msgstr "Catalogs"
 
-msgctxt "Languages::eurosite.cron_no_key_title"
-msgid "No cron security key is set"
-msgstr "No cron security key is set"
+msgctxt "Languages::eurosite.jobs_stage_hotels"
+msgid "Hotel details and availability"
+msgstr "Hotel details and availability"
 
-msgctxt "Languages::eurosite.cron_no_key_body"
-msgid "Scheduled syncs answer 403 until a key exists, so there are no commands to schedule yet. Nothing is exposed — the endpoint refuses every request while the key is blank."
-msgstr "Scheduled syncs answer 403 until a key exists, so there are no commands to schedule yet. Nothing is exposed — the endpoint refuses every request while the key is blank."
+msgctxt "Languages::eurosite.jobs_stage_products"
+msgid "Products"
+msgstr "Products"
 
-msgctxt "Languages::eurosite.generate_cron_key"
-msgid "Generate a key"
-msgstr "Generate a key"
+msgctxt "Languages::eurosite.jobs_stage_upkeep"
+msgid "Bookings and clean-up"
+msgstr "Bookings and clean-up"
 
-msgctxt "Languages::eurosite.set_key_in_settings"
-msgid "Set it in Travel Core settings"
-msgstr "Set it in Travel Core settings"
+msgctxt "Languages::eurosite.jobs_job_full"
+msgid "All catalogs, each when due"
+msgstr "All catalogs, each when due"
 
-msgctxt "Languages::eurosite.cron_paste_hint"
-msgid "CLI (php): paste it into the server crontab or cPanel → Cron Jobs. URL: add each address to a cron service at the time shown."
-msgstr "CLI (php): paste it into the server crontab or cPanel → Cron Jobs. URL: add each address to a cron service at the time shown."
+msgctxt "Languages::eurosite.jobs_job_full_desc"
+msgid "Runs the seven catalogs below in order, each only when it is due: the monthly ones on the 1st, the hotels and the package routes once a week. One nightly line instead of seven."
+msgstr "Runs the seven catalogs below in order, each only when it is due: the monthly ones on the 1st, the hotels and the package routes once a week. One nightly line instead of seven."
 
-msgctxt "Languages::eurosite.cron_plan"
-msgid "Plan"
-msgstr "Plan"
+msgctxt "Languages::eurosite.jobs_job_countries"
+msgid "Countries"
+msgstr "Countries"
 
-msgctxt "Languages::eurosite.cron_plan_full"
-msgid "One nightly line: each step when due (catalogs monthly, hotels weekly)"
-msgstr "One nightly line: each step when due (catalogs monthly, hotels weekly)"
+msgctxt "Languages::eurosite.jobs_job_countries_desc"
+msgid "The countries Eurosite offers."
+msgstr "The countries Eurosite offers."
 
-msgctxt "Languages::eurosite.cron_plan_per"
-msgid "Per-catalog schedule"
-msgstr "Per-catalog schedule"
+msgctxt "Languages::eurosite.jobs_job_own_cities"
+msgid "Cities with own offers"
+msgstr "Cities with own offers"
 
-msgctxt "Languages::eurosite.recommended"
-msgid "recommended"
-msgstr "recommended"
+msgctxt "Languages::eurosite.jobs_job_own_cities_desc"
+msgid "The cities with the operator's own offers. Runs before Cities, so their countries get their cities even before anything is whitelisted."
+msgstr "The cities with the operator's own offers. Runs before Cities, so their countries get their cities even before anything is whitelisted."
 
-msgctxt "Languages::eurosite.cron_format"
-msgid "Format"
-msgstr "Format"
+msgctxt "Languages::eurosite.jobs_job_cities"
+msgid "Cities"
+msgstr "Cities"
 
-msgctxt "Languages::eurosite.cron_format_url"
-msgid "URL"
-msgstr "URL"
+msgctxt "Languages::eurosite.jobs_job_cities_desc"
+msgid "The cities of the countries you sell, and of those with own offers."
+msgstr "The cities of the countries you sell, and of those with own offers."
 
-msgctxt "Languages::eurosite.cron_format_cli"
-msgid "CLI (php)"
-msgstr "CLI (php)"
+msgctxt "Languages::eurosite.jobs_job_hotels"
+msgid "Hotels"
+msgstr "Hotels"
 
-msgctxt "Languages::eurosite.copy_all"
-msgid "Copy all"
-msgstr "Copy all"
+msgctxt "Languages::eurosite.jobs_job_hotels_desc"
+msgid "The operator's hotels and their rooms, in the whitelisted destinations."
+msgstr "The operator's hotels and their rooms, in the whitelisted destinations."
 
-msgctxt "Languages::eurosite.reveal_key"
-msgid "Reveal access key"
-msgstr "Reveal access key"
+msgctxt "Languages::eurosite.jobs_job_package_routes"
+msgid "Package routes"
+msgstr "Package routes"
 
-msgctxt "Languages::eurosite.hide_key"
-msgid "Hide access key"
-msgstr "Hide access key"
+msgctxt "Languages::eurosite.jobs_job_package_routes_desc"
+msgid "Coach and plane routes for packages: destinations, departure cities and their dates."
+msgstr "Coach and plane routes for packages: destinations, departure cities and their dates."
 
-msgctxt "Languages::eurosite.key_hidden_note"
-msgid "Access key hidden — copying still copies the real value"
-msgstr "Access key hidden — copying still copies the real value"
+msgctxt "Languages::eurosite.jobs_job_room_types"
+msgid "Room types"
+msgstr "Room types"
 
-msgctxt "Languages::eurosite.key_shown_note"
-msgid "Access key shown"
-msgstr "Access key shown"
+msgctxt "Languages::eurosite.jobs_job_room_types_desc"
+msgid "The catalog of room types."
+msgstr "The catalog of room types."
 
-msgctxt "Languages::eurosite.rotate_key"
-msgid "Rotate key"
-msgstr "Rotate key"
+msgctxt "Languages::eurosite.jobs_job_tags"
+msgid "Offer tags"
+msgstr "Offer tags"
 
-msgctxt "Languages::eurosite.rotate_key_confirm"
-msgid "Generate a new shared cron key? Every scheduled job of every travel addon must be updated with the new URL."
-msgstr "Generate a new shared cron key? Every scheduled job of every travel addon must be updated with the new URL."
+msgctxt "Languages::eurosite.jobs_job_tags_desc"
+msgid "The catalog of offer tags. It may be empty."
+msgstr "The catalog of offer tags. It may be empty."
 
-msgctxt "Languages::eurosite.more_actions"
-msgid "More actions"
-msgstr "More actions"
+msgctxt "Languages::eurosite.jobs_job_product_info"
+msgid "Hotel details"
+msgstr "Hotel details"
 
-msgctxt "Languages::eurosite.menu_needs_key"
-msgid "Set a cron security key to copy scheduled commands."
-msgstr "Set a cron security key to copy scheduled commands."
+msgctxt "Languages::eurosite.jobs_job_product_info_desc"
+msgid "Each synced hotel's details from Eurosite, kept for 30 days: a run fetches the missing and older ones, up to the \"Hotel details per night\" setting."
+msgstr "Each synced hotel's details from Eurosite, kept for 30 days: a run fetches the missing and older ones, up to the \"Hotel details per night\" setting."
+
+msgctxt "Languages::eurosite.jobs_job_availability"
+msgid "Availability"
+msgstr "Availability"
+
+msgctxt "Languages::eurosite.jobs_job_availability_desc"
+msgid "Which hotels in the whitelisted destinations have an Immediate offer, on the near and the peak-season dates. Hides the products of the others and shows them again when they have one."
+msgstr "Which hotels in the whitelisted destinations have an Immediate offer, on the near and the peak-season dates. Hides the products of the others and shows them again when they have one."
+
+msgctxt "Languages::eurosite.jobs_job_add_products"
+msgid "Add products"
+msgstr "Add products"
+
+msgctxt "Languages::eurosite.jobs_job_add_products_desc"
+msgid "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations."
+msgstr "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations."
+
+msgctxt "Languages::eurosite.jobs_job_update_products"
+msgid "Update products"
+msgstr "Update products"
+
+msgctxt "Languages::eurosite.jobs_job_update_products_desc"
+msgid "Brings the Eurosite products up to date: price, description, pictures and features."
+msgstr "Brings the Eurosite products up to date: price, description, pictures and features."
+
+msgctxt "Languages::eurosite.jobs_job_booking_status"
+msgid "Booking confirmations"
+msgstr "Booking confirmations"
+
+msgctxt "Languages::eurosite.jobs_job_booking_status_desc"
+msgid "Checks the bookings waiting for Eurosite's confirmation, on their schedule: 30 minutes after booking, then every 30 minutes for 2 hours, and again 8 hours later."
+msgstr "Checks the bookings waiting for Eurosite's confirmation, on their schedule: 30 minutes after booking, then every 30 minutes for 2 hours, and again 8 hours later."
+
+msgctxt "Languages::eurosite.jobs_job_cleanup"
+msgid "Clean-up"
+msgstr "Clean-up"
+
+msgctxt "Languages::eurosite.jobs_job_cleanup_desc"
+msgid "Trims the sync log and removes the details of hotels that no longer exist."
+msgstr "Trims the sync log and removes the details of hotels that no longer exist."
+
+msgctxt "Languages::eurosite.jobs_full_force"
+msgid "Run every catalog now"
+msgstr "Run every catalog now"
+
+msgctxt "Languages::eurosite.jobs_full_force_confirm"
+msgid "Run every catalog now, also the ones not due yet? It makes many API calls."
+msgstr "Run every catalog now, also the ones not due yet? It makes many API calls."
+
+msgctxt "Languages::eurosite.jobs_on_demand_intro"
+msgid "Jobs that are not on the schedule: run them from here when needed."
+msgstr "Jobs that are not on the schedule: run them from here when needed."
+
+msgctxt "Languages::eurosite.jobs_unknown"
+msgid "Unknown job: [job]"
+msgstr "Unknown job: [job]"
+
+msgctxt "Languages::eurosite.jobs_plan_full"
+msgid "Catalogs in one nightly run (recommended)"
+msgstr "Catalogs in one nightly run (recommended)"
+
+msgctxt "Languages::eurosite.jobs_plan_full_hint"
+msgid "One line at 01:00 runs the catalogs, each only when it is due; the other jobs keep their own lines. Install one plan only: both would run every catalog twice."
+msgstr "One line at 01:00 runs the catalogs, each only when it is due; the other jobs keep their own lines. Install one plan only: both would run every catalog twice."
+
+msgctxt "Languages::eurosite.jobs_plan_per"
+msgid "Each catalog on its own line"
+msgstr "Each catalog on its own line"
+
+msgctxt "Languages::eurosite.jobs_plan_per_hint"
+msgid "Each catalog at its own time, to move one of them elsewhere. Install one plan only: both would run every catalog twice."
+msgstr "Each catalog at its own time, to move one of them elsewhere. Install one plan only: both would run every catalog twice."
+
+msgctxt "Languages::eurosite.jobs_count_countries"
+msgid "Countries: [n]"
+msgstr "Countries: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_own_cities"
+msgid "Cities with own offers: [n]"
+msgstr "Cities with own offers: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_cities"
+msgid "Cities: [n]"
+msgstr "Cities: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_hotels"
+msgid "Hotels: [n]"
+msgstr "Hotels: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_package_routes"
+msgid "Package routes: [n]"
+msgstr "Package routes: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_room_types"
+msgid "Room types: [n]"
+msgstr "Room types: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_tags"
+msgid "Offer tags: [n]"
+msgstr "Offer tags: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_cache"
+msgid "Hotels with details: [n]"
+msgstr "Hotels with details: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_immediate"
+msgid "Hotels with an Immediate offer: [n]"
+msgstr "Hotels with an Immediate offer: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_products"
+msgid "Products: [n]"
+msgstr "Products: [n]"
+
+msgctxt "Languages::eurosite.package_routes"
+msgid "Package routes"
+msgstr "Package routes"
+
+msgctxt "Languages::eurosite.package_routes_title"
+msgid "Eurosite — Package routes"
+msgstr "Eurosite — Package routes"
+
+msgctxt "Languages::eurosite.routes_count"
+msgid "[n] package routes"
+msgstr "[n] package routes"
+
+msgctxt "Languages::eurosite.sync_now"
+msgid "Sync now"
+msgstr "Sync now"
+
+msgctxt "Languages::eurosite.transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::eurosite.all_transports"
+msgid "All"
+msgstr "All"
+
+msgctxt "Languages::eurosite.transport_plane"
+msgid "Plane"
+msgstr "Plane"
+
+msgctxt "Languages::eurosite.transport_bus"
+msgid "Coach"
+msgstr "Coach"
+
+msgctxt "Languages::eurosite.departure"
+msgid "Departure"
+msgstr "Departure"
+
+msgctxt "Languages::eurosite.arrival"
+msgid "Arrival"
+msgstr "Arrival"
+
+msgctxt "Languages::eurosite.duration"
+msgid "Duration"
+msgstr "Duration"
+
+msgctxt "Languages::eurosite.available_dates"
+msgid "Available dates"
+msgstr "Available dates"
+
+msgctxt "Languages::eurosite.routes_nights"
+msgid "[nights] nights"
+msgstr "[nights] nights"
+
+msgctxt "Languages::eurosite.routes_nights_from_setting"
+msgid "from the settings"
+msgstr "from the settings"
+
+msgctxt "Languages::eurosite.routes_more_dates"
+msgid "+[n] more"
+msgstr "+[n] more"
+
+msgctxt "Languages::eurosite.routes_no_dates_ahead"
+msgid "No dates ahead"
+msgstr "No dates ahead"
+
+msgctxt "Languages::eurosite.no_routes_match"
+msgid "No route matches this search."
+msgstr "No route matches this search."
+
+msgctxt "Languages::eurosite.no_package_routes"
+msgid "No package routes yet. Sync now fetches them from Eurosite; if none come back, ask Eurosite to enable packages (Pachete) for your XML user."
+msgstr "No package routes yet. Sync now fetches them from Eurosite; if none come back, ask Eurosite to enable packages (Pachete) for your XML user."
+
+msgctxt "Languages::eurosite.package_kind_flight"
+msgid "Package · flight + hotel"
+msgstr "Package · flight + hotel"
+
+msgctxt "Languages::eurosite.package_kind_bus"
+msgid "Package · coach + hotel"
+msgstr "Package · coach + hotel"
+
+msgctxt "Languages::eurosite.package_outbound"
+msgid "Outbound"
+msgstr "Outbound"
+
+msgctxt "Languages::eurosite.package_return"
+msgid "Return"
+msgstr "Return"
+
+msgctxt "Languages::eurosite.package_coach"
+msgid "Coach"
+msgstr "Coach"
+
+msgctxt "Languages::eurosite.package_unavailable"
+msgid "Eurosite no longer has this package as it was offered. Please choose a departure again."
+msgstr "Eurosite no longer has this package as it was offered. Please choose a departure again."
+
+msgctxt "Languages::eurosite.package_price_changed"
+msgid "Eurosite's price for this package has changed: it is now [price]."
+msgstr "Eurosite's price for this package has changed: it is now [price]."
+
+msgctxt "Languages::eurosite.package_dob_required"
+msgid "Every traveller needs a date of birth: the airline or the coach operator asks for the passenger list."
+msgstr "Every traveller needs a date of birth: the airline or the coach operator asks for the passenger list."
+
+msgctxt "Languages::eurosite.additional_services"
+msgid "Additional services"
+msgstr "Additional services"
+
+msgctxt "Languages::eurosite.dash_tile_hotels"
+msgid "Hotels in the destinations sold"
+msgstr "Hotels in the destinations sold"
+
+msgctxt "Languages::eurosite.dash_tile_hotels_cities"
+msgid "Cities sold: [n]"
+msgstr "Cities sold: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_hotels_synced"
+msgid "Last hotel sync: [date]"
+msgstr "Last hotel sync: [date]"
+
+msgctxt "Languages::eurosite.dash_tile_hotels_never"
+msgid "The hotels have not been synced yet"
+msgstr "The hotels have not been synced yet"
+
+msgctxt "Languages::eurosite.dash_tile_offers"
+msgid "With an Immediate offer"
+msgstr "With an Immediate offer"
+
+msgctxt "Languages::eurosite.dash_tile_offers_note"
+msgid "On request: [or] · stop sale: [st] · no offer: [none]"
+msgstr "On request: [or] · stop sale: [st] · no offer: [none]"
+
+msgctxt "Languages::eurosite.dash_tile_offers_unchecked"
+msgid "Not checked yet: [n]"
+msgstr "Not checked yet: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_offers_checked"
+msgid "Last check: [date]"
+msgstr "Last check: [date]"
+
+msgctxt "Languages::eurosite.dash_tile_offers_never"
+msgid "Availability has not been checked yet"
+msgstr "Availability has not been checked yet"
+
+msgctxt "Languages::eurosite.dash_tile_offers_open"
+msgid "See them"
+msgstr "See them"
+
+msgctxt "Languages::eurosite.dash_tile_products"
+msgid "Products"
+msgstr "Products"
+
+msgctxt "Languages::eurosite.dash_tile_products_live"
+msgid "Live in the destinations you sell: [n]"
+msgstr "Live in the destinations you sell: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_products_hidden"
+msgid "Hidden, no Immediate offer: [n]"
+msgstr "Hidden, no Immediate offer: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_products_waiting"
+msgid "Immediate, no product yet: [n]"
+msgstr "Immediate, no product yet: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_products_open"
+msgid "See the hotels with a product"
+msgstr "See the hotels with a product"
+
+msgctxt "Languages::eurosite.dash_attention_title"
+msgid "Needs attention ([n])"
+msgstr "Needs attention ([n])"
+
+msgctxt "Languages::eurosite.dash_attention_refused"
+msgid "A cron request with a wrong key was refused on [date]: the crontab is probably still on an old key."
+msgstr "A cron request with a wrong key was refused on [date]: the crontab is probably still on an old key."
+
+msgctxt "Languages::eurosite.dash_attention_copy_commands"
+msgid "Copy the commands again"
+msgstr "Copy the commands again"
+
+msgctxt "Languages::eurosite.dash_attention_nothing_sold"
+msgid "No destination is whitelisted: the hotel sync has nothing to fetch, and nothing can be sold."
+msgstr "No destination is whitelisted: the hotel sync has nothing to fetch, and nothing can be sold."
+
+msgctxt "Languages::eurosite.dash_attention_no_immediate"
+msgid "No listed hotel has an Immediate offer on the configured dates, so none can become a product."
+msgstr "No listed hotel has an Immediate offer on the configured dates, so none can become a product."
+
+msgctxt "Languages::eurosite.dash_attention_failed"
+msgid "[job] failed on [date]."
+msgstr "[job] failed on [date]."
+
+msgctxt "Languages::eurosite.dash_attention_stalled"
+msgid "[job] started on [date] and never finished."
+msgstr "[job] started on [date] and never finished."
+
+msgctxt "Languages::eurosite.dash_attention_never"
+msgid "[job] has never run."
+msgstr "[job] has never run."
+
+msgctxt "Languages::eurosite.dash_attention_late"
+msgid "[job] is late: it last finished on [date]. Schedule: [schedule]."
+msgstr "[job] is late: it last finished on [date]. Schedule: [schedule]."
+
+msgctxt "Languages::eurosite.dash_attention_run"
+msgid "Run [job]"
+msgstr "Run [job]"
+
+msgctxt "Languages::eurosite.dash_tools_title"
+msgid "Tools"
+msgstr "Tools"
+
+msgctxt "Languages::eurosite.dash_tools_intro"
+msgid "Syncing is each job's Run, under Scheduled jobs."
+msgstr "Syncing is each job's Run, under Scheduled jobs."
+
+msgctxt "Languages::eurosite.dash_activity_title"
+msgid "Recent sync activity"
+msgstr "Recent sync activity"
+
+msgctxt "Languages::eurosite.dash_activity_filter"
+msgid "Which runs"
+msgstr "Which runs"
+
+msgctxt "Languages::eurosite.dash_activity_all"
+msgid "All ([n])"
+msgstr "All ([n])"
+
+msgctxt "Languages::eurosite.dash_activity_problems"
+msgid "Problems ([n])"
+msgstr "Problems ([n])"
+
+msgctxt "Languages::eurosite.dash_activity_col_date"
+msgid "Date"
+msgstr "Date"
+
+msgctxt "Languages::eurosite.dash_activity_col_job"
+msgid "Job"
+msgstr "Job"
+
+msgctxt "Languages::eurosite.dash_activity_col_items"
+msgid "Synced"
+msgstr "Synced"
+
+msgctxt "Languages::eurosite.dash_activity_col_failed"
+msgid "Failed"
+msgstr "Failed"
+
+msgctxt "Languages::eurosite.dash_activity_col_status"
+msgid "Status"
+msgstr "Status"
+
+msgctxt "Languages::eurosite.dash_activity_col_duration"
+msgid "Duration"
+msgstr "Duration"
+
+msgctxt "Languages::eurosite.dash_activity_items"
+msgid "[n] of [total]"
+msgstr "[n] of [total]"
+
+msgctxt "Languages::eurosite.dash_activity_ok"
+msgid "Completed"
+msgstr "Completed"
+
+msgctxt "Languages::eurosite.dash_activity_partial"
+msgid "Partly done"
+msgstr "Partly done"
+
+msgctxt "Languages::eurosite.dash_activity_failed"
+msgid "Failed"
+msgstr "Failed"
+
+msgctxt "Languages::eurosite.dash_activity_stalled"
+msgid "Never finished"
+msgstr "Never finished"
+
+msgctxt "Languages::eurosite.dash_activity_running"
+msgid "Running"
+msgstr "Running"
+
+msgctxt "Languages::eurosite.dash_activity_show_error"
+msgid "Show full error"
+msgstr "Show full error"
+
+msgctxt "Languages::eurosite.dash_activity_none"
+msgid "No sync runs logged yet."
+msgstr "No sync runs logged yet."
+
+msgctxt "Languages::eurosite.dash_activity_no_problems"
+msgid "No problems in the log."
+msgstr "No problems in the log."
 
 msgctxt "Languages::eurosite.hotels"
 msgid "Hotels"
@@ -988,10 +1320,6 @@ msgctxt "Languages::eurosite.cancel_fee_line"
 msgid "Between [from] - [to]: [value] penalty"
 msgstr "Between [from] - [to]: [value] penalty"
 
-msgctxt "Languages::eurosite.back_to_results"
-msgid "Back to Results"
-msgstr "Back to Results"
-
 msgctxt "Languages::eurosite.add_to_cart"
 msgid "Add to Cart"
 msgstr "Add to Cart"
@@ -1057,8 +1385,8 @@ msgid "Search offers"
 msgstr "Search offers"
 
 msgctxt "Languages::eurosite.probe_none_hint"
-msgid "No Immediate hotel on the configured dates. Find dates with offers below, then add them to the peak-season dates."
-msgstr "No Immediate hotel on the configured dates. Find dates with offers below, then add them to the peak-season dates."
+msgid "No Immediate hotel on the configured dates. Find dates with offers, then add them to the peak-season dates."
+msgstr "No Immediate hotel on the configured dates. Find dates with offers, then add them to the peak-season dates."
 
 msgctxt "Languages::eurosite.probe_cities_all"
 msgid "empty = all synced"

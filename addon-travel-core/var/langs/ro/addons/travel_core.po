@@ -10,7 +10,7 @@ msgstr "Travel Core"
 
 msgctxt "Addons::description::travel_core"
 msgid "Shared foundation for travel API integrations. Provides feature mapping, booking management, guest entry, search infrastructure, cart/checkout integration, exchange rates, email templates, and admin panel."
-msgstr "Fundație partajată pentru integrările cu API-uri de turism. Oferă mapare caracteristici, gestionare rezervări, introducere oaspeți, infrastructură căutare, integrare coș/comandă, cursuri valutare, șabloane email și panou de administrare. Instalare: 1. Travel Core, 2. Novoton, 3. Sphinx. Dezinstalare: 1. Novoton, 2. Sphinx, 3. Travel Core."
+msgstr "Fundație partajată pentru integrările cu API-uri de turism. Oferă mapare caracteristici, gestionare rezervări, introducere turiști, infrastructură căutare, integrare coș/comandă, cursuri valutare, șabloane email și panou de administrare. Instalare: 1. Travel Core, 2. Novoton, 3. Sphinx. Dezinstalare: 1. Novoton, 2. Sphinx, 3. Travel Core."
 
 msgctxt "SettingsSections::travel_core::general"
 msgid "General Settings"
@@ -344,7 +344,7 @@ msgstr "Masă"
 
 msgctxt "Languages::travel_core.guest_names"
 msgid "Guest Names"
-msgstr "Nume oaspeți"
+msgstr "Nume turiști"
 
 msgctxt "Languages::travel_core.view_booking"
 msgid "View Booking"
@@ -400,7 +400,7 @@ msgstr "Date"
 
 msgctxt "Languages::travel_core.guests"
 msgid "Guests"
-msgstr "Oaspeți"
+msgstr "Turiști"
 
 msgctxt "Languages::travel_core.admin_menu_travel"
 msgid "Travel"
@@ -723,8 +723,8 @@ msgid "Novoton: availability rules"
 msgstr "Novoton: reguli de disponibilitate"
 
 msgctxt "SettingsTooltips::travel_core::availability_mode_novoton"
-msgid "Off: this supplier's hotels are not classified. Report only: the rules classify its hotels and list what they would hide or show, without changing any product."
-msgstr "Oprit: hotelurile acestui furnizor nu sunt clasificate. Doar raport: regulile îi clasifică hotelurile și arată ce ar ascunde sau afișa, fără să modifice vreun produs."
+msgid "Off: this supplier's hotels are not classified. Report only: the rules classify its hotels and list what they would hide or show, without changing any product. Automatic: hotels with no availability for the months set below, gone from the supplier's list or marked closed are hidden (the page stays, and can still be booked from a link) and shown again when offers return; a run that would hide many at once (over 10, or 5% of the hotels) waits for you to confirm. Switch to it once the \"would hide\" list on the Hotel availability page looks right."
+msgstr "Oprit: hotelurile acestui furnizor nu sunt clasificate. Doar raport: regulile îi clasifică hotelurile și arată ce ar ascunde sau afișa, fără să modifice vreun produs. Automat: hotelurile fără disponibilitate în lunile setate mai jos, ieșite din lista furnizorului sau marcate închise sunt ascunse (pagina rămâne și se poate rezerva dintr-un link) și reafișate când revin ofertele; o rulare care ar ascunde multe deodată (peste 10 sau 5% din hoteluri) așteaptă confirmarea dvs. Treceți pe Automat după ce lista „s-ar ascunde” din pagina Disponibilitate hoteluri arată corect."
 
 msgctxt "SettingsOptions::travel_core::availability_mode_eurosite"
 msgid "Eurosite: availability rules"
@@ -1164,7 +1164,7 @@ msgstr "Hotel / vilă / apartament"
 
 msgctxt "Languages::travel_core.seo_ph_rating"
 msgid "Guest rating"
-msgstr "Nota oaspeților"
+msgstr "Nota turiștilor"
 
 msgctxt "Languages::travel_core.seo_ph_facilities"
 msgid "Top 3 facilities"
@@ -1362,6 +1362,10 @@ msgctxt "Languages::travel_core.cancel_cost_title"
 msgid "How much will it cost to cancel?"
 msgstr "Cât costă să anulez?"
 
+msgctxt "Languages::travel_core.cancel_today_costs"
+msgid "If you cancel today, you pay"
+msgstr "Dacă anulați azi, plătiți"
+
 msgctxt "Languages::travel_core.cancel_you_will_pay"
 msgid "If you cancel, you'll pay"
 msgstr "Dacă anulați, veți plăti"
@@ -1450,21 +1454,25 @@ msgctxt "Languages::travel_core.booking_progress"
 msgid "Booking progress"
 msgstr "Etapele rezervării"
 
-msgctxt "Languages::travel_core.step_search"
-msgid "Search"
-msgstr "Căutare"
-
 msgctxt "Languages::travel_core.step_guest_details"
 msgid "Guest details"
 msgstr "Datele turiștilor"
 
 msgctxt "Languages::travel_core.step_checkout"
 msgid "Checkout"
-msgstr "Finalizare comandă"
+msgstr "Finalizare rezervare"
 
-msgctxt "Languages::travel_core.step_confirmation"
-msgid "Confirmation"
-msgstr "Confirmare"
+msgctxt "Languages::travel_core.guest_names_airline"
+msgid "Names, gender and date of birth go to the airline; a mistake can only be corrected for a fee."
+msgstr "Numele, genul și data nașterii ajung la compania aeriană; o greșeală se corectează doar cu taxă."
+
+msgctxt "Languages::travel_core.trip_included"
+msgid "Included"
+msgstr "Inclus"
+
+msgctxt "Languages::travel_core.trip_not_included"
+msgid "Not included"
+msgstr "Neinclus"
 
 msgctxt "Languages::travel_core.guest_names_hint"
 msgid "Enter each name exactly as it appears on the guest's ID card or passport."
@@ -1508,7 +1516,7 @@ msgstr "Vă rugăm să alegeți o opțiune."
 
 msgctxt "Languages::travel_core.cta_note"
 msgid "You won't be charged yet — you'll review everything at checkout."
-msgstr "Nu plătiți încă — veți verifica totul la finalizarea comenzii."
+msgstr "Nu plătiți încă — veți verifica totul la finalizarea rezervării."
 
 msgctxt "Languages::travel_core.field_required_named"
 msgid "Please fill in the [field] field."
@@ -1526,21 +1534,29 @@ msgctxt "Languages::travel_core.who_is_staying"
 msgid "Who is staying?"
 msgstr "Cine se cazează?"
 
-msgctxt "Languages::travel_core.step_guests"
-msgid "Guests"
-msgstr "Oaspeți"
+msgctxt "Languages::travel_core.step_offer"
+msgid "Offer"
+msgstr "Ofertă"
+
+msgctxt "Languages::travel_core.step_offer_back"
+msgid "Back to the offer, to change the room or the dates"
+msgstr "Înapoi la ofertă, pentru a schimba camera sau datele"
+
+msgctxt "Languages::travel_core.step_details"
+msgid "Booking details"
+msgstr "Detalii rezervare"
+
+msgctxt "Languages::travel_core.back_to_offer"
+msgid "Back to the offer"
+msgstr "Înapoi la ofertă"
 
 msgctxt "Languages::travel_core.step_payment"
 msgid "Payment"
 msgstr "Plată"
 
-msgctxt "Languages::travel_core.step_search_back"
-msgid "Back to your search results"
-msgstr "Înapoi la rezultatele căutării"
-
 msgctxt "Languages::travel_core.step_locked_hint"
 msgid "Enter the guest details first"
-msgstr "Completați mai întâi datele oaspeților"
+msgstr "Completați mai întâi datele turiștilor"
 
 msgctxt "Languages::travel_core.step_current"
 msgid "current step"
@@ -1958,6 +1974,10 @@ msgctxt "Languages::travel_core.split_balance"
 msgid "Balance"
 msgstr "Rest de plată"
 
+msgctxt "Languages::travel_core.option_selected"
+msgid "Selected"
+msgstr "Selectat"
+
 msgctxt "Languages::travel_core.pay_mode_legend"
 msgid "How would you like to pay?"
 msgstr "Cum doriți să plătiți?"
@@ -1984,7 +2004,7 @@ msgstr "Pentru această rezervare nu mai este posibilă plata unui avans (termen
 
 msgctxt "Languages::travel_core.deposit_cart_note"
 msgid "Paid now: the deposit. You pay the balance later from the link in your order and in our reminder emails."
-msgstr "Acum plătiți avansul. Restul îl plătiți mai târziu, din linkul din comandă și din emailurile de reamintire."
+msgstr "Acum plătiți avansul. Restul îl plătiți mai târziu, din linkul din rezervare și din emailurile de reamintire."
 
 msgctxt "Languages::travel_core.paid_with_deposit"
 msgid "Paid with a deposit"
@@ -1996,11 +2016,11 @@ msgstr "Plătiți restul"
 
 msgctxt "Languages::travel_core.pay_balance_note"
 msgid "You choose how to pay at checkout."
-msgstr "Alegeți modul de plată la finalizarea comenzii."
+msgstr "Alegeți modul de plată la finalizarea rezervării."
 
 msgctxt "Languages::travel_core.balance_paid"
 msgid "Balance paid (order #[order_id])"
-msgstr "Rest achitat (comanda #[order_id])"
+msgstr "Rest achitat (rezervarea #[order_id])"
 
 msgctxt "Languages::travel_core.balance_cancelled"
 msgid "Balance cancelled"
@@ -2020,11 +2040,11 @@ msgstr "Link de plată pentru client"
 
 msgctxt "Languages::travel_core.balance_payment_for"
 msgid "Balance payment for order #[order_id]"
-msgstr "Plata restului pentru comanda #[order_id]"
+msgstr "Plata restului pentru rezervarea #[order_id]"
 
 msgctxt "Languages::travel_core.balance_added_to_cart"
 msgid "The balance of order #[order_id] is ready to pay. Choose how you want to pay."
-msgstr "Restul de plată pentru comanda #[order_id] este pregătit. Alegeți modul de plată."
+msgstr "Restul de plată pentru rezervarea #[order_id] este pregătit. Alegeți modul de plată."
 
 msgctxt "Languages::travel_core.balance_link_invalid"
 msgid "This payment link is not valid."
@@ -2044,7 +2064,7 @@ msgstr "Reamintire: restul de [amount] pentru [hotel] până la [date]"
 
 msgctxt "Languages::travel_core.balance_reminder_body"
 msgid "Hello [name],\n\nThank you for your booking at [hotel] (order #[order_id]).\n\nTotal: [total]\nDeposit paid: [deposit]\nBalance: [amount], due by [date]\n\nPay it here, with any of our payment methods:\n[link]\n\nIf you have already paid, please ignore this email."
-msgstr "Bună ziua, [name],\n\nVă mulțumim pentru rezervarea la [hotel] (comanda #[order_id]).\n\nTotal: [total]\nAvans plătit: [deposit]\nRest de plată: [amount], până la [date]\n\nÎl puteți plăti aici, prin oricare dintre metodele noastre de plată:\n[link]\n\nDacă ați plătit deja, vă rugăm să ignorați acest email."
+msgstr "Bună ziua, [name],\n\nVă mulțumim pentru rezervarea #[order_id] la [hotel].\n\nTotal: [total]\nAvans plătit: [deposit]\nRest de plată: [amount], până la [date]\n\nÎl puteți plăti aici, prin oricare dintre metodele noastre de plată:\n[link]\n\nDacă ați plătit deja, vă rugăm să ignorați acest email."
 
 msgctxt "Languages::travel_core.split_total"
 msgid "Total"
@@ -2052,7 +2072,7 @@ msgstr "Total"
 
 msgctxt "Languages::travel_core.deposit_order_total"
 msgid "Order total"
-msgstr "Total comandă"
+msgstr "Total rezervare"
 
 msgctxt "Languages::travel_core.deposit_paid_now"
 msgid "Deposit — paid now"
@@ -2610,6 +2630,10 @@ msgctxt "Languages::travel_core.availability_mode_report"
 msgid "Report only"
 msgstr "Doar raport"
 
+msgctxt "Languages::travel_core.availability_mode_automatic"
+msgid "Automatic"
+msgstr "Automat"
+
 msgctxt "Languages::travel_core.availability_state_bookable"
 msgid "Bookable"
 msgstr "Rezervabil"
@@ -2706,6 +2730,30 @@ msgctxt "Languages::travel_core.availability_mail_first"
 msgid "[n] hotels classified for the first time."
 msgstr "[n] hoteluri clasificate pentru prima dată."
 
+msgctxt "Languages::travel_core.availability_mail_hidden"
+msgid "Hidden by the availability rules: [n]"
+msgstr "Ascunse de regulile de disponibilitate: [n]"
+
+msgctxt "Languages::travel_core.availability_mail_shown"
+msgid "Shown again, their offers are back: [n]"
+msgstr "Reafișate, ofertele lor au revenit: [n]"
+
+msgctxt "Languages::travel_core.availability_mail_released"
+msgid "Changed by hand after the rules hid them, now left as you set them: [n]"
+msgstr "Modificate manual după ce regulile le-au ascuns, lăsate cum le-ați setat: [n]"
+
+msgctxt "Languages::travel_core.availability_mail_braked"
+msgid "Not hidden: [n] hotels would have been hidden at once, more than one run may hide. Check them on the Hotel availability page and confirm there."
+msgstr "Neascunse: [n] hoteluri ar fi fost ascunse deodată, mai multe decât poate ascunde o rulare. Verificați-le în pagina Disponibilitate hoteluri și confirmați de acolo."
+
+msgctxt "Languages::travel_core.availability_mail_would_hide"
+msgid "Would be hidden in Automatic mode: [n]"
+msgstr "S-ar ascunde în modul Automat: [n]"
+
+msgctxt "Languages::travel_core.availability_mail_subject_gate"
+msgid "Hotel availability: [n] hotels hidden, shown or held back"
+msgstr "Disponibilitate hoteluri: [n] hoteluri ascunse, reafișate sau reținute"
+
 msgctxt "Languages::travel_core.availability_mail_changes"
 msgid "Changes"
 msgstr "Schimbări"
@@ -2727,8 +2775,208 @@ msgid "Hotel availability"
 msgstr "Disponibilitate hoteluri"
 
 msgctxt "Languages::travel_core.availability_page_intro"
-msgid "Report only: each supplier hotel's state from the weekly review. Nothing here hides or changes a product."
-msgstr "Doar raport: starea fiecărui hotel al furnizorilor, din revizuirea săptămânală. Nimic de aici nu ascunde și nu modifică produse."
+msgid "Each supplier hotel's state from the weekly review, and its product. In Report only nothing here hides or changes a product; in Automatic mode the rules hide and show products, and your decision on a hotel wins."
+msgstr "Starea fiecărui hotel al furnizorilor, din revizuirea săptămânală, și produsul lui. În modul Doar raport nimic de aici nu ascunde și nu modifică produse; în modul Automat regulile ascund și afișează produse, iar decizia dvs. pentru un hotel are prioritate."
+
+msgctxt "Languages::travel_core.availability_gate_filter"
+msgid "Product"
+msgstr "Produs"
+
+msgctxt "Languages::travel_core.availability_gate_would_hide"
+msgid "Would be hidden"
+msgstr "S-ar ascunde"
+
+msgctxt "Languages::travel_core.availability_gate_hidden"
+msgid "Hidden by the rules"
+msgstr "Ascuns de reguli"
+
+msgctxt "Languages::travel_core.availability_gate_released"
+msgid "Left as you set it"
+msgstr "Lăsat cum l-ați setat"
+
+msgctxt "Languages::travel_core.availability_gate_override"
+msgid "With your decision"
+msgstr "Cu decizia dvs."
+
+msgctxt "Languages::travel_core.availability_gate_next_review"
+msgid "Hidden at the next review"
+msgstr "Se ascunde la următoarea verificare"
+
+msgctxt "Languages::travel_core.availability_product"
+msgid "Product"
+msgstr "Produs"
+
+msgctxt "Languages::travel_core.availability_tile_hidden"
+msgid "Hidden by the rules: [n]"
+msgstr "Ascunse de reguli: [n]"
+
+msgctxt "Languages::travel_core.availability_tile_would_hide"
+msgid "Would be hidden in Automatic mode: [n]"
+msgstr "S-ar ascunde în modul Automat: [n]"
+
+msgctxt "Languages::travel_core.availability_tile_released"
+msgid "Left as you set them: [n]"
+msgstr "Lăsate cum le-ați setat: [n]"
+
+msgctxt "Languages::travel_core.availability_tile_override"
+msgid "Your decisions: [n]"
+msgstr "Deciziile dvs.: [n]"
+
+msgctxt "Languages::travel_core.availability_braked"
+msgid "The last review would have hidden [n] hotels at once, more than one run may hide (over [min], or [percent]% of the visible hotels), so it hid none."
+msgstr "Ultima verificare ar fi ascuns [n] hoteluri deodată, mai multe decât poate ascunde o rulare (peste [min] sau [percent]% din hotelurile vizibile), așa că nu a ascuns niciunul."
+
+msgctxt "Languages::travel_core.availability_braked_check"
+msgid "Check the list"
+msgstr "Verificați lista"
+
+msgctxt "Languages::travel_core.availability_hide_now"
+msgid "Hide these [n] hotels now"
+msgstr "Ascunde acum aceste [n] hoteluri"
+
+msgctxt "Languages::travel_core.availability_gate_applied"
+msgid "[hidden] hotels hidden, [shown] shown again."
+msgstr "[hidden] hoteluri ascunse, [shown] reafișate."
+
+msgctxt "Languages::travel_core.availability_gate_not_automatic"
+msgid "This supplier is not in Automatic mode: nothing was hidden."
+msgstr "Acest furnizor nu este în modul Automat: nu s-a ascuns nimic."
+
+msgctxt "Languages::travel_core.availability_override_label"
+msgid "Your decision for [hotel]"
+msgstr "Decizia dvs. pentru [hotel]"
+
+msgctxt "Languages::travel_core.availability_override_none"
+msgid "The rules decide"
+msgstr "Decid regulile"
+
+msgctxt "Languages::travel_core.availability_override_keep_visible"
+msgid "Keep visible"
+msgstr "Păstrează vizibil"
+
+msgctxt "Languages::travel_core.availability_override_keep_hidden"
+msgid "Keep hidden"
+msgstr "Păstrează ascuns"
+
+msgctxt "Languages::travel_core.availability_override_closed"
+msgid "Closed"
+msgstr "Închis"
+
+msgctxt "Languages::travel_core.availability_override_note"
+msgid "Note (optional)"
+msgstr "Notă (opțional)"
+
+msgctxt "Languages::travel_core.availability_override_saved"
+msgid "Your decision for [hotel] is saved."
+msgstr "Decizia dvs. pentru [hotel] a fost salvată."
+
+msgctxt "Languages::travel_core.availability_override_hidden"
+msgid "The product is hidden now."
+msgstr "Produsul este ascuns acum."
+
+msgctxt "Languages::travel_core.availability_override_shown"
+msgid "The product is visible again."
+msgstr "Produsul este din nou vizibil."
+
+msgctxt "Languages::travel_core.availability_override_report"
+msgid "It applies once this supplier is in Automatic mode."
+msgstr "Se aplică după ce acest furnizor trece în modul Automat."
+
+msgctxt "Languages::travel_core.availability_gate_propose_closed"
+msgid "Proposed to close"
+msgstr "Propuse pentru închidere"
+
+msgctxt "Languages::travel_core.availability_tile_propose_closed"
+msgid "Proposed to close: [n]"
+msgstr "Propuse pentru închidere: [n]"
+
+msgctxt "Languages::travel_core.availability_propose_closed"
+msgid "Gone from the supplier's list for [months] months: proposed to close."
+msgstr "Lipsește din lista furnizorului de [months] luni: propus pentru închidere."
+
+msgctxt "Languages::travel_core.availability_mail_propose_closed"
+msgid "Gone from the supplier's list for 6 months, proposed to close: [n]"
+msgstr "Lipsesc din lista furnizorului de 6 luni, propuse pentru închidere: [n]"
+
+msgctxt "Languages::travel_core.availability_redirect_resort"
+msgid "its resort page"
+msgstr "pagina stațiunii"
+
+msgctxt "Languages::travel_core.availability_redirect_active"
+msgid "Its page redirects (301) to [target]."
+msgstr "Pagina lui redirecționează (301) către [target]."
+
+msgctxt "Languages::travel_core.availability_redirect_scheduled"
+msgid "Its page redirects (301) to [target] from [date]."
+msgstr "Pagina lui redirecționează (301) către [target] din [date]."
+
+msgctxt "Languages::travel_core.availability_redirect_report"
+msgid "Its page redirects to [target] from [date], once this supplier is in Automatic mode."
+msgstr "Pagina lui redirecționează către [target] din [date], după ce acest furnizor trece în modul Automat."
+
+msgctxt "Languages::travel_core.availability_redirect_waits_not_hidden"
+msgid "The redirect waits: the product is not hidden."
+msgstr "Redirecționarea așteaptă: produsul nu este ascuns."
+
+msgctxt "Languages::travel_core.availability_redirect_waits_bookings"
+msgid "The redirect waits: a stay booked there is not over yet."
+msgstr "Redirecționarea așteaptă: un sejur rezervat acolo nu s-a încheiat încă."
+
+msgctxt "Languages::travel_core.availability_redirect_waits_balance"
+msgid "The redirect waits: a balance for it is still to be paid."
+msgstr "Redirecționarea așteaptă: un rest de plată pentru el nu este achitat încă."
+
+msgctxt "Languages::travel_core.availability_redirect_waits_no_target"
+msgid "The redirect waits: there is no active page to send it to (resort page or product)."
+msgstr "Redirecționarea așteaptă: nu există o pagină activă spre care să trimită (pagina stațiunii sau un produs)."
+
+msgctxt "Languages::travel_core.availability_redirect_target"
+msgid "Product code (empty: the resort page)"
+msgstr "Cod produs (gol: pagina stațiunii)"
+
+msgctxt "Languages::travel_core.availability_redirect_from_label"
+msgid "Redirect from"
+msgstr "Redirecționează din"
+
+msgctxt "Languages::travel_core.availability_redirect_saved"
+msgid "The redirect for [hotel] is saved."
+msgstr "Redirecționarea pentru [hotel] a fost salvată."
+
+msgctxt "Languages::travel_core.availability_redirect_unknown"
+msgid "The hotel was not found."
+msgstr "Hotelul nu a fost găsit."
+
+msgctxt "Languages::travel_core.availability_redirect_not_closed"
+msgid "Mark the hotel closed first."
+msgstr "Marcați mai întâi hotelul ca închis."
+
+msgctxt "Languages::travel_core.availability_redirect_bad_target"
+msgid "No product has that code, or it is this hotel or another closed one."
+msgstr "Niciun produs nu are acest cod, sau este chiar acest hotel ori alt hotel închis."
+
+msgctxt "Languages::travel_core.availability_redirect_bad_date"
+msgid "The date is not valid."
+msgstr "Data nu este validă."
+
+msgctxt "Languages::travel_core.availability_sort_demand"
+msgid "Most wanted"
+msgstr "Cele mai căutate"
+
+msgctxt "Languages::travel_core.availability_demand"
+msgid "Page views: [views] · waiting to be notified: [waiting] · requests in 12 months: [requests]"
+msgstr "Vizualizări: [views] · așteaptă anunțul: [waiting] · cereri în 12 luni: [requests]"
+
+msgctxt "Languages::travel_core.availability_purchasing_list"
+msgid "Purchasing list (CSV)"
+msgstr "Listă de achiziții (CSV)"
+
+msgctxt "Languages::travel_core.availability_purchasing_list_hint"
+msgid "The hotels this supplier does not offer while their resort sells, most wanted first: for the account manager, to ask for allotment or a contract."
+msgstr "Hotelurile pe care acest furnizor nu le oferă deși stațiunea lor se vinde, cele mai căutate primele: pentru managerul de cont, ca să ceară alocare sau contract."
+
+msgctxt "Languages::travel_core.availability_override_failed"
+msgid "The decision could not be saved: the hotel was not found."
+msgstr "Decizia nu a putut fi salvată: hotelul nu a fost găsit."
 
 msgctxt "Languages::travel_core.availability_state"
 msgid "State"
@@ -3046,17 +3294,33 @@ msgctxt "Languages::travel_core.pdpa_all_photos"
 msgid "All photos ([n])"
 msgstr "Toate fotografiile ([n])"
 
-msgctxt "Languages::travel_core.pdpa_summary_label"
-msgid "Search summary"
-msgstr "Rezumatul căutării"
+msgctxt "Languages::travel_core.pdpa_sticky_label"
+msgid "Quick navigation"
+msgstr "Navigare rapidă"
 
-msgctxt "Languages::travel_core.pdpa_change"
-msgid "Change"
-msgstr "Modifică"
+msgctxt "Languages::travel_core.pdpa_back_to_top"
+msgid "back to the top"
+msgstr "înapoi sus"
 
-msgctxt "Languages::travel_core.pdpa_rooms_link"
-msgid "Rooms"
-msgstr "Camere"
+msgctxt "Languages::travel_core.pdpa_show_map_new_tab"
+msgid "Show on map (opens in a new tab)"
+msgstr "Vezi pe hartă (se deschide într-o filă nouă)"
+
+msgctxt "Languages::travel_core.pdpa_check_availability"
+msgid "Check availability"
+msgstr "Alege datele"
+
+msgctxt "Languages::travel_core.pdpa_choose_room"
+msgid "Select a room"
+msgstr "Alege cameră"
+
+msgctxt "Languages::travel_core.pdpa_add_favourite"
+msgid "Add to favourites"
+msgstr "Adaugă la favorite"
+
+msgctxt "Languages::travel_core.pdpa_sections_label"
+msgid "Sections of the page"
+msgstr "Secțiunile paginii"
 
 msgctxt "Languages::travel_core.add_date"
 msgid "Add date"
@@ -3072,7 +3336,7 @@ msgstr "Șterge datele"
 
 msgctxt "Languages::travel_core.change_guests"
 msgid "Change guests"
-msgstr "Schimbă oaspeții"
+msgstr "Schimbă turiștii"
 
 msgctxt "Languages::travel_core.lowest_prices"
 msgid "Lowest prices"
@@ -3215,8 +3479,8 @@ msgid "[percent]% deposit now, the rest by [date]"
 msgstr "Avans [percent]% acum, restul până la [date]"
 
 msgctxt "Languages::travel_core.pdpa_r_pay_on_request"
-msgid "You pay nothing until the hotel confirms"
-msgstr "Nu plătești nimic până confirmă hotelul"
+msgid "If the hotel does not confirm, you pay nothing: anything paid is refunded"
+msgstr "Dacă hotelul nu confirmă, nu plătești: îți returnăm orice sumă achitată"
 
 msgctxt "Languages::travel_core.pdpa_r_terms"
 msgid "Payment and cancellation terms"
@@ -3233,6 +3497,106 @@ msgstr "Nerambursabil"
 msgctxt "Languages::travel_core.pdpa_r_free_until"
 msgid "Free cancellation until [date] inclusive"
 msgstr "Anulare gratuită până la [date] inclusiv"
+
+msgctxt "Languages::travel_core.pdpa_r_free_until_time"
+msgid "Free cancellation until [date], [time]"
+msgstr "Anulare gratuită până pe [date], ora [time]"
+
+msgctxt "Languages::travel_core.pdpa_r_free_tomorrow"
+msgid "Free cancellation until tomorrow ([date]), [time]"
+msgstr "Anulare gratuită până mâine ([date]), ora [time]"
+
+msgctxt "Languages::travel_core.pdpa_r_free_today"
+msgid "Free cancellation until today, [time]"
+msgstr "Anulare gratuită până azi la ora [time]"
+
+msgctxt "Languages::travel_core.pdpa_r_penalty_now"
+msgid "Cancelling costs [amount] from today ([what])"
+msgstr "Anularea costă [amount] de azi ([what])"
+
+msgctxt "Languages::travel_core.pdpa_r_penalty_now_plain"
+msgid "Cancelling costs [amount] from today"
+msgstr "Anularea costă [amount] de azi"
+
+msgctxt "Languages::travel_core.pdpa_r_what_first_nights"
+msgid "the first night|the first [n] nights"
+msgstr "prima noapte|primele [n] nopți|primele [n] de nopți"
+
+msgctxt "Languages::travel_core.pdpa_r_what_nights_avg"
+msgid "one night at the average rate|[n] nights at the average rate"
+msgstr "o noapte la prețul mediu|[n] nopți la prețul mediu|[n] de nopți la prețul mediu"
+
+msgctxt "Languages::travel_core.pdpa_r_what_percent"
+msgid "[percent] of the price"
+msgstr "[percent] din preț"
+
+msgctxt "Languages::travel_core.pdpa_r_no_free_lead"
+msgid "No free cancellation"
+msgstr "Fără anulare gratuită"
+
+msgctxt "Languages::travel_core.pdpa_r_no_free_today"
+msgid "from today."
+msgstr "de azi."
+
+msgctxt "Languages::travel_core.pdpa_r_nrf_lead"
+msgid "Non-refundable:"
+msgstr "Nerambursabil:"
+
+msgctxt "Languages::travel_core.pdpa_r_nrf_warn"
+msgid "if you cancel, you get no refund."
+msgstr "dacă anulezi, nu primești banii înapoi."
+
+msgctxt "Languages::travel_core.tl_until_time"
+msgid "Until [date], [time]"
+msgstr "Până pe [date], ora [time]"
+
+msgctxt "Languages::travel_core.tl_until_tomorrow"
+msgid "Until tomorrow ([date]), [time]"
+msgstr "Până mâine ([date]), ora [time]"
+
+msgctxt "Languages::travel_core.tl_until_today"
+msgid "Until today, [time]"
+msgstr "Până azi la ora [time]"
+
+msgctxt "Languages::travel_core.tl_last_from"
+msgid "From [date], and no-show"
+msgstr "Din [date] și la neprezentare"
+
+msgctxt "Languages::travel_core.tl_last_arrival"
+msgid "From [date] (arrival day), and no-show"
+msgstr "Din [date] (ziua sosirii) și la neprezentare"
+
+msgctxt "Languages::travel_core.tl_last_today"
+msgid "From today, and no-show"
+msgstr "De azi și la neprezentare"
+
+msgctxt "Languages::travel_core.tl_cost_first_nights"
+msgid "Costs the first night|Costs the first [n] nights"
+msgstr "Costă prima noapte|Costă primele [n] nopți|Costă primele [n] de nopți"
+
+msgctxt "Languages::travel_core.tl_cost_nights_avg"
+msgid "Costs one night at the average rate|Costs [n] nights at the average rate"
+msgstr "Costă o noapte la prețul mediu|Costă [n] nopți la prețul mediu|Costă [n] de nopți la prețul mediu"
+
+msgctxt "Languages::travel_core.tl_cost_all"
+msgid "Costs the full price"
+msgstr "Costă tot prețul"
+
+msgctxt "Languages::travel_core.tl_cost_percent"
+msgid "Costs [percent] of the price"
+msgstr "Costă [percent] din preț"
+
+msgctxt "Languages::travel_core.tl_cost"
+msgid "Costs"
+msgstr "Costă"
+
+msgctxt "Languages::travel_core.tl_cutoff_note"
+msgid "Deadlines run until [time] on the day shown, Romanian time."
+msgstr "Termenele țin până la ora [time] a zilei scrise, ora României."
+
+msgctxt "Languages::travel_core.tl_terms_close"
+msgid "Close the terms"
+msgstr "Închide condițiile"
 
 msgctxt "Languages::travel_core.pdpa_r_per_night"
 msgid "≈ [price] / night"
@@ -3395,12 +3759,12 @@ msgid "The hotel confirms availability within 48 h."
 msgstr "Hotelul confirmă disponibilitatea în max. 48 h."
 
 msgctxt "Languages::travel_core.pdpa_r_request_step2_lead"
-msgid "You pay nothing"
-msgstr "Nu plătești nimic"
+msgid "You don't pay for a room the hotel does not confirm:"
+msgstr "Nu plătești o cameră pe care hotelul nu o confirmă:"
 
 msgctxt "Languages::travel_core.pdpa_r_request_step2"
-msgid "until the hotel confirms."
-msgstr "până confirmă hotelul."
+msgid "anything paid is refunded."
+msgstr "orice sumă achitată îți este returnată."
 
 msgctxt "Languages::travel_core.pdpa_r_request_step3_lead"
 msgid "If the hotel doesn't confirm,"
@@ -3492,7 +3856,7 @@ msgstr "Vezi pe site"
 
 msgctxt "Languages::travel_core.bv_guest"
 msgid "Guest"
-msgstr "Oaspete"
+msgstr "Turist"
 
 msgctxt "Languages::travel_core.bv_type"
 msgid "Type"
@@ -3566,6 +3930,306 @@ msgctxt "Languages::travel_core.bv_technical_hint"
 msgid "Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting."
 msgstr "Toate câmpurile pe care furnizorul le păstrează pentru această rezervare, ce i s-a trimis furnizorului și ce a răspuns, pentru depanare."
 
+msgctxt "Languages::travel_core.pdpa_m_tabs"
+msgid "Rooms searched"
+msgstr "Camerele căutate"
+
+msgctxt "Languages::travel_core.pdpa_m_tabs_groups"
+msgid "Rooms searched, grouped by their guests"
+msgstr "Camerele căutate, grupate după turiști"
+
+msgctxt "Languages::travel_core.pdpa_m_room"
+msgid "Room [n]"
+msgstr "Camera [n]"
+
+msgctxt "Languages::travel_core.pdpa_m_rooms_one"
+msgid "[n] room"
+msgstr "[n] cameră"
+
+msgctxt "Languages::travel_core.pdpa_m_rooms_few"
+msgid "[n] rooms"
+msgstr "[n] camere"
+
+msgctxt "Languages::travel_core.pdpa_m_rooms_many"
+msgid "[n] rooms"
+msgstr "[n] de camere"
+
+msgctxt "Languages::travel_core.pdpa_m_numbers"
+msgid "Rooms [numbers]"
+msgstr "Camerele [numbers]"
+
+msgctxt "Languages::travel_core.pdpa_m_ages_one"
+msgid "([ages] year)"
+msgstr "([ages] an)"
+
+msgctxt "Languages::travel_core.pdpa_m_ages_few"
+msgid "([ages] years)"
+msgstr "([ages] ani)"
+
+msgctxt "Languages::travel_core.pdpa_m_ages_many"
+msgid "([ages] years)"
+msgstr "([ages] de ani)"
+
+msgctxt "Languages::travel_core.pdpa_m_state_todo_one"
+msgid "Not chosen"
+msgstr "Nealeasă"
+
+msgctxt "Languages::travel_core.pdpa_m_state_todo_many"
+msgid "Not chosen"
+msgstr "Nealese"
+
+msgctxt "Languages::travel_core.pdpa_m_state_now"
+msgid "Choosing now"
+msgstr "Alegi acum"
+
+msgctxt "Languages::travel_core.pdpa_m_state_part"
+msgid "[chosen] of [size] chosen · [left] to go"
+msgstr "[chosen] din [size] alese · mai alegi [left]"
+
+msgctxt "Languages::travel_core.pdpa_m_state_done_one"
+msgid "Chosen,"
+msgstr "Aleasă,"
+
+msgctxt "Languages::travel_core.pdpa_m_state_done_many"
+msgid "Chosen,"
+msgstr "Alese,"
+
+msgctxt "Languages::travel_core.pdpa_m_head_room"
+msgid "Room [n] · [guests]"
+msgstr "Camera [n] · [guests]"
+
+msgctxt "Languages::travel_core.pdpa_m_head_group"
+msgid "[rooms] for [guests] each"
+msgstr "[rooms] pentru câte [guests]"
+
+msgctxt "Languages::travel_core.pdpa_m_sub_two"
+msgid "Your choice is for both rooms."
+msgstr "Alegerea se aplică la ambele camere."
+
+msgctxt "Languages::travel_core.pdpa_m_sub_many"
+msgid "Your choice is for all [n] rooms. You can also take different types: choose how many rooms of each."
+msgstr "Alegerea se aplică la toate cele [n] camere. Poți lua și tipuri diferite: alegi câte camere vrei din fiecare."
+
+msgctxt "Languages::travel_core.pdpa_m_by_room"
+msgid "Choose each room separately"
+msgstr "Aleg fiecare cameră separat"
+
+msgctxt "Languages::travel_core.pdpa_m_by_group"
+msgid "One choice for the whole group"
+msgstr "Aleg pentru tot grupul"
+
+msgctxt "Languages::travel_core.pdpa_m_sub_rooms"
+msgid "You choose each room in turn. You can go back to one choice for the whole group at any time."
+msgstr "Alegi fiecare cameră pe rând. Te poți întoarce oricând la o singură alegere pentru tot grupul."
+
+msgctxt "Languages::travel_core.pdpa_m_strip"
+msgid "Rooms [numbers], one by one"
+msgstr "Camerele [numbers], una câte una"
+
+msgctxt "Languages::travel_core.pdpa_m_strip_prev"
+msgid "Previous rooms"
+msgstr "Camerele anterioare"
+
+msgctxt "Languages::travel_core.pdpa_m_strip_next"
+msgid "Next rooms"
+msgstr "Camerele următoare"
+
+msgctxt "Languages::travel_core.pdpa_m_state_now_count"
+msgid "Choosing now · [chosen] of [size]"
+msgstr "Alegi acum · [chosen] din [size]"
+
+msgctxt "Languages::travel_core.pdpa_m_qty"
+msgid "Rooms"
+msgstr "Camere"
+
+msgctxt "Languages::travel_core.pdpa_m_qty_of"
+msgid "of [n]"
+msgstr "din [n]"
+
+msgctxt "Languages::travel_core.pdpa_m_qty_less"
+msgid "One room fewer"
+msgstr "O cameră mai puțin"
+
+msgctxt "Languages::travel_core.pdpa_m_qty_more"
+msgid "One room more"
+msgstr "O cameră în plus"
+
+msgctxt "Languages::travel_core.pdpa_m_total_rooms"
+msgid "Total · [rooms] · [nights]"
+msgstr "Total · [rooms] · [nights]"
+
+msgctxt "Languages::travel_core.pdpa_m_per_room"
+msgid "[price] / room"
+msgstr "[price] / cameră"
+
+msgctxt "Languages::travel_core.pdpa_m_choose_room"
+msgid "Choose for Room [n]"
+msgstr "Alege pentru Camera [n]"
+
+msgctxt "Languages::travel_core.pdpa_m_choose_rooms"
+msgid "Choose for [rooms]"
+msgstr "Alege pentru [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_chosen"
+msgid "Chosen"
+msgstr "Aleasă"
+
+msgctxt "Languages::travel_core.pdpa_m_chosen_rooms"
+msgid "Chosen · [rooms]"
+msgstr "Aleasă · [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_cap"
+msgid "Enough for [n] of the [size] rooms"
+msgstr "Ajung pentru [n] din cele [size] camere"
+
+msgctxt "Languages::travel_core.pdpa_m_sold_out"
+msgid "No rooms of this type left"
+msgstr "Nu mai sunt camere de acest tip"
+
+msgctxt "Languages::travel_core.pdpa_m_request_step1_lead"
+msgid "Only this room is on request."
+msgstr "Doar camera aceasta e la cerere."
+
+msgctxt "Languages::travel_core.pdpa_m_request_step1"
+msgid "The other rooms you choose are booked at once."
+msgstr "Celelalte camere alese se rezervă imediat."
+
+msgctxt "Languages::travel_core.pdpa_m_request_step2_lead"
+msgid "The hotel replies within 48 h."
+msgstr "Hotelul răspunde în max. 48 h."
+
+msgctxt "Languages::travel_core.pdpa_m_request_step2"
+msgid "If it is not confirmed, you don't pay for it: anything paid for it is refunded."
+msgstr "Dacă nu se confirmă, nu o plătești: orice sumă achitată pentru ea îți este returnată."
+
+msgctxt "Languages::travel_core.pdpa_m_request_step3_lead"
+msgid "If the hotel does not confirm it,"
+msgstr "Dacă hotelul nu o confirmă,"
+
+msgctxt "Languages::travel_core.pdpa_m_request_step3"
+msgid "we email you similar alternatives for it; the other rooms stay booked."
+msgstr "îți trimitem pe email alternative similare pentru ea; celelalte camere rămân rezervate."
+
+msgctxt "Languages::travel_core.pdpa_m_done"
+msgid "[what] chosen for [rooms]: +[amount]."
+msgstr "Am ales [what] pentru [rooms]: +[amount]."
+
+msgctxt "Languages::travel_core.pdpa_m_done_left"
+msgid "[left] more to choose for [guests] each."
+msgstr "Mai alegi [left] pentru câte [guests]."
+
+msgctxt "Languages::travel_core.pdpa_m_undo"
+msgid "Undo"
+msgstr "Anulează"
+
+msgctxt "Languages::travel_core.pdpa_m_undo_aria"
+msgid "Undo the choice for [rooms]"
+msgstr "Anulează alegerea pentru [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_all_done"
+msgid "All [n] rooms are chosen."
+msgstr "Toate cele [n] camere sunt alese."
+
+msgctxt "Languages::travel_core.pdpa_m_suggest_lead"
+msgid "For the other [rooms], the closest:"
+msgstr "Pentru celelalte [rooms], cea mai apropiată:"
+
+msgctxt "Languages::travel_core.pdpa_m_suggest"
+msgid "[room] · [meal], [price] a room ([diff] compared with [was])."
+msgstr "[room] · [meal], [price] de cameră ([diff] față de [was])."
+
+msgctxt "Languages::travel_core.pdpa_m_suggest_btn"
+msgid "Choose for [rooms] ([n] × [price] = [total])"
+msgstr "Alege pentru [rooms] ([n] × [price] = [total])"
+
+msgctxt "Languages::travel_core.pdpa_m_suggest_all"
+msgid "See all types"
+msgstr "Văd toate tipurile"
+
+msgctxt "Languages::travel_core.pdpa_m_bar"
+msgid "Rooms chosen"
+msgstr "Camerele alese"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_progress"
+msgid "Rooms chosen: [n] of [total]"
+msgstr "Camere alese: [n] din [total]"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_more"
+msgid "See your choices ([n])"
+msgstr "Vezi alegerile ([n])"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_pick"
+msgid "[rooms]: [room] · [meal]"
+msgstr "[rooms]: [room] · [meal]"
+
+msgctxt "Languages::travel_core.pdpa_m_change"
+msgid "Change"
+msgstr "Schimbă"
+
+msgctxt "Languages::travel_core.pdpa_m_change_aria"
+msgid "Change the choice for [rooms]"
+msgstr "Schimbă alegerea pentru [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_so_far"
+msgid "Total so far"
+msgstr "Total până acum"
+
+msgctxt "Languages::travel_core.pdpa_m_total"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "Languages::travel_core.pdpa_m_goto"
+msgid "Go to [rooms]"
+msgstr "Mergi la [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_book"
+msgid "Book [rooms] · [total]"
+msgstr "Rezervă [rooms] · [total]"
+
+msgctxt "Languages::travel_core.pdpa_m_book_aria"
+msgid "Book [rooms], total [total] for [nights]"
+msgstr "Rezervă [rooms], total [total] pentru [nights]"
+
+msgctxt "Languages::travel_core.pdpa_m_book_mixed"
+msgid "Book [booked] · request [requested]"
+msgstr "Rezervă [booked] · cere [requested]"
+
+msgctxt "Languages::travel_core.pdpa_m_book_mixed_aria"
+msgid "Book [booked] now and request [requested] from the hotel; total [total]"
+msgstr "Rezervă acum [booked] și cere la hotel [requested]; total [total]"
+
+msgctxt "Languages::travel_core.pdpa_m_request_part"
+msgid "of which [amount] on request"
+msgstr "din care [amount] la cerere"
+
+msgctxt "Languages::travel_core.pdpa_m_reply_48h_for"
+msgid "Reply within 48 h for [rooms]"
+msgstr "Răspuns în max. 48 h pentru [rooms]"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step1_lead"
+msgid "The rooms confirmed at once are booked now"
+msgstr "Camerele cu confirmare imediată se rezervă acum"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step1"
+msgid "and paid when you book."
+msgstr "și se plătesc la rezervare."
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step2_lead"
+msgid "The rooms on request wait for the hotel:"
+msgstr "Camerele la cerere așteaptă hotelul:"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step2"
+msgid "it replies within 48 h. You don't pay for them unless confirmed: anything paid for them is refunded."
+msgstr "răspunde în max. 48 h. Nu le plătești dacă nu se confirmă: orice sumă achitată pentru ele îți este returnată."
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step3_lead"
+msgid "If the hotel does not confirm them,"
+msgstr "Dacă hotelul nu le confirmă,"
+
+msgctxt "Languages::travel_core.pdpa_m_bar_step3"
+msgid "we email you similar alternatives; the rooms booked stay booked."
+msgstr "îți trimitem pe email alternative similare; camerele rezervate rămân rezervate."
+
 msgctxt "Languages::travel_core.edit_booking_title"
 msgid "Edit booking details #[id]"
 msgstr "Editare detalii rezervare #[id]"
@@ -3580,4 +4244,1244 @@ msgstr "Anulează"
 
 msgctxt "Languages::travel_core.same_surname"
 msgid "Same last name as Adult 1 for every guest"
-msgstr "Același nume de familie ca Adult 1 pentru toți oaspeții"
+msgstr "Același nume de familie ca Adult 1 pentru toți turiștii"
+
+msgctxt "Languages::travel_core.list_view_list"
+msgid "Travel Core: hotel cards, list"
+msgstr "Travel Core: carduri de hotel, listă"
+
+msgctxt "Languages::travel_core.list_view_grid"
+msgid "Travel Core: hotel cards, grid"
+msgstr "Travel Core: carduri de hotel, grilă"
+
+msgctxt "Languages::travel_core.list_cta_product"
+msgid "See details"
+msgstr "Vezi detalii"
+
+msgctxt "Languages::travel_core.list_cta_hotel"
+msgid "See availability"
+msgstr "Vezi disponibilitățile"
+
+msgctxt "Languages::travel_core.list_from"
+msgid "from"
+msgstr "de la"
+
+msgctxt "Languages::travel_core.list_per_night"
+msgid "/ night · indicative price"
+msgstr "/ noapte · preț orientativ"
+
+msgctxt "Languages::travel_core.list_for_two"
+msgid "for 2 adults"
+msgstr "pentru 2 adulți"
+
+msgctxt "Languages::travel_core.list_price_with_dates"
+msgid "You see the price once you pick dates."
+msgstr "Prețul îl vezi după ce alegi datele."
+
+msgctxt "Languages::travel_core.list_shown"
+msgid "Showing [from]–[to] of [total]"
+msgstr "Afișate [from]–[to] din [total]"
+
+msgctxt "Languages::travel_core.list_load_more"
+msgid "Load [count] more"
+msgstr "Încarcă încă [count]"
+
+msgctxt "Languages::travel_core.list_footnote"
+msgid "Indicative prices for one night and 2 adults, from the latest prices we know; you see the final price once you pick dates."
+msgstr "Prețuri orientative pentru o noapte și 2 adulți, din ultimele prețuri cunoscute; prețul final îl vezi după ce alegi datele."
+
+msgctxt "Languages::travel_core.list_facilities"
+msgid "Facilities"
+msgstr "Dotări"
+
+msgctxt "Languages::travel_core.list_all_destinations"
+msgid "All destinations ([n])"
+msgstr "Toate destinațiile ([n])"
+
+msgctxt "Languages::travel_core.list_fewer_destinations"
+msgid "Fewer destinations"
+msgstr "Mai puține destinații"
+
+msgctxt "Languages::travel_core.departure_from"
+msgid "Departure from"
+msgstr "Plecare din"
+
+msgctxt "Languages::travel_core.departure_date"
+msgid "Departure date"
+msgstr "Data plecării"
+
+msgctxt "Languages::travel_core.departures_from"
+msgid "Departures from [city], [month]:"
+msgstr "Plecări din [city], [month]:"
+
+msgctxt "Languages::travel_core.circuit_prices_note"
+msgid "Total prices for 2 adults, with the transport and the accommodation; your group's price comes with the rooms."
+msgstr "Prețuri totale pentru 2 adulți, cu transportul și cazarea; prețul pentru grupul tău îl vezi la camere."
+
+msgctxt "Languages::travel_core.no_departures"
+msgid "No departures from [city] in the coming months."
+msgstr "Nicio plecare din [city] în lunile următoare."
+
+msgctxt "Languages::travel_core.loading_departures"
+msgid "Loading the departures…"
+msgstr "Se încarcă plecările…"
+
+msgctxt "Languages::travel_core.departures_error"
+msgid "The departures cannot be loaded right now. Please try again."
+msgstr "Plecările nu se pot încărca acum. Încearcă din nou."
+
+msgctxt "Languages::travel_core.choose_departure_date"
+msgid "Choose a departure date"
+msgstr "Alege data plecării"
+
+msgctxt "Languages::travel_core.circuit_see_price"
+msgid "Check availability"
+msgstr "Verifică disponibilitatea"
+
+msgctxt "Languages::travel_core.circuit_modify"
+msgid "Change"
+msgstr "Modifică"
+
+msgctxt "Languages::travel_core.circuit_rooms_title"
+msgid "Room for the whole circuit"
+msgstr "Camera pentru tot circuitul"
+
+msgctxt "Languages::travel_core.circuit_rooms_departure"
+msgid "departure [date]"
+msgstr "plecare [date]"
+
+msgctxt "Languages::travel_core.circuit_outbound"
+msgid "Outbound"
+msgstr "Dus"
+
+msgctxt "Languages::travel_core.circuit_inbound"
+msgid "Return"
+msgstr "Întors"
+
+msgctxt "Languages::travel_core.circuit_hotels_stars"
+msgid "[stars]★ hotels on the route"
+msgstr "Hoteluri de [stars]★ pe traseu"
+
+msgctxt "Languages::travel_core.circuit_hotels"
+msgid "Accommodation on the route"
+msgstr "Cazare pe traseu"
+
+msgctxt "Languages::travel_core.circuit_nights_one"
+msgid "[n] night"
+msgstr "[n] noapte"
+
+msgctxt "Languages::travel_core.circuit_nights_few"
+msgid "[n] nights"
+msgstr "[n] nopți"
+
+msgctxt "Languages::travel_core.circuit_nights_many"
+msgid "[n] nights"
+msgstr "[n] de nopți"
+
+msgctxt "Languages::travel_core.circuit_per_person"
+msgid "≈ [price] / person"
+msgstr "≈ [price] / persoană"
+
+msgctxt "Languages::travel_core.circuit_for_one_adult"
+msgid "for 1 adult"
+msgstr "pentru 1 adult"
+
+msgctxt "Languages::travel_core.circuit_book"
+msgid "Book"
+msgstr "Rezervă"
+
+msgctxt "Languages::travel_core.circuit_loading_rooms"
+msgid "Looking for the rooms…"
+msgstr "Căutăm camerele…"
+
+msgctxt "Languages::travel_core.circuit_rooms_error"
+msgid "The rooms cannot be loaded right now. Please try again."
+msgstr "Camerele nu se pot încărca acum. Încearcă din nou."
+
+msgctxt "Languages::travel_core.circuit_no_rooms"
+msgid "No rooms left for this departure. Choose another date."
+msgstr "Nu mai sunt camere pentru această plecare. Alege altă dată."
+
+msgctxt "Languages::travel_core.circuit_rooms_ages"
+msgid "Choose each child's age to see the price."
+msgstr "Alege vârsta fiecărui copil ca să vezi prețul."
+
+msgctxt "Languages::travel_core.circuit_menu_label"
+msgid "About the circuit"
+msgstr "Despre circuit"
+
+msgctxt "Languages::travel_core.circuit_menu_program"
+msgid "Day by day"
+msgstr "Program pe zile"
+
+msgctxt "Languages::travel_core.circuit_menu_include"
+msgid "What's included"
+msgstr "Ce include"
+
+msgctxt "Languages::travel_core.circuit_menu_stays"
+msgid "Accommodation"
+msgstr "Cazare"
+
+msgctxt "Languages::travel_core.circuit_menu_notes"
+msgid "Good to know"
+msgstr "De știut"
+
+msgctxt "Languages::travel_core.circuit_day"
+msgid "Day [n]"
+msgstr "Ziua [n]"
+
+msgctxt "Languages::travel_core.circuit_hotel"
+msgid "hotel"
+msgstr "hotel"
+
+msgctxt "Languages::travel_core.circuit_night"
+msgid "Night [n]"
+msgstr "Noaptea [n]"
+
+msgctxt "Languages::travel_core.circuit_nights_range"
+msgid "Nights [from]–[to]"
+msgstr "Nopțile [from]–[to]"
+
+msgctxt "Languages::travel_core.circuit_or_similar"
+msgid "or similar"
+msgstr "sau similar"
+
+msgctxt "Languages::travel_core.circuit_included"
+msgid "Included"
+msgstr "Include"
+
+msgctxt "Languages::travel_core.circuit_not_included"
+msgid "Not included"
+msgstr "Nu include"
+
+msgctxt "Languages::travel_core.circuit_group_min_one"
+msgid "The circuit leaves with at least [n] traveller; if not enough sign up, we offer you another date or refund what you paid."
+msgstr "Circuitul pleacă de la minimum [n] persoană; dacă nu se adună, îți propunem altă dată sau îți returnăm suma plătită."
+
+msgctxt "Languages::travel_core.circuit_group_min_few"
+msgid "The circuit leaves with at least [n] travellers; if not enough sign up, we offer you another date or refund what you paid."
+msgstr "Circuitul pleacă de la minimum [n] persoane; dacă nu se adună, îți propunem altă dată sau îți returnăm suma plătită."
+
+msgctxt "Languages::travel_core.circuit_group_min_many"
+msgid "The circuit leaves with at least [n] travellers; if not enough sign up, we offer you another date or refund what you paid."
+msgstr "Circuitul pleacă de la minimum [n] de persoane; dacă nu se adună, îți propunem altă dată sau îți returnăm suma plătită."
+
+msgctxt "Languages::travel_core.circuit_age_min_one"
+msgid "Travellers must be at least [n] year old."
+msgstr "Turiștii trebuie să aibă cel puțin [n] an."
+
+msgctxt "Languages::travel_core.circuit_age_min_few"
+msgid "Travellers must be at least [n] years old."
+msgstr "Turiștii trebuie să aibă cel puțin [n] ani."
+
+msgctxt "Languages::travel_core.circuit_age_min_many"
+msgid "Travellers must be at least [n] years old."
+msgstr "Turiștii trebuie să aibă cel puțin [n] de ani."
+
+msgctxt "Languages::travel_core.circuit_age_max_one"
+msgid "Travellers must be at most [n] year old."
+msgstr "Turiștii trebuie să aibă cel mult [n] an."
+
+msgctxt "Languages::travel_core.circuit_age_max_few"
+msgid "Travellers must be at most [n] years old."
+msgstr "Turiștii trebuie să aibă cel mult [n] ani."
+
+msgctxt "Languages::travel_core.circuit_age_max_many"
+msgid "Travellers must be at most [n] years old."
+msgstr "Turiștii trebuie să aibă cel mult [n] de ani."
+
+msgctxt "Languages::travel_core.circuit_menu_excursions"
+msgid "Optional excursions"
+msgstr "Excursii opționale"
+
+msgctxt "Languages::travel_core.circuit_highlights"
+msgid "Why you'll love this trip"
+msgstr "Ce te va încânta"
+
+msgctxt "Languages::travel_core.circuit_expand_all"
+msgid "Expand all days"
+msgstr "Deschide toate zilele"
+
+msgctxt "Languages::travel_core.circuit_collapse_all"
+msgid "Collapse all days"
+msgstr "Închide toate zilele"
+
+msgctxt "Languages::travel_core.circuit_day_highlight"
+msgid "Highlight"
+msgstr "Punct de atracție"
+
+msgctxt "Languages::travel_core.circuit_day_photo"
+msgid "Day [n], photo [m]"
+msgstr "Ziua [n], fotografia [m]"
+
+msgctxt "Languages::travel_core.circuit_excursions_intro"
+msgid "Not included in the price: you book and pay for them separately."
+msgstr "Nu sunt incluse în preț: se rezervă și se plătesc separat."
+
+msgctxt "Languages::travel_core.circuit_excursion_price"
+msgid "[price] / person"
+msgstr "[price] / persoană"
+
+msgctxt "Languages::travel_core.circuit_price_notes"
+msgid "Discounts and supplements"
+msgstr "Reduceri și suplimente"
+
+msgctxt "Languages::travel_core.circuit_documents"
+msgid "Documents"
+msgstr "Documente"
+
+msgctxt "Languages::travel_core.circuit_new_tab"
+msgid "opens in a new tab"
+msgstr "se deschide într-o filă nouă"
+
+msgctxt "Languages::travel_core.circuit_difficulty"
+msgid "Difficulty"
+msgstr "Dificultate"
+
+msgctxt "Languages::travel_core.circuit_difficulty_1"
+msgid "Easy"
+msgstr "Ușor"
+
+msgctxt "Languages::travel_core.circuit_difficulty_2"
+msgid "Light"
+msgstr "Lejer"
+
+msgctxt "Languages::travel_core.circuit_difficulty_3"
+msgid "Moderate"
+msgstr "Moderat"
+
+msgctxt "Languages::travel_core.circuit_difficulty_4"
+msgid "Demanding"
+msgstr "Solicitant"
+
+msgctxt "Languages::travel_core.circuit_difficulty_5"
+msgid "Challenging"
+msgstr "Dificil"
+
+msgctxt "Languages::travel_core.circuit_difficulty_level"
+msgid "Level [n] of 5"
+msgstr "Nivelul [n] din 5"
+
+msgctxt "Languages::travel_core.circuit_hotel_stars"
+msgid "[n]★ hotel"
+msgstr "Hotel [n]★"
+
+msgctxt "Languages::travel_core.circuit_hotels_range"
+msgid "[min]–[max]★ hotels"
+msgstr "Hoteluri [min]–[max]★"
+
+msgctxt "Languages::travel_core.circuit_age_range"
+msgid "Age [min]–[max]"
+msgstr "Vârsta [min]–[max] ani"
+
+msgctxt "Languages::travel_core.circuit_age_from"
+msgid "Age [n]+"
+msgstr "Vârsta minimă [n] ani"
+
+msgctxt "Languages::travel_core.circuit_age_up_to"
+msgid "Age up to [n]"
+msgstr "Vârsta maximă [n] ani"
+
+msgctxt "Languages::travel_core.circuit_from_per_person"
+msgid "/ person"
+msgstr "/ persoană"
+
+msgctxt "Languages::travel_core.circuit_from_note"
+msgid "indicative price, per person for 2 adults"
+msgstr "preț orientativ, de persoană pentru 2 adulți"
+
+msgctxt "Languages::travel_core.circuit_price_includes"
+msgid "What the price includes"
+msgstr "Ce include prețul"
+
+msgctxt "Languages::travel_core.circuit_flight_options"
+msgid "Flight options"
+msgstr "Variante de zbor"
+
+msgctxt "Languages::travel_core.circuit_transport_details"
+msgid "See the flights"
+msgstr "Vezi zborurile"
+
+msgctxt "Languages::travel_core.circuit_month_title"
+msgid "Choose the month"
+msgstr "Alege luna"
+
+msgctxt "Languages::travel_core.circuit_no_departures_month"
+msgid "No departure"
+msgstr "Fără plecare"
+
+msgctxt "Languages::travel_core.circuit_use_flight"
+msgid "Show this flight's rooms"
+msgstr "Vezi camerele acestui zbor"
+
+msgctxt "Languages::travel_core.circuit_flights_loading"
+msgid "Looking for the flights of this date…"
+msgstr "Căutăm zborurile acestei date…"
+
+msgctxt "Languages::travel_core.circuit_flight_from_price"
+msgid "from [price]"
+msgstr "de la [price]"
+
+msgctxt "Languages::travel_core.circuit_extras_at_booking"
+msgid "Optional extras, chosen when you book:"
+msgstr "Extra opționale, alese la rezervare:"
+
+msgctxt "Languages::travel_core.circuit_admin_tab"
+msgid "Circuit"
+msgstr "Circuit"
+
+msgctxt "Languages::travel_core.circuit_admin_readonly"
+msgid "Read-only: this content comes from the supplier."
+msgstr "Doar citire: conținutul vine de la furnizor."
+
+msgctxt "Languages::travel_core.circuit_admin_readonly_text"
+msgid "Every [provider] circuits sync replaces it, so it cannot be edited here. To change it, change the circuit at the supplier."
+msgstr "Fiecare sincronizare a circuitelor [provider] îl înlocuiește, deci nu se poate edita aici. Pentru a-l schimba, modifică circuitul la furnizor."
+
+msgctxt "Languages::travel_core.circuit_admin_id"
+msgid "Supplier, circuit ID"
+msgstr "Furnizor, ID circuit"
+
+msgctxt "Languages::travel_core.circuit_admin_transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::travel_core.circuit_admin_duration"
+msgid "Days / nights"
+msgstr "Zile / nopți"
+
+msgctxt "Languages::travel_core.circuit_admin_group"
+msgid "Group size"
+msgstr "Mărimea grupului"
+
+msgctxt "Languages::travel_core.circuit_admin_age"
+msgid "Age"
+msgstr "Vârstă"
+
+msgctxt "Languages::travel_core.circuit_admin_day_title"
+msgid "Title"
+msgstr "Titlu"
+
+msgctxt "Languages::travel_core.circuit_admin_meals"
+msgid "Meals"
+msgstr "Mese"
+
+msgctxt "Languages::travel_core.circuit_admin_photos"
+msgid "Photos"
+msgstr "Fotografii"
+
+msgctxt "Languages::travel_core.circuit_admin_notes"
+msgid "Notes and where the page shows them"
+msgstr "Note și unde le arată pagina"
+
+msgctxt "Languages::travel_core.circuit_admin_note_title"
+msgid "Title from the supplier"
+msgstr "Titlu de la furnizor"
+
+msgctxt "Languages::travel_core.circuit_admin_shown_in"
+msgid "Shown in"
+msgstr "Afișată în"
+
+msgctxt "Languages::travel_core.circuit_admin_section_highlights"
+msgid "Highlights"
+msgstr "Puncte de atracție"
+
+msgctxt "Languages::travel_core.circuit_admin_section_excursions"
+msgid "Optional excursions"
+msgstr "Excursii opționale"
+
+msgctxt "Languages::travel_core.circuit_admin_section_prices"
+msgid "Discounts and supplements"
+msgstr "Reduceri și suplimente"
+
+msgctxt "Languages::travel_core.circuit_admin_section_notes"
+msgid "Good to know"
+msgstr "De știut"
+
+msgctxt "Languages::travel_core.circuit_admin_departures"
+msgid "Departures from today ([n])"
+msgstr "Plecări de azi încolo ([n])"
+
+msgctxt "Languages::travel_core.circuit_admin_supplier_price"
+msgid "Supplier price, 2 adults"
+msgstr "Preț furnizor, 2 adulți"
+
+msgctxt "Languages::travel_core.circuit_admin_availability"
+msgid "Availability"
+msgstr "Disponibilitate"
+
+msgctxt "Languages::travel_core.circuit_admin_more_departures"
+msgid "[n] more departures."
+msgstr "Încă [n] plecări."
+
+msgctxt "Languages::travel_core.circuit_admin_no_departures"
+msgid "No departure saved: run the circuits sync."
+msgstr "Nicio plecare salvată: rulează sincronizarea circuitelor."
+
+msgctxt "Languages::travel_core.circuit_route"
+msgid "Route"
+msgstr "Traseu"
+
+msgctxt "Languages::travel_core.circuit_days_one"
+msgid "[n] day"
+msgstr "[n] zi"
+
+msgctxt "Languages::travel_core.circuit_days_few"
+msgid "[n] days"
+msgstr "[n] zile"
+
+msgctxt "Languages::travel_core.circuit_days_many"
+msgid "[n] days"
+msgstr "[n] de zile"
+
+msgctxt "Languages::travel_core.circuit_flight"
+msgid "Flight"
+msgstr "Avion"
+
+msgctxt "Languages::travel_core.circuit_flight_from"
+msgid "Flight from [city]"
+msgstr "Avion din [city]"
+
+msgctxt "Languages::travel_core.circuit_bus"
+msgid "Coach"
+msgstr "Autocar"
+
+msgctxt "Languages::travel_core.circuit_bus_from"
+msgid "Coach from [city]"
+msgstr "Autocar din [city]"
+
+msgctxt "Languages::travel_core.circuit_departs_from"
+msgid "Departure from [city]"
+msgstr "Plecare din [city]"
+
+msgctxt "Languages::travel_core.circuit_group_range_one"
+msgid "Group of [min]–[max] person"
+msgstr "Grup [min]–[max] persoană"
+
+msgctxt "Languages::travel_core.circuit_group_range_few"
+msgid "Group of [min]–[max] people"
+msgstr "Grup [min]–[max] persoane"
+
+msgctxt "Languages::travel_core.circuit_group_range_many"
+msgid "Group of [min]–[max] people"
+msgstr "Grup [min]–[max] de persoane"
+
+msgctxt "Languages::travel_core.circuit_group_from_one"
+msgid "Group of at least [n] person"
+msgstr "Grup de minimum [n] persoană"
+
+msgctxt "Languages::travel_core.circuit_group_from_few"
+msgid "Group of at least [n] people"
+msgstr "Grup de minimum [n] persoane"
+
+msgctxt "Languages::travel_core.circuit_group_from_many"
+msgid "Group of at least [n] people"
+msgstr "Grup de minimum [n] de persoane"
+
+msgctxt "Languages::travel_core.circuit_group_up_to_one"
+msgid "Group of up to [n] person"
+msgstr "Grup de maximum [n] persoană"
+
+msgctxt "Languages::travel_core.circuit_group_up_to_few"
+msgid "Group of up to [n] people"
+msgstr "Grup de maximum [n] persoane"
+
+msgctxt "Languages::travel_core.circuit_group_up_to_many"
+msgid "Group of up to [n] people"
+msgstr "Grup de maximum [n] de persoane"
+
+msgctxt "Languages::travel_core.circuit_terms_at_booking"
+msgid "You see the cancellation and payment terms when you book."
+msgstr "Condițiile de anulare și de plată le vezi la rezervare."
+
+msgctxt "Languages::travel_core.package_switch_label"
+msgid "How you travel"
+msgstr "Cum călătorești"
+
+msgctxt "Languages::travel_core.package_stay_only"
+msgid "Accommodation only"
+msgstr "Doar cazare"
+
+msgctxt "Languages::travel_core.package_by_bus"
+msgid "By coach"
+msgstr "Cu autocarul"
+
+msgctxt "Languages::travel_core.package_by_plane"
+msgid "By plane"
+msgstr "Cu avionul"
+
+msgctxt "Languages::travel_core.package_nights"
+msgid "Nights"
+msgstr "Nopți"
+
+msgctxt "Languages::travel_core.package_prices_note_flight"
+msgid "Total prices for [party], with the return flight and the accommodation."
+msgstr "Prețuri totale pentru [party], cu zborul dus-întors și cazarea."
+
+msgctxt "Languages::travel_core.package_prices_note_bus"
+msgid "Total prices for [party], with the return coach trip and the accommodation."
+msgstr "Prețuri totale pentru [party], cu autocarul dus-întors și cazarea."
+
+msgctxt "Languages::travel_core.package_rooms_title"
+msgid "Rooms and prices"
+msgstr "Camere și prețuri"
+
+msgctxt "Languages::travel_core.package_same_transport"
+msgid "the transport is the same for every room"
+msgstr "transportul e același pentru toate camerele"
+
+msgctxt "Languages::travel_core.package_flight_choice"
+msgid "[count] flights leave that day: choose the room under the flight you want."
+msgstr "În ziua aceea pleacă [count] zboruri: alege camera sub zborul dorit."
+
+msgctxt "Languages::travel_core.package_included_flight"
+msgid "Included: the return flight · [nights] at the hotel"
+msgstr "Inclus: zborul dus-întors · [nights] de cazare"
+
+msgctxt "Languages::travel_core.package_included_bus"
+msgid "Included: a coach seat, return · [nights] at the hotel"
+msgstr "Inclus: loc în autocar dus-întors · [nights] de cazare"
+
+msgctxt "Languages::travel_core.package_direct"
+msgid "direct"
+msgstr "direct"
+
+msgctxt "Languages::travel_core.package_with_stops"
+msgid "with a stop"
+msgstr "cu escală"
+
+msgctxt "Languages::travel_core.package_loading_rooms"
+msgid "Looking for the prices of this departure… it can take up to half a minute."
+msgstr "Căutăm prețurile pentru această plecare… poate dura până la jumătate de minut."
+
+msgctxt "Languages::travel_core.jobs_title"
+msgid "Scheduled jobs"
+msgstr "Joburi programate"
+
+msgctxt "Languages::travel_core.jobs_intro"
+msgid "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job's crontab line, URL or CLI command with the real key."
+msgstr "În ordinea în care rulează: fiecare etapă are nevoie de cea dinainte. Rulează funcționează ca acțiune de administrator autentificat, așa că cheia cron nu ajunge niciodată în browser. ⋯ copiază linia crontab, URL-ul sau comanda CLI a jobului, cu cheia reală."
+
+msgctxt "Languages::travel_core.jobs_col_job"
+msgid "Job"
+msgstr "Job"
+
+msgctxt "Languages::travel_core.jobs_col_schedule"
+msgid "Schedule"
+msgstr "Program"
+
+msgctxt "Languages::travel_core.jobs_col_last_run"
+msgid "Last run"
+msgstr "Ultima rulare"
+
+msgctxt "Languages::travel_core.jobs_col_actions"
+msgid "Actions"
+msgstr "Acțiuni"
+
+msgctxt "Languages::travel_core.jobs_recommended"
+msgid "Recommended"
+msgstr "Recomandat"
+
+msgctxt "Languages::travel_core.jobs_sched_every_minutes"
+msgid "Every [n] min"
+msgstr "La fiecare [n] min"
+
+msgctxt "Languages::travel_core.jobs_sched_hourly"
+msgid "Hourly at :[minute]"
+msgstr "Din oră în oră, la :[minute]"
+
+msgctxt "Languages::travel_core.jobs_sched_every_hours"
+msgid "Every [n] hours at :[minute]"
+msgstr "La fiecare [n] ore, la :[minute]"
+
+msgctxt "Languages::travel_core.jobs_sched_daily"
+msgid "Daily [time]"
+msgstr "Zilnic [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_twice_daily"
+msgid "Daily [time] and [time2]"
+msgstr "Zilnic [time] și [time2]"
+
+msgctxt "Languages::travel_core.jobs_sched_every_days"
+msgid "Every [n] days, [time]"
+msgstr "La fiecare [n] zile, [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_monthly"
+msgid "Monthly on day [day], [time]"
+msgstr "Lunar, pe data de [day], [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_sun"
+msgid "Sundays [time]"
+msgstr "Duminica [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_mon"
+msgid "Mondays [time]"
+msgstr "Lunea [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_tue"
+msgid "Tuesdays [time]"
+msgstr "Marțea [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_wed"
+msgid "Wednesdays [time]"
+msgstr "Miercurea [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_thu"
+msgid "Thursdays [time]"
+msgstr "Joia [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_fri"
+msgid "Fridays [time]"
+msgstr "Vinerea [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_weekly_sat"
+msgid "Saturdays [time]"
+msgstr "Sâmbăta [time]"
+
+msgctxt "Languages::travel_core.jobs_sched_raw"
+msgid "[cron]"
+msgstr "[cron]"
+
+msgctxt "Languages::travel_core.jobs_sched_on_demand"
+msgid "On demand"
+msgstr "La cerere"
+
+msgctxt "Languages::travel_core.jobs_state_ok"
+msgid "On time"
+msgstr "La timp"
+
+msgctxt "Languages::travel_core.jobs_state_late"
+msgid "Late"
+msgstr "Întârziat"
+
+msgctxt "Languages::travel_core.jobs_state_failed"
+msgid "Failed"
+msgstr "Eșuat"
+
+msgctxt "Languages::travel_core.jobs_state_running"
+msgid "Running"
+msgstr "Rulează"
+
+msgctxt "Languages::travel_core.jobs_state_stalled"
+msgid "Stalled"
+msgstr "Blocat"
+
+msgctxt "Languages::travel_core.jobs_state_never"
+msgid "No runs yet"
+msgstr "Nicio rulare încă"
+
+msgctxt "Languages::travel_core.jobs_finished_at"
+msgid "Finished [date]"
+msgstr "Terminat [date]"
+
+msgctxt "Languages::travel_core.jobs_started_at"
+msgid "Started [date]"
+msgstr "Pornit [date]"
+
+msgctxt "Languages::travel_core.jobs_stalled_hint"
+msgid "Started [date] and never finished"
+msgstr "Pornit [date] și neterminat"
+
+msgctxt "Languages::travel_core.jobs_run"
+msgid "Run"
+msgstr "Rulează"
+
+msgctxt "Languages::travel_core.jobs_more_actions"
+msgid "More actions"
+msgstr "Mai multe acțiuni"
+
+msgctxt "Languages::travel_core.jobs_copy_crontab_line"
+msgid "Copy crontab line"
+msgstr "Copiază linia crontab"
+
+msgctxt "Languages::travel_core.jobs_copy_url"
+msgid "Copy URL"
+msgstr "Copiază URL-ul"
+
+msgctxt "Languages::travel_core.jobs_copy_cli"
+msgid "Copy CLI command"
+msgstr "Copiază comanda CLI"
+
+msgctxt "Languages::travel_core.jobs_copied"
+msgid "Copied"
+msgstr "Copiat"
+
+msgctxt "Languages::travel_core.jobs_copy_failed"
+msgid "Copy failed"
+msgstr "Copierea a eșuat"
+
+msgctxt "Languages::travel_core.jobs_check_status"
+msgid "Check status"
+msgstr "Verifică starea"
+
+msgctxt "Languages::travel_core.jobs_force_full"
+msgid "Force full sync"
+msgstr "Forțează sincronizarea completă"
+
+msgctxt "Languages::travel_core.jobs_force_full_confirm"
+msgid "Run a full sync of [job] now? It re-reads every hotel and makes many API calls."
+msgstr "Rulezi acum sincronizarea completă pentru [job]? Recitește toate hotelurile și face multe apeluri API."
+
+msgctxt "Languages::travel_core.jobs_redo_all"
+msgid "Redo all hotels"
+msgstr "Refă toate hotelurile"
+
+msgctxt "Languages::travel_core.jobs_redo_all_confirm"
+msgid "Run [job] again for every hotel, including the ones already done? It continues in the scheduled runs until every hotel is done."
+msgstr "Rulezi din nou [job] pentru fiecare hotel, inclusiv pentru cele deja făcute? Continuă în rulările programate până termină toate hotelurile."
+
+msgctxt "Languages::travel_core.jobs_reset_progress"
+msgid "Reset progress…"
+msgstr "Resetează progresul…"
+
+msgctxt "Languages::travel_core.jobs_reset_confirm"
+msgid "Reset the progress of [job]? Its next run starts again from the first hotel."
+msgstr "Resetezi progresul pentru [job]? Următoarea rulare începe din nou de la primul hotel."
+
+msgctxt "Languages::travel_core.jobs_menu_needs_key"
+msgid "Set the cron key in Travel Core to copy commands."
+msgstr "Setează cheia cron în Travel Core pentru a copia comenzile."
+
+msgctxt "Languages::travel_core.jobs_on_demand_title"
+msgid "Other jobs, run on demand ([n])"
+msgstr "Alte joburi, rulate la cerere ([n])"
+
+msgctxt "Languages::travel_core.jobs_commands_title"
+msgid "All commands"
+msgstr "Toate comenzile"
+
+msgctxt "Languages::travel_core.jobs_commands_hint"
+msgid "CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown."
+msgstr "CLI (php): lipește în crontab-ul serverului sau în cPanel → Cron Jobs. URL: pentru un serviciu cron; adaugă fiecare adresă la ora arătată."
+
+msgctxt "Languages::travel_core.jobs_format_label"
+msgid "Command format"
+msgstr "Formatul comenzii"
+
+msgctxt "Languages::travel_core.jobs_format_cli"
+msgid "CLI (php)"
+msgstr "CLI (php)"
+
+msgctxt "Languages::travel_core.jobs_format_url"
+msgid "URL"
+msgstr "URL"
+
+msgctxt "Languages::travel_core.jobs_plan_label"
+msgid "Plan"
+msgstr "Plan"
+
+msgctxt "Languages::travel_core.jobs_copy_all"
+msgid "Copy all"
+msgstr "Copiază tot"
+
+msgctxt "Languages::travel_core.jobs_key_hidden_note"
+msgid "The key is hidden here; Copy copies the real one. Anyone with the key can start these jobs; rotate it on Travel Core → Tools."
+msgstr "Cheia e ascunsă aici; Copiază copiază cheia reală. Oricine are cheia poate porni aceste joburi; o poți schimba în Travel Core → Instrumente."
+
+msgctxt "Languages::travel_core.jobs_open_tools"
+msgid "Open Travel Core → Tools"
+msgstr "Deschide Travel Core → Instrumente"
+
+msgctxt "Languages::travel_core.jobs_no_key_title"
+msgid "No cron key is set"
+msgstr "Nu este setată nicio cheie cron"
+
+msgctxt "Languages::travel_core.jobs_no_key_body"
+msgid "Scheduled runs are refused until the shared cron key is set in Travel Core. Run still works from here."
+msgstr "Rulările programate sunt refuzate până când cheia cron comună este setată în Travel Core. Rulează funcționează în continuare de aici."
+
+msgctxt "Languages::travel_core.jobs_set_key"
+msgid "Generate one on Travel Core → Tools"
+msgstr "Generează una în Travel Core → Instrumente"
+
+msgctxt "Languages::travel_core.jobs_tile_failing"
+msgid "Failing: [n]"
+msgstr "Eșuează: [n]"
+
+msgctxt "Languages::travel_core.jobs_tile_late"
+msgid "Late: [n]"
+msgstr "Întârziate: [n]"
+
+msgctxt "Languages::travel_core.jobs_tile_never"
+msgid "No runs yet: [n]"
+msgstr "Încă nerulate: [n]"
+
+msgctxt "Languages::travel_core.jobs_tile_ok"
+msgid "All on time"
+msgstr "Toate la timp"
+
+msgctxt "Languages::travel_core.jobs_tile_note"
+msgid "On time: [ok] · late: [late] · no runs yet: [never]"
+msgstr "La timp: [ok] · întârziate: [late] · încă nerulate: [never]"
+
+msgctxt "Languages::travel_core.jobs_tile_open"
+msgid "See the jobs ↓"
+msgstr "Vezi joburile ↓"
+
+msgctxt "Languages::travel_core.package_searching"
+msgid "Searching…"
+msgstr "Se caută…"
+
+msgctxt "Languages::travel_core.fmc_tab_hotels"
+msgid "Hotels"
+msgstr "Hoteluri"
+
+msgctxt "Languages::travel_core.fmc_tab_circuits"
+msgid "Circuits"
+msgstr "Circuite"
+
+msgctxt "Languages::travel_core.fmc_tab_packages"
+msgid "Packages"
+msgstr "Pachete"
+
+msgctxt "Languages::travel_core.fmc_packages_soon"
+msgid "Nothing to map for packages yet."
+msgstr "Nimic de mapat pentru pachete deocamdată."
+
+msgctxt "Languages::travel_core.fmc_intro"
+msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
+msgstr "Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al circuitului. Caracteristica își păstrează stilul (număr, text sau listă de valori), deci filtrele din magazin rămân cele configurate în CS-Cart."
+
+msgctxt "Languages::travel_core.fmc_group"
+msgid "Feature group for circuits"
+msgstr "Grupul de caracteristici pentru circuite"
+
+msgctxt "Languages::travel_core.fmc_group_any"
+msgid "Any group (all features)"
+msgstr "Orice grup (toate caracteristicile)"
+
+msgctxt "Languages::travel_core.fmc_group_hint"
+msgid "Only the features of this group are offered below. Save after changing it."
+msgstr "Mai jos apar doar caracteristicile acestui grup. Salvați după ce îl schimbați."
+
+msgctxt "Languages::travel_core.fmc_col_fact"
+msgid "Circuit detail"
+msgstr "Detaliu circuit"
+
+msgctxt "Languages::travel_core.fmc_col_feature"
+msgid "CS-Cart feature"
+msgstr "Caracteristică CS-Cart"
+
+msgctxt "Languages::travel_core.fmc_col_type"
+msgid "Feature style"
+msgstr "Stilul caracteristicii"
+
+msgctxt "Languages::travel_core.fmc_col_rule"
+msgid "How the value is made"
+msgstr "Cum se formează valoarea"
+
+msgctxt "Languages::travel_core.fmc_not_mapped"
+msgid "Not mapped"
+msgstr "Nemapat"
+
+msgctxt "Languages::travel_core.fmc_not_linked"
+msgid "Not linked"
+msgstr "Nelegat"
+
+msgctxt "Languages::travel_core.fmc_field_transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::travel_core.fmc_field_duration"
+msgid "Duration (nights)"
+msgstr "Durată (nopți)"
+
+msgctxt "Languages::travel_core.fmc_field_countries"
+msgid "Countries visited"
+msgstr "Țări vizitate"
+
+msgctxt "Languages::travel_core.fmc_field_month"
+msgid "Departure month"
+msgstr "Luna plecării"
+
+msgctxt "Languages::travel_core.fmc_field_departure_city"
+msgid "Departure city"
+msgstr "Oraș de plecare"
+
+msgctxt "Languages::travel_core.fmc_field_tags"
+msgid "Tags"
+msgstr "Etichete"
+
+msgctxt "Languages::travel_core.fmc_rule_transport"
+msgid "The value you link below to flight and to bus. An unlinked one is left out."
+msgstr "Valoarea pe care o legați mai jos de flight și de bus. Una nelegată este lăsată deoparte."
+
+msgctxt "Languages::travel_core.fmc_rule_duration"
+msgid "The number of nights, in the feature's own style: the number for a Number feature, the matching value of a list (e.g. \"7 nights\"; created when missing)."
+msgstr "Numărul de nopți, în stilul caracteristicii: numărul pentru o caracteristică Număr, valoarea potrivită dintr-o listă (ex. „7 nopți”; creată dacă lipsește)."
+
+msgctxt "Languages::travel_core.fmc_rule_countries"
+msgid "Each destination is looked up in the static destinations and rolled up to its country. A missing value is created."
+msgstr "Fiecare destinație este căutată în destinațiile statice și ridicată la țara ei. O valoare lipsă este creată."
+
+msgctxt "Languages::travel_core.fmc_rule_month"
+msgid "The months with a departure still on sale, as the values you link below. Refreshed on each circuits sync."
+msgstr "Lunile cu o plecare încă la vânzare, ca valorile pe care le legați mai jos. Actualizate la fiecare sincronizare a circuitelor."
+
+msgctxt "Languages::travel_core.fmc_rule_departure_city"
+msgid "The cities the circuit leaves from, as the provider prices them. A missing value is created."
+msgstr "Orașele din care pleacă circuitul, așa cum le tarifează furnizorul. O valoare lipsă este creată."
+
+msgctxt "Languages::travel_core.fmc_rule_tags"
+msgid "The provider's tags, by name. A missing value is created."
+msgstr "Etichetele furnizorului, după nume. O valoare lipsă este creată."
+
+msgctxt "Languages::travel_core.fmc_type_S"
+msgid "List, one value"
+msgstr "Listă, o valoare"
+
+msgctxt "Languages::travel_core.fmc_type_N"
+msgid "Number list, one value"
+msgstr "Listă de numere, o valoare"
+
+msgctxt "Languages::travel_core.fmc_type_E"
+msgid "List, one value"
+msgstr "Listă, o valoare"
+
+msgctxt "Languages::travel_core.fmc_type_M"
+msgid "Checkboxes, several values"
+msgstr "Căsuțe, mai multe valori"
+
+msgctxt "Languages::travel_core.fmc_type_O"
+msgid "Number"
+msgstr "Număr"
+
+msgctxt "Languages::travel_core.fmc_type_T"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "Languages::travel_core.fmc_transport_values"
+msgid "Transport values"
+msgstr "Valori pentru transport"
+
+msgctxt "Languages::travel_core.fmc_month_values"
+msgid "Month values"
+msgstr "Valori pentru lună"
+
+msgctxt "Languages::travel_core.fmc_month_hint"
+msgid "Link each calendar month to one of the values you filled in on the feature (e.g. \"May\" or \"May 2027\")."
+msgstr "Legați fiecare lună calendaristică de una dintre valorile completate la caracteristică (ex. „Mai” sau „Mai 2027”)."
+
+msgctxt "Languages::travel_core.fmc_values_first"
+msgid "Choose its feature above and save; the feature's values then appear here to be linked."
+msgstr "Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate."
+
+msgctxt "Languages::travel_core.fmc_saved"
+msgid "The circuit feature mapping was saved."
+msgstr "Maparea caracteristicilor de circuit a fost salvată."
+
+msgctxt "Languages::travel_core.fmc_apply"
+msgid "Apply to all circuits"
+msgstr "Aplică tuturor circuitelor"
+
+msgctxt "Languages::travel_core.fmc_apply_hint"
+msgid "Writes the mapped features to every circuit product now. The circuits sync does it too."
+msgstr "Scrie acum caracteristicile mapate la fiecare produs de circuit. O face și sincronizarea circuitelor."
+
+msgctxt "Languages::travel_core.fmc_apply_confirm"
+msgid "Write the mapped features to every circuit product now?"
+msgstr "Scrieți acum caracteristicile mapate la fiecare produs de circuit?"
+
+msgctxt "Languages::travel_core.fmc_applied"
+msgid "Features written for [count] circuit products."
+msgstr "Caracteristici scrise pentru [count] produse de circuit."
+
+msgctxt "Languages::travel_core.fmc_nothing_mapped"
+msgid "No feature is mapped yet: choose at least one and save."
+msgstr "Nicio caracteristică nu este mapată încă: alegeți cel puțin una și salvați."
+
+msgctxt "Languages::travel_core.fmc_month_1"
+msgid "January"
+msgstr "Ianuarie"
+
+msgctxt "Languages::travel_core.fmc_month_2"
+msgid "February"
+msgstr "Februarie"
+
+msgctxt "Languages::travel_core.fmc_month_3"
+msgid "March"
+msgstr "Martie"
+
+msgctxt "Languages::travel_core.fmc_month_4"
+msgid "April"
+msgstr "Aprilie"
+
+msgctxt "Languages::travel_core.fmc_month_5"
+msgid "May"
+msgstr "Mai"
+
+msgctxt "Languages::travel_core.fmc_month_6"
+msgid "June"
+msgstr "Iunie"
+
+msgctxt "Languages::travel_core.fmc_month_7"
+msgid "July"
+msgstr "Iulie"
+
+msgctxt "Languages::travel_core.fmc_month_8"
+msgid "August"
+msgstr "August"
+
+msgctxt "Languages::travel_core.fmc_month_9"
+msgid "September"
+msgstr "Septembrie"
+
+msgctxt "Languages::travel_core.fmc_month_10"
+msgid "October"
+msgstr "Octombrie"
+
+msgctxt "Languages::travel_core.fmc_month_11"
+msgid "November"
+msgstr "Noiembrie"
+
+msgctxt "Languages::travel_core.fmc_month_12"
+msgid "December"
+msgstr "Decembrie"
+
+msgctxt "Languages::travel_core.fmc_ungrouped"
+msgid "Ungrouped features"
+msgstr "Caracteristici fără grup"
+
+msgctxt "Languages::travel_core.fmc_field_included"
+msgid "Included in the price"
+msgstr "Inclus în preț"
+
+msgctxt "Languages::travel_core.fmc_field_not_included"
+msgid "Not included in the price"
+msgstr "Neinclus în preț"
+
+msgctxt "Languages::travel_core.fmc_rule_included"
+msgid "Each \"included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
+msgstr "Fiecare element „inclus” al circuitului, după titlu, ca o valoare a caracteristicii (folosiți o caracteristică cu căsuțe). O valoare lipsă este creată; un titlu este tăiat la 255 de litere."
+
+msgctxt "Languages::travel_core.fmc_rule_not_included"
+msgid "Each \"not included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
+msgstr "Fiecare element „neinclus” al circuitului, după titlu, ca o valoare a caracteristicii (folosiți o caracteristică cu căsuțe). O valoare lipsă este creată; un titlu este tăiat la 255 de litere."
+
+msgctxt "Languages::travel_core.fmc_type_C"
+msgid "Single checkbox (yes/no): cannot hold these values"
+msgstr "O singură căsuță (da/nu): nu poate păstra aceste valori"
+
+msgctxt "Languages::travel_core.fmc_type_D"
+msgid "Date: cannot hold these values"
+msgstr "Dată: nu poate păstra aceste valori"
+
+msgctxt "Languages::travel_core.fmc_type_other"
+msgid "Style not supported here"
+msgstr "Stil nesuportat aici"
+
+msgctxt "Languages::travel_core.fmc_not_written"
+msgid "Some mapped features were not written"
+msgstr "Unele caracteristici mapate nu au fost scrise"
+
+msgctxt "Languages::travel_core.fmc_field_difficulty"
+msgid "Difficulty"
+msgstr "Dificultate"
+
+msgctxt "Languages::travel_core.fmc_field_group_size"
+msgid "Group size"
+msgstr "Mărimea grupului"
+
+msgctxt "Languages::travel_core.fmc_field_stars"
+msgid "Hotel stars"
+msgstr "Stelele hotelurilor"
+
+msgctxt "Languages::travel_core.fmc_rule_difficulty"
+msgid "The level, 1 (easy) to 5 (challenging), in the feature's own style: the number for a Number feature, the matching value of a list (e.g. „3 – Moderate”, or a value named „Moderate”; created when missing)."
+msgstr "Nivelul, de la 1 (ușor) la 5 (dificil), în stilul caracteristicii: numărul pentru o caracteristică Număr, valoarea potrivită dintr-o listă (de ex. „3 – Moderat” sau o valoare numită „Moderat”; creată dacă lipsește)."
+
+msgctxt "Languages::travel_core.fmc_rule_group_size"
+msgid "The most people in the group (the fewest when only that is known): the number for a Number feature (best for a range filter), the matching value of a list (e.g. „20 people”; created when missing)."
+msgstr "Numărul maxim de persoane din grup (minimul, când doar acesta e cunoscut): numărul pentru o caracteristică Număr (potrivită pentru un filtru pe interval), valoarea potrivită dintr-o listă (de ex. „20 persoane”; creată dacă lipsește)."
+
+msgctxt "Languages::travel_core.fmc_rule_stars"
+msgid "The stars of the hotels on the route: each as a value of a checkbox feature (e.g. „4 stars”; created when missing), the lowest for a one-value list or a Number feature."
+msgstr "Stelele hotelurilor de pe traseu: fiecare ca valoare a unei caracteristici cu căsuțe (de ex. „4 stele”; creată dacă lipsește), cea mai mică pentru o listă cu o valoare sau o caracteristică Număr."
+
+msgctxt "Languages::travel_core.circuit_admin_status"
+msgid "Status"
+msgstr "Stare"
+
+msgctxt "Languages::travel_core.circuit_admin_active"
+msgid "Active"
+msgstr "Activ"
+
+msgctxt "Languages::travel_core.circuit_admin_departures_ahead"
+msgid "[n] departures ahead"
+msgstr "[n] plecări viitoare"
+
+msgctxt "Languages::travel_core.circuit_admin_transport_flight"
+msgid "Flight"
+msgstr "Avion"
+
+msgctxt "Languages::travel_core.circuit_admin_transport_bus"
+msgid "Coach"
+msgstr "Autocar"
+
+msgctxt "Languages::travel_core.circuit_admin_days_nights"
+msgid "[days] days / [nights] nights"
+msgstr "[days] zile / [nights] nopți"
+
+msgctxt "Languages::travel_core.circuit_admin_destinations"
+msgid "Destinations"
+msgstr "Destinații"
+
+msgctxt "Languages::travel_core.circuit_admin_departure_cities"
+msgid "Departure cities"
+msgstr "Orașe de plecare"
+
+msgctxt "Languages::travel_core.circuit_admin_tags"
+msgid "Tags"
+msgstr "Etichete"
+
+msgctxt "Languages::travel_core.circuit_admin_difficulty_value"
+msgid "[level] of 5"
+msgstr "[level] din 5"
+
+msgctxt "Languages::travel_core.circuit_admin_travellers"
+msgid "[min]–[max] travellers"
+msgstr "[min]–[max] călători"
+
+msgctxt "Languages::travel_core.circuit_admin_age_not_required"
+msgid "Not required"
+msgstr "Nu se cere"
+
+msgctxt "Languages::travel_core.circuit_admin_accommodation"
+msgid "Accommodation"
+msgstr "Cazare"
+
+msgctxt "Languages::travel_core.circuit_admin_media"
+msgid "Photos and documents"
+msgstr "Fotografii și documente"
+
+msgctxt "Languages::travel_core.circuit_admin_media_value"
+msgid "[photos] photos · [documents] documents"
+msgstr "[photos] fotografii · [documents] documente"
+
+msgctxt "Languages::travel_core.circuit_admin_not_sent"
+msgid "Not sent by the supplier"
+msgstr "Netrimis de furnizor"
+
+msgctxt "Languages::travel_core.circuit_admin_itinerary"
+msgid "Itinerary · [n] days"
+msgstr "Program · [n] zile"
+
+msgctxt "Languages::travel_core.circuit_admin_day"
+msgid "Day"
+msgstr "Ziua"
+
+msgctxt "Languages::travel_core.circuit_admin_text"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "Languages::travel_core.circuit_admin_show"
+msgid "Show"
+msgstr "Arată"
+
+msgctxt "Languages::travel_core.circuit_admin_none"
+msgid "None"
+msgstr "Niciuna"
+
+msgctxt "Languages::travel_core.circuit_admin_no_program"
+msgid "The supplier sent no day-by-day program for this circuit."
+msgstr "Furnizorul nu a trimis programul pe zile pentru acest circuit."

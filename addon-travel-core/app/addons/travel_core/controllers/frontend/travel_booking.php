@@ -91,10 +91,16 @@ if ($mode === 'booking_config') {
         // No provider-specific SQL lives here — deactivated providers are not
         // registered, so their tables are never queried.
         $owner = TravelProviderRegistry::resolveProductOwner(TypeCoerce::toInt($product_id), $productCode);
+        // Not a hotel: perhaps a circuit (board 16.3), whose page gets the
+        // circuit bar: departure city, departure date, turiști.
+        $circuit = null;
         if ($owner !== null) {
             $providerName = $owner->providerName;
             $hotelId = $owner->hotelId;
             $searchDispatch = $providerName . '_booking.search';
+        } elseif ($productCode !== '') {
+            $circuit = TravelProviderRegistry::resolveCircuit(TypeCoerce::toInt($product_id), $productCode);
+            $providerName = $circuit !== null ? $circuit->providerName : '';
         }
 
         if ($providerName !== '') {
@@ -143,6 +149,27 @@ if ($mode === 'booking_config') {
                 'change_guests', 'lowest_prices', 'nightly_prices_note',
                 // The calendar's published-price window (priceWindow below)
                 'price_window_note', 'outside_price_window',
+                // The circuit bar (board 16.3)
+                'departure_from', 'departure_date', 'departures_from',
+                'circuit_prices_note', 'no_departures', 'loading_departures',
+                'departures_error', 'choose_departure_date', 'circuit_see_price',
+                // Its rooms ("Camera pentru tot circuitul", board 16.3)
+                'circuit_modify', 'circuit_rooms_title', 'circuit_rooms_departure',
+                'circuit_outbound', 'circuit_inbound', 'circuit_hotels_stars', 'circuit_hotels',
+                'circuit_nights_one', 'circuit_nights_few', 'circuit_nights_many',
+                'circuit_per_person', 'circuit_for_one_adult', 'circuit_book',
+                'circuit_loading_rooms', 'circuit_rooms_error', 'circuit_no_rooms', 'circuit_rooms_ages',
+                'circuit_terms_at_booking',
+                // The month grid and the flights dialog (docs/circuit-page-plan.md step 4)
+                'circuit_month_title', 'circuit_no_departures_month', 'circuit_flight_options',
+                'circuit_use_flight', 'circuit_flights_loading', 'circuit_flight_from_price', 'close',
+                'circuit_extras_at_booking',
+                // A hotel's page in a package mode (board 16.2)
+                'package_switch_label', 'package_stay_only', 'package_by_bus', 'package_by_plane',
+                'package_nights', 'package_prices_note_flight', 'package_prices_note_bus',
+                'package_rooms_title', 'package_same_transport', 'package_flight_choice',
+                'package_included_flight', 'package_included_bus', 'package_direct', 'package_with_stops',
+                'package_loading_rooms', 'package_searching', 'pdpa_r_immediate', 'pdpa_r_on_request_tag',
             ];
             $translations = [];
             foreach ($translationKeys as $key) {
@@ -155,44 +182,81 @@ if ($mode === 'booking_config') {
             // map in functions/hotels.php, which already emits 'childrenAges').
             $translations['childrenAges'] = __('travel_core.childrens_ages');
 
-            $config = [
-                'isHotel' => true,
-                'provider' => $providerName,
-                'hotelId' => $hotelId,
-                'productId' => TypeCoerce::toInt($product_id),
-                'searchDispatch' => $searchDispatch,
-                'mode' => 'product',
-                // Search results render inline on the product page: the engine
-                // AJAX-swaps them into the mount's .travel-search-results-page
-                // shell instead of navigating to the standalone results page.
-                'inlineResults' => true,
-                // Rooms the guest picker offers (Eurosite books one room).
-                'maxRooms' => ProviderRoomLimit::maxRooms($providerName),
-                'colors' => $colors,
-                'translations' => $translations,
-            ];
+            if ($circuit !== null) {
+                // The circuit bar: the supplier's departures (its dates and
+                // prices come from datesDispatch), the same guest picker as
+                // a hotel's, and the quote step it opens.
+                $config = [
+                    'isHotel' => false,
+                    'kind' => 'circuit',
+                    'provider' => $providerName,
+                    'productId' => TypeCoerce::toInt($product_id),
+                    'circuitId' => $circuit->circuitId,
+                    'departures' => $circuit->departures,
+                    'departureId' => $circuit->defaultDepartureId(),
+                    'datesDispatch' => $providerName . '_booking.circuit_dates',
+                    'quoteDispatch' => $providerName . '_booking.circuit_quote',
+                    'bookingDispatch' => $providerName . '_booking.circuit_booking_form',
+                    'hotelStars' => $circuit->hotelStars(),
+                    'maxRooms' => ProviderRoomLimit::maxRooms($providerName),
+                    'design' => DesignA::requested($_REQUEST) ? DesignA::VALUE : '',
+                    'colors' => $colors,
+                    'translations' => $translations,
+                ];
+            } else {
+                $config = [
+                    'isHotel' => true,
+                    'provider' => $providerName,
+                    'hotelId' => $hotelId,
+                    'productId' => TypeCoerce::toInt($product_id),
+                    'searchDispatch' => $searchDispatch,
+                    'mode' => 'product',
+                    // Search results render inline on the product page: the engine
+                    // AJAX-swaps them into the mount's .travel-search-results-page
+                    // shell instead of navigating to the standalone results page.
+                    'inlineResults' => true,
+                    // Rooms the guest picker offers (Eurosite books one room).
+                    'maxRooms' => ProviderRoomLimit::maxRooms($providerName),
+                    'colors' => $colors,
+                    'translations' => $translations,
+                ];
 
-            // The stay dates with published prices (availability plan §7.1):
-            // the calendar opens on the first and marks the dates outside
-            // them. Only while the availability panels are switched on.
-            $priceWindow = (new CalendarPriceWindow())->forHotel($providerName, $hotelId, new \DateTimeImmutable());
-            if ($priceWindow !== null) {
-                $config['priceWindow'] = $priceWindow;
-            }
-
-            // Design A hotel page (the engine asks with design=a): its bar,
-            // and per-night prices for two adults in the calendar, from the
-            // owning supplier's stored data, in the shopper's currency.
-            if (DesignA::requested($_REQUEST)) {
-                $config['design'] = DesignA::VALUE;
-                $money = \Tygh\Addons\TravelCore\Services\MoneyFormatter::forStore(true);
-                $calendar = [];
-                foreach (TravelProviderRegistry::indicativeNightlyCalendar($providerName, $hotelId) as $day => $nightly) {
-                    $calendar[$day] = round($money->toDisplay($nightly));
+                // The stay dates with published prices (availability plan §7.1):
+                // the calendar opens on the first and marks the dates outside
+                // them. Only while the availability panels are switched on.
+                $priceWindow = (new CalendarPriceWindow())->forHotel($providerName, $hotelId, new \DateTimeImmutable());
+                if ($priceWindow !== null) {
+                    $config['priceWindow'] = $priceWindow;
                 }
-                if ($calendar !== []) {
-                    $config['calendarPrices'] = $calendar;
-                    $config['calendarPricesCurrency'] = \Tygh\Addons\TravelCore\Services\CurrencyService::getDisplayCurrency();
+
+                // Design A hotel page (the engine asks with design=a): its bar,
+                // and per-night prices for two adults in the calendar, from the
+                // owning supplier's stored data, in the shopper's currency.
+                if (DesignA::requested($_REQUEST)) {
+                    $config['design'] = DesignA::VALUE;
+                    $money = \Tygh\Addons\TravelCore\Services\MoneyFormatter::forStore(true);
+                    $calendar = [];
+                    foreach (TravelProviderRegistry::indicativeNightlyCalendar($providerName, $hotelId) as $day => $nightly) {
+                        $calendar[$day] = round($money->toDisplay($nightly));
+                    }
+                    if ($calendar !== []) {
+                        $config['calendarPrices'] = $calendar;
+                        $config['calendarPricesCurrency'] = \Tygh\Addons\TravelCore\Services\CurrencyService::getDisplayCurrency();
+                    }
+
+                    // The hotel's packages (board 16.2): a switch above the
+                    // bar, "Doar cazare / Cu autocarul / Cu avionul", for the
+                    // transports it has; a city's dates and the offers come
+                    // from the provider (PackageModesProviderInterface).
+                    $packageModes = TravelProviderRegistry::packageModes($providerName, $hotelId);
+                    if ($packageModes !== []) {
+                        $config['package'] = [
+                            'modes' => $packageModes,
+                            'datesDispatch' => $providerName . '_booking.package_dates',
+                            'quoteDispatch' => $providerName . '_booking.package_quote',
+                            'bookingDispatch' => $providerName . '_booking.package_booking_form',
+                        ];
+                    }
                 }
             }
         }

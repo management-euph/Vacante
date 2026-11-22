@@ -22,6 +22,10 @@
     --travel-pdpa-muted: #595959;
     --travel-pdpa-tile: #e5e9f0;
     --travel-pdpa-radius: 8px;
+    /* The sticky header's lines (#40); pdp-design-a.js reads them to stop
+       its scrolls under the header. */
+    --travel-pdpa-sticky-line1: 56px;
+    --travel-pdpa-sticky-line2: 48px;
 }
 
 /* The page stacks its rows (title, photos) full width, whatever layout the
@@ -149,6 +153,47 @@
 .travel-pdpa-from__note {
     font-size: 12px;
     color: var(--travel-pdpa-muted);
+}
+.travel-pdpa .travel-pdpa-fact__more {
+    min-height: 32px;
+    margin-left: 4px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--travel-pdpa-link);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.travel-pdpa .travel-pdpa-fact__more[hidden] {
+    display: none;
+}
+.travel-pdpa-includes {
+    display: grid;
+    flex: 0 1 100%;
+    gap: 4px;
+    max-width: 320px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: left;
+}
+.travel-pdpa-includes__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+.travel-pdpa-includes__item .travel-pdpa-ico {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: #1f7a3a;
+}
+.travel-pdpa-includes__item--no .travel-pdpa-ico {
+    color: #6b7280;
 }
 .travel-pdpa-from__price {
     font-size: 20px;
@@ -549,67 +594,407 @@
     }
 }
 
-/* ── #40 Compact search summary (shown by pdp-design-a.js) ───────────── */
+/* ── #40 Sticky header, two lines (shown by pdp-design-a.js) ─────────── */
 
-.travel-pdpa-compact {
+/* Line 1 slides down once the hero (title row, photos, booking box) has
+   scrolled off: the name, the stars or a circuit's length, the map pin,
+   "Alege datele" / "Alege cameră" and the favourites heart. Line 2, the
+   product's tabs, docks under it once the page's own tab strip has gone
+   under the header. The script reads the lines' heights from the custom
+   properties above (.travel-pdpa), so every scroll it makes stops under
+   them. Under the booking popups and the phone's sheets (1000, 1001). */
+.travel-pdpa-sticky {
     position: fixed;
     top: 0;
     right: 0;
     left: 0;
-    z-index: 1000;
-    background: #fff;
-    border-bottom: 1px solid #e3e7ee;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    z-index: 990;
+    color: var(--travel-pdpa-text);
+    font-size: 14px;
+    line-height: 1.3;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
 }
-.travel-pdpa-compact[hidden] {
+.travel-pdpa-sticky.is-shown {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.25s ease, visibility 0s;
+}
+.travel-pdpa-sticky[hidden] {
     display: none;
 }
-.travel-pdpa-compact__inner {
+.travel-pdpa-sticky *,
+.travel-pdpa-sticky *::before,
+.travel-pdpa-sticky *::after {
     box-sizing: border-box;
+}
+/* Line 1 stays over line 2 (its tooltip too) while line 2 slides in. */
+.travel-pdpa-sticky__line {
+    position: relative;
+    z-index: 1;
+    height: var(--travel-pdpa-sticky-line1);
+    border-bottom: 1px solid #e3e7ee;
+    background: rgba(255, 255, 255, 0.97);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    backdrop-filter: saturate(180%) blur(10px);
+}
+.travel-pdpa-sticky__inner {
     display: flex;
     align-items: center;
-    gap: 8px 20px;
+    gap: 16px;
     max-width: 1180px;
+    height: 100%;
     margin: 0 auto;
-    padding: 12px 24px;
+    padding: 0 24px;
 }
-.travel-pdpa-compact__hotel {
+/* The name takes what is left once the stars, the pin, the button and the
+   heart have their room; past that it ends with "…". */
+.travel-pdpa-sticky__id {
+    display: flex;
     flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
+}
+.travel-pdpa-sticky__namebox {
+    position: relative;
+    display: flex;
+    min-width: 0;
+}
+.travel-pdpa .travel-pdpa-sticky__name {
+    display: block;
+    min-width: 0;
+    max-width: 640px;
     margin: 0;
-    overflow: hidden;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--travel-pdpa-text);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-.travel-pdpa-compact__hotel .travel-pdpa-stars {
-    font-size: 13px;
-}
-.travel-pdpa-compact__summary {
-    margin: 0;
-    font-size: 14px;
-    color: var(--travel-pdpa-text);
-    white-space: nowrap;
-}
-.travel-pdpa .travel-pdpa-compact__link {
-    min-height: 44px;
-    padding: 0 4px;
+    padding: 6px 0;
     border: 0;
-    background: none;
+    background: transparent;
+    color: var(--travel-pdpa-text);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+/* The whole name and the address, on hover or keyboard focus. The pointer
+   can move onto it (a bridge over the gap) and Esc closes it until the
+   pointer leaves the name or the focus moves on (pdp-design-a.js), as WCAG
+   1.4.13 asks; a pointer only passing over the name does not open it. */
+.travel-pdpa-sticky__tip {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    z-index: 2;
+    display: block;
+    width: max-content;
+    max-width: min(420px, calc(100vw - 32px));
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #1f2937;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: normal;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s linear 0.12s;
+}
+.travel-pdpa-sticky__tip::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 12px;
+}
+.travel-pdpa-sticky__tip::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 22px;
+    width: 10px;
+    height: 10px;
+    background: #1f2937;
+    transform: rotate(45deg);
+}
+.travel-pdpa-sticky__name:focus-visible + .travel-pdpa-sticky__tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s;
+}
+@media (hover: hover) {
+    .travel-pdpa-sticky__namebox:hover .travel-pdpa-sticky__tip {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: opacity 0.12s ease 0.3s, transform 0.12s ease 0.3s, visibility 0s linear 0.3s;
+    }
+}
+.travel-pdpa-sticky__namebox.is-tip-off .travel-pdpa-sticky__tip {
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+}
+.travel-pdpa-sticky__tip-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+}
+.travel-pdpa-sticky__tip-line {
+    display: block;
+    margin-top: 4px;
+    color: #e5e7eb;
+}
+.travel-pdpa-sticky__stars {
+    flex: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.travel-pdpa-sticky__stars > span {
+    color: var(--nvt-stars, #f5a623);
+}
+.travel-pdpa-sticky__days {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eaf2fc;
+    color: var(--travel-pdpa-navy);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+/* The map pin: the title row's "Vezi pe hartă" (Google Maps, new tab). */
+.travel-pdpa .travel-pdpa-sticky__map {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
     color: var(--travel-pdpa-link);
+    text-decoration: none;
+}
+.travel-pdpa .travel-pdpa-sticky__map:hover {
+    background: #ebf3ff;
+}
+.travel-pdpa-sticky__map::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.travel-pdpa-sticky__side {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+.travel-pdpa .travel-pdpa-sticky__cta {
+    height: 40px;
+    margin: 0;
+    padding: 0 20px;
+    border: 1px solid var(--travel-pdpa-blue);
+    border-radius: 6px;
+    background: var(--travel-pdpa-blue);
+    color: #fff;
+    font: inherit;
     font-size: 15px;
     font-weight: 700;
-    cursor: pointer;
     white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.15s ease, visibility 0.15s;
 }
-.travel-pdpa .travel-pdpa-compact__link:hover {
-    text-decoration: underline;
+.travel-pdpa .travel-pdpa-sticky__cta:hover {
+    filter: brightness(0.92);
 }
-.travel-pdpa .travel-pdpa-compact__link:focus-visible {
+/* What the button leads to is on screen: it gives way, keeping its place so
+   the heart does not move. */
+.travel-pdpa .travel-pdpa-sticky__cta.is-away {
+    opacity: 0;
+    visibility: hidden;
+}
+.travel-pdpa .travel-pdpa-sticky__fav {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #c9d0da;
+    border-radius: 999px;
+    background: #fff;
+    color: #e11d48;
+    cursor: pointer;
+}
+.travel-pdpa .travel-pdpa-sticky__fav:hover {
+    background: #fff1f2;
+}
+.travel-pdpa .travel-pdpa-sticky__fav.is-saved svg {
+    fill: currentColor;
+}
+.travel-pdpa .travel-pdpa-sticky__cta[hidden],
+.travel-pdpa .travel-pdpa-sticky__fav[hidden] {
+    display: none;
+}
+.travel-pdpa .travel-pdpa-sticky__name:focus-visible,
+.travel-pdpa .travel-pdpa-sticky__map:focus-visible,
+.travel-pdpa .travel-pdpa-sticky__cta:focus-visible,
+.travel-pdpa .travel-pdpa-sticky__fav:focus-visible {
     outline: 3px solid var(--travel-pdpa-navy);
     outline-offset: 2px;
+}
+/* Line 2: a navy band, the section in view in white. On a phone it scrolls
+   sideways, its edges fading while more tabs hide there. */
+.travel-pdpa-sticky__tabs {
+    position: relative;
+    height: var(--travel-pdpa-sticky-line2);
+    background: var(--travel-pdpa-navy);
+    animation: travel-pdpa-sticky-drop 0.2s ease;
+}
+.travel-pdpa-sticky__tabs[hidden] {
+    display: none;
+}
+@keyframes travel-pdpa-sticky-drop {
+    from {
+        transform: translateY(-100%);
+    }
+}
+.travel-pdpa-sticky__tablist {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 1180px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.travel-pdpa-sticky__tablist::-webkit-scrollbar {
+    display: none;
+}
+.travel-pdpa-sticky__tabs::before,
+.travel-pdpa-sticky__tabs::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 32px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+}
+.travel-pdpa-sticky__tabs::before {
+    left: 0;
+    background: linear-gradient(to right, var(--travel-pdpa-navy), rgba(0, 53, 128, 0));
+}
+.travel-pdpa-sticky__tabs::after {
+    right: 0;
+    background: linear-gradient(to left, var(--travel-pdpa-navy), rgba(0, 53, 128, 0));
+}
+.travel-pdpa-sticky__tabs.is-fade-start::before,
+.travel-pdpa-sticky__tabs.is-fade-end::after {
+    opacity: 1;
+}
+.travel-pdpa .travel-pdpa-sticky__tab {
+    flex: none;
+    height: 34px;
+    margin: 0;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.travel-pdpa .travel-pdpa-sticky__tab:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+.travel-pdpa .travel-pdpa-sticky__tab.is-active {
+    background: #fff;
+    color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-sticky__tab:focus-visible {
+    outline: 3px solid var(--travel-pdpa-yellow);
+    outline-offset: -3px;
+}
+
+/* ── #50 Product tabs, one under another (pdp-design-a.js) ─────────────── */
+
+/* Line 2 follows the sections, so every tab's panel shows, under its
+   title, whatever the theme's tabs hid (its .hidden, an inline display);
+   the page's strip stays, its active tab following the section in view.
+   Scrolls the page does not make itself (a link to #content_…, the focus)
+   stop under the header through the root's scroll-padding, which the
+   script sets to what the header covers. */
+.travel-pdpa--stacked .travel-pdpa-tabs [data-travel-pdpa-panel] {
+    display: block !important;
+}
+.travel-pdpa--stacked .travel-pdpa-tabs [data-travel-pdpa-panel] ~ [data-travel-pdpa-panel] {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #e3e7ee;
+}
+.travel-pdpa--stacked .travel-pdpa-tabs__title {
+    margin: 0 0 12px;
+    color: var(--travel-pdpa-text);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .travel-pdpa-sticky,
+    .travel-pdpa-sticky.is-shown,
+    .travel-pdpa-sticky__tip,
+    .travel-pdpa-sticky__tabs::before,
+    .travel-pdpa-sticky__tabs::after,
+    .travel-pdpa .travel-pdpa-sticky__cta {
+        transition: none;
+    }
+    .travel-pdpa-sticky__tabs {
+        animation: none;
+    }
+}
+@media print {
+    .travel-pdpa-sticky {
+        display: none !important;
+    }
+}
+/* Forced colours (a Windows contrast theme) drop the white pill and the
+   pin's painted mask: an outline marks the section, the pin keeps the link
+   colour. */
+@media (forced-colors: active) {
+    .travel-pdpa .travel-pdpa-sticky__tab.is-active {
+        outline: 2px solid CanvasText;
+        outline-offset: -4px;
+        text-decoration: underline;
+    }
+    .travel-pdpa-sticky__map::before {
+        background: LinkText;
+        forced-color-adjust: none;
+    }
 }
 
 /* ── #60 Room-first results (components/design_a_results.tpl) ────────── */
@@ -1115,13 +1500,6 @@
     margin-top: 1px;
     color: #4b5563;
 }
-.travel-pdpa .travel-pdpa-payl--free {
-    font-weight: 600;
-    color: #0f7b33;
-}
-.travel-pdpa .travel-pdpa-payl--free > .travel-pdpa-ico {
-    color: inherit;
-}
 
 /* What all the options share, said once right under them, set smaller
    than the price: cancellation 13 px, payment and the terms link 12 px. */
@@ -1141,10 +1519,6 @@
 .travel-pdpa .travel-pdpa-rterms .travel-pdpa-payl {
     font-size: 12px;
     color: #4b5563;
-}
-.travel-pdpa .travel-pdpa-rterms .travel-pdpa-payl--free {
-    font-size: 13px;
-    color: #0f7b33;
 }
 .travel-pdpa .travel-pdpa-linkbtn {
     display: inline-flex;
@@ -1213,6 +1587,156 @@
 .travel-pdpa .travel-pdpa-terms__wait {
     margin: 0;
     color: #4b5563;
+}
+
+/* Cancelling already costs something today (RoomResultsBuilder "penalty"):
+   the card's line in amber, and a short word over the till's button. */
+.travel-pdpa .travel-pdpa-pen {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #7a4a00;
+}
+.travel-pdpa .travel-pdpa-pen > .travel-pdpa-ico,
+.travel-pdpa .travel-pdpa-tillwarn > .travel-pdpa-ico {
+    flex: none;
+    margin-top: 1px;
+}
+.travel-pdpa .travel-pdpa-tillwarn {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #fff7ed;
+    color: #7a3b00;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: left;
+}
+.travel-pdpa .travel-pdpa-tillwarn--full {
+    background: #fbe4e1;
+    color: #a3271b;
+}
+
+/* "Condiții de plată și anulare" (board 14): the link's chevron turns when
+   open; one list of periods (booking_terms_timeline.tpl), each its when,
+   what cancelling costs and the amount on the right, a dot of its colour
+   on one line; no bar, no box repeating the card's line. On a phone the
+   panel is a bottom sheet (below). */
+.travel-pdpa .travel-pdpa-terms__toggle .travel-pdpa-ico {
+    margin-left: 2px;
+    transition: transform .15s;
+}
+.travel-pdpa .travel-pdpa-terms[open] > .travel-pdpa-terms__toggle .travel-pdpa-ico {
+    transform: rotate(180deg);
+}
+.travel-pdpa .travel-pdpa-terms__sheethead,
+.travel-pdpa .travel-pdpa-terms__sheetfoot {
+    display: none;
+}
+.travel-pdpa .travel-timeline {
+    display: grid;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+}
+.travel-pdpa .travel-timeline__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 1px;
+    padding: 0 0 14px 24px;
+}
+.travel-pdpa .travel-timeline__step:last-child {
+    padding-bottom: 2px;
+}
+.travel-pdpa .travel-timeline__step::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 16px;
+    bottom: 0;
+    width: 2px;
+    background: #e0e7ef;
+}
+.travel-pdpa .travel-timeline__step:last-child::after {
+    display: none;
+}
+.travel-pdpa .travel-timeline__step::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #f59e0b;
+}
+.travel-pdpa .travel-timeline__step--free::before {
+    background: #16a34a;
+}
+.travel-pdpa .travel-timeline__step--full::before {
+    background: #dc2626;
+}
+.travel-pdpa .travel-timeline__when {
+    grid-column: 1;
+    font-weight: 600;
+    color: #1f2937;
+}
+.travel-pdpa .travel-timeline__what {
+    grid-column: 1;
+    color: #4b5563;
+}
+.travel-pdpa .travel-timeline__step--free .travel-timeline__what {
+    color: #0f7b33;
+    font-weight: 600;
+}
+.travel-pdpa .travel-timeline__amt {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.travel-pdpa .travel-timeline__tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #e9eff8;
+    color: #003580;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    vertical-align: 1px;
+}
+.travel-pdpa .travel-timeline__note {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: #6b7280;
+}
+.travel-pdpa .travel-bsidebar-payment {
+    padding-top: 10px;
+    border-top: 1px solid #eef2f7;
+}
+.travel-pdpa .travel-bsidebar-payment__title {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 700;
+    color: #0f172a;
+}
+.travel-pdpa .travel-bsidebar-payment ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 /* The till: the chosen option's meal, the stay and guests, the struck
@@ -1366,7 +1890,7 @@
     position: absolute;
     top: 100%;
     right: 0;
-    z-index: 5;
+    z-index: 6; /* over the bar of the rooms chosen (5) */
     width: 320px;
     max-width: calc(100vw - 32px);
     margin-top: 8px;
@@ -1376,6 +1900,12 @@
     background: #fff;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
     text-align: left;
+}
+/* No room under the ⓘ (the window's bottom, the bar): above it (pdp-design-a.js). */
+.travel-pdpa .travel-pdpa-tip__pop--up {
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 8px;
 }
 .travel-pdpa .travel-pdpa-tip__h {
     margin: 0 28px 8px 0;
@@ -1514,6 +2044,13 @@
         min-width: 200px;
         margin-top: 0;
     }
+    /* The till is a row here: "Fără anulare gratuită de azi" is a line of
+       its own above the price and the button (board 14.8). */
+    .travel-pdpa .travel-pdpa-tillwarn {
+        flex: 1 1 100%;
+        order: -1;
+        margin: 0;
+    }
 }
 
 /* Phones: one column — the room, its options and what they share, then
@@ -1570,6 +2107,9 @@
         flex-wrap: nowrap;
         padding: 12px 16px;
     }
+    .travel-pdpa .travel-pdpa-till:has(> .travel-pdpa-tillwarn) {
+        flex-wrap: wrap;
+    }
     .travel-pdpa .travel-pdpa-till__btn {
         min-width: 150px;
     }
@@ -1581,6 +2121,87 @@
     .travel-pdpa .travel-pdpa-rcard__amen,
     .travel-pdpa .travel-pdpa-terms__toggle {
         min-height: 44px;
+    }
+    /* The terms on a phone: a bottom sheet over the page (pdp-design-a.js
+       locks the page and fills the sheet's button from the card's). */
+    .travel-pdpa .travel-pdpa-terms[open]::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1000;
+        background: rgba(15, 23, 42, .45);
+    }
+    .travel-pdpa .travel-pdpa-terms[open] > .travel-pdpa-terms__panel {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1001;
+        display: grid;
+        max-height: 85vh;
+        overflow-y: auto;
+        border-radius: 16px 16px 0 0;
+        background: #fff;
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, .18);
+    }
+    .travel-pdpa .travel-pdpa-terms[open] .travel-pdpa-terms__sheethead {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 16px 4px;
+    }
+    .travel-pdpa .travel-pdpa-terms[open] .travel-pdpa-terms__body {
+        margin: 0;
+        padding: 8px 16px;
+        border: 0;
+        font-size: 14px;
+    }
+    .travel-pdpa .travel-pdpa-terms[open] .travel-pdpa-terms__sheetfoot {
+        position: sticky;
+        bottom: 0;
+        display: block;
+        padding: 12px 16px 16px;
+        border-top: 1px solid #e0e7ef;
+        background: #fff;
+    }
+    .travel-pdpa .travel-pdpa-terms__sheett {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    .travel-pdpa .travel-pdpa-terms__sheets {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: #4b5563;
+    }
+    .travel-pdpa .travel-pdpa-terms__x {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin: -8px -8px 0 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: #4b5563;
+        cursor: pointer;
+    }
+    .travel-pdpa .travel-pdpa-terms__cta {
+        width: 100%;
+        min-height: 48px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+    .travel-pdpa .travel-pdpa-terms__cta:empty {
+        display: none;
     }
     .travel-pdpa .travel-pdpa-meals {
         grid-template-columns: none;
@@ -1618,6 +2239,10 @@
         order: 1;
         justify-items: start;
         text-align: left;
+    }
+    .travel-pdpa-includes {
+        order: 1;
+        max-width: none;
     }
     .travel-pdpa-head__actions {
         order: 2;
@@ -1669,19 +2294,58 @@
         pointer-events: none;
     }
 
-    .travel-pdpa-compact__inner {
-        flex-wrap: wrap;
-        gap: 0 12px;
-        padding: 8px 16px;
+    /* The sticky header: shorter lines. The name gives way, down to a few
+       letters; nothing slides under the button (the name, the stars and the
+       pin sit in line 1 itself), and a label too long for the narrowest
+       phones ends with "…" rather than push the heart out. */
+    .travel-pdpa {
+        --travel-pdpa-sticky-line1: 52px;
+        --travel-pdpa-sticky-line2: 44px;
     }
-    .travel-pdpa-compact__hotel {
-        flex: 1 1 100%;
+    .travel-pdpa-sticky__inner {
+        gap: 8px;
+        padding: 0 12px;
+    }
+    .travel-pdpa-sticky__id {
+        display: contents;
+    }
+    .travel-pdpa-sticky__namebox {
+        flex: 0 1 auto;
+        min-width: 44px;
+    }
+    .travel-pdpa .travel-pdpa-sticky__name {
         font-size: 15px;
     }
-    .travel-pdpa-compact__summary {
-        flex: 1 1 auto;
+    .travel-pdpa-sticky__side {
+        gap: 8px;
+    }
+    .travel-pdpa .travel-pdpa-sticky__cta {
+        max-width: calc(100vw - 124px);
+        padding: 0 12px;
+        font-size: 14px;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+    .travel-pdpa-sticky__tablist {
+        padding: 0 12px;
+    }
+    .travel-pdpa .travel-pdpa-sticky__tab {
+        height: 32px;
+        padding: 0 12px;
+        font-size: 14px;
+    }
+}
+/* The narrowest phones keep the name, the button and the heart: the stars
+   (or a circuit's length) go first, then the pin; both are in the title row. */
+@media (max-width: 389px) {
+    .travel-pdpa-sticky__stars,
+    .travel-pdpa-sticky__days {
+        display: none;
+    }
+}
+@media (max-width: 359px) {
+    .travel-pdpa .travel-pdpa-sticky__map {
+        display: none;
     }
 }
 
@@ -1689,4 +2353,1213 @@
     .travel-pdpa .travel-pdpa-gallery__tile img {
         transition: none;
     }
+}
+
+/* ── #61 Several rooms (components/design_a_groups.tpl) ─────────────────── */
+
+/* The owner's boards 13c (phase 5): the rooms searched grouped by their
+   guests, one tab per group (two or three rooms with different guests: one
+   per room), each group's room cards as #60 with a till that counts the
+   group's rooms and chooses them; the bar at the bottom of the screen holds
+   what is chosen, the total and the only booking button. Same colours as
+   #60: a tab's state is its own text and tint (amber while part chosen),
+   never a coloured ring or stripe. */
+.travel-pdpa .travel-pdpa-multi {
+    margin: 24px 0 8px;
+    color: #1f2937;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.travel-pdpa .travel-pdpa-multi *,
+.travel-pdpa .travel-pdpa-multi *::before,
+.travel-pdpa .travel-pdpa-multi *::after {
+    box-sizing: border-box;
+}
+.travel-pdpa .travel-pdpa-multi [hidden] {
+    display: none !important;
+}
+.travel-pdpa .travel-pdpa-multi .travel-pdpa-results {
+    margin: 12px 0 0;
+}
+.travel-pdpa .travel-pdpa-gtabs {
+    display: flex;
+    margin-top: 16px;
+    overflow-x: auto;
+    border-bottom: 1px solid #e0e7ef;
+}
+.travel-pdpa .travel-pdpa-gtab {
+    display: grid;
+    flex: none;
+    align-content: center;
+    gap: 4px;
+    max-width: 380px;
+    min-height: 64px;
+    margin: 0 0 -1px;
+    padding: 10px 20px 8px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #4b5563;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.travel-pdpa .travel-pdpa-gtab:hover {
+    background: #f6f8fb;
+}
+.travel-pdpa .travel-pdpa-gtab[aria-selected="true"] {
+    border-bottom-color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-gtab:focus-visible {
+    outline: 3px solid var(--travel-pdpa-navy);
+    outline-offset: -3px;
+}
+.travel-pdpa .travel-pdpa-gtab__t {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+}
+.travel-pdpa .travel-pdpa-gtab[aria-selected="true"] .travel-pdpa-gtab__t {
+    color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-gtab__g {
+    font-size: 13px;
+    color: #4b5563;
+}
+.travel-pdpa .travel-pdpa-gtab__s {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+.travel-pdpa .travel-pdpa-gtab__s--now {
+    font-weight: 600;
+    color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-gtab__s--part {
+    font-weight: 600;
+    color: #7a4a00;
+}
+.travel-pdpa .travel-pdpa-gtab__s b {
+    font-weight: 700;
+    color: var(--travel-pdpa-navy);
+    font-variant-numeric: tabular-nums;
+}
+.travel-pdpa .travel-pdpa-gtab__s .travel-pdpa-ico {
+    color: #16a34a;
+}
+.travel-pdpa .travel-pdpa-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+}
+.travel-pdpa .travel-pdpa-gpanel {
+    margin-top: 16px;
+}
+.travel-pdpa .travel-pdpa-gpanel:focus-visible {
+    outline: 3px solid var(--travel-pdpa-navy);
+    outline-offset: 4px;
+}
+.travel-pdpa .travel-pdpa-ghead__t {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0f172a;
+}
+.travel-pdpa .travel-pdpa-ghead__sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #4b5563;
+}
+.travel-pdpa .travel-pdpa-ghead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+}
+.travel-pdpa .travel-pdpa-ghead .travel-pdpa-ghead__sub {
+    flex: 1 1 100%;
+}
+
+/* Room by room in a group (board 13c.9): "Aleg fiecare cameră separat" in
+   the group's head, then a strip of the group's rooms, one tab each (the
+   arrows scroll it when the tabs do not fit), and the room open named over
+   the cards. The tabs are the group tabs' smaller kin: the room open
+   underlined in navy, a room's state its own text, no ring. */
+.travel-pdpa .travel-pdpa-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    margin-top: 12px;
+}
+.travel-pdpa .travel-pdpa-strip__vp {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.travel-pdpa .travel-pdpa-strip__vp::-webkit-scrollbar {
+    display: none;
+}
+.travel-pdpa .travel-pdpa-stabs {
+    display: flex;
+    box-shadow: inset 0 -1px 0 #e0e7ef;
+}
+.travel-pdpa .travel-pdpa-stab {
+    display: grid;
+    flex: none;
+    align-content: center;
+    gap: 2px;
+    min-width: 116px;
+    min-height: 60px;
+    margin: 0;
+    padding: 8px 14px 6px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #4b5563;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.travel-pdpa .travel-pdpa-stab:hover {
+    background: #f6f8fb;
+}
+.travel-pdpa .travel-pdpa-stab[aria-selected="true"] {
+    border-bottom-color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-stab:focus-visible,
+.travel-pdpa .travel-pdpa-strip__nav:focus-visible {
+    outline: 3px solid var(--travel-pdpa-navy);
+    outline-offset: -3px;
+}
+.travel-pdpa .travel-pdpa-stab__t {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+}
+.travel-pdpa .travel-pdpa-stab[aria-selected="true"] .travel-pdpa-stab__t {
+    color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-stab__g {
+    font-size: 12px;
+    color: #4b5563;
+}
+.travel-pdpa .travel-pdpa-stab__s {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+.travel-pdpa .travel-pdpa-stab__s--now {
+    font-weight: 600;
+    color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-stab__s b {
+    font-weight: 700;
+    color: var(--travel-pdpa-navy);
+    font-variant-numeric: tabular-nums;
+}
+.travel-pdpa .travel-pdpa-stab__s .travel-pdpa-ico {
+    color: #16a34a;
+}
+.travel-pdpa .travel-pdpa-strip__nav {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--travel-pdpa-navy);
+    cursor: pointer;
+}
+.travel-pdpa .travel-pdpa-strip__nav:hover {
+    background: #f6f8fb;
+}
+.travel-pdpa .travel-pdpa-strip__nav:disabled {
+    background: none;
+    color: #9ca3af;
+    cursor: default;
+}
+.travel-pdpa .travel-pdpa-strip__nav--prev .travel-pdpa-ico {
+    transform: rotate(90deg);
+}
+.travel-pdpa .travel-pdpa-strip__nav--next .travel-pdpa-ico {
+    transform: rotate(-90deg);
+}
+.travel-pdpa .travel-pdpa-stephead {
+    margin: 16px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0f172a;
+}
+
+/* What a choice did ("Am ales … : +7.240 €", "Anulează") and, when a type
+   ran short, the closest one for the rest: notes over the open group. */
+.travel-pdpa .travel-pdpa-gnotes:empty {
+    display: none;
+}
+.travel-pdpa .travel-pdpa-gnotes {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 16px;
+}
+.travel-pdpa .travel-pdpa-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f6f8fb;
+    font-size: 13px;
+    color: #1f2937;
+}
+.travel-pdpa .travel-pdpa-note > .travel-pdpa-ico {
+    margin-top: 1px;
+    color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-note--ok {
+    background: #eef7f1;
+    color: #14532d;
+}
+.travel-pdpa .travel-pdpa-note--ok > .travel-pdpa-ico {
+    color: #15803d;
+}
+.travel-pdpa .travel-pdpa-note__body {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 10px;
+    min-width: 0;
+}
+.travel-pdpa .travel-pdpa-note__body p {
+    margin: 0;
+}
+.travel-pdpa .travel-pdpa-note__body strong {
+    font-weight: 600;
+    color: #0f172a;
+}
+.travel-pdpa .travel-pdpa-note__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+.travel-pdpa .travel-pdpa-note .travel-pdpa-linkbtn {
+    margin: -7px 0;
+}
+.travel-pdpa .travel-pdpa-btn--sm {
+    min-height: 36px;
+    padding: 7px 14px;
+    font-size: 14px;
+}
+
+/* The till of a group: how many rooms (at most the group's and the rooms
+   left of the type), the total for them, one room's price, the button
+   naming what it covers; chosen = the outline button with a tick. */
+.travel-pdpa .travel-pdpa-qty {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #1f2937;
+}
+.travel-pdpa .travel-pdpa-qty__c {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #c9d3df;
+    border-radius: 8px;
+    background: #fff;
+}
+.travel-pdpa .travel-pdpa-qty__b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--travel-pdpa-navy);
+    cursor: pointer;
+}
+.travel-pdpa .travel-pdpa-qty__b:hover {
+    background: #eef5fd;
+}
+.travel-pdpa .travel-pdpa-qty__b:disabled {
+    background: none;
+    color: #a3adb9;
+    cursor: default;
+}
+.travel-pdpa .travel-pdpa-qty__b:focus-visible {
+    outline: 3px solid var(--travel-pdpa-navy);
+    outline-offset: 0;
+}
+.travel-pdpa .travel-pdpa-qty__v {
+    min-width: 28px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.travel-pdpa .travel-pdpa-qty__of {
+    color: #4b5563;
+}
+.travel-pdpa .travel-pdpa-capnote {
+    margin: 4px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #7a4a00;
+    text-align: right;
+}
+.travel-pdpa .travel-pdpa-till__btn[aria-pressed="true"] {
+    gap: 6px;
+    border-color: var(--travel-pdpa-navy);
+    background: #fff;
+    color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-till__btn[aria-pressed="true"]:hover {
+    background: #eef5fd;
+}
+.travel-pdpa .travel-pdpa-till__btn:disabled {
+    border-color: #c9d3df;
+    background: #eceff3;
+    color: #4b5563;
+    cursor: default;
+}
+/* A type the other groups took all of: closed for this group. */
+.travel-pdpa .travel-pdpa-rcard--out .travel-pdpa-rcard__mid {
+    opacity: .6;
+}
+
+/* The bar: at the bottom of the screen while the rooms are in view. */
+.travel-pdpa .travel-pdpa-bbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: 20px;
+    border-top: 1px solid #e0e7ef;
+    background: #fff;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, .12);
+}
+.travel-pdpa .travel-pdpa-bbar__in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    min-height: 72px;
+    padding: 10px 20px;
+}
+.travel-pdpa .travel-pdpa-bbar__l {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+.travel-pdpa .travel-pdpa-bbar__prog {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.travel-pdpa .travel-pdpa-bbar__t {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+}
+.travel-pdpa .travel-pdpa-meter {
+    width: 160px;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #d5dde8;
+}
+.travel-pdpa .travel-pdpa-meter > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-pdpa-bbar__pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 10px;
+    margin: 0;
+    font-size: 13px;
+    color: #1f2937;
+}
+.travel-pdpa .travel-pdpa-bbar__pick b {
+    font-weight: 600;
+    color: var(--travel-pdpa-navy);
+    font-variant-numeric: tabular-nums;
+}
+.travel-pdpa .travel-pdpa-bbar__r {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 20px;
+}
+.travel-pdpa .travel-pdpa-bbar__total {
+    display: grid;
+    justify-items: end;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.3;
+    color: #4b5563;
+}
+.travel-pdpa .travel-pdpa-bbar__total b {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--travel-pdpa-navy);
+    font-variant-numeric: tabular-nums;
+}
+.travel-pdpa .travel-pdpa-bbar__total--all b {
+    font-size: 22px;
+}
+.travel-pdpa .travel-pdpa-bbar__split {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f2937;
+}
+.travel-pdpa .travel-pdpa-bbar__cta {
+    justify-items: center;
+}
+.travel-pdpa .travel-pdpa-bbar__btn {
+    min-height: 48px;
+    padding: 10px 24px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.travel-pdpa .travel-pdpa-bbar__more {
+    display: none;
+}
+/* More than two lines of choices: the bar keeps to the progress and the
+   totals, "Vezi alegerile (N)" opens the list (a phone: always). */
+.travel-pdpa .travel-pdpa-bbar--many .travel-pdpa-bbar__more {
+    display: inline-flex;
+    justify-self: start;
+}
+.travel-pdpa .travel-pdpa-bbar--many .travel-pdpa-bbar__picks {
+    display: none;
+}
+.travel-pdpa .travel-pdpa-bbar--many.travel-pdpa-bbar--open .travel-pdpa-bbar__picks {
+    display: grid;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+    .travel-pdpa .travel-pdpa-gtab {
+        min-width: 200px;
+        padding: 10px 14px 8px;
+    }
+    .travel-pdpa .travel-pdpa-stab {
+        min-width: 104px;
+        padding: 8px 10px 6px;
+    }
+    /* A group's till stays in its card: the bar holds the bottom of the screen. */
+    .travel-pdpa .travel-pdpa-results--group .travel-pdpa-rcard__till {
+        position: static;
+    }
+    .travel-pdpa .travel-pdpa-till--group {
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+    }
+    .travel-pdpa .travel-pdpa-till--group .travel-pdpa-qty {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        margin-bottom: 0;
+    }
+    .travel-pdpa .travel-pdpa-qty__b {
+        width: 44px;
+        height: 44px;
+    }
+    .travel-pdpa .travel-pdpa-till--group .travel-pdpa-capnote {
+        flex: 1 1 100%;
+        text-align: left;
+    }
+    .travel-pdpa .travel-pdpa-till--group .travel-pdpa-cta {
+        flex: 1 1 100%;
+    }
+    /* The phone (board 13c.10): the progress and the total on one line,
+       "Vezi alegerile (N)" under the progress (the list opens over the
+       bar's buttons), then "Mergi la …" or the booking button, the width
+       of the bar. */
+    .travel-pdpa .travel-pdpa-bbar__in {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        padding: 10px 16px;
+    }
+    .travel-pdpa .travel-pdpa-bbar__l,
+    .travel-pdpa .travel-pdpa-bbar__r {
+        display: contents;
+    }
+    .travel-pdpa .travel-pdpa-bbar__prog {
+        grid-area: 1 / 1;
+    }
+    .travel-pdpa .travel-pdpa-meter {
+        display: none;
+    }
+    .travel-pdpa .travel-pdpa-bbar__more {
+        display: inline-flex;
+        grid-area: 2 / 1;
+        justify-self: start;
+        min-height: 44px;
+    }
+    .travel-pdpa .travel-pdpa-bbar__total {
+        grid-area: 1 / 2 / 3 / 3;
+    }
+    .travel-pdpa .travel-pdpa-bbar__picks,
+    .travel-pdpa .travel-pdpa-bbar--many .travel-pdpa-bbar__picks {
+        display: none;
+        grid-area: 3 / 1 / 4 / 3;
+    }
+    .travel-pdpa .travel-pdpa-bbar--open .travel-pdpa-bbar__picks,
+    .travel-pdpa .travel-pdpa-bbar--many.travel-pdpa-bbar--open .travel-pdpa-bbar__picks {
+        display: grid;
+        gap: 4px;
+        max-height: 40vh;
+        overflow-y: auto;
+    }
+    .travel-pdpa .travel-pdpa-bbar__goto,
+    .travel-pdpa .travel-pdpa-bbar__cta {
+        grid-column: 1 / -1;
+    }
+    .travel-pdpa .travel-pdpa-bbar__btn {
+        width: 100%;
+    }
+}
+
+/* A bottom sheet open (pdp-design-a.js): the page under it does not scroll. */
+.travel-pdpa-sheet-open,
+.travel-pdpa-sheet-open body {
+    overflow: hidden;
+}
+
+/* ── #11 A circuit's facts under its title (board 16.3) ──────────────────
+   The route in the location line (with its icon), then its length,
+   transport and group as quiet labels (components/circuit_facts.tpl). */
+.travel-pdpa .travel-pdpa-location__route {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.travel-pdpa .travel-pdpa-location__route .travel-pdpa-ico {
+    flex: 0 0 auto;
+}
+.travel-pdpa .travel-pdpa-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.travel-pdpa .travel-pdpa-fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #f1f3f6;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #374151;
+}
+.travel-pdpa .travel-pdpa-fact .travel-pdpa-ico {
+    flex: 0 0 auto;
+    color: var(--travel-pdpa-navy);
+}
+
+/* ── #45 A circuit's program (components/circuit_details.tpl, board 16.3) ─
+   Under its rooms: a menu of its sections (links, no tabs: every section
+   stays on the page), the program day by day beside the hotels on the route
+   and the things to know, then what the price includes and does not. */
+.travel-pdpa .travel-circuit-details {
+    margin: 36px 0 8px;
+    color: var(--travel-pdpa-text);
+}
+.travel-pdpa .travel-circuit-menu {
+    margin: 0 0 24px;
+    border-bottom: 1px solid #e3e8ef;
+}
+.travel-pdpa .travel-circuit-menu__list {
+    display: flex;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+}
+.travel-pdpa .travel-circuit-menu__link {
+    display: block;
+    padding: 10px 0 12px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--travel-pdpa-text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.travel-pdpa .travel-circuit-menu__link:hover,
+.travel-pdpa .travel-circuit-menu__link:focus-visible {
+    border-bottom-color: var(--travel-pdpa-navy);
+    color: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-circuit-details__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 440px);
+    gap: 24px 40px;
+    align-items: start;
+}
+.travel-pdpa .travel-circuit-program,
+.travel-pdpa .travel-circuit-card,
+.travel-pdpa .travel-circuit-include {
+    scroll-margin-top: 16px;
+}
+/* The program: each day's number on a line down the days. */
+.travel-pdpa .travel-circuit-days {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.travel-pdpa .travel-circuit-day {
+    position: relative;
+    padding: 0 0 26px 52px;
+}
+.travel-pdpa .travel-circuit-day::before {
+    content: "";
+    position: absolute;
+    top: 34px;
+    bottom: 0;
+    left: 16px;
+    width: 2px;
+    background: #e3e8ef;
+}
+.travel-pdpa .travel-circuit-day:last-child {
+    padding-bottom: 0;
+}
+.travel-pdpa .travel-circuit-day:last-child::before {
+    display: none;
+}
+.travel-pdpa .travel-circuit-day__n {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--travel-pdpa-navy);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+}
+.travel-pdpa .travel-circuit-day__title {
+    margin: 4px 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.travel-pdpa .travel-circuit-day__text {
+    margin: 0 0 6px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #374151;
+}
+.travel-pdpa .travel-circuit-day__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--travel-pdpa-muted);
+}
+.travel-pdpa .travel-circuit-day__facts > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+/* The side: the hotels on the route and the things to know. */
+.travel-pdpa .travel-circuit-details__side {
+    display: grid;
+    gap: 16px;
+}
+.travel-pdpa .travel-circuit-card {
+    padding: 16px 18px;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    background: #ffffff;
+}
+.travel-pdpa .travel-circuit-card__title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.travel-pdpa .travel-circuit-card__subtitle {
+    margin: 12px 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+}
+.travel-pdpa .travel-circuit-card__text {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4b5563;
+}
+.travel-pdpa .travel-circuit-card__text:last-child {
+    margin-bottom: 0;
+}
+.travel-pdpa .travel-circuit-stays {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+/* A night (or nights) on the route: not .travel-circuit-stay, the hotels
+   box of the circuit's rooms (CircuitRooms.jsx, booking-engine.css). */
+.travel-pdpa .travel-circuit-night {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #f5f7fa;
+    font-size: 14px;
+}
+.travel-pdpa .travel-circuit-night__when {
+    font-weight: 700;
+}
+/* What the price includes and does not. */
+.travel-pdpa .travel-circuit-include {
+    margin: 32px 0 0;
+}
+.travel-pdpa .travel-circuit-include__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 32px;
+}
+.travel-pdpa .travel-circuit-include__head {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--travel-pdpa-muted);
+}
+.travel-pdpa .travel-circuit-include__list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+}
+.travel-pdpa .travel-circuit-include__list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.travel-pdpa .travel-circuit-include__list .travel-pdpa-ico {
+    flex: 0 0 auto;
+    margin-top: 3px;
+}
+.travel-pdpa .travel-circuit-include__list--yes .travel-pdpa-ico {
+    color: #1f7a3a;
+}
+.travel-pdpa .travel-circuit-include__list--no .travel-pdpa-ico {
+    color: #6b7280;
+}
+/* Step 3 (docs/circuit-page-plan.md): the trip's high points, each day
+   opening and closing (<details>), its photos, the trip's hotel, the notes
+   that open, the documents and the optional excursions. */
+.travel-pdpa .travel-circuit-highlights {
+    margin: 0 0 28px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: #f5f7fa;
+}
+.travel-pdpa .travel-circuit-highlights__title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 700;
+}
+.travel-pdpa .travel-circuit-highlights__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.travel-pdpa .travel-circuit-highlights__list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.travel-pdpa .travel-circuit-highlights__list .travel-pdpa-ico {
+    flex: 0 0 auto;
+    margin-top: 3px;
+    color: #1f7a3a;
+}
+.travel-pdpa .travel-circuit-program__toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 0 14px;
+    padding: 0 14px;
+    border: 1px solid var(--travel-pdpa-link);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--travel-pdpa-link);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.travel-pdpa .travel-circuit-program__toggle[hidden] {
+    display: none;
+}
+.travel-pdpa .travel-circuit-day__summary,
+.travel-pdpa .travel-circuit-note__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+}
+.travel-pdpa .travel-circuit-day__summary::-webkit-details-marker,
+.travel-pdpa .travel-circuit-note__summary::-webkit-details-marker {
+    display: none;
+}
+.travel-pdpa .travel-circuit-day__summary .travel-circuit-day__title,
+.travel-pdpa .travel-circuit-note__summary .travel-circuit-card__subtitle {
+    margin: 0;
+}
+.travel-pdpa .travel-circuit-day__chev {
+    flex: 0 0 auto;
+    display: inline-flex;
+    color: var(--travel-pdpa-muted);
+    transform: rotate(90deg);
+    transition: transform 0.15s ease;
+}
+.travel-pdpa details[open] > summary .travel-circuit-day__chev {
+    transform: rotate(-90deg);
+}
+.travel-pdpa .travel-circuit-day__summary:focus-visible,
+.travel-pdpa .travel-circuit-note__summary:focus-visible {
+    outline: 2px solid var(--travel-pdpa-link);
+    outline-offset: 2px;
+}
+.travel-pdpa .travel-circuit-day__badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff4d6;
+    color: #7a4b00;
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+.travel-pdpa .travel-circuit-day__photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 10px;
+    padding: 0;
+    list-style: none;
+}
+.travel-pdpa .travel-circuit-day__photos img {
+    display: block;
+    width: 160px;
+    max-width: 100%;
+    height: 108px;
+    border-radius: 6px;
+    background: var(--travel-pdpa-tile);
+    object-fit: cover;
+}
+.travel-pdpa .travel-circuit-hotel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 0 0 10px;
+}
+.travel-pdpa .travel-circuit-hotel__name {
+    font-size: 15px;
+    font-weight: 700;
+}
+.travel-pdpa .travel-circuit-hotel__stars {
+    color: #a15c00;
+    letter-spacing: 1px;
+}
+.travel-pdpa .travel-circuit-hotel__similar {
+    font-size: 13px;
+    color: var(--travel-pdpa-muted);
+}
+.travel-pdpa .travel-circuit-hotel ~ .travel-circuit-stays {
+    margin-top: 12px;
+}
+.travel-pdpa .travel-circuit-note {
+    border-top: 1px solid #e3e8ef;
+}
+.travel-pdpa .travel-circuit-note:first-of-type {
+    margin-top: 8px;
+}
+.travel-pdpa .travel-circuit-card__lines {
+    margin: 0 0 8px;
+    padding: 0 0 0 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4b5563;
+}
+.travel-pdpa .travel-circuit-docs {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.travel-pdpa .travel-circuit-docs__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--travel-pdpa-link);
+}
+.travel-pdpa .travel-circuit-level {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+.travel-pdpa .travel-circuit-level__dot {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid #6b7280;
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+.travel-pdpa .travel-circuit-level__dot--on {
+    border-color: var(--travel-pdpa-navy);
+    background: var(--travel-pdpa-navy);
+}
+.travel-pdpa .travel-circuit-excursions {
+    margin: 32px 0 0;
+    scroll-margin-top: 16px;
+}
+.travel-pdpa .travel-circuit-excursions__intro {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--travel-pdpa-muted);
+}
+.travel-pdpa .travel-circuit-excursions__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.travel-pdpa .travel-circuit-excursion {
+    padding: 14px 16px;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    background: #ffffff;
+}
+.travel-pdpa .travel-circuit-excursion__title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+.travel-pdpa .travel-circuit-excursion__text {
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #374151;
+}
+.travel-pdpa .travel-circuit-excursion__price {
+    margin: 8px 0 0;
+    font-weight: 700;
+}
+.travel-pdpa .travel-circuit-excursions__note {
+    margin: 16px 0 0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #f5f7fa;
+}
+@media (max-width: 767px) {
+    .travel-pdpa .travel-circuit-details {
+        margin-top: 28px;
+    }
+    .travel-pdpa .travel-circuit-details__grid,
+    .travel-pdpa .travel-circuit-include__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .travel-pdpa .travel-circuit-highlights__list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .travel-pdpa .travel-circuit-menu__list {
+        gap: 20px;
+    }
+    .travel-pdpa .travel-circuit-day {
+        padding-left: 46px;
+    }
+    .travel-pdpa .travel-circuit-night {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ── Step 4b (docs/circuit-page-plan.md): a circuit's booking card ───────
+   On a wide screen the bar (the booking mount the tabs hook's pre-hook
+   renders) moves to a right column and stays in view while the program,
+   the hotels and the tabs scroll by; it stacks its fields and its rooms as
+   on a phone. Narrower, the page is one column as before, and a bar at the
+   bottom of the screen ("de la X / persoană", "Alege data plecării") brings
+   the booking card back when it has scrolled away. */
+@media (min-width: 1024px) {
+    .travel-pdpa .travel-pdpa-circuit-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+        column-gap: 32px;
+        align-items: start;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout > * {
+        grid-column: 1;
+        min-width: 0;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout > .travel-pdp-results {
+        grid-column: 2;
+        grid-row: 1 / span 30;
+        position: sticky;
+        top: calc(var(--travel-pdpa-sticky-line1) + var(--travel-pdpa-sticky-line2) + 16px);
+        max-height: calc(100vh - var(--travel-pdpa-sticky-line1) - var(--travel-pdpa-sticky-line2) - 32px);
+        overflow-y: auto;
+        margin-top: 36px;
+        padding: 16px;
+        border: 2px solid var(--travel-pdpa-yellow);
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 6px 20px rgba(0, 53, 128, 0.1);
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .nvt-circuit-bar .nvt-form-row {
+        flex-direction: column;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .nvt-circuit-bar .nvt-field {
+        flex: 0 0 auto;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .nvt-circuit-bar .nvt-field--btn .nvt-btn-search {
+        width: 100%;
+        min-height: 48px;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-months__list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-flight__row {
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 4px 0;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-flight__airline {
+        text-align: left;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-offers {
+        grid-template-columns: 1fr;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-stay {
+        border-right: 0;
+        border-bottom: 1px solid #e3e8ef;
+        padding: 12px 14px;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-offer {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 12px 14px;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-offer__main {
+        grid-column: 1 / -1;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-offer__price {
+        align-items: flex-start;
+        text-align: left;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-details {
+        margin-top: 36px;
+    }
+    .travel-pdpa .travel-pdpa-circuit-layout .travel-circuit-details__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .travel-pdpa .travel-pdpa-bookbar {
+        display: none;
+    }
+}
+.travel-pdpa .travel-pdpa-bookbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid #e3e8ef;
+    background: #ffffff;
+    box-shadow: 0 -4px 16px rgba(0, 53, 128, 0.12);
+}
+.travel-pdpa .travel-pdpa-bookbar[hidden] {
+    display: none;
+}
+.travel-pdpa .travel-pdpa-bookbar__price {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+    font-size: 13px;
+    color: var(--travel-pdpa-muted);
+}
+.travel-pdpa .travel-pdpa-bookbar__price strong {
+    font-size: 18px;
+    color: var(--travel-pdpa-text);
+}
+.travel-pdpa .travel-pdpa-bookbar__cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 8px;
+    background: var(--travel-pdpa-blue);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
 }

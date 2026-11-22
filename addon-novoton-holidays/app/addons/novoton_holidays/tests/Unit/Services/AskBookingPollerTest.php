@@ -23,8 +23,9 @@ final class AskBookingPollerTest extends TestCase
     /**
      * @param array<string, string|\Throwable> $answers reservation number => Status, or what the call throws
      * @param list<array<string, mixed>> $bookings
+     * @param (\Closure(array<string, mixed>, string): string)|null $answered
      */
-    private function poller(array $answers, array $bookings): AskBookingPoller
+    private function poller(array $answers, array $bookings, ?\Closure $answered = null): AskBookingPoller
     {
         $reservations = $this->createStub(ReservationApiClientInterface::class);
         $reservations->method('getReservationInfo')->willReturnCallback(static function (string $id) use ($answers): \SimpleXMLElement {
@@ -46,13 +47,19 @@ final class AskBookingPollerTest extends TestCase
             return true;
         });
 
-        return new AskBookingPoller($api, $repo);
+        return new AskBookingPoller($api, $repo, null, $answered);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * A booking on request as BookingSubmissionService writes it: the
+     * reservation number (IdNum) in novoton_invoice_id, the two older
+     * reference columns empty.
+     *
+     * @return array<string, mixed>
+     */
     private static function booking(int $id, string $reservation): array
     {
-        return ['booking_id' => $id, 'novoton_confirm_id' => $reservation, 'novoton_res_num' => '', 'status' => 'ask', 'novoton_status' => 'ASK'];
+        return ['booking_id' => $id, 'novoton_invoice_id' => $reservation, 'novoton_confirm_id' => null, 'novoton_res_num' => null, 'status' => 'ask', 'novoton_status' => 'ASK'];
     }
 
     /** @return array<int, array<string, mixed>> booking id => what was written */
@@ -82,6 +89,15 @@ final class AskBookingPollerTest extends TestCase
         self::assertSame(['checked' => 4, 'changed' => 3, 'errors' => 0], $stats);
     }
 
+    public function testAnOlderRowWithItsNumberInConfirmIdIsStillAsked(): void
+    {
+        $older = ['booking_id' => 5, 'novoton_invoice_id' => '', 'novoton_confirm_id' => 'R5', 'novoton_res_num' => '', 'status' => 'ask', 'novoton_status' => 'ASK'];
+        $stats = $this->poller(['R5' => 'OK'], [$older])->poll();
+
+        self::assertSame('confirmed', $this->written()[5]['status']);
+        self::assertSame(['checked' => 1, 'changed' => 1, 'errors' => 0], $stats);
+    }
+
     public function testOneUnansweredBookingDoesNotStopTheOthers(): void
     {
         $stats = $this->poller(
@@ -99,6 +115,49 @@ final class AskBookingPollerTest extends TestCase
         self::assertSame('Good', AskBookingPoller::novotonStatus('confirmed'));
         self::assertSame('ST', AskBookingPoller::novotonStatus('Rejected'));
         self::assertSame('WT', AskBookingPoller::novotonStatus('WT'));
+    }
+
+    /**
+     * Each answer that ends the polling is handed on (RequestAnswerMail: the
+     * guest when the hotel confirms, the store when it refuses or cancels),
+     * with the booking as it now stands; one still ASK is not.
+     */
+    public function testEachAnswerThatEndsThePollingIsHandedOn(): void
+    {
+        $told = [];
+        $answered = static function (array $booking, string $status) use (&$told): string {
+            $told[] = [$booking['booking_id'], $status, $booking['status'], $booking['novoton_status']];
+
+            return $status === 'Good' ? 'guest' : '';
+        };
+
+        $this->poller(
+            ['R1' => 'OK', 'R2' => 'RQ', 'R3' => 'ASK', 'R4' => 'ST'],
+            [self::booking(1, 'R1'), self::booking(2, 'R2'), self::booking(3, 'R3'), self::booking(4, 'R4')],
+            $answered,
+        )->poll();
+
+        self::assertSame([
+            [1, 'Good', 'confirmed', 'Good'],
+            [2, 'RQ', 'pending', 'RQ'],
+            [4, 'ST', 'cancelled', 'ST'],
+        ], $told);
+    }
+
+    public function testAnEmailThatCannotGoOutNeverStopsTheRun(): void
+    {
+        $answered = static function (array $booking): string {
+            if ($booking['booking_id'] === 1) {
+                throw new \RuntimeException('SMTP down');
+            }
+
+            return 'guest';
+        };
+
+        $stats = $this->poller(['R1' => 'OK', 'R2' => 'OK'], [self::booking(1, 'R1'), self::booking(2, 'R2')], $answered)->poll();
+
+        self::assertSame(['checked' => 2, 'changed' => 2, 'errors' => 0], $stats);
+        self::assertSame(['confirmed', 'confirmed'], array_column($this->written(), 'status'), 'both answers stored');
     }
 
     public function testABookingWithoutAReservationNumberIsSkipped(): void

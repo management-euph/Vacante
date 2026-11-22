@@ -63,6 +63,103 @@ class CircuitRepository
         }
     }
 
+    /**
+     * The active circuits that have a product, with what their product's
+     * features are made of (CircuitFeatures).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findLinkedForFeatures(): array
+    {
+        return TypeCoerce::toRowList(db_get_array(
+            "SELECT circuit_id, product_id, transport_type, duration_nights, destination_ids,
+                    tags_json, details_json, itinerary_json
+             FROM ?:sphinx_circuits
+             WHERE product_id > 0 AND sync_status = 'active'
+             ORDER BY circuit_id",
+        ));
+    }
+
+    /**
+     * One linked circuit's row for its features; [] when it has no product.
+     *
+     * @return array<string, mixed>
+     */
+    public function findForFeatures(int $circuitId): array
+    {
+        return TypeCoerce::toStringMap(db_get_row(
+            'SELECT circuit_id, product_id, transport_type, duration_nights, destination_ids,
+                    tags_json, details_json, itinerary_json
+             FROM ?:sphinx_circuits WHERE circuit_id = ?i',
+            $circuitId,
+        ));
+    }
+
+    /**
+     * The countries of a circuit's destinations: each destination of the
+     * static tree rolled up to its country, by name, each once.
+     *
+     * @param list<int> $destinationIds
+     *
+     * @return list<string>
+     */
+    public function countryNames(array $destinationIds): array
+    {
+        if ($destinationIds === []) {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(TypeCoerce::toStringList(db_get_fields(
+            "SELECT DISTINCT c.name FROM ?:sphinx_destinations d
+             JOIN ?:sphinx_destinations c ON c.country_code = d.country_code AND c.type = 'country'
+             WHERE d.destination_id IN (?n) ORDER BY c.name",
+            $destinationIds,
+        )))));
+    }
+
+    /**
+     * The CS-Cart product of each of these circuits that has one.
+     *
+     * @param list<int> $circuitIds
+     *
+     * @return array<int, int> circuit_id => product_id
+     */
+    public function productIds(array $circuitIds): array
+    {
+        if ($circuitIds === []) {
+            return [];
+        }
+        $ids = [];
+        foreach ((array) db_get_hash_single_array(
+            'SELECT circuit_id, product_id FROM ?:sphinx_circuits WHERE circuit_id IN (?n) AND product_id > 0',
+            ['circuit_id', 'product_id'],
+            $circuitIds,
+        ) as $circuitId => $productId) {
+            $ids[(int) $circuitId] = TypeCoerce::toInt($productId);
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The active circuits that have a product, with their photos
+     * (details_json, image_url): what sync_circuit_images queues.
+     *
+     * @param int $limit 0 for all
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findLinkedForImages(int $limit = 0): array
+    {
+        return TypeCoerce::toRowList(db_get_array(
+            "SELECT circuit_id, product_id, name, image_url, details_json
+             FROM ?:sphinx_circuits
+             WHERE product_id > 0 AND sync_status = 'active'
+             ORDER BY circuit_id ?p",
+            $limit > 0 ? db_quote('LIMIT ?i', $limit) : '',
+        ));
+    }
+
     /** Total number of stored circuits (for the grid's freshness line). */
     public function countAll(): int
     {
@@ -85,6 +182,98 @@ class CircuitRepository
              ORDER BY circuit_id
              LIMIT ?i",
             $limit,
+        ));
+    }
+
+    /**
+     * Every stored circuit's id.
+     *
+     * @return list<int>
+     */
+    public function allIds(): array
+    {
+        return TypeCoerce::toIntList(db_get_fields('SELECT circuit_id FROM ?:sphinx_circuits'));
+    }
+
+    /**
+     * The stored circuits Sphinx no longer prices from today on (not in
+     * $bookable, BookableCircuits) leave the list: removed, or set inactive
+     * when a product was made for one (the product keeps its link, so a
+     * circuit priced again gets the same product, never a second one).
+     *
+     * An inactive circuit's product is hidden (H: off the lists and the
+     * search; its address and orders stay) when it was on sale (A), and
+     * marked product_hidden. A circuit priced again is active again, and
+     * its product on sale again only when this sync hid it and it is still
+     * hidden: a product an admin hid, or changed since, is left as it is.
+     *
+     * @param list<int> $bookable never empty: the caller keeps everything on an unknown answer
+     * @return array{removed: int, deactivated: int, hidden: int, shown: int}
+     */
+    public function pruneUnbookable(array $bookable): array
+    {
+        if ($bookable === []) {
+            return ['removed' => 0, 'deactivated' => 0, 'hidden' => 0, 'shown' => 0];
+        }
+        $removed = db_query(
+            'DELETE FROM ?:sphinx_circuits WHERE circuit_id NOT IN (?n) AND (product_id IS NULL OR product_id = 0)',
+            $bookable,
+        );
+        $hidden = db_query(
+            "UPDATE ?:products p INNER JOIN ?:sphinx_circuits c ON c.product_id = p.product_id
+             SET p.status = 'H', c.product_hidden = 'Y'
+             WHERE c.circuit_id NOT IN (?n) AND c.sync_status = 'active' AND p.status = 'A'",
+            $bookable,
+        );
+        $deactivated = db_query(
+            "UPDATE ?:sphinx_circuits SET sync_status = 'inactive' WHERE circuit_id NOT IN (?n) AND product_id > 0 AND sync_status = 'active'",
+            $bookable,
+        );
+        $shown = db_query(
+            "UPDATE ?:products p INNER JOIN ?:sphinx_circuits c ON c.product_id = p.product_id
+             SET p.status = 'A'
+             WHERE c.circuit_id IN (?n) AND c.product_hidden = 'Y' AND p.status = 'H'",
+            $bookable,
+        );
+        db_query(
+            "UPDATE ?:sphinx_circuits SET sync_status = 'active', product_hidden = 'N'
+             WHERE circuit_id IN (?n) AND (sync_status = 'inactive' OR product_hidden = 'Y')",
+            $bookable,
+        );
+
+        // A multi-table UPDATE counts the rows of both tables it changes.
+        return [
+            'removed' => TypeCoerce::toInt($removed),
+            'deactivated' => TypeCoerce::toInt($deactivated),
+            'hidden' => intdiv(TypeCoerce::toInt($hidden), 2),
+            'shown' => TypeCoerce::toInt($shown),
+        ];
+    }
+
+    /**
+     * The circuit of a deleted product loses its link (and the sync's
+     * hidden mark, which was the product's): the next "Create Products"
+     * makes it a new one.
+     */
+    public function unlinkProduct(int $productId): int
+    {
+        return TypeCoerce::toInt(db_query(
+            "UPDATE ?:sphinx_circuits SET product_id = NULL, product_hidden = 'N' WHERE product_id = ?i",
+            $productId,
+        ));
+    }
+
+    /**
+     * Circuits linked to a product that no longer exists (deleted before
+     * the delete hook unlinked them, or straight from the database) are
+     * unlinked, as unlinkProduct() does: how many.
+     */
+    public function unlinkMissingProducts(): int
+    {
+        return TypeCoerce::toInt(db_query(
+            "UPDATE ?:sphinx_circuits c LEFT JOIN ?:products p ON p.product_id = c.product_id
+             SET c.product_id = NULL, c.product_hidden = 'N'
+             WHERE c.product_id > 0 AND p.product_id IS NULL",
         ));
     }
 

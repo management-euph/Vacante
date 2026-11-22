@@ -12,6 +12,8 @@
 import { createRoot } from 'react-dom/client';
 import { Component } from 'react';
 import BookingEngine from './BookingEngine';
+import CircuitBar from './CircuitBar';
+import HotelModes from './HotelModes';
 import Calendar from './Calendar';
 import GuestPicker from './GuestPicker';
 import { getLocale, parseDate, toDateString, t } from './utils';
@@ -249,6 +251,35 @@ function init() {
             fetchConfig(pid, design).then(serverConfig => {
                 dbg('fetchConfig response:', serverConfig);
 
+                // A circuit's page (board 16.3): the circuit bar instead.
+                if (serverConfig && serverConfig.kind === 'circuit') {
+                    applyColorsFromObject(serverConfig.colors);
+                    window.TravelTranslations = Object.assign(
+                        window.TravelTranslations || {},
+                        serverConfig.translations || {}
+                    );
+                    const url = new URLSearchParams(window.location.search);
+                    const circuitConfig = {
+                        provider:           serverConfig.provider,
+                        productId:          String(serverConfig.productId),
+                        circuitId:          String(serverConfig.circuitId),
+                        departures:         Array.isArray(serverConfig.departures) ? serverConfig.departures : [],
+                        departureId:        String(serverConfig.departureId || ''),
+                        initialDepartureId: url.get('departure_id') || '',
+                        initialDate:        url.get('departure_date') || '',
+                        roomsData:          url.get('rooms_data') || '',
+                        datesDispatch:      serverConfig.datesDispatch,
+                        quoteDispatch:      serverConfig.quoteDispatch || '',
+                        bookingDispatch:    serverConfig.bookingDispatch,
+                        hotelStars:         serverConfig.hotelStars || null,
+                        maxRooms:           parseInt(serverConfig.maxRooms, 10) || 12,
+                        design:             serverConfig.design || '',
+                    };
+                    dbg('Rendering the circuit bar with config:', circuitConfig);
+                    createRoot(el).render(<ErrorBoundary><CircuitBar config={circuitConfig} /></ErrorBoundary>);
+                    return;
+                }
+
                 if (!serverConfig || !serverConfig.isHotel) {
                     dbg('Not a hotel product or fetch failed — clearing mount. Response:', JSON.stringify(serverConfig));
                     el.innerHTML = '';
@@ -288,6 +319,13 @@ function init() {
                     priceWindow:         serverConfig.priceWindow || null,
                 };
                 dbg('Rendering with config:', config);
+                // A hotel with packages (board 16.2): the switch "Doar cazare /
+                // Cu autocarul / Cu avionul" above the bar.
+                const pkg = serverConfig.package;
+                if (pkg && Array.isArray(pkg.modes) && pkg.modes.length > 0) {
+                    createRoot(el).render(<ErrorBoundary><HotelModes hotelConfig={config} packageConfig={pkg} /></ErrorBoundary>);
+                    return;
+                }
                 renderMount(el, config);
             }).catch(err => {
                 dbg('fetchConfig error:', err);

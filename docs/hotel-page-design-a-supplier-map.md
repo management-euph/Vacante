@@ -146,6 +146,18 @@ terms). Tests: eurosite `DesignARatesTest`, `DesignAResultsWiringTest`.
   dates, guests, price, standard_price, package, extras, early_booking,
   is_on_request, rooms_available (no product id). `add_to_cart` re-prices
   everything (`RoomsQuote` / `BookedOffer`), never trusting posted prices.
+  It looks for the offer as the booking form's re-price does
+  (`BookedOffer::find`): the room on its board, then every room and board,
+  since Novoton answers some packages' rooms only without a board (Holiday
+  Park, 270). Unpriced, the guest goes back to the same booking form
+  (`BookingFormLink`).
+- A board can come with a supplement (`ExtBoard`): off-season Admiral (476)
+  sells half board as "BB" + "HB" next to "BB" alone, each at its own price.
+  The search keeps both (its de-dup used to keep only the cheaper), names the
+  option by the supplement (`OfferBoard::meal`), and `ext_board_id` travels
+  with its board through the Book link, the booking form, the re-price,
+  add_to_cart, the cart line, the checkout check and the reservation's
+  `IdExtBoard` (sent empty until then: half board was booked as breakfast).
 
 **"From" prices before dates**
 - Calendar prices (`CalendarPriceBuilder` → `novoton_hotels.calendar_prices_raw`):

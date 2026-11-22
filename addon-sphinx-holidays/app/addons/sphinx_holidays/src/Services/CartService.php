@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Services;
 
 use Tygh\Addons\SphinxHolidays\Contracts\CartServiceInterface;
+use Tygh\Addons\SphinxHolidays\ViewModels\SphinxBookingSidebarBuilder;
 use Tygh\Addons\TravelCore\Helpers\SessionAccessor;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\CartSkipPolicy;
@@ -12,6 +13,7 @@ use Tygh\Addons\TravelCore\Services\CommissionCalculator;
 use Tygh\Addons\TravelCore\Services\CurrencyService;
 use Tygh\Addons\TravelCore\Services\DepositCartLine;
 use Tygh\Addons\TravelCore\Services\DepositPlan;
+use Tygh\Addons\TravelCore\Services\DepositPolicy;
 use Tygh\Addons\TravelCore\Services\GuestDataService;
 use Tygh\Addons\TravelCore\Services\ProviderCartProduct;
 use Tygh\Addons\TravelCore\TravelConstants;
@@ -218,6 +220,56 @@ final class CartService implements CartServiceInterface
     }
 
     /**
+     * The package search results the store can sell: those whose hotel has
+     * a buyable product, the one resolveProductId() puts the booking on.
+     * package_add_to_cart refuses any other package, and only once the
+     * guests are filled in. One query for the lot.
+     *
+     * @param list<array<string, mixed>> $results package search results (hotel.id)
+     * @return list<array<string, mixed>>
+     */
+    public function sellablePackages(array $results): array
+    {
+        $hotelIds = array_values(array_unique(array_filter(
+            array_map(self::packageHotelId(...), $results),
+            static fn (string $id): bool => $id !== '',
+        )));
+        if ($hotelIds === []) {
+            return [];
+        }
+
+        $buyable = [];
+        foreach (TypeCoerce::toRowList(db_get_array(
+            "SELECT h.hotel_id, p.status, EXISTS (
+                SELECT 1 FROM ?:sphinx_hotels g WHERE g.product_id = h.product_id AND g.gate_hidden = 'Y'
+             ) AS gate_hidden
+             FROM ?:sphinx_hotels h
+             INNER JOIN ?:products p ON p.product_id = h.product_id
+             WHERE h.hotel_id IN (?a) AND h.product_id > 0",
+            $hotelIds,
+        )) as $row) {
+            if (ProviderCartProduct::canBeBought(TypeCoerce::toString($row['status'] ?? ''), TypeCoerce::toInt($row['gate_hidden'] ?? 0) === 1)) {
+                $buyable[TypeCoerce::toString($row['hotel_id'] ?? '')] = true;
+            }
+        }
+
+        return array_values(array_filter(
+            $results,
+            static fn (array $result): bool => isset($buyable[self::packageHotelId($result)]),
+        ));
+    }
+
+    /**
+     * A package result's or offer's hotel id ('' when it names none).
+     *
+     * @param array<string, mixed> $package
+     */
+    public static function packageHotelId(array $package): string
+    {
+        return TypeCoerce::toString(TypeCoerce::toStringMap($package['hotel'] ?? null)['id'] ?? '');
+    }
+
+    /**
      * The CS-Cart product for a circuit: its own product in ?:sphinx_circuits
      * (written by the add_circuit_products cron), for an active circuit, and
      * active — circuits have no availability gate. A product_id in the
@@ -302,6 +354,46 @@ final class CartService implements CartServiceInterface
         fn_set_notification('N', __('notice'), $successMessage);
 
         return [CONTROLLER_STATUS_REDIRECT, $redirectUrl ?? self::afterCartUrl()];
+    }
+
+    /**
+     * The deposit plan a booking form's post asks for (pay_mode=deposit,
+     * travel_core DepositPolicy), for addToCartAndRedirect(): worked out
+     * again from the booked offer's own payment terms, never an amount from
+     * the request; null for the full price. Asked for when the terms no
+     * longer give one (they changed, or the balance would now fall due too
+     * soon): the guest is told the full price applies. Hotels, circuits and
+     * packages pay a deposit alike.
+     *
+     * @param array<string, mixed> $request the posted booking form
+     * @param mixed $cancellationFees the offer's raw cancellation_fees, as booked
+     * @param mixed $paymentTerms the offer's raw payment_terms, as booked
+     * @param DepositPolicy|null $policy null: the store's (DepositPolicy::current())
+     * @param string $today Y-m-d ('' = the current date)
+     */
+    public static function chosenDeposit(
+        array $request,
+        mixed $cancellationFees,
+        mixed $paymentTerms,
+        ?DepositPolicy $policy = null,
+        string $today = '',
+    ): ?DepositPlan {
+        $policy ??= DepositPolicy::current();
+        if (!$policy->offers('sphinx_holidays')
+            || TypeCoerce::toString($request[DepositPolicy::FIELD] ?? '') !== DepositPolicy::MODE_DEPOSIT) {
+            return null;
+        }
+        [, $installments] = SphinxBookingSidebarBuilder::terms($cancellationFees, $paymentTerms);
+        $plan = $policy->chosen(
+            'sphinx_holidays',
+            $request,
+            DepositPlan::fromInstallments($installments, $today !== '' ? $today : date('Y-m-d')),
+        );
+        if ($plan === null) {
+            fn_set_notification('W', __('notice'), __('travel_core.deposit_unavailable'));
+        }
+
+        return $plan;
     }
 
     /**

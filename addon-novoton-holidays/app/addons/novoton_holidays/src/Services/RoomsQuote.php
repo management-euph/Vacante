@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\NovotonHolidays\Services;
 
+use Tygh\Addons\NovotonHolidays\Api\Contracts\AvailabilityApiClientInterface;
 use Tygh\Addons\NovotonHolidays\Api\Contracts\PricingApiClientInterface;
 
 /**
@@ -15,17 +16,28 @@ use Tygh\Addons\NovotonHolidays\Api\Contracts\PricingApiClientInterface;
  * A room that cannot be priced makes the whole quote null: a booking is
  * never charged for fewer rooms than it books.
  *
- * Identical rooms share one room_price call.
+ * A room's offer is looked for as the booking form's re-price looks for
+ * it (BookedOffer::find): the room on its board, then every room and board
+ * of the hotel when Novoton answers that with nothing.
+ *
+ * Identical questions share one room_price call.
+ *
+ * Given the availability client (add_to_cart), each room of a booking of
+ * several also says whether the hotel confirms it at once or it is on
+ * request (on_request, RoomAvailability): the split booking reserves the
+ * rooms on request apart.
  *
  * @phpstan-import-type BookedRoom from BookedRooms
  * @phpstan-import-type OfferRow from RoomOfferRows
- * @phpstan-type PricedRoom array{room_id: string, board_id: string, package_name: string, adults: int, children: int, childrenAges: list<int>, price: float, price_raw: float}
+ * @phpstan-type PricedRoom array{room_id: string, board_id: string, ext_board_id: string, package_name: string, adults: int, children: int, childrenAges: list<int>, price: float, price_raw: float, on_request?: bool}
  * @phpstan-type Quote array{rooms: non-empty-list<PricedRoom>, total: float, base: float, answer: \SimpleXMLElement, offer: OfferRow}
  */
 final class RoomsQuote
 {
-    public function __construct(private readonly PricingApiClientInterface $pricing)
-    {
+    public function __construct(
+        private readonly PricingApiClientInterface $pricing,
+        private readonly ?AvailabilityApiClientInterface $availability = null,
+    ) {
     }
 
     /**
@@ -58,18 +70,24 @@ final class RoomsQuote
                 'adults' => $room['adults'],
                 'children' => $room['childrenAges'],
             ];
-            $key = serialize($params);
-            $answer = $answers[$key] ??= $this->pricing->getRoomPrice($params);
-
-            $offer = $answer instanceof \SimpleXMLElement
-                ? BookedOffer::pick($answer, rawurldecode($room['room_id']), $room['board_id'], $room['package_name'], $logContext + ['room' => $index + 1])
-                : null;
-            if (!$answer instanceof \SimpleXMLElement || $offer === null) {
+            // The booking form's re-price asks the same questions
+            // (BookedOffer::find), so the cart gets the price the form showed.
+            $found = BookedOffer::find(
+                function (array $request) use (&$answers): \SimpleXMLElement|false {
+                    return $answers[serialize($request)] ??= $this->pricing->getRoomPrice($request);
+                },
+                $params,
+                $room['package_name'],
+                $room['ext_board_id'],
+                $logContext + ['room' => $index + 1],
+            );
+            if ($found === null) {
                 fn_log_event('general', 'runtime', [
                     'message' => 'Novoton: a room of the booking has no price — the booking is not priced',
                     'room' => $index + 1,
                     'room_id' => $room['room_id'],
                     'board_id' => $room['board_id'],
+                    'ext_board_id' => $room['ext_board_id'],
                     'package_name' => $room['package_name'],
                     'adults' => $room['adults'],
                     'children_ages' => $room['childrenAges'],
@@ -77,7 +95,8 @@ final class RoomsQuote
 
                 return null;
             }
-            $first ??= ['answer' => $answer, 'offer' => $offer];
+            $first ??= $found;
+            $offer = $found['offer'];
 
             $raw = $offer['price'];
             $price = $this->pricing->applyCommission($raw);
@@ -85,15 +104,18 @@ final class RoomsQuote
             $base += $raw;
 
             $board = $room['board_id'];
+            $extBoard = $room['ext_board_id'];
             if ($board === '') {
                 // No board asked for: the offer was priced on its cheapest
-                // board, so book that board.
+                // board, so book that board, with its supplement.
                 $board = $offer['board'] !== '' ? $offer['board'] : 'BB';
+                $extBoard = $offer['ext_board'];
             }
 
             $priced[] = [
                 'room_id' => $room['room_id'],
                 'board_id' => $board,
+                'ext_board_id' => $extBoard,
                 // The package the price comes from: the asked one, or, when
                 // the answer no longer offers it, the one BookedOffer priced.
                 'package_name' => $offer['package'] !== '' ? $offer['package'] : $room['package_name'],
@@ -107,6 +129,19 @@ final class RoomsQuote
 
         if ($first === null) {
             return null;
+        }
+
+        $availability = $this->availability;
+        if ($availability !== null) {
+            $flags = RoomAvailability::flags(
+                array_column($priced, 'room_id'),
+                static fn (): array => $availability->getHotelQuotaAll($hotelId, $checkIn, $checkOut),
+            );
+            if ($flags !== null) {
+                foreach ($priced as $n => $pricedRoom) {
+                    $priced[$n] = $pricedRoom + ['on_request' => $flags[$n] ?? false];
+                }
+            }
         }
 
         return [

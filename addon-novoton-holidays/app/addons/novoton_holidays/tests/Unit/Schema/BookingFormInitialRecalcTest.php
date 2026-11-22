@@ -128,14 +128,17 @@ final class BookingFormInitialRecalcTest extends TestCase
         self::assertIsInt($namePos);
         self::assertLessThan($namePos, $starsPos);
 
-        // Two-column grid that collapses with the summary ABOVE the form.
+        // Two-column grid, the form left and the summary right, that
+        // collapses with the summary ABOVE the form.
         $css = (string) file_get_contents(
             dirname(__DIR__, 7) . '/addon-travel-core/design/themes/responsive/css/addons/travel_core/booking-pages.css',
         );
         $start = strpos($css, '.travel-booking-page .travel-booking-layout {');
         self::assertNotFalse($start);
         $rule = substr($css, $start, (int) strpos($css, '}', $start) - $start);
-        self::assertStringContainsString('grid-template-columns: 380px minmax(0, 1fr)', $rule);
+        self::assertStringContainsString('grid-template-columns: minmax(0, 1fr) 380px', $rule);
+        self::assertStringContainsString('.travel-booking-page .travel-bsidebar { grid-column: 2; grid-row: 1; }', $css);
+        self::assertStringContainsString('.travel-booking-page .travel-booking-col-main { grid-column: 1; grid-row: 1; }', $css);
         // Mobile: the sidebar is re-ordered ABOVE the guest form.
         $mqStart = strpos($css, '@media (max-width: 900px)');
         self::assertNotFalse($mqStart);
@@ -176,6 +179,23 @@ final class BookingFormInitialRecalcTest extends TestCase
             "the addon has no 'debug' setting — this gate is permanently off",
         );
         self::assertStringContainsString('ConfigProvider::isDebugMode()', $src);
+    }
+
+    /**
+     * The re-price and add_to_cart look for the booked offer the same way
+     * (BookedOffer::find): add_to_cart is never refused an offer the form
+     * priced, and the form shows that offer's own terms.
+     */
+    public function testRecalcAsksForTheOfferAsAddToCartDoes(): void
+    {
+        $src = (string) file_get_contents(dirname(__DIR__, 3) . '/controllers/frontend/novoton_booking/ajax_recalculate_price.php');
+        $quote = (string) file_get_contents(dirname(__DIR__, 3) . '/src/Services/RoomsQuote.php');
+
+        self::assertStringContainsString('BookedOffer::find(', $src);
+        self::assertStringContainsString('BookedOffer::find(', $quote);
+        self::assertStringNotContainsString('BookedOffer::pick(', $src);
+        self::assertStringContainsString('RoomOfferRows::terms($response, $quoted)', $src);
+        self::assertStringNotContainsString("xpath('//TermsOfPayment')", $src, 'the first terms of the answer can be another room\'s');
     }
 
     public function testRoomSubstitutionIsLoggedUnconditionally(): void

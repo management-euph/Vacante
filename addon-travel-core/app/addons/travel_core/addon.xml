@@ -587,11 +587,16 @@
         `state_reason`          VARCHAR(32)       NOT NULL DEFAULT '',
         `season_published`      CHAR(1)           NOT NULL DEFAULT 'N' COMMENT 'Between seasons, next season already priced or offered',
         `gate_hidden`           CHAR(1)           NOT NULL DEFAULT 'N' COMMENT 'This gate set the product to Hidden',
+        `gate_released`         CHAR(1)           NOT NULL DEFAULT 'N' COMMENT 'An admin changed a gate-hidden product by hand: left alone until availability returns',
         `override`              VARCHAR(16)       NOT NULL DEFAULT '' COMMENT 'Admin decision: keep_visible, keep_hidden, closed',
         `override_note`         VARCHAR(255)      NOT NULL DEFAULT '',
         `override_by`           INT UNSIGNED      NOT NULL DEFAULT 0,
         `override_at`           DATETIME          DEFAULT NULL,
         `redirect_to`           VARCHAR(255)      NOT NULL DEFAULT '' COMMENT 'Closed hotels: target product, category or URL',
+        `redirect_from`         DATE              DEFAULT NULL COMMENT 'Closed hotels: the redirect (301) starts on this day',
+        `demand_views`          INT UNSIGNED      NOT NULL DEFAULT 0 COMMENT 'Product page views, all time (CS-Cart product_popularity), at the last review',
+        `demand_waiting`        SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Notify-me requests waiting, at the last review',
+        `demand_requests`       SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Alternatives requests in the last 12 months, at the last review',
         `created_at`            DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Recording started',
         `updated_at`            TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         PRIMARY KEY (`provider`, `hotel_id`),
@@ -626,11 +631,16 @@
         `state_reason`          VARCHAR(32)       NOT NULL DEFAULT '',
         `season_published`      CHAR(1)           NOT NULL DEFAULT 'N' COMMENT 'Between seasons, next season already priced or offered',
         `gate_hidden`           CHAR(1)           NOT NULL DEFAULT 'N' COMMENT 'This gate set the product to Hidden',
+        `gate_released`         CHAR(1)           NOT NULL DEFAULT 'N' COMMENT 'An admin changed a gate-hidden product by hand: left alone until availability returns',
         `override`              VARCHAR(16)       NOT NULL DEFAULT '' COMMENT 'Admin decision: keep_visible, keep_hidden, closed',
         `override_note`         VARCHAR(255)      NOT NULL DEFAULT '',
         `override_by`           INT UNSIGNED      NOT NULL DEFAULT 0,
         `override_at`           DATETIME          DEFAULT NULL,
         `redirect_to`           VARCHAR(255)      NOT NULL DEFAULT '' COMMENT 'Closed hotels: target product, category or URL',
+        `redirect_from`         DATE              DEFAULT NULL COMMENT 'Closed hotels: the redirect (301) starts on this day',
+        `demand_views`          INT UNSIGNED      NOT NULL DEFAULT 0 COMMENT 'Product page views, all time (CS-Cart product_popularity), at the last review',
+        `demand_waiting`        SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Notify-me requests waiting, at the last review',
+        `demand_requests`       SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Alternatives requests in the last 12 months, at the last review',
         `created_at`            DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Recording started',
         `updated_at`            TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         PRIMARY KEY (`provider`, `hotel_id`),
@@ -673,6 +683,40 @@
         KEY `idx_created` (`created_at`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         </item>
+        <!-- The circuits' departures: each supplier's sync writes its circuits' dates,
+             cities and prices (CircuitDepartureRepository; docs/circuit-page-plan.md) -->
+        <item>
+            CREATE TABLE IF NOT EXISTS `?:travel_circuit_departures` (
+        `provider`       VARCHAR(32)       NOT NULL COMMENT 'Registry name: sphinx, eurosite',
+        `circuit_id`     VARCHAR(64)       NOT NULL COMMENT 'Supplier circuit id',
+        `departure_code` VARCHAR(64)       NOT NULL DEFAULT '' COMMENT 'Supplier id of the city it leaves from; empty when the supplier names none',
+        `departure_date` DATE              NOT NULL,
+        `departure_name` VARCHAR(128)      NOT NULL DEFAULT '' COMMENT 'The city, as the supplier names it',
+        `price`          DECIMAL(12,2)     NOT NULL DEFAULT 0 COMMENT 'Supplier price for 2 adults, before the store commission: the lowest of that date',
+        `currency`       CHAR(3)           NOT NULL DEFAULT '',
+        `availability`   VARCHAR(12)       NOT NULL DEFAULT '' COMMENT 'immediate or on_request; empty when the supplier does not say',
+        `seats`          SMALLINT UNSIGNED DEFAULT NULL COMMENT 'Seats left, when the supplier says',
+        `updated_at`     DATETIME          NOT NULL COMMENT 'The reading that last had it',
+        PRIMARY KEY (`provider`, `circuit_id`, `departure_code`, `departure_date`),
+        KEY `idx_date` (`provider`, `departure_date`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        </item>
+        <item for="upgrade">
+            CREATE TABLE IF NOT EXISTS `?:travel_circuit_departures` (
+        `provider`       VARCHAR(32)       NOT NULL COMMENT 'Registry name: sphinx, eurosite',
+        `circuit_id`     VARCHAR(64)       NOT NULL COMMENT 'Supplier circuit id',
+        `departure_code` VARCHAR(64)       NOT NULL DEFAULT '' COMMENT 'Supplier id of the city it leaves from; empty when the supplier names none',
+        `departure_date` DATE              NOT NULL,
+        `departure_name` VARCHAR(128)      NOT NULL DEFAULT '' COMMENT 'The city, as the supplier names it',
+        `price`          DECIMAL(12,2)     NOT NULL DEFAULT 0 COMMENT 'Supplier price for 2 adults, before the store commission: the lowest of that date',
+        `currency`       CHAR(3)           NOT NULL DEFAULT '',
+        `availability`   VARCHAR(12)       NOT NULL DEFAULT '' COMMENT 'immediate or on_request; empty when the supplier does not say',
+        `seats`          SMALLINT UNSIGNED DEFAULT NULL COMMENT 'Seats left, when the supplier says',
+        `updated_at`     DATETIME          NOT NULL COMMENT 'The reading that last had it',
+        PRIMARY KEY (`provider`, `circuit_id`, `departure_code`, `departure_date`),
+        KEY `idx_date` (`provider`, `departure_date`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        </item>
         <item for="uninstall">DELETE FROM ?:language_values WHERE name LIKE 'travel_core.%'</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_api_alias`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_unmapped_values`</item>
@@ -682,13 +726,14 @@
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_balances`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_hotel_availability`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_hotel_state_log`</item>
+        <item for="uninstall">DROP TABLE IF EXISTS `?:travel_circuit_departures`</item>
     </queries>
 
     <language_variables>
         <item lang="en" id="travel_core"><![CDATA[Travel Core]]></item>
         <item lang="ro" id="travel_core"><![CDATA[Travel Core]]></item>
         <item lang="en" id="travel_core_description"><![CDATA[Shared foundation for travel API integrations. Provides feature mapping, booking management, guest entry, search infrastructure, cart/checkout integration, exchange rates, email templates, and admin panel. Install: 1st Travel Core, 2nd Novoton, 3rd Sphinx. Uninstall: 1st Novoton, 2nd Sphinx, 3rd Travel Core.]]></item>
-        <item lang="ro" id="travel_core_description"><![CDATA[Fundație partajată pentru integrările cu API-uri de turism. Oferă mapare caracteristici, gestionare rezervări, introducere oaspeți, infrastructură căutare, integrare coș/comandă, cursuri valutare, șabloane email și panou de administrare. Instalare: 1. Travel Core, 2. Novoton, 3. Sphinx. Dezinstalare: 1. Novoton, 2. Sphinx, 3. Travel Core.]]></item>
+        <item lang="ro" id="travel_core_description"><![CDATA[Fundație partajată pentru integrările cu API-uri de turism. Oferă mapare caracteristici, gestionare rezervări, introducere turiști, infrastructură căutare, integrare coș/comandă, cursuri valutare, șabloane email și panou de administrare. Instalare: 1. Travel Core, 2. Novoton, 3. Sphinx. Dezinstalare: 1. Novoton, 2. Sphinx, 3. Travel Core.]]></item>
         <item lang="en" id="travel_core.until"><![CDATA[until]]></item>
         <item lang="ro" id="travel_core.until"><![CDATA[până la]]></item>
         <item lang="en" id="travel_core.free_cancellation"><![CDATA[Free Cancellation]]></item>
@@ -766,7 +811,7 @@
         <item lang="en" id="travel_core.room"><![CDATA[Room]]></item>
         <item lang="ro" id="travel_core.room"><![CDATA[Cameră]]></item>
         <item lang="en" id="travel_core.guests"><![CDATA[Guests]]></item>
-        <item lang="ro" id="travel_core.guests"><![CDATA[Oaspeți]]></item>
+        <item lang="ro" id="travel_core.guests"><![CDATA[Turiști]]></item>
         <item lang="en" id="travel_core.dates"><![CDATA[Dates]]></item>
         <item lang="ro" id="travel_core.dates"><![CDATA[Date]]></item>
         <item lang="en" id="travel_core.date_from"><![CDATA[From]]></item>

@@ -20,6 +20,7 @@ use Tygh\Addons\TravelCore\Services\BookingDisplayService;
 use Tygh\Addons\TravelCore\Services\RequestExtraGuard;
 use Tygh\Addons\TravelCore\Services\TravelCoreConfig;
 use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
+use Tygh\Addons\TravelCore\ViewModels\CircuitDetailsViewFactory;
 use Tygh\Registry;
 
 if (!defined('BOOTSTRAP')) {
@@ -160,13 +161,21 @@ function fn_travel_core_dispatch_before_display(): void
         ));
 
         $hotelSeoData = TravelProviderRegistry::resolveProductOwner($productId, $productCode);
+        // A product no supplier claims as a hotel may be a circuit (board
+        // 16.3): the same mount, where the engine renders the circuit bar
+        // (travel_booking.booking_config answers kind "circuit").
+        $circuit = $hotelSeoData === null && $productCode !== ''
+            ? TravelProviderRegistry::resolveCircuit($productId, $productCode)
+            : null;
+        $isCircuit = $circuit !== null;
         // Shared display switch (travel_core setting, all providers): when off,
         // no mount div and no React bundles — SEO data below stays unaffected.
-        if ($productCode !== '' && $hotelSeoData !== null && TravelCoreConfig::isShowBookingForm()) {
+        if ($productCode !== '' && ($hotelSeoData !== null || $isCircuit) && TravelCoreConfig::isShowBookingForm()) {
             $view = \Tygh\Tygh::$app['view'];
             if (is_object($view) && method_exists($view, 'assign')) {
                 $view->assign('travel_booking_product_id', $productId);
                 $view->assign('travel_booking_product_code', $productCode);
+                $view->assign('travel_product_kind', $isCircuit ? 'circuit' : 'hotel');
 
                 // Booking-form colors for the PDP block: booking_engine.tpl
                 // prefers $_addons_travel_core over the $addons Smarty global,
@@ -189,14 +198,79 @@ function fn_travel_core_dispatch_before_display(): void
             }
         }
 
+        // A circuit's facts under its title, and its program, what it
+        // includes and the things to know under its rooms (board 16.3): page
+        // content, shown with or without the booking form.
+        if ($circuit !== null) {
+            try {
+                $circuitDetails = TravelProviderRegistry::circuitDetails($circuit);
+            } catch (\Throwable $e) {
+                // Never the page's undoing: it shows without the section.
+                $circuitDetails = null;
+                fn_log_event('general', 'runtime', ['message' => 'Circuit details failed: ' . $e->getMessage()]);
+            }
+            $view = \Tygh\Tygh::$app['view'];
+            if (is_object($view) && method_exists($view, 'assign')) {
+                $circuitView = new CircuitDetailsViewFactory();
+                // Its route, length, transport and group, under its title.
+                $view->assign('travel_circuit_facts', $circuitView->facts($circuit, $circuitDetails));
+                // The price box (docs/circuit-page-plan.md step 4): "from" a
+                // person's share of the lowest saved departure for 2 adults,
+                // and what the supplier says the price includes.
+                $view->assign(
+                    'travel_pdp_from_price',
+                    $circuit->fromPrice > 0 ? \Tygh\Addons\TravelCore\Services\MoneyFormatter::forStore(true)->format($circuit->fromPrice / 2) : '',
+                );
+                $view->assign('travel_circuit_price_includes', $circuitView->priceIncludes($circuitDetails));
+                if ($circuitDetails !== null) {
+                    $view->assign('travel_circuit', $circuitView->view($circuitDetails));
+                }
+                // Structured data (docs/circuit-page-plan.md step 6), printed
+                // by product_detail_bottom.post.tpl.
+                $view->assign('travel_circuit_schema_json', _travel_core_circuit_schema_json($productId, $circuit, $circuitDetails));
+            }
+        }
+
         _travel_core_prepare_hotel_seo_data($productId);
     }
+
+    // ── Category and product-search pages: the hotel list card (board 15) ──
+    fn_travel_core_assign_list_cards($dispatch);
 
     // ── DEBUG MODE: append ?travel_debug=1 to any page ──
     // Runs AFTER all variable assignments so captured state is accurate.
     if (!empty($_REQUEST['travel_debug'])) {
         _travel_core_render_debug($dispatch);
     }
+}
+
+/**
+ * A circuit page's JSON-LD (schema.org TouristTrip, CircuitSchema): its
+ * name, the product's description and main image, the route, the days, and
+ * "from" a person's share of the lowest saved departure in the store's
+ * primary currency. Every value comes from the supplier or the admin, so it
+ * is encoded with JSON_HEX_TAG (CircuitSchema::json()).
+ */
+function _travel_core_circuit_schema_json(int $productId, \Tygh\Addons\TravelCore\Dto\Circuit\CircuitPage $circuit, ?\Tygh\Addons\TravelCore\Dto\Circuit\CircuitDetails $details): string
+{
+    $description = TypeCoerce::toString(db_get_field(
+        'SELECT full_description FROM ?:product_descriptions WHERE product_id = ?i AND lang_code = ?s',
+        $productId,
+        CART_LANGUAGE,
+    ));
+    $description = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+    $pair = fn_travel_core_product_main_pair($productId);
+    $detailed = TypeCoerce::toStringMap($pair['detailed'] ?? null);
+
+    return \Tygh\Addons\TravelCore\ViewModels\CircuitSchema::json(\Tygh\Addons\TravelCore\ViewModels\CircuitSchema::build(
+        $circuit,
+        $details,
+        fn_travel_core_truncate_seo($description, 300),
+        TypeCoerce::toString($detailed['image_path'] ?? ''),
+        TypeCoerce::toString(fn_url('products.view?product_id=' . $productId)),
+        $circuit->fromPrice / 2,
+        defined('CART_PRIMARY_CURRENCY') ? TypeCoerce::toString(CART_PRIMARY_CURRENCY) : '',
+    ));
 }
 
 /**

@@ -192,6 +192,18 @@ msgctxt "SettingsTooltips::eurosite::hide_unavailable_products"
 msgid "Shown again when an Immediate offer returns. A product you hid or disabled by hand is never shown automatically. A hidden product you activate or disable by hand stays as you set it until the hotel has an Immediate offer again."
 msgstr "Reafișat când revine o ofertă Imediată. Un produs ascuns sau dezactivat manual nu este niciodată afișat automat. Un produs ascuns pe care îl activați sau dezactivați manual rămâne așa până când hotelul are din nou o ofertă Imediată."
 
+msgctxt "SettingsOptions::eurosite::packages_header"
+msgid "Packages"
+msgstr "Pachete"
+
+msgctxt "SettingsOptions::eurosite::package_nights"
+msgid "Packages: nights offered"
+msgstr "Pachete: nopți oferite"
+
+msgctxt "SettingsTooltips::eurosite::package_nights"
+msgid "The stays a hotel's package search offers, in nights, comma separated (e.g. 7, 10, 14). An offer Eurosite returns for a slightly different stay keeps its own dates."
+msgstr "Duratele sejurului oferite la căutarea unui pachet pe pagina hotelului, în nopți, separate prin virgulă (ex. 7, 10, 14). O ofertă pe care Eurosite o întoarce pentru un sejur puțin diferit își păstrează datele ei."
+
 msgctxt "Languages::eurosite.addon_name"
 msgid "Eurosite Touring"
 msgstr "Eurosite Touring"
@@ -236,33 +248,9 @@ msgctxt "Languages::eurosite.catalogs"
 msgid "Static-data catalogs"
 msgstr "Cataloage de date statice"
 
-msgctxt "Languages::eurosite.catalog"
-msgid "Catalog"
-msgstr "Catalog"
-
-msgctxt "Languages::eurosite.rows"
-msgid "Rows"
-msgstr "Rânduri"
-
-msgctxt "Languages::eurosite.last_sync"
-msgid "Last sync"
-msgstr "Ultima sincronizare"
-
 msgctxt "Languages::eurosite.never_synced"
 msgid "never"
 msgstr "niciodată"
-
-msgctxt "Languages::eurosite.sync_now"
-msgid "Sync now"
-msgstr "Sincronizează acum"
-
-msgctxt "Languages::eurosite.sync_full"
-msgid "Run full sync"
-msgstr "Rulează sincronizarea completă"
-
-msgctxt "Languages::eurosite.sync_full_confirm"
-msgid "Run the full static-data sync now? This makes many API calls."
-msgstr "Rulați acum sincronizarea completă a datelor statice? Se fac multe apeluri API."
 
 msgctxt "Languages::eurosite.recent_bookings"
 msgid "Recent bookings"
@@ -466,7 +454,7 @@ msgstr "Acest sejur nu a putut fi adăugat în coș — încercați din nou sau 
 
 msgctxt "Languages::eurosite.added_to_cart"
 msgid "Your stay was added to the cart — complete checkout to confirm the reservation."
-msgstr "Sejurul a fost adăugat în coș — finalizați comanda pentru a confirma rezervarea."
+msgstr "Sejurul a fost adăugat în coș — finalizați rezervarea pentru a o confirma."
 
 msgctxt "Languages::eurosite.whitelist_names_missing"
 msgid "The country catalog has codes but no names. Run the 'countries' sync to refill it."
@@ -480,66 +468,6 @@ msgctxt "Languages::eurosite.last_synced"
 msgid "Last synced"
 msgstr "Ultima sincronizare"
 
-msgctxt "Languages::eurosite.cron_commands"
-msgid "Scheduled jobs"
-msgstr "Sarcini programate"
-
-msgctxt "Languages::eurosite.cron_col_mode"
-msgid "Mode"
-msgstr "Mod"
-
-msgctxt "Languages::eurosite.cron_col_description"
-msgid "What it does"
-msgstr "Ce face"
-
-msgctxt "Languages::eurosite.cron_col_schedule"
-msgid "Schedule"
-msgstr "Programare"
-
-msgctxt "Languages::eurosite.cron_col_url"
-msgid "URL"
-msgstr "URL"
-
-msgctxt "Languages::eurosite.cron_col_actions"
-msgid "Actions"
-msgstr "Acțiuni"
-
-msgctxt "Languages::eurosite.run"
-msgid "Run"
-msgstr "Rulează"
-
-msgctxt "Languages::eurosite.copy"
-msgid "Copy"
-msgstr "Copiază"
-
-msgctxt "Languages::eurosite.copy_url"
-msgid "Copy URL"
-msgstr "Copiază URL"
-
-msgctxt "Languages::eurosite.copy_cli"
-msgid "Copy CLI"
-msgstr "Copiază CLI"
-
-msgctxt "Languages::eurosite.copied"
-msgid "Copied"
-msgstr "Copiat"
-
-msgctxt "Languages::eurosite.copy_failed"
-msgid "Copy failed"
-msgstr "Copierea a eșuat"
-
-msgctxt "Languages::eurosite.cron_access_key_note"
-msgid "The access key in these URLs is the shared Travel Core cron key — treat them as secrets. Rotating it re-issues the Travel Core, Sphinx and Novoton commands too."
-msgstr "Cheia de acces din aceste linkuri este cheia cron partajată din Travel Core — tratați-le ca date secrete. Schimbarea ei reemite și comenzile pentru Travel Core, Sphinx și Novoton."
-
-msgctxt "Languages::eurosite.catalogs_and_schedules"
-msgid "Catalogs & schedules"
-msgstr "Cataloage și programări"
-
-msgctxt "Languages::eurosite.catalogs_hint"
-msgid "One row per job, in the order the full pipeline runs them. Times are server time."
-msgstr "Câte un rând per sarcină, în ordinea în care le rulează sincronizarea completă. Orele sunt ora serverului."
-
 msgctxt "Languages::eurosite.hotels_need_whitelist"
 msgid "Nothing to fetch: no destinations are whitelisted."
 msgstr "Nu are ce prelua: nicio destinație nu este în listă."
@@ -548,93 +476,497 @@ msgctxt "Languages::eurosite.open_whitelist"
 msgid "Open the whitelist"
 msgstr "Deschide lista de destinații"
 
-msgctxt "Languages::eurosite.copy_crontab_line"
-msgid "Copy crontab line"
-msgstr "Copiază linia de crontab"
+msgctxt "Languages::eurosite.jobs_stage_catalogs"
+msgid "Catalogs"
+msgstr "Cataloage"
 
-msgctxt "Languages::eurosite.cron_no_key_title"
-msgid "No cron security key is set"
-msgstr "Nu este setată cheia de securitate cron"
+msgctxt "Languages::eurosite.jobs_stage_hotels"
+msgid "Hotel details and availability"
+msgstr "Detaliile hotelurilor și disponibilitatea"
 
-msgctxt "Languages::eurosite.cron_no_key_body"
-msgid "Scheduled syncs answer 403 until a key exists, so there are no commands to schedule yet. Nothing is exposed — the endpoint refuses every request while the key is blank."
-msgstr "Sincronizările programate răspund cu 403 până când există o cheie, deci nu există încă nicio comandă de programat. Nimic nu este expus — endpointul refuză orice cerere cât timp cheia este goală."
+msgctxt "Languages::eurosite.jobs_stage_products"
+msgid "Products"
+msgstr "Produse"
 
-msgctxt "Languages::eurosite.generate_cron_key"
-msgid "Generate a key"
-msgstr "Generează o cheie"
+msgctxt "Languages::eurosite.jobs_stage_upkeep"
+msgid "Bookings and clean-up"
+msgstr "Rezervări și curățenie"
 
-msgctxt "Languages::eurosite.set_key_in_settings"
-msgid "Set it in Travel Core settings"
-msgstr "Setează-o în setările Travel Core"
+msgctxt "Languages::eurosite.jobs_job_full"
+msgid "All catalogs, each when due"
+msgstr "Toate cataloagele, fiecare când îi vine rândul"
 
-msgctxt "Languages::eurosite.cron_paste_hint"
-msgid "CLI (php): paste it into the server crontab or cPanel → Cron Jobs. URL: add each address to a cron service at the time shown."
-msgstr "CLI (php): lipiți-l în crontab-ul serverului sau în cPanel → Cron Jobs. URL: adăugați fiecare adresă într-un serviciu cron la ora indicată."
+msgctxt "Languages::eurosite.jobs_job_full_desc"
+msgid "Runs the seven catalogs below in order, each only when it is due: the monthly ones on the 1st, the hotels and the package routes once a week. One nightly line instead of seven."
+msgstr "Rulează în ordine cele șapte cataloage de mai jos, fiecare doar când îi vine rândul: cele lunare pe 1, hotelurile și rutele pachetelor o dată pe săptămână. O singură linie pe noapte în loc de șapte."
 
-msgctxt "Languages::eurosite.cron_plan"
-msgid "Plan"
-msgstr "Plan"
+msgctxt "Languages::eurosite.jobs_job_countries"
+msgid "Countries"
+msgstr "Țări"
 
-msgctxt "Languages::eurosite.cron_plan_full"
-msgid "One nightly line: each step when due (catalogs monthly, hotels weekly)"
-msgstr "O linie, noaptea: fiecare pas când îi vine rândul (cataloagele lunar, hotelurile săptămânal)"
+msgctxt "Languages::eurosite.jobs_job_countries_desc"
+msgid "The countries Eurosite offers."
+msgstr "Țările oferite de Eurosite."
 
-msgctxt "Languages::eurosite.cron_plan_per"
-msgid "Per-catalog schedule"
-msgstr "Programare per catalog"
+msgctxt "Languages::eurosite.jobs_job_own_cities"
+msgid "Cities with own offers"
+msgstr "Orașe cu oferte proprii"
 
-msgctxt "Languages::eurosite.recommended"
-msgid "recommended"
-msgstr "recomandat"
+msgctxt "Languages::eurosite.jobs_job_own_cities_desc"
+msgid "The cities with the operator's own offers. Runs before Cities, so their countries get their cities even before anything is whitelisted."
+msgstr "Orașele cu ofertele proprii ale operatorului. Rulează înaintea Orașelor, ca țările lor să-și primească orașele chiar înainte să fie ceva în lista de destinații."
 
-msgctxt "Languages::eurosite.cron_format"
-msgid "Format"
-msgstr "Format"
+msgctxt "Languages::eurosite.jobs_job_cities"
+msgid "Cities"
+msgstr "Orașe"
 
-msgctxt "Languages::eurosite.cron_format_url"
-msgid "URL"
-msgstr "URL"
+msgctxt "Languages::eurosite.jobs_job_cities_desc"
+msgid "The cities of the countries you sell, and of those with own offers."
+msgstr "Orașele țărilor pe care le vinzi și ale celor cu oferte proprii."
 
-msgctxt "Languages::eurosite.cron_format_cli"
-msgid "CLI (php)"
-msgstr "CLI (php)"
+msgctxt "Languages::eurosite.jobs_job_hotels"
+msgid "Hotels"
+msgstr "Hoteluri"
 
-msgctxt "Languages::eurosite.copy_all"
-msgid "Copy all"
-msgstr "Copiază tot"
+msgctxt "Languages::eurosite.jobs_job_hotels_desc"
+msgid "The operator's hotels and their rooms, in the whitelisted destinations."
+msgstr "Hotelurile operatorului și camerele lor, din destinațiile din listă."
 
-msgctxt "Languages::eurosite.reveal_key"
-msgid "Reveal access key"
-msgstr "Afișează cheia de acces"
+msgctxt "Languages::eurosite.jobs_job_package_routes"
+msgid "Package routes"
+msgstr "Rutele pachetelor"
 
-msgctxt "Languages::eurosite.hide_key"
-msgid "Hide access key"
-msgstr "Ascunde cheia de acces"
+msgctxt "Languages::eurosite.jobs_job_package_routes_desc"
+msgid "Coach and plane routes for packages: destinations, departure cities and their dates."
+msgstr "Rutele cu autocarul și cu avionul pentru pachete: destinațiile, orașele de plecare și datele lor."
 
-msgctxt "Languages::eurosite.key_hidden_note"
-msgid "Access key hidden — copying still copies the real value"
-msgstr "Cheia de acces este ascunsă — copierea copiază totuși valoarea reală"
+msgctxt "Languages::eurosite.jobs_job_room_types"
+msgid "Room types"
+msgstr "Tipuri de cameră"
 
-msgctxt "Languages::eurosite.key_shown_note"
-msgid "Access key shown"
-msgstr "Cheia de acces este afișată"
+msgctxt "Languages::eurosite.jobs_job_room_types_desc"
+msgid "The catalog of room types."
+msgstr "Catalogul tipurilor de cameră."
 
-msgctxt "Languages::eurosite.rotate_key"
-msgid "Rotate key"
-msgstr "Schimbă cheia"
+msgctxt "Languages::eurosite.jobs_job_tags"
+msgid "Offer tags"
+msgstr "Etichete de ofertă"
 
-msgctxt "Languages::eurosite.rotate_key_confirm"
-msgid "Generate a new shared cron key? Every scheduled job of every travel addon must be updated with the new URL."
-msgstr "Generați o cheie cron partajată nouă? Fiecare sarcină programată a fiecărui addon de turism trebuie actualizată cu noul URL."
+msgctxt "Languages::eurosite.jobs_job_tags_desc"
+msgid "The catalog of offer tags. It may be empty."
+msgstr "Catalogul etichetelor de ofertă. Poate fi gol."
 
-msgctxt "Languages::eurosite.more_actions"
-msgid "More actions"
-msgstr "Mai multe acțiuni"
+msgctxt "Languages::eurosite.jobs_job_product_info"
+msgid "Hotel details"
+msgstr "Detaliile hotelurilor"
 
-msgctxt "Languages::eurosite.menu_needs_key"
-msgid "Set a cron security key to copy scheduled commands."
-msgstr "Setați o cheie de securitate cron pentru a copia comenzile programate."
+msgctxt "Languages::eurosite.jobs_job_product_info_desc"
+msgid "Each synced hotel's details from Eurosite, kept for 30 days: a run fetches the missing and older ones, up to the \"Hotel details per night\" setting."
+msgstr "Detaliile fiecărui hotel sincronizat, de la Eurosite, păstrate 30 de zile: o rulare le aduce pe cele lipsă și pe cele mai vechi, până la limita din setarea „Detalii hoteluri pe noapte”."
+
+msgctxt "Languages::eurosite.jobs_job_availability"
+msgid "Availability"
+msgstr "Disponibilitate"
+
+msgctxt "Languages::eurosite.jobs_job_availability_desc"
+msgid "Which hotels in the whitelisted destinations have an Immediate offer, on the near and the peak-season dates. Hides the products of the others and shows them again when they have one."
+msgstr "Ce hoteluri din destinațiile din listă au ofertă Imediat, la datele apropiate și în sezonul de vârf. Ascunde produsele celorlalte și le arată din nou când au una."
+
+msgctxt "Languages::eurosite.jobs_job_add_products"
+msgid "Add products"
+msgstr "Adaugă produse"
+
+msgctxt "Languages::eurosite.jobs_job_add_products_desc"
+msgid "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations."
+msgstr "Un produs pentru fiecare hotel cu ofertă Imediat și poze, din destinațiile din listă."
+
+msgctxt "Languages::eurosite.jobs_job_update_products"
+msgid "Update products"
+msgstr "Actualizează produsele"
+
+msgctxt "Languages::eurosite.jobs_job_update_products_desc"
+msgid "Brings the Eurosite products up to date: price, description, pictures and features."
+msgstr "Aduce la zi produsele Eurosite: prețul, descrierea, pozele și caracteristicile."
+
+msgctxt "Languages::eurosite.jobs_job_booking_status"
+msgid "Booking confirmations"
+msgstr "Confirmările rezervărilor"
+
+msgctxt "Languages::eurosite.jobs_job_booking_status_desc"
+msgid "Checks the bookings waiting for Eurosite's confirmation, on their schedule: 30 minutes after booking, then every 30 minutes for 2 hours, and again 8 hours later."
+msgstr "Verifică rezervările care așteaptă confirmarea Eurosite, după programul lor: la 30 de minute după rezervare, apoi la fiecare 30 de minute timp de 2 ore și din nou după 8 ore."
+
+msgctxt "Languages::eurosite.jobs_job_cleanup"
+msgid "Clean-up"
+msgstr "Curățenie"
+
+msgctxt "Languages::eurosite.jobs_job_cleanup_desc"
+msgid "Trims the sync log and removes the details of hotels that no longer exist."
+msgstr "Scurtează jurnalul sincronizărilor și șterge detaliile hotelurilor care nu mai există."
+
+msgctxt "Languages::eurosite.jobs_full_force"
+msgid "Run every catalog now"
+msgstr "Rulează acum toate cataloagele"
+
+msgctxt "Languages::eurosite.jobs_full_force_confirm"
+msgid "Run every catalog now, also the ones not due yet? It makes many API calls."
+msgstr "Rulezi acum toate cataloagele, și pe cele care nu sunt încă la rând? Face multe apeluri API."
+
+msgctxt "Languages::eurosite.jobs_on_demand_intro"
+msgid "Jobs that are not on the schedule: run them from here when needed."
+msgstr "Joburi care nu sunt în program: rulează-le de aici când e nevoie."
+
+msgctxt "Languages::eurosite.jobs_unknown"
+msgid "Unknown job: [job]"
+msgstr "Job necunoscut: [job]"
+
+msgctxt "Languages::eurosite.jobs_plan_full"
+msgid "Catalogs in one nightly run (recommended)"
+msgstr "Cataloagele într-o singură rulare pe noapte (recomandat)"
+
+msgctxt "Languages::eurosite.jobs_plan_full_hint"
+msgid "One line at 01:00 runs the catalogs, each only when it is due; the other jobs keep their own lines. Install one plan only: both would run every catalog twice."
+msgstr "O linie la 01:00 rulează cataloagele, fiecare doar când îi vine rândul; celelalte joburi își păstrează liniile lor. Instalează un singur plan: amândouă ar rula fiecare catalog de două ori."
+
+msgctxt "Languages::eurosite.jobs_plan_per"
+msgid "Each catalog on its own line"
+msgstr "Fiecare catalog pe linia lui"
+
+msgctxt "Languages::eurosite.jobs_plan_per_hint"
+msgid "Each catalog at its own time, to move one of them elsewhere. Install one plan only: both would run every catalog twice."
+msgstr "Fiecare catalog la ora lui, ca să poți muta unul dintre ele. Instalează un singur plan: amândouă ar rula fiecare catalog de două ori."
+
+msgctxt "Languages::eurosite.jobs_count_countries"
+msgid "Countries: [n]"
+msgstr "Țări: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_own_cities"
+msgid "Cities with own offers: [n]"
+msgstr "Orașe cu oferte proprii: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_cities"
+msgid "Cities: [n]"
+msgstr "Orașe: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_hotels"
+msgid "Hotels: [n]"
+msgstr "Hoteluri: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_package_routes"
+msgid "Package routes: [n]"
+msgstr "Rute de pachete: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_room_types"
+msgid "Room types: [n]"
+msgstr "Tipuri de cameră: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_tags"
+msgid "Offer tags: [n]"
+msgstr "Etichete de ofertă: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_cache"
+msgid "Hotels with details: [n]"
+msgstr "Hoteluri cu detalii: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_immediate"
+msgid "Hotels with an Immediate offer: [n]"
+msgstr "Hoteluri cu ofertă Imediat: [n]"
+
+msgctxt "Languages::eurosite.jobs_count_products"
+msgid "Products: [n]"
+msgstr "Produse: [n]"
+
+msgctxt "Languages::eurosite.package_routes"
+msgid "Package routes"
+msgstr "Rutele pachetelor"
+
+msgctxt "Languages::eurosite.package_routes_title"
+msgid "Eurosite — Package routes"
+msgstr "Eurosite — Rutele pachetelor"
+
+msgctxt "Languages::eurosite.routes_count"
+msgid "[n] package routes"
+msgstr "[n] rute de pachete"
+
+msgctxt "Languages::eurosite.sync_now"
+msgid "Sync now"
+msgstr "Sincronizează acum"
+
+msgctxt "Languages::eurosite.transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::eurosite.all_transports"
+msgid "All"
+msgstr "Toate"
+
+msgctxt "Languages::eurosite.transport_plane"
+msgid "Plane"
+msgstr "Avion"
+
+msgctxt "Languages::eurosite.transport_bus"
+msgid "Coach"
+msgstr "Autocar"
+
+msgctxt "Languages::eurosite.departure"
+msgid "Departure"
+msgstr "Plecare"
+
+msgctxt "Languages::eurosite.arrival"
+msgid "Arrival"
+msgstr "Sosire"
+
+msgctxt "Languages::eurosite.duration"
+msgid "Duration"
+msgstr "Durată"
+
+msgctxt "Languages::eurosite.available_dates"
+msgid "Available dates"
+msgstr "Date disponibile"
+
+msgctxt "Languages::eurosite.routes_nights"
+msgid "[nights] nights"
+msgstr "[nights] nopți"
+
+msgctxt "Languages::eurosite.routes_nights_from_setting"
+msgid "from the settings"
+msgstr "din setări"
+
+msgctxt "Languages::eurosite.routes_more_dates"
+msgid "+[n] more"
+msgstr "+încă [n]"
+
+msgctxt "Languages::eurosite.routes_no_dates_ahead"
+msgid "No dates ahead"
+msgstr "Nicio dată de acum înainte"
+
+msgctxt "Languages::eurosite.no_routes_match"
+msgid "No route matches this search."
+msgstr "Nicio rută nu se potrivește acestei căutări."
+
+msgctxt "Languages::eurosite.no_package_routes"
+msgid "No package routes yet. Sync now fetches them from Eurosite; if none come back, ask Eurosite to enable packages (Pachete) for your XML user."
+msgstr "Încă nu există rute de pachete. „Sincronizează acum” le aduce de la Eurosite; dacă nu vine niciuna, cereți Eurosite să activeze pachetele (Pachete) pentru utilizatorul XML."
+
+msgctxt "Languages::eurosite.package_kind_flight"
+msgid "Package · flight + hotel"
+msgstr "Pachet · avion + hotel"
+
+msgctxt "Languages::eurosite.package_kind_bus"
+msgid "Package · coach + hotel"
+msgstr "Pachet · autocar + hotel"
+
+msgctxt "Languages::eurosite.package_outbound"
+msgid "Outbound"
+msgstr "Dus"
+
+msgctxt "Languages::eurosite.package_return"
+msgid "Return"
+msgstr "Retur"
+
+msgctxt "Languages::eurosite.package_coach"
+msgid "Coach"
+msgstr "Autocar"
+
+msgctxt "Languages::eurosite.package_unavailable"
+msgid "Eurosite no longer has this package as it was offered. Please choose a departure again."
+msgstr "Eurosite nu mai are acest pachet așa cum a fost oferit. Vă rugăm să alegeți din nou o plecare."
+
+msgctxt "Languages::eurosite.package_price_changed"
+msgid "Eurosite's price for this package has changed: it is now [price]."
+msgstr "Prețul Eurosite pentru acest pachet s-a schimbat: acum este [price]."
+
+msgctxt "Languages::eurosite.package_dob_required"
+msgid "Every traveller needs a date of birth: the airline or the coach operator asks for the passenger list."
+msgstr "Fiecare călător are nevoie de data nașterii: compania aeriană sau operatorul de autocar cere lista pasagerilor."
+
+msgctxt "Languages::eurosite.additional_services"
+msgid "Additional services"
+msgstr "Servicii adiționale"
+
+msgctxt "Languages::eurosite.dash_tile_hotels"
+msgid "Hotels in the destinations sold"
+msgstr "Hoteluri în destinațiile vândute"
+
+msgctxt "Languages::eurosite.dash_tile_hotels_cities"
+msgid "Cities sold: [n]"
+msgstr "Orașe vândute: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_hotels_synced"
+msgid "Last hotel sync: [date]"
+msgstr "Ultima sincronizare a hotelurilor: [date]"
+
+msgctxt "Languages::eurosite.dash_tile_hotels_never"
+msgid "The hotels have not been synced yet"
+msgstr "Hotelurile nu au fost sincronizate încă"
+
+msgctxt "Languages::eurosite.dash_tile_offers"
+msgid "With an Immediate offer"
+msgstr "Cu ofertă Imediat"
+
+msgctxt "Languages::eurosite.dash_tile_offers_note"
+msgid "On request: [or] · stop sale: [st] · no offer: [none]"
+msgstr "La cerere: [or] · stop vânzare: [st] · fără ofertă: [none]"
+
+msgctxt "Languages::eurosite.dash_tile_offers_unchecked"
+msgid "Not checked yet: [n]"
+msgstr "Neverificate încă: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_offers_checked"
+msgid "Last check: [date]"
+msgstr "Ultima verificare: [date]"
+
+msgctxt "Languages::eurosite.dash_tile_offers_never"
+msgid "Availability has not been checked yet"
+msgstr "Disponibilitatea nu a fost verificată încă"
+
+msgctxt "Languages::eurosite.dash_tile_offers_open"
+msgid "See them"
+msgstr "Vezi-le"
+
+msgctxt "Languages::eurosite.dash_tile_products"
+msgid "Products"
+msgstr "Produse"
+
+msgctxt "Languages::eurosite.dash_tile_products_live"
+msgid "Live in the destinations you sell: [n]"
+msgstr "Active în destinațiile pe care le vinzi: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_products_hidden"
+msgid "Hidden, no Immediate offer: [n]"
+msgstr "Ascunse, fără ofertă Imediat: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_products_waiting"
+msgid "Immediate, no product yet: [n]"
+msgstr "Cu ofertă Imediat, încă fără produs: [n]"
+
+msgctxt "Languages::eurosite.dash_tile_products_open"
+msgid "See the hotels with a product"
+msgstr "Vezi hotelurile cu produs"
+
+msgctxt "Languages::eurosite.dash_attention_title"
+msgid "Needs attention ([n])"
+msgstr "Necesită atenție ([n])"
+
+msgctxt "Languages::eurosite.dash_attention_refused"
+msgid "A cron request with a wrong key was refused on [date]: the crontab is probably still on an old key."
+msgstr "O cerere cron cu o cheie greșită a fost refuzată pe [date]: crontab-ul folosește probabil încă o cheie veche."
+
+msgctxt "Languages::eurosite.dash_attention_copy_commands"
+msgid "Copy the commands again"
+msgstr "Copiază din nou comenzile"
+
+msgctxt "Languages::eurosite.dash_attention_nothing_sold"
+msgid "No destination is whitelisted: the hotel sync has nothing to fetch, and nothing can be sold."
+msgstr "Nicio destinație nu este în listă: sincronizarea hotelurilor nu are ce prelua și nu se poate vinde nimic."
+
+msgctxt "Languages::eurosite.dash_attention_no_immediate"
+msgid "No listed hotel has an Immediate offer on the configured dates, so none can become a product."
+msgstr "Niciun hotel din listă nu are ofertă Imediat la datele configurate, deci niciunul nu poate deveni produs."
+
+msgctxt "Languages::eurosite.dash_attention_failed"
+msgid "[job] failed on [date]."
+msgstr "[job] a eșuat pe [date]."
+
+msgctxt "Languages::eurosite.dash_attention_stalled"
+msgid "[job] started on [date] and never finished."
+msgstr "[job] a pornit pe [date] și nu s-a mai terminat."
+
+msgctxt "Languages::eurosite.dash_attention_never"
+msgid "[job] has never run."
+msgstr "[job] nu a rulat niciodată."
+
+msgctxt "Languages::eurosite.dash_attention_late"
+msgid "[job] is late: it last finished on [date]. Schedule: [schedule]."
+msgstr "[job] întârzie: s-a terminat ultima dată pe [date]. Program: [schedule]."
+
+msgctxt "Languages::eurosite.dash_attention_run"
+msgid "Run [job]"
+msgstr "Rulează [job]"
+
+msgctxt "Languages::eurosite.dash_tools_title"
+msgid "Tools"
+msgstr "Instrumente"
+
+msgctxt "Languages::eurosite.dash_tools_intro"
+msgid "Syncing is each job's Run, under Scheduled jobs."
+msgstr "Sincronizările se pornesc cu Rulează, la fiecare job din Joburi programate."
+
+msgctxt "Languages::eurosite.dash_activity_title"
+msgid "Recent sync activity"
+msgstr "Activitate recentă de sincronizare"
+
+msgctxt "Languages::eurosite.dash_activity_filter"
+msgid "Which runs"
+msgstr "Ce rulări"
+
+msgctxt "Languages::eurosite.dash_activity_all"
+msgid "All ([n])"
+msgstr "Toate ([n])"
+
+msgctxt "Languages::eurosite.dash_activity_problems"
+msgid "Problems ([n])"
+msgstr "Probleme ([n])"
+
+msgctxt "Languages::eurosite.dash_activity_col_date"
+msgid "Date"
+msgstr "Data"
+
+msgctxt "Languages::eurosite.dash_activity_col_job"
+msgid "Job"
+msgstr "Job"
+
+msgctxt "Languages::eurosite.dash_activity_col_items"
+msgid "Synced"
+msgstr "Sincronizate"
+
+msgctxt "Languages::eurosite.dash_activity_col_failed"
+msgid "Failed"
+msgstr "Eșuate"
+
+msgctxt "Languages::eurosite.dash_activity_col_status"
+msgid "Status"
+msgstr "Stare"
+
+msgctxt "Languages::eurosite.dash_activity_col_duration"
+msgid "Duration"
+msgstr "Durată"
+
+msgctxt "Languages::eurosite.dash_activity_items"
+msgid "[n] of [total]"
+msgstr "[n] din [total]"
+
+msgctxt "Languages::eurosite.dash_activity_ok"
+msgid "Completed"
+msgstr "Finalizată"
+
+msgctxt "Languages::eurosite.dash_activity_partial"
+msgid "Partly done"
+msgstr "Parțial"
+
+msgctxt "Languages::eurosite.dash_activity_failed"
+msgid "Failed"
+msgstr "Eșuată"
+
+msgctxt "Languages::eurosite.dash_activity_stalled"
+msgid "Never finished"
+msgstr "Neterminată"
+
+msgctxt "Languages::eurosite.dash_activity_running"
+msgid "Running"
+msgstr "În curs"
+
+msgctxt "Languages::eurosite.dash_activity_show_error"
+msgid "Show full error"
+msgstr "Arată eroarea completă"
+
+msgctxt "Languages::eurosite.dash_activity_none"
+msgid "No sync runs logged yet."
+msgstr "Nicio sincronizare înregistrată încă."
+
+msgctxt "Languages::eurosite.dash_activity_no_problems"
+msgid "No problems in the log."
+msgstr "Nicio problemă în jurnal."
 
 msgctxt "Languages::eurosite.hotels"
 msgid "Hotels"
@@ -988,10 +1320,6 @@ msgctxt "Languages::eurosite.cancel_fee_line"
 msgid "Between [from] - [to]: [value] penalty"
 msgstr "Între [from] - [to]: penalizare [value]"
 
-msgctxt "Languages::eurosite.back_to_results"
-msgid "Back to Results"
-msgstr "Înapoi la rezultate"
-
 msgctxt "Languages::eurosite.add_to_cart"
 msgid "Add to Cart"
 msgstr "Adaugă în coș"
@@ -1057,8 +1385,8 @@ msgid "Search offers"
 msgstr "Caută oferte"
 
 msgctxt "Languages::eurosite.probe_none_hint"
-msgid "No Immediate hotel on the configured dates. Find dates with offers below, then add them to the peak-season dates."
-msgstr "Niciun hotel Imediat la datele configurate. Găsiți mai jos date cu oferte, apoi adăugați-le la datele de sezon."
+msgid "No Immediate hotel on the configured dates. Find dates with offers, then add them to the peak-season dates."
+msgstr "Niciun hotel Imediat la datele configurate. Găsiți date cu oferte, apoi adăugați-le la datele de sezon."
 
 msgctxt "Languages::eurosite.probe_cities_all"
 msgid "empty = all synced"

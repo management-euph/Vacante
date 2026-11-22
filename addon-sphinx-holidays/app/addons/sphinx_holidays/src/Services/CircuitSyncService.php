@@ -5,15 +5,23 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Services;
 
 use Tygh\Addons\SphinxHolidays\Contracts\CircuitSyncServiceInterface;
+use Tygh\Addons\SphinxHolidays\Helpers\CircuitProductFactory;
+use Tygh\Addons\SphinxHolidays\Providers\SphinxCircuitProductProvider;
 use Tygh\Addons\SphinxHolidays\Repository\CircuitRepository;
 use Tygh\Addons\SphinxHolidays\SphinxApi;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Repository\CircuitDepartureRepository;
 
 /**
  * Fetches circuits from the Sphinx static API and syncs them into the local DB.
  *
  * Simpler than HotelSyncService — circuits are a flat catalog without
- * country-based partitioning.
+ * country-based partitioning, and the destination whitelist does not apply.
+ *
+ * Besides the circuits it saves their departures (each date, city and price
+ * the rates have, in Travel Core's shared ?:travel_circuit_departures), from
+ * the rates it reads anyway to know which circuits are still on sale
+ * (docs/circuit-page-plan.md).
  *
  * @since 1.2.0
  */
@@ -62,23 +70,17 @@ class CircuitSyncService extends AbstractSyncService implements CircuitSyncServi
     #[\Override]
     protected function doSync(bool $fullSync, array $stats, array $context): array
     {
-        $allowedDestIds = ConfigProvider::getAllowedDestinationIds();
-        if (empty($allowedDestIds)) {
-            $stats['error'] = 'No sync targets configured. Configure destinations in Sphinx Holidays > Whitelist.';
-            $this->output('ERROR: ' . $stats['error']);
-            return $stats;
-        }
-
+        // Every active circuit is synced: the destination whitelist is for
+        // hotels; circuits are not filtered by it (decided 2026-11).
         $updatedSince = TypeCoerce::toString($context['updated_since'] ?? '');
         if ($updatedSince !== '') {
             $stats['sync_mode'] = 'incremental';
-            $this->output('Circuit sync starting incrementally (updated since ' . $updatedSince . ', filtering by ' . count($allowedDestIds) . ' allowed destinations)...');
+            $this->output('Circuit sync starting incrementally (updated since ' . $updatedSince . ')...');
         } else {
-            $this->output('Circuit sync starting (filtering by ' . count($allowedDestIds) . ' allowed destinations)...');
+            $this->output('Circuit sync starting...');
         }
 
         $allCircuits = [];
-        $filtered = 0;
         $page = 1;
 
         while (true) {
@@ -100,23 +102,36 @@ class CircuitSyncService extends AbstractSyncService implements CircuitSyncServi
                     continue;
                 }
 
-                // Client-side filtering: skip circuits outside sync targets
-                $circuitDestIds = !empty($normalized['destination_ids'])
-                    ? TypeCoerce::toIntList(json_decode(TypeCoerce::toString($normalized['destination_ids']), true) ?: [])
-                    : [];
-                if (!empty($circuitDestIds) && empty(array_intersect($circuitDestIds, $allowedDestIds))) {
-                    $filtered++;
-                    continue;
-                }
-
                 $allCircuits[] = $normalized;
                 $stats['total'] = TypeCoerce::toInt($stats['total']) + 1;
             }
 
-            if (!$this->hasMorePages($response, $page, self::PER_PAGE, TypeCoerce::toInt($stats['total']) + TypeCoerce::toInt($stats['failed']) + $filtered)) {
+            if (!$this->hasMorePages($response, $page, self::PER_PAGE, TypeCoerce::toInt($stats['total']) + TypeCoerce::toInt($stats['failed']))) {
                 break;
             }
             $page++;
+        }
+
+        // Only the circuits Sphinx still prices from today on: the static list
+        // keeps circuits whose departures are all past. Unknown (the rates
+        // could not be read): keep everything, drop nothing this run.
+        // Asked about: the circuits just fetched and those stored already (an
+        // incremental run fetches only the changed ones; a stored circuit's
+        // departures pass without a change).
+        $candidates = array_merge(
+            array_map(static fn (array $circuit): int => TypeCoerce::toInt($circuit['circuit_id'] ?? 0), $allCircuits),
+            (new CircuitRepository())->allIds(),
+        );
+        // Every month is read: the rates also say each circuit's departure
+        // cities and months (the static list has neither).
+        $rates = new BookableCircuits($this->api);
+        $bookable = $rates->ids(date('Y-m-d'), $candidates, true);
+        $past = 0;
+        if ($bookable === null) {
+            $this->output('WARNING: the circuit rates could not be read; no circuit is left out or removed this run.');
+        } else {
+            [$allCircuits, $past] = self::bookableOnly($allCircuits, $bookable);
+            $stats['total'] = count($allCircuits);
         }
 
         if (!empty($allCircuits)) {
@@ -128,14 +143,156 @@ class CircuitSyncService extends AbstractSyncService implements CircuitSyncServi
             }
         }
 
+        // The stored circuits Sphinx no longer prices leave the list: removed,
+        // or set inactive when a product was made for them (its link stays).
+        $pruneMsg = '';
+        if ($bookable !== null && TypeCoerce::toString($stats['error']) === '') {
+            $pruned = (new CircuitRepository())->pruneUnbookable($bookable);
+            $pruneMsg = ", {$past} skipped (no rate from today on), {$pruned['removed']} stored ones removed, {$pruned['deactivated']} set inactive (they have a product; {$pruned['hidden']} products hidden), {$pruned['shown']} products on sale again";
+        }
+
+        // The products of the circuits just read follow Sphinx's text: an
+        // incremental run reads only the changed circuits, a full one all.
+        if (!empty($allCircuits)) {
+            $languages = TypeCoerce::toStringList(ConfigProvider::getProductLanguages());
+            $refreshed = (new CircuitProductFactory(new CircuitRepository()))->refreshDescriptions($allCircuits, $languages !== [] ? $languages : [TypeCoerce::toString(CART_LANGUAGE)]);
+            if ($refreshed > 0) {
+                $this->output("Descriptions updated on {$refreshed} circuit products.");
+            }
+        }
+
+        // The departures of the circuits on sale (their cities, dates and
+        // prices: ?:travel_circuit_departures), then their products'
+        // features (Feature Mappings › Circuits), read from them: the months
+        // change as departures pass, so every run writes them again.
+        if ($bookable !== null) {
+            $this->saveDepartures($rates->departures(), $bookable);
+            $features = new CircuitFeatures();
+            $withFeatures = $features->applyAll();
+            if ($withFeatures > 0) {
+                $this->output("Features written for {$withFeatures} circuit products.");
+            }
+            foreach ($features->summary() as $line) {
+                $this->output('Features not written: ' . $line);
+            }
+        }
+
         $stats['success'] = true;
-        $filterMsg = $filtered > 0 ? ", {$filtered} filtered (outside sync targets)" : '';
         $synced = TypeCoerce::toInt($stats['synced']);
         $total = TypeCoerce::toInt($stats['total']);
         $failed = TypeCoerce::toInt($stats['failed']);
-        $this->output("Circuit sync complete: {$synced}/{$total} synced, {$failed} failed{$filterMsg}.");
+        $this->output("Circuit sync complete: {$synced}/{$total} synced, {$failed} failed{$pruneMsg}.");
 
         return $stats;
+    }
+
+    /**
+     * The circuits of $circuits Sphinx still prices (BookableCircuits), and
+     * how many were left out.
+     *
+     * @param list<array<string, mixed>> $circuits normalized rows (circuit_id)
+     * @param list<int> $bookable
+     * @return array{0: list<array<string, mixed>>, 1: int}
+     */
+    public static function bookableOnly(array $circuits, array $bookable): array
+    {
+        $keep = array_flip($bookable);
+        $kept = array_values(array_filter(
+            $circuits,
+            static fn (array $circuit): bool => isset($keep[TypeCoerce::toInt($circuit['circuit_id'] ?? 0)]),
+        ));
+
+        return [$kept, count($circuits) - count($kept)];
+    }
+
+    /**
+     * Saves the departures of the circuits on sale (one complete reading of
+     * the rates: every month, every page) to Travel Core's shared table,
+     * where the circuit's page and the admin read them. What the reading no
+     * longer has is removed there. A failure here is reported and the sync
+     * goes on: the circuits themselves are already saved.
+     *
+     * @param array<int, list<array{code: string, name: string, date: string, price: float, currency: string}>> $departures by circuit id (BookableCircuits::departures())
+     * @param list<int> $bookable the circuits on sale
+     */
+    private function saveDepartures(array $departures, array $bookable): void
+    {
+        try {
+            $names = $this->cityNames(CircuitDepartureRows::unnamedCities($departures, $bookable, $this->staticCityByDate));
+            $rows = CircuitDepartureRows::build($departures, $bookable, $this->staticCityByDate, $names);
+            $saved = (new CircuitDepartureRepository())->replace(SphinxCircuitProductProvider::PROVIDER, $rows, date('Y-m-d H:i:s'));
+            $this->output("Departures saved: {$saved['written']} ({$saved['removed']} past or withdrawn removed).");
+        } catch (\Throwable $e) {
+            $this->output('WARNING: the departures could not be saved: ' . $e->getMessage());
+        }
+    }
+
+    /** @var array<int, string> destination_id => name, filled as circuits are read */
+    private array $destinationNames = [];
+
+    /** @var array<int, array<string, int>> circuit id => Y-m-d => destination id: the city of each dated departure of the static list, for the circuits read this run */
+    private array $staticCityByDate = [];
+
+    /**
+     * The names of static destinations, by id: from what the circuits read
+     * so far said, else the stored destination tree (sphinx_destinations).
+     * An id not stored yet has no entry.
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, string> destination id => name
+     */
+    private function cityNames(array $ids): array
+    {
+        $missing = array_values(array_filter($ids, fn (int $id): bool => !isset($this->destinationNames[$id])));
+        if ($missing !== []) {
+            foreach ((array) db_get_hash_single_array(
+                'SELECT destination_id, name FROM ?:sphinx_destinations WHERE destination_id IN (?n)',
+                ['destination_id', 'name'],
+                $missing,
+            ) as $id => $name) {
+                $this->destinationNames[(int) $id] = TypeCoerce::toString($name);
+            }
+        }
+
+        $names = [];
+        foreach ($ids as $id) {
+            $name = $this->destinationNames[$id] ?? '';
+            if ($name !== '') {
+                $names[$id] = $name;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * The destinations of one circuit. The static API lists them as plain
+     * ids (`[122417, 2440]`, ids of the static destinations); an object
+     * `{id, name}` is read as well. Names come from the stored destination
+     * tree (sphinx_destinations); an id not stored yet keeps no name.
+     *
+     * @return array{0: list<int>, 1: list<string>} ids, names
+     */
+    private function destinations(mixed $raw): array
+    {
+        $ids = [];
+        foreach (is_array($raw) ? $raw : [] as $dest) {
+            if (is_array($dest)) {
+                $id = TypeCoerce::toInt($dest['id'] ?? 0);
+                if ($id > 0) {
+                    $ids[] = $id;
+                    if (isset($dest['name']) && TypeCoerce::toString($dest['name']) !== '') {
+                        $this->destinationNames[$id] = TypeCoerce::toString($dest['name']);
+                    }
+                }
+            } elseif (is_numeric($dest) && (int) $dest > 0) {
+                $ids[] = (int) $dest;
+            }
+        }
+        $ids = array_values(array_unique($ids));
+
+        return [$ids, array_values($this->cityNames($ids))];
     }
 
     /**
@@ -154,29 +311,12 @@ class CircuitSyncService extends AbstractSyncService implements CircuitSyncServi
             return null;
         }
 
-        $destinations = $raw['destinations'] ?? $raw['destinatons'] ?? [];
-        $destIds = [];
-        $destNames = [];
-        foreach (TypeCoerce::toRowList($destinations) as $dest) {
-            if (isset($dest['id'])) {
-                $destIds[] = TypeCoerce::toInt($dest['id']);
-            }
-            if (isset($dest['name'])) {
-                $destNames[] = TypeCoerce::toString($dest['name']);
-            }
-        }
+        [$destIds, $destNames] = $this->destinations($raw['destinations'] ?? $raw['destinatons'] ?? []);
 
-        $departures = $raw['departures'] ?? [];
-        $depIds = [];
-        $depNames = [];
-        foreach (TypeCoerce::toRowList($departures) as $dep) {
-            if (isset($dep['id'])) {
-                $depIds[] = TypeCoerce::toInt($dep['id']);
-            }
-            if (isset($dep['name'])) {
-                $depNames[] = TypeCoerce::toString($dep['name']);
-            }
-        }
+        // The city of each dated departure of the static list
+        // ({date, time, destination_id}), from today on: it names a rate
+        // that names no city when the departures are saved (saveDepartures).
+        $this->staticCityByDate[$id] = CircuitStaticContent::departureCityByDate($raw, date('Y-m-d'));
 
         $duration = TypeCoerce::toStringMap($raw['duration'] ?? []);
         $pricing = TypeCoerce::toStringMap($raw['pricing'] ?? []);
@@ -191,10 +331,9 @@ class CircuitSyncService extends AbstractSyncService implements CircuitSyncServi
             'transport_type' => TypeCoerce::toString($raw['transport_type'] ?? ''),
             'destination_ids' => !empty($destIds) ? json_encode($destIds) : null,
             'destination_names' => !empty($destNames) ? implode(', ', $destNames) : null,
-            'departure_ids' => !empty($depIds) ? json_encode($depIds) : null,
-            'departure_names' => !empty($depNames) ? implode(', ', $depNames) : null,
-            'image_url' => TypeCoerce::toString($raw['image'] ?? $raw['image_url'] ?? ''),
+            'image_url' => CircuitStaticContent::imageUrl($raw),
             'itinerary_json' => !empty($raw['itinerary']) ? json_encode($raw['itinerary']) : null,
+            'details_json' => CircuitStaticContent::details($raw),
             'tags_json' => !empty($raw['tags']) ? json_encode($raw['tags']) : null,
             'min_price' => isset($pricing['selling_price']) ? TypeCoerce::toFloat($pricing['selling_price']) : null,
             'currency' => TypeCoerce::toString($pricing['currency'] ?? 'EUR'),

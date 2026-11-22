@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\TravelCore\Results;
 
+use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
 
 /**
@@ -36,21 +37,22 @@ use Tygh\Addons\TravelCore\Services\MoneyFormatter;
  * @phpstan-type Payment array{on_request: bool, deposit_percent: int, balance_due: string, text: string}
  * @phpstan-type Terms list<array{title: string, lines: list<string>}>
  * @phpstan-type Deal array{name: string, until: string, saving: string}
- * @phpstan-type Cancel array{kind: string, until: string}
+ * @phpstan-type Cancel array{kind: string, until: string, time: string, rel: string, amount: string, nights: int, approx: bool, percent: string}
  * @phpstan-type TermsView array{for: int, terms: Terms, timeline: array<string, mixed>, url: string}
  * @phpstan-type OptionView array{
  *     index: int, key: string, meal: string, meal_key: string, name: string, package: string,
  *     deal: Deal|null, perks: list<string>, cancel: Cancel|null, payment: Payment|null,
  *     amount: float, price: string, was: string, off: string, per_night: string,
- *     on_request: bool, free: bool, book_url: string, chosen: bool
+ *     on_request: bool, free: bool, book_url: string, chosen: bool, room_json: string,
+ *     unit: float, unit_was: float, qty_price: string, qty_was: string
  * }
  * @phpstan-type RoomView array{
- *     key: string, name: string, title: string, code: string, capacity: int, capacity_form: string,
+ *     key: string, quota: string, name: string, title: string, code: string, capacity: int, capacity_form: string,
  *     facilities: list<string>, from: float, from_text: string, cheapest: bool,
  *     on_request: bool, immediate: bool, left: int, left_form: string,
  *     single: bool, options: list<OptionView>, chosen: int,
  *     package: string, deal: Deal|null, cancel: Cancel|null, payment: Payment|null,
- *     terms: list<TermsView>, meals: string, more: bool
+ *     terms: list<TermsView>, meals: string, more: bool, qty: int, qty_form: string
  * }
  * @phpstan-type ResultsView array{
  *     rate_count: int, rate_form: string, room_count: int, room_form: string,
@@ -75,6 +77,8 @@ final class RoomResultsBuilder
     public const CANCEL_FREE = 'free';
     public const CANCEL_FREE_OPEN = 'free_open';
     public const CANCEL_NON_REFUNDABLE = 'non_refundable';
+    // Cancelling already costs something today (no free cancellation any more): said with its amount
+    public const CANCEL_PENALTY = 'penalty';
 
     public const CHIP_FREE = 'free';
     public const CHIP_IMMEDIATE = 'immediate';
@@ -87,6 +91,12 @@ final class RoomResultsBuilder
         private readonly MoneyFormatter $money,
         private readonly \Closure $formatDate,
     ) {
+    }
+
+    /** The formatter the amounts are printed with (RoomGroupsBuilder prints its totals the same way). */
+    public function money(): MoneyFormatter
+    {
+        return $this->money;
     }
 
     /**
@@ -333,6 +343,9 @@ final class RoomResultsBuilder
 
         return [
             'key' => $key,
+            // The room type across the groups of a search of several rooms (RoomGroupsBuilder): what one group
+            // takes of it, the others have fewer of.
+            'quota' => substr(md5($first->roomKey), 0, 10),
             'name' => $first->roomName,
             'title' => $first->roomTitle !== '' ? $first->roomTitle : $first->roomName,
             'code' => $first->roomCode,
@@ -356,6 +369,9 @@ final class RoomResultsBuilder
             'terms' => $this->terms($options),
             'meals' => implode(' ', array_keys($roomMeals)),
             'more' => $index >= self::ROOMS_SHOWN,
+            // How many rooms the till books: one, or a group's (RoomGroupsBuilder)
+            'qty' => 1,
+            'qty_form' => self::form(1),
         ];
     }
 
@@ -399,6 +415,13 @@ final class RoomResultsBuilder
             'free' => $rate->isFree(),
             'book_url' => $rate->bookUrl,
             'chosen' => $chosen,
+            'room_json' => $rate->roomData === [] ? '' : (string) json_encode($rate->roomData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            // One room's price and struck price in the shopper's currency, for a page that adds them up (several rooms),
+            // and the till's total and struck total for the rooms it books (the room's qty; RoomGroupsBuilder sets them)
+            'unit' => $this->money->toDisplay($rate->price),
+            'unit_was' => $struck ? $this->money->toDisplay($rate->standardPrice) : 0.0,
+            'qty_price' => $this->money->format($rate->price),
+            'qty_was' => $struck ? $this->money->format($rate->standardPrice) : '',
         ];
     }
 
@@ -421,17 +444,74 @@ final class RoomResultsBuilder
         ];
     }
 
-    /** @return Cancel|null null = nothing known before the terms */
+    /**
+     * What the card says on cancelling, from the period holding today
+     * (TermsTimelineFactory's current step, when the rate has a timeline):
+     * free until a day (its hour and "today" / "tomorrow" when the provider
+     * gives them), already costing something today (with the amount),
+     * non-refundable, or free with the day in the terms.
+     *
+     * @return Cancel|null null = nothing known before the terms
+     */
     private function cancel(RateOffer $rate): ?array
     {
+        $now = self::currentStep($rate->timeline);
         if ($rate->nonRefundable) {
-            return ['kind' => self::CANCEL_NON_REFUNDABLE, 'until' => ''];
+            return self::cancelLine(self::CANCEL_NON_REFUNDABLE);
         }
         if ($rate->freeCancellationUntil !== '') {
-            return ['kind' => self::CANCEL_FREE, 'until' => ($this->formatDate)($rate->freeCancellationUntil)];
+            return self::cancelLine(self::CANCEL_FREE, [
+                'until' => ($this->formatDate)($rate->freeCancellationUntil),
+                'time' => TypeCoerce::toString($now['to_time'] ?? ''),
+                'rel' => TypeCoerce::toString($now['to_rel'] ?? ''),
+            ]);
+        }
+        if ($now !== null && ($now['kind'] ?? '') === 'partial' && TypeCoerce::toString($now['amount_label'] ?? '') !== '') {
+            return self::cancelLine(self::CANCEL_PENALTY, [
+                'amount' => TypeCoerce::toString($now['amount_label']),
+                'nights' => TypeCoerce::toInt($now['nights'] ?? 0),
+                'approx' => ($now['approx'] ?? false) === true,
+                'percent' => TypeCoerce::toString($now['percent_label'] ?? ''),
+            ]);
         }
 
-        return $rate->freeCancellation ? ['kind' => self::CANCEL_FREE_OPEN, 'until' => ''] : null;
+        return $rate->freeCancellation ? self::cancelLine(self::CANCEL_FREE_OPEN) : null;
+    }
+
+    /**
+     * @param array{until?: string, time?: string, rel?: string, amount?: string, nights?: int, approx?: bool, percent?: string} $set
+     * @return Cancel
+     */
+    private static function cancelLine(string $kind, array $set = []): array
+    {
+        return [
+            'kind' => $kind,
+            'until' => $set['until'] ?? '',
+            'time' => $set['time'] ?? '',
+            'rel' => $set['rel'] ?? '',
+            'amount' => $set['amount'] ?? '',
+            'nights' => $set['nights'] ?? 0,
+            'approx' => $set['approx'] ?? false,
+            'percent' => $set['percent'] ?? '',
+        ];
+    }
+
+    /**
+     * The cancelling period holding today, from a rate's structured terms.
+     *
+     * @param array<string, mixed> $timeline
+     * @return array<array-key, mixed>|null
+     */
+    private static function currentStep(array $timeline): ?array
+    {
+        $steps = $timeline['cancel_steps'] ?? [];
+        foreach (is_array($steps) ? $steps : [] as $step) {
+            if (is_array($step) && ($step['is_current'] ?? false) === true && ($step['is_no_show'] ?? false) !== true) {
+                return $step;
+            }
+        }
+
+        return null;
     }
 
     /** @return Payment */

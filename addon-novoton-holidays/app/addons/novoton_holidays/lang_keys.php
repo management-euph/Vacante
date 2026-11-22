@@ -22,10 +22,6 @@ return [
     // Availability badge counts (search results) — pluralized so "1 ofertă"
     // vs "2 oferte" is correct in Romanian. Values mirror the .po entries;
     // n_offers is new.
-    'novoton_holidays.n_rooms' => [
-        'en' => '[n] Room|[n] Rooms',
-        'ro' => '[n] Cameră|[n] Camere|[n] de Camere',
-    ],
     'novoton_holidays.n_offers' => [
         'en' => '[n] Offer|[n] Offers',
         'ro' => '[n] Ofertă|[n] Oferte|[n] de Oferte',
@@ -43,29 +39,9 @@ return [
         'en' => 'Unknown job: [job]',
         'ro' => 'Job necunoscut: [job]',
     ],
-    'novoton_holidays.dash_jobs_title' => [
-        'en' => 'Scheduled jobs',
-        'ro' => 'Joburi programate',
-    ],
-    'novoton_holidays.dash_jobs_intro' => [
-        'en' => 'In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job\'s crontab line, URL or CLI command with the real key.',
-        'ro' => 'În ordinea în care rulează: fiecare etapă are nevoie de cea dinainte. Rulează funcționează ca acțiune de administrator autentificat, așa că cheia cron nu ajunge niciodată în browser. ⋯ copiază linia crontab, URL-ul sau comanda CLI a jobului, cu cheia reală.',
-    ],
     'novoton_holidays.dash_col_job' => [
         'en' => 'Job',
         'ro' => 'Job',
-    ],
-    'novoton_holidays.dash_col_schedule' => [
-        'en' => 'Schedule',
-        'ro' => 'Program',
-    ],
-    'novoton_holidays.dash_col_last_run' => [
-        'en' => 'Last run',
-        'ro' => 'Ultima rulare',
-    ],
-    'novoton_holidays.dash_col_actions' => [
-        'en' => 'Actions',
-        'ro' => 'Acțiuni',
     ],
     'novoton_holidays.dash_stage_reference' => [
         'en' => 'Reference data',
@@ -86,10 +62,6 @@ return [
     'novoton_holidays.dash_stage_upkeep' => [
         'en' => 'Bookings and upkeep',
         'ro' => 'Rezervări și întreținere',
-    ],
-    'novoton_holidays.dash_recommended' => [
-        'en' => 'Recommended',
-        'ro' => 'Recomandat',
     ],
     'novoton_holidays.dash_job_resort_list' => [
         'en' => 'Resort list',
@@ -275,74 +247,6 @@ return [
         'en' => 'Closes old alternative requests',
         'ro' => 'Închide cererile de alternative vechi',
     ],
-    'novoton_holidays.dash_sched_every_minutes' => [
-        'en' => 'Every [n] min',
-        'ro' => 'La fiecare [n] min',
-    ],
-    'novoton_holidays.dash_sched_hourly' => [
-        'en' => 'Hourly at :[minute]',
-        'ro' => 'Din oră în oră, la :[minute]',
-    ],
-    'novoton_holidays.dash_sched_every_hours' => [
-        'en' => 'Every [n] hours at :[minute]',
-        'ro' => 'La fiecare [n] ore, la :[minute]',
-    ],
-    'novoton_holidays.dash_sched_daily' => [
-        'en' => 'Daily [time]',
-        'ro' => 'Zilnic [time]',
-    ],
-    'novoton_holidays.dash_sched_twice_daily' => [
-        'en' => 'Daily [time] and [time2]',
-        'ro' => 'Zilnic [time] și [time2]',
-    ],
-    'novoton_holidays.dash_sched_every_days' => [
-        'en' => 'Every [n] days, [time]',
-        'ro' => 'La fiecare [n] zile, [time]',
-    ],
-    'novoton_holidays.dash_sched_weekly_sun' => [
-        'en' => 'Sundays [time]',
-        'ro' => 'Duminica [time]',
-    ],
-    'novoton_holidays.dash_sched_weekly_mon' => [
-        'en' => 'Mondays [time]',
-        'ro' => 'Lunea [time]',
-    ],
-    'novoton_holidays.dash_sched_weekly_tue' => [
-        'en' => 'Tuesdays [time]',
-        'ro' => 'Marțea [time]',
-    ],
-    'novoton_holidays.dash_sched_weekly_wed' => [
-        'en' => 'Wednesdays [time]',
-        'ro' => 'Miercurea [time]',
-    ],
-    'novoton_holidays.dash_sched_weekly_thu' => [
-        'en' => 'Thursdays [time]',
-        'ro' => 'Joia [time]',
-    ],
-    'novoton_holidays.dash_sched_weekly_fri' => [
-        'en' => 'Fridays [time]',
-        'ro' => 'Vinerea [time]',
-    ],
-    'novoton_holidays.dash_sched_weekly_sat' => [
-        'en' => 'Saturdays [time]',
-        'ro' => 'Sâmbăta [time]',
-    ],
-    'novoton_holidays.dash_sched_raw' => [
-        'en' => '[cron]',
-        'ro' => '[cron]',
-    ],
-    'novoton_holidays.dash_sched_on_demand' => [
-        'en' => 'On demand',
-        'ro' => 'La cerere',
-    ],
-    'novoton_holidays.dash_run_ok' => [
-        'en' => 'On time',
-        'ro' => 'La timp',
-    ],
-    'novoton_holidays.dash_run_late' => [
-        'en' => 'Late',
-        'ro' => 'Întârziat',
-    ],
     'novoton_holidays.dash_run_failed' => [
         'en' => 'Failed',
         'ro' => 'Eșuat',
@@ -351,137 +255,9 @@ return [
         'en' => 'Running',
         'ro' => 'Rulează',
     ],
-    'novoton_holidays.dash_run_stalled' => [
-        'en' => 'Stalled',
-        'ro' => 'Blocat',
-    ],
-    'novoton_holidays.dash_run_never' => [
-        'en' => 'No runs yet',
-        'ro' => 'Nicio rulare încă',
-    ],
-    'novoton_holidays.dash_run_finished_at' => [
-        'en' => 'Finished [date]',
-        'ro' => 'Terminat [date]',
-    ],
-    'novoton_holidays.dash_run_started_at' => [
-        'en' => 'Started [date]',
-        'ro' => 'Pornit [date]',
-    ],
-    'novoton_holidays.dash_run_stalled_hint' => [
-        'en' => 'Started [date] and never finished',
-        'ro' => 'Pornit [date] și neterminat',
-    ],
-    'novoton_holidays.dash_run' => [
-        'en' => 'Run',
-        'ro' => 'Rulează',
-    ],
-    'novoton_holidays.dash_more_actions' => [
-        'en' => 'More actions',
-        'ro' => 'Mai multe acțiuni',
-    ],
-    'novoton_holidays.dash_copy_crontab_line' => [
-        'en' => 'Copy crontab line',
-        'ro' => 'Copiază linia crontab',
-    ],
-    'novoton_holidays.dash_copy_url' => [
-        'en' => 'Copy URL',
-        'ro' => 'Copiază URL-ul',
-    ],
-    'novoton_holidays.dash_copy_cli' => [
-        'en' => 'Copy CLI command',
-        'ro' => 'Copiază comanda CLI',
-    ],
-    'novoton_holidays.dash_copied' => [
-        'en' => 'Copied',
-        'ro' => 'Copiat',
-    ],
-    'novoton_holidays.dash_copy_failed' => [
-        'en' => 'Copy failed',
-        'ro' => 'Copierea a eșuat',
-    ],
-    'novoton_holidays.dash_check_status' => [
-        'en' => 'Check status',
-        'ro' => 'Verifică starea',
-    ],
-    'novoton_holidays.dash_force_full' => [
-        'en' => 'Force full sync',
-        'ro' => 'Forțează sincronizarea completă',
-    ],
-    'novoton_holidays.dash_force_full_confirm' => [
-        'en' => 'Run a full sync of [job] now? It re-reads every hotel and makes many API calls.',
-        'ro' => 'Rulezi acum sincronizarea completă pentru [job]? Recitește toate hotelurile și face multe apeluri API.',
-    ],
-    'novoton_holidays.dash_redo_all' => [
-        'en' => 'Redo all hotels',
-        'ro' => 'Refă toate hotelurile',
-    ],
-    'novoton_holidays.dash_redo_all_confirm' => [
-        'en' => 'Run [job] again for every hotel, including the ones already done? It continues in the scheduled runs until every hotel is done.',
-        'ro' => 'Rulezi din nou [job] pentru fiecare hotel, inclusiv pentru cele deja făcute? Continuă în rulările programate până termină toate hotelurile.',
-    ],
-    'novoton_holidays.dash_reset_progress' => [
-        'en' => 'Reset progress…',
-        'ro' => 'Resetează progresul…',
-    ],
-    'novoton_holidays.dash_reset_confirm' => [
-        'en' => 'Reset the progress of [job]? Its next run starts again from the first hotel.',
-        'ro' => 'Resetezi progresul pentru [job]? Următoarea rulare începe din nou de la primul hotel.',
-    ],
-    'novoton_holidays.dash_menu_needs_key' => [
-        'en' => 'Set the cron key in Travel Core to copy commands.',
-        'ro' => 'Setează cheia cron în Travel Core pentru a copia comenzile.',
-    ],
-    'novoton_holidays.dash_on_demand_title' => [
-        'en' => 'Other jobs, run on demand ([n])',
-        'ro' => 'Alte joburi, rulate la cerere ([n])',
-    ],
     'novoton_holidays.dash_on_demand_intro' => [
         'en' => 'Not part of the schedule: Full sync repeats jobs from the stages above, and the alternative-request jobs follow bookings.',
         'ro' => 'Nu fac parte din program: Sincronizarea completă repetă joburi din etapele de mai sus, iar joburile pentru cereri de alternative urmează rezervările.',
-    ],
-    'novoton_holidays.dash_commands_title' => [
-        'en' => 'All commands',
-        'ro' => 'Toate comenzile',
-    ],
-    'novoton_holidays.dash_commands_hint' => [
-        'en' => 'CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown.',
-        'ro' => 'CLI (php): lipește în crontab-ul serverului sau în cPanel → Cron Jobs. URL: pentru un serviciu cron; adaugă fiecare adresă la ora arătată.',
-    ],
-    'novoton_holidays.dash_format_label' => [
-        'en' => 'Command format',
-        'ro' => 'Formatul comenzii',
-    ],
-    'novoton_holidays.dash_format_cli' => [
-        'en' => 'CLI (php)',
-        'ro' => 'CLI (php)',
-    ],
-    'novoton_holidays.dash_format_url' => [
-        'en' => 'URL',
-        'ro' => 'URL',
-    ],
-    'novoton_holidays.dash_copy_all' => [
-        'en' => 'Copy all',
-        'ro' => 'Copiază tot',
-    ],
-    'novoton_holidays.dash_key_hidden_note' => [
-        'en' => 'The key is hidden here; Copy copies the real one. Anyone with the key can start these jobs; rotate it on Travel Core → Tools.',
-        'ro' => 'Cheia e ascunsă aici; Copiază copiază cheia reală. Oricine are cheia poate porni aceste joburi; o poți schimba în Travel Core → Instrumente.',
-    ],
-    'novoton_holidays.dash_open_tools' => [
-        'en' => 'Open Travel Core → Tools',
-        'ro' => 'Deschide Travel Core → Instrumente',
-    ],
-    'novoton_holidays.dash_no_key_title' => [
-        'en' => 'No cron key is set',
-        'ro' => 'Nu este setată nicio cheie cron',
-    ],
-    'novoton_holidays.dash_no_key_body' => [
-        'en' => 'Scheduled runs are refused until the shared cron key is set in Travel Core. Run still works from here.',
-        'ro' => 'Rulările programate sunt refuzate până când cheia cron comună este setată în Travel Core. Rulează funcționează în continuare de aici.',
-    ],
-    'novoton_holidays.dash_set_key' => [
-        'en' => 'Set it in Travel Core',
-        'ro' => 'Seteaz-o în Travel Core',
     ],
     'novoton_holidays.dash_xml_feed_title' => [
         'en' => 'Hotel features XML feed',
@@ -542,30 +318,6 @@ return [
     'novoton_holidays.dash_tile_bookings_open' => [
         'en' => 'Open Novoton bookings →',
         'ro' => 'Deschide rezervările Novoton →',
-    ],
-    'novoton_holidays.dash_tile_jobs_failing' => [
-        'en' => 'Failing: [n]',
-        'ro' => 'Cu erori: [n]',
-    ],
-    'novoton_holidays.dash_tile_jobs_late' => [
-        'en' => 'Late: [n]',
-        'ro' => 'Întârziate: [n]',
-    ],
-    'novoton_holidays.dash_tile_jobs_never' => [
-        'en' => 'Not run yet: [n]',
-        'ro' => 'Nerulate încă: [n]',
-    ],
-    'novoton_holidays.dash_tile_jobs_ok' => [
-        'en' => 'All on time',
-        'ro' => 'Toate la timp',
-    ],
-    'novoton_holidays.dash_tile_jobs_note' => [
-        'en' => 'On time: [ok] · late: [late] · no runs yet: [never]',
-        'ro' => 'La timp: [ok] · întârziate: [late] · nerulate încă: [never]',
-    ],
-    'novoton_holidays.dash_tile_jobs_open' => [
-        'en' => 'See the jobs ↓',
-        'ro' => 'Vezi joburile ↓',
     ],
     'novoton_holidays.dash_attention_title' => [
         'en' => 'Needs attention ([n])',
@@ -1002,8 +754,8 @@ return [
         'ro' => 'Deschide Destinații →',
     ],
     'novoton_holidays.dash_dest_intro' => [
-        'en' => '[countries] countries, [resorts] resorts sold.',
-        'ro' => '[countries] țări, [resorts] stațiuni vândute.',
+        'en' => '[countries] {country|countries}, [resorts] {resort|resorts} sold.',
+        'ro' => '[countries] {țară|țări|de țări}, [resorts] {stațiune vândută|stațiuni vândute|de stațiuni vândute}.',
     ],
     'novoton_holidays.dash_dest_not_configured' => [
         'en' => 'No whitelist saved yet: this is what the selected countries and excluded resorts sell today.',
@@ -1018,8 +770,8 @@ return [
         'ro' => 'Produse active',
     ],
     'novoton_holidays.dash_dest_n_resorts' => [
-        'en' => '[n] resorts',
-        'ro' => '[n] stațiuni',
+        'en' => '[n] {resort|resorts}',
+        'ro' => '[n] {stațiune|stațiuni|de stațiuni}',
     ],
     'novoton_holidays.dash_dest_resorts_word' => [
         'en' => 'resorts',
@@ -1068,7 +820,7 @@ return [
     ],
     'novoton_holidays.mr_same_guests' => [
         'en' => 'Apply to the other rooms with the same guests ([count])',
-        'ro' => 'Aplică la celelalte camere cu aceiași oaspeți ([count])',
+        'ro' => 'Aplică la celelalte camere cu aceiași turiști ([count])',
     ],
     'novoton_holidays.mr_next_room' => [
         'en' => 'Next room',
@@ -1084,7 +836,7 @@ return [
     ],
     'novoton_holidays.mr_guest_details_next' => [
         'en' => 'You will add the guest details on the next step.',
-        'ro' => 'Datele oaspeților le completezi la pasul următor.',
+        'ro' => 'Datele turiștilor le completezi la pasul următor.',
     ],
     'novoton_holidays.mr_room_unnamed' => [
         'en' => 'Room',
@@ -1156,7 +908,7 @@ return [
     ],
     'novoton_holidays.guests_do_not_match_priced_stay' => [
         'en' => 'These guest details do not match the stay that was priced (for example, a date of birth gives a child a different age). Please check the details, or search for the stay again with the correct ages and book it again.',
-        'ro' => 'Datele oaspeților nu corespund sejurului pentru care a fost calculat prețul (de exemplu, data nașterii indică o altă vârstă pentru un copil). Vă rugăm să verificați datele sau să căutați din nou sejurul cu vârstele corecte și să îl rezervați.',
+        'ro' => 'Datele turiștilor nu corespund sejurului pentru care a fost calculat prețul (de exemplu, data nașterii indică o altă vârstă pentru un copil). Vă rugăm să verificați datele sau să căutați din nou sejurul cu vârstele corecte și să îl rezervați.',
     ],
     // Labels the code used without ever defining them: the admin menu showed
     // "(_novoton_holidays.addon_name)" and these rendered as raw "_novoton_holidays.*".
@@ -1174,7 +926,7 @@ return [
     ],
     'novoton_holidays.booking_update_failed' => [
         'en' => 'Could not save the guest details. Please try again.',
-        'ro' => 'Datele oaspeților nu au putut fi salvate. Vă rugăm să încercați din nou.',
+        'ro' => 'Datele turiștilor nu au putut fi salvate. Vă rugăm să încercați din nou.',
     ],
     'novoton_holidays.missing_required_fields' => [
         'en' => 'Please fill in all required fields.',
@@ -1271,5 +1023,379 @@ return [
     'novoton_holidays.searching' => [
         'en' => 'Searching...',
         'ro' => 'Se caută...',
+    ],
+    // The hotel confirmed a booking on request: the guest's email (RequestAnswerMail).
+    'novoton_holidays.request_confirmed_subject' => [
+        'en' => 'The hotel confirmed your rooms: [hotel]',
+        'ro' => 'Hotelul a confirmat camerele: [hotel]',
+    ],
+    'novoton_holidays.request_confirmed_title' => [
+        'en' => 'The hotel confirmed the rooms you requested',
+        'ro' => 'Hotelul a confirmat camerele cerute',
+    ],
+    'novoton_holidays.request_confirmed_body' => [
+        'en' => 'For booking #[order_id], [hotel] has confirmed these rooms for [from] – [to]:',
+        'ro' => 'Pentru rezervarea #[order_id], [hotel] a confirmat aceste camere pentru [from] – [to]:',
+    ],
+    'novoton_holidays.request_confirmed_amount' => [
+        'en' => 'These rooms come to [amount].',
+        'ro' => 'Valoarea acestor camere: [amount].',
+    ],
+    'novoton_holidays.request_confirmed_pay' => [
+        'en' => 'If you pay by bank transfer, you can pay booking #[order_id] now: [total], with the bank details from your booking email.',
+        'ro' => 'Dacă plătești prin transfer bancar, poți plăti acum rezervarea #[order_id]: [total], cu datele bancare din emailul rezervării.',
+    ],
+    'novoton_holidays.request_confirmed_paid' => [
+        'en' => 'We have received the payment for your booking: there is nothing more to do.',
+        'ro' => 'Am primit plata rezervării: nu mai ai nimic de făcut.',
+    ],
+    'novoton_holidays.request_confirmed_thanks' => [
+        'en' => 'Thank you, and have a lovely stay!',
+        'ro' => 'Îți mulțumim și îți dorim un sejur minunat!',
+    ],
+    // Novoton → Hotels: the sync monitor page (novoton_hotels.manage).
+    'novoton_holidays.hotels_title' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'novoton_holidays.hotels_page_title' => [
+        'en' => 'Novoton — Hotels',
+        'ro' => 'Novoton — Hoteluri',
+    ],
+    'novoton_holidays.hotels_intro' => [
+        'en' => 'Every hotel Novoton lists, with when its details were last synced and its CS-Cart product. Hotel data is not edited here: the syncs write it. You can queue hotels for a re-sync and enable or disable their products.',
+        'ro' => 'Fiecare hotel listat de Novoton, cu data ultimei sincronizări a detaliilor și produsul său CS-Cart. Datele hotelului nu se editează aici: le scriu sincronizările. Puteți pune hoteluri în așteptare pentru resincronizare și activa sau dezactiva produsele lor.',
+    ],
+    'novoton_holidays.hotels_summary' => [
+        'en' => 'Summary',
+        'ro' => 'Sumar',
+    ],
+    'novoton_holidays.hotels_total' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'novoton_holidays.hotels_last_list' => [
+        'en' => 'Last hotel list sync',
+        'ro' => 'Ultima sincronizare a listei de hoteluri',
+    ],
+    'novoton_holidays.hotels_last_info' => [
+        'en' => 'Last hotel details sync',
+        'ro' => 'Ultima sincronizare a detaliilor de hotel',
+    ],
+    'novoton_holidays.hotels_search_placeholder' => [
+        'en' => 'Hotel name or Novoton ID',
+        'ro' => 'Numele hotelului sau ID-ul Novoton',
+    ],
+    'novoton_holidays.hotels_city_or_region' => [
+        'en' => 'City or region',
+        'ro' => 'Oraș sau regiune',
+    ],
+    'novoton_holidays.hotels_not_synced_in' => [
+        'en' => 'Not synced in the last',
+        'ro' => 'Nesincronizat în ultimele',
+    ],
+    'novoton_holidays.hotels_any_time' => [
+        'en' => 'Any time',
+        'ro' => 'Oricând',
+    ],
+    'novoton_holidays.hotels_n_days' => [
+        'en' => '[n] days',
+        'ro' => '[n] zile',
+    ],
+    'novoton_holidays.hotels_col_hotel' => [
+        'en' => 'Hotel',
+        'ro' => 'Hotel',
+    ],
+    'novoton_holidays.hotels_col_destination' => [
+        'en' => 'Destination',
+        'ro' => 'Destinație',
+    ],
+    'novoton_holidays.hotels_col_stars' => [
+        'en' => 'Stars',
+        'ro' => 'Stele',
+    ],
+    'novoton_holidays.hotels_col_synced' => [
+        'en' => 'Last sync',
+        'ro' => 'Ultima sincronizare',
+    ],
+    'novoton_holidays.hotels_col_status' => [
+        'en' => 'Sync status',
+        'ro' => 'Stare sincronizare',
+    ],
+    'novoton_holidays.hotels_status_active' => [
+        'en' => 'Active',
+        'ro' => 'Activ',
+    ],
+    'novoton_holidays.hotels_status_pending' => [
+        'en' => 'Waiting for sync',
+        'ro' => 'În așteptarea sincronizării',
+    ],
+    'novoton_holidays.hotels_status_error' => [
+        'en' => 'API error',
+        'ro' => 'Eroare API',
+    ],
+    'novoton_holidays.hotels_status_unmapped' => [
+        'en' => 'Missing mapping',
+        'ro' => 'Fără produs',
+    ],
+    'novoton_holidays.hotels_status_active_hint' => [
+        'en' => 'Its details were synced and it has a CS-Cart product.',
+        'ro' => 'Detaliile au fost sincronizate și are un produs CS-Cart.',
+    ],
+    'novoton_holidays.hotels_status_pending_hint' => [
+        'en' => 'Its details were never fetched, or it is queued for a re-sync: the next hotel details run fetches it.',
+        'ro' => 'Detaliile nu au fost preluate niciodată sau este în așteptare pentru resincronizare: următoarea rulare a detaliilor de hotel îl preia.',
+    ],
+    'novoton_holidays.hotels_status_error_hint' => [
+        'en' => 'The last request for its details got no answer from Novoton. It is asked again within a day.',
+        'ro' => 'Ultima cerere pentru detalii nu a primit răspuns de la Novoton. Se cere din nou în cel mult o zi.',
+    ],
+    'novoton_holidays.hotels_status_unmapped_hint' => [
+        'en' => 'It has no CS-Cart product: none was created for it, or the product was deleted.',
+        'ro' => 'Nu are produs CS-Cart: nu a fost creat sau produsul a fost șters.',
+    ],
+    'novoton_holidays.hotels_days_ago' => [
+        'en' => '[n] days ago',
+        'ro' => 'acum [n] zile',
+    ],
+    'novoton_holidays.hotels_never_synced' => [
+        'en' => 'Never synced',
+        'ro' => 'Nesincronizat niciodată',
+    ],
+    'novoton_holidays.hotels_tried' => [
+        'en' => 'No answer on',
+        'ro' => 'Fără răspuns la',
+    ],
+    'novoton_holidays.hotels_queued' => [
+        'en' => 'Queued for re-sync',
+        'ro' => 'În așteptare pentru resincronizare',
+    ],
+    'novoton_holidays.hotels_product_deleted' => [
+        'en' => 'Product deleted',
+        'ro' => 'Produs șters',
+    ],
+    'novoton_holidays.hotels_product_disabled' => [
+        'en' => 'Product disabled',
+        'ro' => 'Produs dezactivat',
+    ],
+    'novoton_holidays.hotels_product_hidden' => [
+        'en' => 'Product hidden',
+        'ro' => 'Produs ascuns',
+    ],
+    'novoton_holidays.hotels_with_selected' => [
+        'en' => 'With selected',
+        'ro' => 'Cu cele selectate',
+    ],
+    'novoton_holidays.hotels_select_page' => [
+        'en' => 'Select this page',
+        'ro' => 'Selectează această pagină',
+    ],
+    'novoton_holidays.hotels_resync' => [
+        'en' => 'Force re-sync',
+        'ro' => 'Forțează resincronizarea',
+    ],
+    'novoton_holidays.hotels_resync_hint' => [
+        'en' => 'A re-sync is queued: the next hotel details run fetches the hotel from Novoton.',
+        'ro' => 'Resincronizarea se pune în așteptare: următoarea rulare a detaliilor de hotel preia hotelul de la Novoton.',
+    ],
+    'novoton_holidays.hotels_enable_products' => [
+        'en' => 'Enable products',
+        'ro' => 'Activează produsele',
+    ],
+    'novoton_holidays.hotels_disable_products' => [
+        'en' => 'Disable products',
+        'ro' => 'Dezactivează produsele',
+    ],
+    'novoton_holidays.hotels_open_product' => [
+        'en' => 'Open the CS-Cart product',
+        'ro' => 'Deschide produsul CS-Cart',
+    ],
+    'novoton_holidays.hotels_confirm_resync' => [
+        'en' => 'Queue the selected hotels for a re-sync?',
+        'ro' => 'Puneți hotelurile selectate în așteptare pentru resincronizare?',
+    ],
+    'novoton_holidays.hotels_confirm_enable' => [
+        'en' => 'Enable the products of the selected hotels?',
+        'ro' => 'Activați produsele hotelurilor selectate?',
+    ],
+    'novoton_holidays.hotels_confirm_disable' => [
+        'en' => 'Disable the products of the selected hotels?',
+        'ro' => 'Dezactivați produsele hotelurilor selectate?',
+    ],
+    'novoton_holidays.hotels_resync_queued' => [
+        'en' => '[n] hotels queued for re-sync. The next hotel details run fetches them.',
+        'ro' => '[n] hoteluri puse în așteptare pentru resincronizare. Următoarea rulare a detaliilor de hotel le preia.',
+    ],
+    'novoton_holidays.hotels_none_selected' => [
+        'en' => 'No hotel was selected.',
+        'ro' => 'Niciun hotel selectat.',
+    ],
+    'novoton_holidays.hotels_products_enabled' => [
+        'en' => '[n] products enabled.',
+        'ro' => '[n] produse activate.',
+    ],
+    'novoton_holidays.hotels_products_disabled' => [
+        'en' => '[n] products disabled.',
+        'ro' => '[n] produse dezactivate.',
+    ],
+    'novoton_holidays.hotels_no_products_selected' => [
+        'en' => 'None of the selected hotels has a product.',
+        'ro' => 'Niciunul dintre hotelurile selectate nu are produs.',
+    ],
+    'novoton_holidays.hotels_n_stars' => [
+        'en' => '[n] stars',
+        'ro' => '[n] stele',
+    ],
+    'novoton_holidays.hotels_no_stars' => [
+        'en' => 'No stars (Apart, Villa…)',
+        'ro' => 'Fără stele (Apart, Vilă…)',
+    ],
+    'novoton_holidays.hotels_property_type' => [
+        'en' => 'Property type',
+        'ro' => 'Tip proprietate',
+    ],
+    'novoton_holidays.hotels_col_product' => [
+        'en' => 'Product',
+        'ro' => 'Produs',
+    ],
+    'novoton_holidays.hotels_product_with' => [
+        'en' => 'Has a product',
+        'ro' => 'Are produs',
+    ],
+    'novoton_holidays.hotels_product_without' => [
+        'en' => 'No product',
+        'ro' => 'Fără produs',
+    ],
+    'novoton_holidays.hotels_type_hotel' => [
+        'en' => 'Hotel',
+        'ro' => 'Hotel',
+    ],
+    'novoton_holidays.hotels_type_apartment' => [
+        'en' => 'Apartment',
+        'ro' => 'Apartament',
+    ],
+    'novoton_holidays.hotels_type_villa' => [
+        'en' => 'Villa',
+        'ro' => 'Vilă',
+    ],
+    'novoton_holidays.hotels_type_resort' => [
+        'en' => 'Resort',
+        'ro' => 'Resort',
+    ],
+    'novoton_holidays.hotels_type_guest_house' => [
+        'en' => 'Guest house',
+        'ro' => 'Pensiune',
+    ],
+    'novoton_holidays.hotels_type_boarding_house' => [
+        'en' => 'Boarding house',
+        'ro' => 'Casă de oaspeți',
+    ],
+    'novoton_holidays.hotels_type_chalet' => [
+        'en' => 'Chalet',
+        'ro' => 'Cabană',
+    ],
+    'novoton_holidays.hotels_type_hostel' => [
+        'en' => 'Hostel',
+        'ro' => 'Hostel',
+    ],
+    'novoton_holidays.hotels_type_motel' => [
+        'en' => 'Motel',
+        'ro' => 'Motel',
+    ],
+    'novoton_holidays.hotels_type_cabin' => [
+        'en' => 'Cabin',
+        'ro' => 'Căsuță',
+    ],
+    'novoton_holidays.hotels_confirm_disable_n' => [
+        'en' => 'Disable the products of [n] selected hotels? [on_sale] of them are on sale now and disappear from the storefront: customers can no longer find or book them. Bookings already made are not affected.',
+        'ro' => 'Dezactivați produsele celor [n] hoteluri selectate? [on_sale] dintre ele sunt acum la vânzare și dispar din magazin: clienții nu le mai pot găsi sau rezerva. Rezervările deja făcute nu sunt afectate.',
+    ],
+    'novoton_holidays.hotels_confirm_disable_one' => [
+        'en' => 'Disable the product of [hotel]? It disappears from the storefront: customers can no longer find or book it.',
+        'ro' => 'Dezactivați produsul hotelului [hotel]? Dispare din magazin: clienții nu îl mai pot găsi sau rezerva.',
+    ],
+    'novoton_holidays.hotels_disable_product' => [
+        'en' => 'Disable product',
+        'ro' => 'Dezactivează produsul',
+    ],
+    'novoton_holidays.hotels_enable_product' => [
+        'en' => 'Enable product',
+        'ro' => 'Activează produsul',
+    ],
+    'novoton_holidays.hotels_queue_retry' => [
+        'en' => 'Queue a retry',
+        'ro' => 'Pune în așteptare o reîncercare',
+    ],
+    'novoton_holidays.hotels_err_last_request' => [
+        'en' => 'Last request',
+        'ro' => 'Ultima cerere',
+    ],
+    'novoton_holidays.hotels_err_no_answer' => [
+        'en' => 'no answer',
+        'ro' => 'fără răspuns',
+    ],
+    'novoton_holidays.hotels_err_last_success' => [
+        'en' => 'Last successful sync',
+        'ro' => 'Ultima sincronizare reușită',
+    ],
+    'novoton_holidays.hotels_err_next_try' => [
+        'en' => 'Next automatic try',
+        'ro' => 'Următoarea încercare automată',
+    ],
+    'novoton_holidays.hotels_err_no_answer_note' => [
+        'en' => 'Novoton sent no answer to the last request, so there is no response to show for it. Below is the last answer it did send.',
+        'ro' => 'Novoton nu a răspuns la ultima cerere, deci nu există un răspuns de afișat. Mai jos este ultimul răspuns trimis.',
+    ],
+    'novoton_holidays.hotels_err_last_answer' => [
+        'en' => 'Last stored answer',
+        'ro' => 'Ultimul răspuns salvat',
+    ],
+    'novoton_holidays.hotels_sync_tip' => [
+        'en' => 'Hotel list: last synced [list], runs every 3 days at 01:30. Hotel details: last synced [info], runs as often as the server cron calls it (suggested every 5 minutes).',
+        'ro' => 'Lista de hoteluri: ultima sincronizare [list], rulează la 3 zile la 01:30. Detaliile hotelurilor: ultima sincronizare [info], rulează cât de des o apelează cronul serverului (sugerat la 5 minute).',
+    ],
+    'novoton_holidays.hotels_run_details_sync' => [
+        'en' => 'Run details sync',
+        'ro' => 'Rulează sincronizarea detaliilor',
+    ],
+    'novoton_holidays.hotels_confirm_disable_bulk' => [
+        'en' => 'Disable the products of the selected hotels? Products on sale disappear from the storefront: customers can no longer find or book them. Bookings already made are not affected.',
+        'ro' => 'Dezactivați produsele hotelurilor selectate? Produsele la vânzare dispar din magazin: clienții nu le mai pot găsi sau rezerva. Rezervările deja făcute nu sunt afectate.',
+    ],
+    'novoton_holidays.hotels_city_type_to_search' => [
+        'en' => 'Type to search a city or region',
+        'ro' => 'Scrieți pentru a căuta un oraș sau o regiune',
+    ],
+    'novoton_holidays.too_many_searches' => [
+        'en' => 'Too many searches from your connection. Please wait a minute and try again.',
+        'ro' => 'Prea multe căutări de la conexiunea dumneavoastră. Vă rugăm să așteptați un minut și să încercați din nou.',
+    ],
+    'novoton_holidays.too_many_requests' => [
+        'en' => 'Too many requests. Please wait a while and try again.',
+        'ro' => 'Prea multe cereri. Vă rugăm să așteptați puțin și să încercați din nou.',
+    ],
+    'novoton_holidays.too_many_bookings' => [
+        'en' => 'Too many booking requests. Please try again later.',
+        'ro' => 'Prea multe cereri de rezervare. Vă rugăm să încercați mai târziu.',
+    ],
+    'novoton_holidays.price_check_unavailable' => [
+        'en' => 'We could not check the price with the hotel just now. Please try again in a moment.',
+        'ro' => 'Nu am putut verifica prețul cu hotelul în acest moment. Vă rugăm să încercați din nou peste câteva momente.',
+    ],
+    'novoton_holidays.hotels_deleted' => [
+        'en' => 'Hotels deleted: [n]. A hotel Novoton still lists comes back on the next hotel list sync.',
+        'ro' => 'Hoteluri șterse: [n]. Un hotel pe care Novoton încă îl listează revine la următoarea sincronizare a listei de hoteluri.',
+    ],
+    'novoton_holidays.hotels_delete_skipped' => [
+        'en' => 'Not deleted: [n] hotel(s) that have a product. Only hotels without a product can be deleted.',
+        'ro' => 'Nu au fost șterse: [n] hotel(uri) care au produs. Se pot șterge doar hotelurile fără produs.',
+    ],
+    'novoton_holidays.hotels_confirm_delete_one' => [
+        'en' => 'Delete [hotel]? Its Novoton data (details, packages, prices, facilities) is removed. If Novoton still lists the hotel, the next hotel list sync adds it back.',
+        'ro' => 'Ștergeți [hotel]? Datele Novoton (detalii, pachete, prețuri, facilități) sunt eliminate. Dacă Novoton încă listează hotelul, următoarea sincronizare a listei de hoteluri îl adaugă din nou.',
+    ],
+    'novoton_holidays.hotels_confirm_delete_bulk' => [
+        'en' => 'Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync.',
+        'ro' => 'Ștergeți hotelurile selectate care nu au produs? Datele Novoton (detalii, pachete, prețuri, facilități) sunt eliminate; hotelurile cu produs sunt sărite. Hotelurile pe care Novoton încă le listează revin la următoarea sincronizare a listei de hoteluri.',
     ],
 ];
