@@ -22,10 +22,10 @@ final class RequestAnswerMailTest extends TestCase
         'novoton_holidays.dear_customer' => 'Dragă [name],',
         'novoton_holidays.request_confirmed_subject' => 'Hotelul a confirmat camerele: [hotel]',
         'novoton_holidays.request_confirmed_title' => 'Hotelul a confirmat camerele cerute',
-        'novoton_holidays.request_confirmed_body' => 'Pentru comanda #[order_id], [hotel] a confirmat aceste camere pentru [from] – [to]:',
+        'novoton_holidays.request_confirmed_body' => 'Pentru rezervarea #[order_id], [hotel] a confirmat aceste camere pentru [from] – [to]:',
         'novoton_holidays.request_confirmed_amount' => 'Valoarea acestor camere: [amount].',
-        'novoton_holidays.request_confirmed_pay' => 'Dacă plătești prin transfer bancar, poți plăti acum comanda #[order_id]: [total], cu datele bancare din emailul comenzii.',
-        'novoton_holidays.request_confirmed_paid' => 'Am primit plata comenzii: nu mai ai nimic de făcut.',
+        'novoton_holidays.request_confirmed_pay' => 'Dacă plătești prin transfer bancar, poți plăti acum rezervarea #[order_id]: [total], cu datele bancare din emailul rezervării.',
+        'novoton_holidays.request_confirmed_paid' => 'Am primit plata rezervării: nu mai ai nimic de făcut.',
         'novoton_holidays.request_confirmed_thanks' => 'Îți mulțumim și îți dorim un sejur minunat!',
     ];
 
@@ -93,10 +93,10 @@ final class RequestAnswerMailTest extends TestCase
         $body = html_entity_decode((string) $mail['body']);
         foreach ([
             'Dragă Ana,',
-            'Pentru comanda #55, Admiral a confirmat aceste camere pentru 10.07.2027 – 17.07.2027:',
+            'Pentru rezervarea #55, Admiral a confirmat aceste camere pentru 10.07.2027 – 17.07.2027:',
             '<li>Cameră Familială (FAM 2+3 DELUXE) · Ultra All Inclusive</li>',
             'Valoarea acestor camere: 2.632,00 €.',
-            'poți plăti acum comanda #55: 9.270,00 €',
+            'poți plăti acum rezervarea #55: 9.270,00 €',
         ] as $line) {
             self::assertStringContainsString($line, $body);
         }
@@ -108,7 +108,7 @@ final class RequestAnswerMailTest extends TestCase
         $this->mail(self::order('P'))->answered(self::booking(), 'Good');
 
         $body = (string) $this->sent[0][0]['body'];
-        self::assertStringContainsString('Am primit plata comenzii', $body);
+        self::assertStringContainsString('Am primit plata rezervării', $body);
         self::assertStringNotContainsString('transfer', $body);
     }
 

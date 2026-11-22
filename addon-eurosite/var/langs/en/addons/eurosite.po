@@ -454,7 +454,7 @@ msgstr "This stay could not be added to the cart — please try again or contact
 
 msgctxt "Languages::eurosite.added_to_cart"
 msgid "Your stay was added to the cart — complete checkout to confirm the reservation."
-msgstr "Your stay was added to the cart — complete checkout to confirm the reservation."
+msgstr "Your stay was added to the cart — complete your booking to confirm it."
 
 msgctxt "Languages::eurosite.whitelist_names_missing"
 msgid "The country catalog has codes but no names. Run the 'countries' sync to refill it."

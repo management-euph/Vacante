@@ -23,12 +23,64 @@ use Throwable;
  *
  * A language the store has but the addon ships no .po for gets the English
  * texts, so it never shows raw keys either.
+ *
+ * A text whose shipped wording changed is listed in REPLACED with its old
+ * wording: a store still holding exactly that old text gets the new one, and
+ * one an admin edited keeps the admin's.
  */
 final class LangPackSync
 {
     public const string STAMP = 'netopia_payments_langs';
 
     public const string FALLBACK_LANG = 'en';
+
+    /**
+     * Earlier default texts, by variable and language. Each is replaced by
+     * the .po's current text wherever the store still holds it unchanged.
+     *
+     * 2026-11: the customer emails name the order a booking ("rezervarea"),
+     * like the storefront.
+     *
+     * @var array<string, array<string, string>>
+     */
+    public const array REPLACED = [
+        'netopia_payment_retry_email_subject' => [
+            'en' => 'Complete the payment for order #[order]',
+            'ro' => 'Finalizați plata pentru comanda #[order]',
+        ],
+        'netopia_payment_retry_email_heading' => [
+            'en' => 'Complete the payment for order #[order]',
+            'ro' => 'Finalizați plata pentru comanda #[order]',
+        ],
+        'netopia_payment_retry_email_intro' => [
+            'en' => 'The card payment for order #[order] did not go through. You can try again using the button below.',
+            'ro' => 'Plata cu cardul pentru comanda #[order] nu a reușit. Puteți încerca din nou folosind butonul de mai jos.',
+        ],
+        'netopia_refund_email_subject' => [
+            'en' => 'Refund for order #[order]',
+            'ro' => 'Rambursare pentru comanda #[order]',
+        ],
+        'netopia_refund_email_heading' => [
+            'en' => 'Refund for order #[order]',
+            'ro' => 'Rambursare pentru comanda #[order]',
+        ],
+        'netopia_refund_email_intro_full' => [
+            'en' => 'Hello [customer_name], we have fully refunded order #[order]: [amount].',
+            'ro' => 'Bună ziua [customer_name], am rambursat integral comanda #[order]: [amount].',
+        ],
+        'netopia_refund_email_intro_partial' => [
+            'en' => 'Hello [customer_name], we have refunded [amount] for order #[order].',
+            'ro' => 'Bună ziua [customer_name], am rambursat [amount] pentru comanda #[order].',
+        ],
+        'netopia_email_order_id_label' => [
+            'en' => 'Order',
+            'ro' => 'Comanda',
+        ],
+        'netopia_email_order_total_label' => [
+            'en' => 'Order total',
+            'ro' => 'Total comandă',
+        ],
+    ];
 
     /**
      * @param Closure(string, mixed...): mixed $dbQuery
@@ -131,6 +183,7 @@ final class LangPackSync
         $fallback = $packs[self::FALLBACK_LANG] ?? [];
 
         foreach (($this->installedLanguages)() as $lang) {
+            $source = isset($packs[$lang]) ? $lang : self::FALLBACK_LANG;
             $vars = $packs[$lang] ?? $fallback;
             if ($vars === []) {
                 continue;
@@ -145,6 +198,20 @@ final class LangPackSync
                 'INSERT IGNORE INTO ?:language_values (lang_code, name, value) VALUES ' . implode(', ', $rows),
                 ...$params,
             );
+            foreach (self::REPLACED as $name => $earlier) {
+                $old = $earlier[$source] ?? null;
+                $new = $vars[$name] ?? null;
+                if ($old === null || $new === null || $old === $new) {
+                    continue;
+                }
+                ($this->dbQuery)(
+                    'UPDATE ?:language_values SET value = ?s WHERE lang_code = ?s AND name = ?s AND value = ?s',
+                    $new,
+                    $lang,
+                    $name,
+                    $old,
+                );
+            }
         }
     }
 

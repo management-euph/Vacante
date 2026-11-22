@@ -1034,20 +1034,20 @@ return [
         'ro' => 'Hotelul a confirmat camerele cerute',
     ],
     'novoton_holidays.request_confirmed_body' => [
-        'en' => 'For order #[order_id], [hotel] has confirmed these rooms for [from] – [to]:',
-        'ro' => 'Pentru comanda #[order_id], [hotel] a confirmat aceste camere pentru [from] – [to]:',
+        'en' => 'For booking #[order_id], [hotel] has confirmed these rooms for [from] – [to]:',
+        'ro' => 'Pentru rezervarea #[order_id], [hotel] a confirmat aceste camere pentru [from] – [to]:',
     ],
     'novoton_holidays.request_confirmed_amount' => [
         'en' => 'These rooms come to [amount].',
         'ro' => 'Valoarea acestor camere: [amount].',
     ],
     'novoton_holidays.request_confirmed_pay' => [
-        'en' => 'If you pay by bank transfer, you can pay order #[order_id] now: [total], with the bank details from your order email.',
-        'ro' => 'Dacă plătești prin transfer bancar, poți plăti acum comanda #[order_id]: [total], cu datele bancare din emailul comenzii.',
+        'en' => 'If you pay by bank transfer, you can pay booking #[order_id] now: [total], with the bank details from your booking email.',
+        'ro' => 'Dacă plătești prin transfer bancar, poți plăti acum rezervarea #[order_id]: [total], cu datele bancare din emailul rezervării.',
     ],
     'novoton_holidays.request_confirmed_paid' => [
-        'en' => 'We have received the payment for your order: there is nothing more to do.',
-        'ro' => 'Am primit plata comenzii: nu mai ai nimic de făcut.',
+        'en' => 'We have received the payment for your booking: there is nothing more to do.',
+        'ro' => 'Am primit plata rezervării: nu mai ai nimic de făcut.',
     ],
     'novoton_holidays.request_confirmed_thanks' => [
         'en' => 'Thank you, and have a lovely stay!',

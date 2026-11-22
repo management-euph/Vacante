@@ -2004,7 +2004,7 @@ msgstr "A deposit is no longer possible for this booking (the supplier's payment
 
 msgctxt "Languages::travel_core.deposit_cart_note"
 msgid "Paid now: the deposit. You pay the balance later from the link in your order and in our reminder emails."
-msgstr "Paid now: the deposit. You pay the balance later from the link in your order and in our reminder emails."
+msgstr "Paid now: the deposit. You pay the balance later from the link in your booking and in our reminder emails."
 
 msgctxt "Languages::travel_core.paid_with_deposit"
 msgid "Paid with a deposit"
@@ -2020,7 +2020,7 @@ msgstr "You choose how to pay at checkout."
 
 msgctxt "Languages::travel_core.balance_paid"
 msgid "Balance paid (order #[order_id])"
-msgstr "Balance paid (order #[order_id])"
+msgstr "Balance paid (booking #[order_id])"
 
 msgctxt "Languages::travel_core.balance_cancelled"
 msgid "Balance cancelled"
@@ -2040,11 +2040,11 @@ msgstr "Customer pay link"
 
 msgctxt "Languages::travel_core.balance_payment_for"
 msgid "Balance payment for order #[order_id]"
-msgstr "Balance payment for order #[order_id]"
+msgstr "Balance payment for booking #[order_id]"
 
 msgctxt "Languages::travel_core.balance_added_to_cart"
 msgid "The balance of order #[order_id] is ready to pay. Choose how you want to pay."
-msgstr "The balance of order #[order_id] is ready to pay. Choose how you want to pay."
+msgstr "The balance of booking #[order_id] is ready to pay. Choose how you want to pay."
 
 msgctxt "Languages::travel_core.balance_link_invalid"
 msgid "This payment link is not valid."
@@ -2064,7 +2064,7 @@ msgstr "Reminder: balance of [amount] for [hotel] due by [date]"
 
 msgctxt "Languages::travel_core.balance_reminder_body"
 msgid "Hello [name],\n\nThank you for your booking at [hotel] (order #[order_id]).\n\nTotal: [total]\nDeposit paid: [deposit]\nBalance: [amount], due by [date]\n\nPay it here, with any of our payment methods:\n[link]\n\nIf you have already paid, please ignore this email."
-msgstr "Hello [name],\n\nThank you for your booking at [hotel] (order #[order_id]).\n\nTotal: [total]\nDeposit paid: [deposit]\nBalance: [amount], due by [date]\n\nPay it here, with any of our payment methods:\n[link]\n\nIf you have already paid, please ignore this email."
+msgstr "Hello [name],\n\nThank you for your booking #[order_id] at [hotel].\n\nTotal: [total]\nDeposit paid: [deposit]\nBalance: [amount], due by [date]\n\nPay it here, with any of our payment methods:\n[link]\n\nIf you have already paid, please ignore this email."
 
 msgctxt "Languages::travel_core.split_total"
 msgid "Total"
@@ -2072,7 +2072,7 @@ msgstr "Total"
 
 msgctxt "Languages::travel_core.deposit_order_total"
 msgid "Order total"
-msgstr "Order total"
+msgstr "Booking total"
 
 msgctxt "Languages::travel_core.deposit_paid_now"
 msgid "Deposit — paid now"

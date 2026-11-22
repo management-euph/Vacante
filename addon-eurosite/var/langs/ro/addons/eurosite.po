@@ -454,7 +454,7 @@ msgstr "Acest sejur nu a putut fi adăugat în coș — încercați din nou sau 
 
 msgctxt "Languages::eurosite.added_to_cart"
 msgid "Your stay was added to the cart — complete checkout to confirm the reservation."
-msgstr "Sejurul a fost adăugat în coș — finalizați comanda pentru a confirma rezervarea."
+msgstr "Sejurul a fost adăugat în coș — finalizați rezervarea pentru a o confirma."
 
 msgctxt "Languages::eurosite.whitelist_names_missing"
 msgid "The country catalog has codes but no names. Run the 'countries' sync to refill it."
