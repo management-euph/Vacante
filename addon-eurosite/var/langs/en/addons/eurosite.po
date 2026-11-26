@@ -140,6 +140,26 @@ msgctxt "SettingsTooltips::eurosite::update_products_per_run"
 msgid "At most this many products are refreshed by one update_products run; Eurosite is asked only about those whose details are older than 30 days. &limit=N on the cron line overrides it. Default: 200"
 msgstr "At most this many products are refreshed by one update_products run; Eurosite is asked only about those whose details are older than 30 days. &limit=N on the cron line overrides it. Default: 200"
 
+msgctxt "SettingsOptions::eurosite::guest_form_header"
+msgid "Booking form: guest details"
+msgstr "Booking form: guest details"
+
+msgctxt "SettingsOptions::eurosite::guest_title"
+msgid "Ask each guest's title (for a child: boy or girl)"
+msgstr "Ask each guest's title (for a child: boy or girl)"
+
+msgctxt "SettingsTooltips::eurosite::guest_title"
+msgid "Eurosite receives the sex the title says (B male, F female; a child is always C). When off, every adult is sent as B, Eurosite's default."
+msgstr "Eurosite receives the sex the title says (B male, F female; a child is always C). When off, every adult is sent as B, Eurosite's default."
+
+msgctxt "SettingsOptions::eurosite::guest_birth_date"
+msgid "Ask each guest's date of birth"
+msgstr "Ask each guest's date of birth"
+
+msgctxt "SettingsTooltips::eurosite::guest_birth_date"
+msgid "Children's dates of birth stay required, and so do a package's adults': Eurosite needs them."
+msgstr "Children's dates of birth stay required, and so do a package's adults': Eurosite needs them."
+
 msgctxt "SettingsOptions::eurosite::products_header"
 msgid "Hotels and products"
 msgstr "Hotels and products"

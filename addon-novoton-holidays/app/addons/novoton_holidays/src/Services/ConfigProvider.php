@@ -150,6 +150,23 @@ class ConfigProvider extends AbstractConfigProvider
         return (self::settings()['enable_preorder_price_check'] ?? 'Y') === 'Y';
     }
 
+    /**
+     * The title select that opens each guest row (Mr, Mrs… for an adult, boy
+     * or girl for a child). On unless the admin turned it off: a store the
+     * settings heal has not reached yet has no row at all, and the default
+     * is on.
+     */
+    public static function isGuestTitleShown(): bool
+    {
+        return (self::settings()['guest_title'] ?? 'Y') !== 'N';
+    }
+
+    /** Every guest's date of birth, adults and children; on unless turned off, as above. */
+    public static function isGuestBirthDateShown(): bool
+    {
+        return (self::settings()['guest_birth_date'] ?? 'Y') !== 'N';
+    }
+
     // ── Price Discrepancy Settings ──
 
     // NOTE: the "price higher than API" alert threshold moved to travel_core's

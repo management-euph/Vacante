@@ -25,7 +25,7 @@ if (!defined('TRAVEL_CORE_VERSION')) {
 
 // React bundle cache version — bump when JS bundles are rebuilt
 if (!defined('TRAVEL_CACHE_VER')) {
-    define('TRAVEL_CACHE_VER', '15');
+    define('TRAVEL_CACHE_VER', '16');
 }
 
 // Register PSR-4 autoloader for travel_core namespace.
@@ -50,6 +50,7 @@ require_once __DIR__ . '/functions/cart_skip.php';
 require_once __DIR__ . '/functions/destinations.php';
 require_once __DIR__ . '/functions/exchange_rates.php';
 require_once __DIR__ . '/functions/geocoding.php';
+require_once __DIR__ . '/functions/guest_title.php';
 require_once __DIR__ . '/functions/hotels.php';
 require_once __DIR__ . '/functions/list_cards.php';
 require_once __DIR__ . '/functions/order_card.php';

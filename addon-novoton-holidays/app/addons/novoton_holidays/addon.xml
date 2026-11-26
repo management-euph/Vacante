@@ -251,6 +251,25 @@
                         <default_value>N</default_value>
                         <variants/>
                     </item>
+
+                    <!-- Booking form: the guest fields each guest row asks for.
+                         Last in the section on purpose: the settings heal
+                         appends new rows there on existing stores, so a fresh
+                         install and a healed one list them in the same place. -->
+                    <item id="guest_form_header">
+                        <type>header</type>
+                        <variants/>
+                    </item>
+                    <item id="guest_title">
+                        <type>checkbox</type>
+                        <default_value>Y</default_value>
+                        <variants/>
+                    </item>
+                    <item id="guest_birth_date">
+                        <type>checkbox</type>
+                        <default_value>Y</default_value>
+                        <variants/>
+                    </item>
                 </items>
             </section>
             

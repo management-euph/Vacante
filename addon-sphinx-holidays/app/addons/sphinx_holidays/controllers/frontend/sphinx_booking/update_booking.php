@@ -54,6 +54,13 @@ if ($parsed_guests === false) {
         'cart_id' => $cart_id,
     ])];
 }
+// The fields the booking's own form asked for (edit_booking showed the same).
+if (\Tygh\Addons\SphinxHolidays\Services\GuestFields::missing($parsed_guests, \Tygh\Addons\SphinxHolidays\Services\CheckoutBookingBinder::bookingTypeOf($booking_record))) {
+    return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.edit_booking?' . http_build_query([
+        'booking_id' => $booking_id,
+        'cart_id' => $cart_id,
+    ])];
+}
 
 $guests_json = json_encode($parsed_guests['guests_data'] ?? [], JSON_UNESCAPED_UNICODE);
 $holder_name = TypeCoerce::toString($parsed_guests['holder_name'] ?? '');

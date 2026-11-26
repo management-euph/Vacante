@@ -171,6 +171,29 @@ class BookingRoomAssemblerTest extends TestCase
         $this->assertEqualsWithDelta(100.0, $totalApiPrice, 0.0001); // 110 / 1.10
     }
 
+    /**
+     * The booking record is built from these guests, so the title the guest
+     * row asked for rides along (its code, and the sex it says); a guest
+     * without one gets neither key. Novoton's request has no field for it.
+     */
+    public function testEachGuestKeepsTheTitleItWasGiven(): void
+    {
+        $group = ['rooms' => [['original_index' => 0, 'adults' => 2, 'children' => 1, 'childrenAges' => [8], 'price' => 0]]];
+        $guestsData = [
+            'room1_adult_1' => ['name' => 'Alice', 'age' => 37, 'title' => 'mrs'],
+            'room1_adult_2' => ['name' => 'Bob', 'title' => 'boy'],
+            'room1_child_1' => ['name' => 'Cara', 'age' => 8, 'title' => 'girl'],
+        ];
+
+        [$allGuests, $apiRooms] = $this->assembler->buildGroupGuestsAndRooms($group, $guestsData, [], 0.0);
+
+        $this->assertSame(['mrs', 'f', 37], [$allGuests[0]['title'] ?? null, $allGuests[0]['gender'] ?? null, $allGuests[0]['age']]);
+        $this->assertArrayNotHasKey('title', $allGuests[1], "a child's code on an adult is no title");
+        $this->assertArrayNotHasKey('gender', $allGuests[1]);
+        $this->assertSame(['girl', 'f'], [$allGuests[2]['title'] ?? null, $allGuests[2]['gender'] ?? null]);
+        $this->assertSame($allGuests, $apiRooms[0]['guests']);
+    }
+
     public function testFirstAdultFallsBackToHolderName(): void
     {
         $group = ['rooms' => [['original_index' => 0, 'adults' => 1, 'children' => 0, 'price' => 0]]];

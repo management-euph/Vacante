@@ -123,7 +123,9 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
     // Guest validation
     $check_in = TypeCoerce::toString($verifyResult['check_in'] ?? $bookingData['check_in'] ?? '');
     $parsed_guests = $cartService->parseGuests(RequestCoerce::stringMap($_REQUEST, 'guests'), $check_in);
-    if ($parsed_guests === false) {
+    // The fields the form asked for (the add-on's switches; a child's date of
+    // birth always): refused here when a page skipped the browser's check.
+    if ($parsed_guests === false || \Tygh\Addons\SphinxHolidays\Services\GuestFields::missing($parsed_guests, 'hotel')) {
         return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.booking_form?' . http_build_query([
             'offer_id' => $offer_id, 'hotel_id' => $hotel_id, 'product_id' => $product_id,
         ])];

@@ -37,6 +37,13 @@ class GuestDataNormalizer implements GuestDataNormalizerInterface
     ];
 
     /**
+     * Fields a guest carries only when its form asked for them: the title
+     * code (Services\GuestTitle) and the sex it says. Copied when present,
+     * never added empty, so a guest without them reads exactly as before.
+     */
+    private const array OPTIONAL_FIELDS = ['title', 'gender'];
+
+    /**
      * Normalize guest data from any supported format into canonical keyed format.
      *
      * @param array<string, mixed>|string $raw Raw guest data (JSON string, keyed array, or indexed array)
@@ -204,6 +211,11 @@ class GuestDataNormalizer implements GuestDataNormalizerInterface
             // Map incoming fields
             foreach (array_keys(self::GUEST_DEFAULTS) as $field) {
                 if (isset($guest[$field])) {
+                    $entry[$field] = $guest[$field];
+                }
+            }
+            foreach (self::OPTIONAL_FIELDS as $field) {
+                if (isset($guest[$field]) && $guest[$field] !== '') {
                     $entry[$field] = $guest[$field];
                 }
             }

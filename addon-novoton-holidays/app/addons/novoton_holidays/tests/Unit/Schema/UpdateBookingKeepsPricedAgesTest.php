@@ -39,7 +39,9 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
     use PHPUnit\Framework\TestCase;
     use Tygh\Addons\NovotonHolidays\Repository\BookingOwnershipRepositoryInterface;
     use Tygh\Addons\NovotonHolidays\Repository\BookingRepositoryInterface;
+    use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
     use Tygh\Addons\NovotonHolidays\Services\Container;
+    use Tygh\Registry;
     use Tygh\Tygh;
 
     /**
@@ -76,6 +78,9 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
 
             $_SERVER['REQUEST_METHOD'] = 'POST';
             Tygh::$app = ['session' => ['auth' => ['user_id' => 42]]];
+            // The add-on's defaults: the title and the dates of birth asked
+            Registry::set('addons.novoton_holidays', []);
+            ConfigProvider::reset();
 
             $ownership = $this->createStub(BookingOwnershipRepositoryInterface::class);
             $ownership->method('checkOwnership')->willReturn(5);
@@ -99,6 +104,8 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
             $_REQUEST = $this->requestBackup;
             Tygh::$app = $this->appBackup;
             Container::setInstance(null);
+            Registry::set('addons.novoton_holidays', []);
+            ConfigProvider::reset();
             unset($GLOBALS['__nvt_test_notifications']);
         }
 
@@ -128,6 +135,47 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
             $guests = json_decode((string) $this->updates[0]['guests_data'], true);
             self::assertIsArray($guests);
             self::assertSame(4, $guests['room1_child_1']['age'] ?? null);
+            self::assertSame('mrs', $guests['room1_adult_1']['title'] ?? null, 'the title is kept as its code');
+            self::assertSame('boy', $guests['room1_child_1']['title'] ?? null);
+            self::assertSame(37, $guests['room1_adult_1']['age'] ?? null, "the adult's age at check-in, from the date of birth");
+        }
+
+        /** The form requires both fields; a post that skipped the browser's check is sent back. */
+        public function testAGuestWithoutTheTitleOrTheDateOfBirthTheFormAskedForIsRefused(): void
+        {
+            $post = self::post(date('Y-m-d', (int) strtotime('-4 years -2 months')));
+            unset($post['guests']['room1_adult_1']['title']);
+            $_REQUEST = $post;
+
+            self::assertSame([CONTROLLER_STATUS_REDIRECT, 'novoton_booking.edit_booking?booking_id=5&cart_id='], $this->runController());
+            self::assertSame([], $this->updates);
+            self::assertSame([['E', 'error', 'travel_core.guest_title_missing']], $GLOBALS['__nvt_test_notifications']);
+
+            $GLOBALS['__nvt_test_notifications'] = [];
+            $post['guests']['room1_adult_1']['title'] = 'mrs';
+            unset($post['guests']['room1_adult_1']['birthday']);
+            $_REQUEST = $post;
+
+            self::assertSame([CONTROLLER_STATUS_REDIRECT, 'novoton_booking.edit_booking?booking_id=5&cart_id='], $this->runController());
+            self::assertSame([], $this->updates);
+            self::assertSame([['E', 'error', 'travel_core.guest_birth_date_missing']], $GLOBALS['__nvt_test_notifications']);
+        }
+
+        /** Both switches off: the form shows neither field, and the server asks for neither. */
+        public function testWithTheSwitchesOffNeitherIsAsked(): void
+        {
+            Registry::set('addons.novoton_holidays', ['guest_title' => 'N', 'guest_birth_date' => 'N']);
+            ConfigProvider::reset();
+            $post = self::post('');
+            unset($post['guests']['room1_adult_1']['title'], $post['guests']['room1_adult_1']['birthday'], $post['guests']['room1_child_1']['title']);
+            $_REQUEST = $post;
+
+            self::assertSame([CONTROLLER_STATUS_REDIRECT, 'checkout.cart'], $this->runController());
+            self::assertCount(1, $this->updates);
+            $guests = json_decode((string) $this->updates[0]['guests_data'], true);
+            self::assertIsArray($guests);
+            self::assertSame(4, $guests['room1_child_1']['age'] ?? null, 'the age the stay was searched for');
+            self::assertArrayNotHasKey('title', $guests['room1_adult_1'] ?? []);
         }
 
         /** @return mixed the controller's return value */
@@ -139,18 +187,21 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
         }
 
         /**
-         * The edit form's post: the holder and one child with a date of birth.
+         * The edit form's post: the holder and one child, each with a title and
+         * a date of birth (the holder 37 at check-in).
          *
-         * @return array<string, mixed>
+         * @return array{booking_id: string, cart_id: string, guests: array<string, array<string, string>>, contact: array<string, string>}
          */
         private static function post(string $childBirthday): array
         {
+            $checkIn = (string) self::row()['check_in'];
+
             return [
                 'booking_id' => '5',
                 'cart_id' => '',
                 'guests' => [
-                    'room1_adult_1' => ['first_name' => 'Ana', 'last_name' => 'Pop', 'type' => 'adult', 'room' => '1', 'is_holder' => '1'],
-                    'room1_child_1' => ['first_name' => 'Ion', 'last_name' => 'Pop', 'type' => 'child', 'room' => '1', 'age' => '4', 'birthday' => $childBirthday],
+                    'room1_adult_1' => ['title' => 'mrs', 'first_name' => 'Ana', 'last_name' => 'Pop', 'type' => 'adult', 'room' => '1', 'is_holder' => '1', 'birthday' => date('Y-m-d', (int) strtotime($checkIn . ' -37 years -3 months'))],
+                    'room1_child_1' => ['title' => 'boy', 'first_name' => 'Ion', 'last_name' => 'Pop', 'type' => 'child', 'room' => '1', 'age' => '4', 'birthday' => $childBirthday],
                 ],
                 'contact' => ['email' => 'ana@example.com', 'phone' => '0700000000'],
             ];

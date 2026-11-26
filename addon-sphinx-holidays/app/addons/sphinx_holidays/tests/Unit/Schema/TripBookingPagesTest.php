@@ -77,7 +77,10 @@ final class TripBookingPagesTest extends TestCase
 
         self::assertStringContainsString($airline, $tpl);
         self::assertStringContainsString('{include file="addons/travel_core/components/booking_guest_hint.tpl" gh_airline=' . $flag . '}', $tpl);
-        foreach (['adult_dob_required=true', 'child_dob_required=true', 'guard_expected_ages=true', 'guest_gender_options=$sphinx_gender_options', 'guest_child_gender_options=$sphinx_gender_options'] as $param) {
+        // Every traveller's title (Sphinx needs the sex) and every child's
+        // date of birth, always; an adult's date of birth when the add-on's
+        // switch asks it (required when shown).
+        foreach (['show_title=true', 'show_adult_dob=$sphinx_show_guest_dob|default:true', 'adult_dob_required=$sphinx_show_guest_dob|default:true', 'child_dob_required=true', 'guard_expected_ages=true'] as $param) {
             self::assertStringContainsString($param, $tpl);
         }
     }

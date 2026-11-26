@@ -499,10 +499,15 @@ class GuestDataService implements GuestDataServiceInterface
             $firstName = trim(TypeCoerce::toString($guest['first_name'] ?? ''));
             $lastName = trim(TypeCoerce::toString($guest['last_name'] ?? ''));
             $name = trim(TypeCoerce::toString($guest['name'] ?? ''));
-            // Kept only when the form asks it (Sphinx packages: m/f, each
-            // provider's sanitizer decides which values pass).
-            $gender = trim(TypeCoerce::toString($guest['gender'] ?? ''));
-            $genderField = $gender !== '' ? ['gender' => $gender] : [];
+            // The title select (Apelativ / Sex copil) posts a code no
+            // language owns (Services\GuestTitle); the sex it says rides
+            // along as 'gender' (m/f), which Sphinx's book calls read. A
+            // form without the select may still post a gender (an older
+            // cached page): kept as it came, each provider's sanitizer
+            // having decided which values pass.
+            $title = GuestTitle::normalize($guest['title'] ?? '', GuestTitle::typeOf($key, $guest));
+            $gender = $title !== '' ? GuestTitle::gender($title) : trim(TypeCoerce::toString($guest['gender'] ?? ''));
+            $genderField = ($title !== '' ? ['title' => $title] : []) + ($gender !== '' ? ['gender' => $gender] : []);
 
             // The age the form DECLARED for this guest (for children this is the
             // age the offer was searched/priced for — the hidden [age] field).

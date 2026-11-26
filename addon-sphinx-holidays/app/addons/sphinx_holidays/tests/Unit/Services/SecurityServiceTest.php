@@ -163,4 +163,22 @@ class SecurityServiceTest extends TestCase
         $this->assertArrayNotHasKey('gender', $sanitized['c']);
         $this->assertArrayNotHasKey('gender', $sanitized['d']);
     }
+
+    /** The title select's code passes only when it is one of the guest's own type. */
+    public function testKeepsOnlyATitleCodeOfTheGuestsType(): void
+    {
+        $sanitized = $this->security->sanitizeGuestData([
+            'room1_adult_1' => ['name' => 'Ana', 'type' => 'adult', 'title' => 'Miss'],
+            'room1_adult_2' => ['name' => 'Ion', 'type' => 'adult', 'title' => 'boy'],
+            'room1_child_1' => ['name' => 'Mia', 'type' => 'child', 'title' => 'girl'],
+            'room1_child_2' => ['name' => 'Dan', 'title' => 'boy'],
+            'room1_adult_3' => ['name' => 'Eva', 'type' => 'adult', 'title' => 'Dna.'],
+        ]);
+
+        $this->assertSame('miss', $sanitized['room1_adult_1']['title'] ?? null);
+        $this->assertArrayNotHasKey('title', $sanitized['room1_adult_2'], "a child's code on an adult");
+        $this->assertSame('girl', $sanitized['room1_child_1']['title'] ?? null);
+        $this->assertSame('boy', $sanitized['room1_child_2']['title'] ?? null, 'the key says child');
+        $this->assertArrayNotHasKey('title', $sanitized['room1_adult_3'], 'a label is not a code');
+    }
 }

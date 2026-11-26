@@ -1900,6 +1900,26 @@ msgctxt "SettingsTooltips::novoton_holidays::debug_mode"
 msgid "Enable JavaScript console debug logging on storefront. Shows detailed [Novoton] messages in browser console."
 msgstr "Activează logarea de debug în consola JavaScript pe vitrină. Afișează mesaje detaliate [Novoton] în consola browserului."
 
+msgctxt "SettingsOptions::novoton_holidays::guest_form_header"
+msgid "Booking form: guest details"
+msgstr "Formular de rezervare: datele turiștilor"
+
+msgctxt "SettingsOptions::novoton_holidays::guest_title"
+msgid "Ask each guest's title (for a child: boy or girl)"
+msgstr "Apelativ pentru fiecare turist (la copii: sexul)"
+
+msgctxt "SettingsTooltips::novoton_holidays::guest_title"
+msgid "Mr, Mrs, Ms or Miss for adults, Master or Miss for children. It is kept with the booking and shown in the admin; Novoton's booking request has no field for it, so it is not sent to Novoton."
+msgstr "Dl. sau Dna. pentru adulți, Băiat sau Fată pentru copii. Se păstrează în rezervare și apare în admin; cererea de rezervare Novoton nu are câmp pentru el, deci nu se trimite la Novoton."
+
+msgctxt "SettingsOptions::novoton_holidays::guest_birth_date"
+msgid "Ask each guest's date of birth"
+msgstr "Data nașterii pentru fiecare turist"
+
+msgctxt "SettingsTooltips::novoton_holidays::guest_birth_date"
+msgid "When on, the age sent to Novoton is worked out from the date of birth, at check-in. When off, adults are sent as 30 years old and children with the age chosen in the search."
+msgstr "Când e activă, vârsta trimisă către Novoton se calculează din data nașterii, la data check-in. Când e dezactivată, adulții se trimit cu 30 de ani, iar copiii cu vârsta aleasă la căutare."
+
 msgctxt "SettingsTooltips::novoton_holidays::disable_api_submission"
 msgid "When enabled, bookings are saved to database but NOT sent to Novoton API. Use for testing booking flow without making real reservations."
 msgstr "Când este activat, rezervările sunt salvate în baza de date dar NU sunt trimise la API-ul Novoton. Folosiți pentru testarea fluxului de rezervare fără a face rezervări reale."

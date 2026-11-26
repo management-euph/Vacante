@@ -65,12 +65,19 @@
             {include file="addons/travel_core/components/booking_guest_hint.tpl"}
 
             {* Guest name + DOB cards — shared travel_core component (same markup
-               contract both providers post: guests[room{N}_{type}_{i}][...]). *}
+               contract both providers post: guests[room{N}_{type}_{i}][...]).
+               The title select and an adult's date of birth follow the
+               add-on's switches (GuestFields; the edit page passes what the
+               booking's own form asked, a package's or circuit's title
+               included); a child's date of birth is always asked. A field
+               shown is required. *}
             {include file="addons/travel_core/components/booking_guest_cards.tpl"
                      guest_rooms=$sphinx_booking_data.rooms_data
                      guest_num_rooms=$sphinx_booking_data.num_rooms
                      guest_label_prefix="travel_core"
-                     show_adult_dob=true
+                     show_title=$sphinx_show_guest_title|default:true
+                     show_adult_dob=$sphinx_show_guest_dob|default:true
+                     adult_dob_required=$sphinx_show_guest_dob|default:true
                      child_dob_required=true
                      guard_expected_ages=true
                      guest_prefill=$guest_prefill|default:[]}

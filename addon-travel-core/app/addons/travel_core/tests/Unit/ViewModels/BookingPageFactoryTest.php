@@ -170,8 +170,8 @@ final class BookingPageFactoryTest extends TestCase
         self::assertSame('Doble room (DOUBLE)', $page['stay']['rooms'][0]['supplier_room']);
         self::assertSame(
             [
-                ['name' => 'fff, fff', 'is_child' => false, 'age' => '', 'is_holder' => true],
-                ['name' => 'fff, gg', 'is_child' => false, 'age' => '', 'is_holder' => false],
+                ['name' => 'fff, fff', 'is_child' => false, 'age' => '', 'is_holder' => true, 'title' => ''],
+                ['name' => 'fff, gg', 'is_child' => false, 'age' => '', 'is_holder' => false, 'title' => ''],
             ],
             $page['stay']['rooms'][0]['guests'],
         );

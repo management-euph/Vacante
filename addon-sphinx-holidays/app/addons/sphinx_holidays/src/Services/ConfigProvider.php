@@ -156,6 +156,27 @@ class ConfigProvider extends AbstractConfigProvider implements ConfigProviderInt
     }
 
     /**
+     * The title select that opens each guest row on the HOTEL form (Mr,
+     * Mrs… for an adult, boy or girl for a child). Packages and circuits ask
+     * it whatever this says: their book calls need each traveller's sex. On
+     * unless the admin turned it off: a store the settings heal has not
+     * reached yet has no row at all, and the default is on.
+     */
+    public static function isGuestTitleShown(): bool
+    {
+        return self::getSetting('guest_title') !== 'N';
+    }
+
+    /**
+     * Each adult's date of birth, as above; a child's is asked whatever this
+     * says (Sphinx checks it against the age it priced).
+     */
+    public static function isGuestBirthDateShown(): bool
+    {
+        return self::getSetting('guest_birth_date') !== 'N';
+    }
+
+    /**
      * Travel Core owns this one.
      *
      * It authenticates OUR OWN cron endpoint, not us to the provider — we

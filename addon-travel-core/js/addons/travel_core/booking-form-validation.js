@@ -813,7 +813,7 @@
     // =========================================================================
     // The browser's own "Please fill in this field" bubble vanishes on the
     // next click and never says which guest it meant; novoton used alert().
-    // On the shared booking page every missing name / gender / DOB gets an
+    // On the shared booking page every missing title / name / DOB gets an
     // inline message under its field instead, cleared as soon as it is filled.
     // Format errors stay with the DOB validators above.
 
@@ -863,9 +863,15 @@
     /**
      * "Please fill in the Last Name field." / "Please choose Male or
      * Female." — the message names what is missing, so the guest does not
-     * have to work out which of eight fields it meant.
+     * have to work out which of eight fields it meant. A field that says it
+     * itself wins: the title select's data-required-msg ("Alegeți
+     * apelativul.") reads better than "fill in the Apelativ field".
      */
     function _requiredMessage(el) {
+        var own = el.getAttribute ? el.getAttribute('data-required-msg') : '';
+        if (own) {
+            return own;
+        }
         if (el.type === 'radio') {
             var options = [];
             var group = el.form && el.name

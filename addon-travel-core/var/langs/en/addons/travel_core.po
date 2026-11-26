@@ -1386,10 +1386,6 @@ msgctxt "Languages::travel_core.free_cancellation_until"
 msgid "Free cancellation until"
 msgstr "Free cancellation until"
 
-msgctxt "Languages::travel_core.gender"
-msgid "Gender"
-msgstr "Gender"
-
 msgctxt "Languages::travel_core.status_instant"
 msgid "Instant confirmation"
 msgstr "Instant confirmation"
@@ -1490,13 +1486,57 @@ msgctxt "Languages::travel_core.dob_placeholder"
 msgid "DD/MM/YYYY"
 msgstr "DD/MM/YYYY"
 
-msgctxt "Languages::travel_core.gender_male"
-msgid "Male"
-msgstr "Male"
+msgctxt "Languages::travel_core.guest_title"
+msgid "Title"
+msgstr "Title"
 
-msgctxt "Languages::travel_core.gender_female"
-msgid "Female"
-msgstr "Female"
+msgctxt "Languages::travel_core.guest_title_child"
+msgid "Title"
+msgstr "Title"
+
+msgctxt "Languages::travel_core.guest_title_choose"
+msgid "Choose"
+msgstr "Choose"
+
+msgctxt "Languages::travel_core.guest_title_required"
+msgid "Please choose a title."
+msgstr "Please choose a title."
+
+msgctxt "Languages::travel_core.guest_title_child_required"
+msgid "Please choose the child's title."
+msgstr "Please choose the child's title."
+
+msgctxt "Languages::travel_core.guest_title_missing"
+msgid "Please choose a title for every guest (for a child: boy or girl)."
+msgstr "Please choose a title for every guest (for a child: boy or girl)."
+
+msgctxt "Languages::travel_core.guest_birth_date_missing"
+msgid "Please fill in the date of birth of every guest."
+msgstr "Please fill in the date of birth of every guest."
+
+msgctxt "Languages::travel_core.guest_title_mr"
+msgid "Mr"
+msgstr "Mr"
+
+msgctxt "Languages::travel_core.guest_title_mrs"
+msgid "Mrs"
+msgstr "Mrs"
+
+msgctxt "Languages::travel_core.guest_title_ms"
+msgid "Ms"
+msgstr "Ms"
+
+msgctxt "Languages::travel_core.guest_title_miss"
+msgid "Miss"
+msgstr "Miss"
+
+msgctxt "Languages::travel_core.guest_title_boy"
+msgid "Master"
+msgstr "Master"
+
+msgctxt "Languages::travel_core.guest_title_girl"
+msgid "Miss"
+msgstr "Miss"
 
 msgctxt "Languages::travel_core.continue_to_checkout"
 msgid "Continue to checkout"
@@ -1533,6 +1573,10 @@ msgstr "Facility #[code]"
 msgctxt "Languages::travel_core.who_is_staying"
 msgid "Who is staying?"
 msgstr "Who is staying?"
+
+msgctxt "Languages::travel_core.step_counter"
+msgid "Step [current] of [total]"
+msgstr "Step [current] of [total]"
 
 msgctxt "Languages::travel_core.step_offer"
 msgid "Offer"
@@ -4241,10 +4285,6 @@ msgstr "Back to booking details"
 msgctxt "Languages::travel_core.edit_cancel"
 msgid "Cancel"
 msgstr "Cancel"
-
-msgctxt "Languages::travel_core.same_surname"
-msgid "Same last name as Adult 1 for every guest"
-msgstr "Same last name as Adult 1 for every guest"
 
 msgctxt "Languages::travel_core.list_view_list"
 msgid "Travel Core: hotel cards, list"

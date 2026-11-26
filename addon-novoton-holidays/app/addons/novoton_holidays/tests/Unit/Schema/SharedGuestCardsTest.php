@@ -42,6 +42,43 @@ final class SharedGuestCardsTest extends TestCase
         self::assertStringNotContainsString('booking_data.guests_data', $tpl, 'prefill flows through the guest_prefill map now');
     }
 
+    /**
+     * The title select and the dates of birth follow the add-on's two
+     * switches (Booking form: guest details, both on by default) on the
+     * booking form and its edit page; a date of birth shown is required.
+     */
+    public function testTheTitleAndTheDatesOfBirthFollowTheAddonsSwitches(): void
+    {
+        $tpl = self::bookingFormTpl();
+        self::assertStringContainsString('gb_show_title=$novoton_show_guest_title|default:true', $tpl);
+        self::assertStringContainsString('gb_show_adult_dob=$novoton_show_guest_dob|default:true', $tpl);
+        self::assertStringContainsString('gb_adult_dob_required=$novoton_show_guest_dob|default:true', $tpl);
+        self::assertStringContainsString('gb_show_child_dob=$novoton_show_guest_dob|default:true', $tpl);
+        self::assertStringNotContainsString('gb_show_adult_dob=false', $tpl);
+
+        $addon = dirname(__DIR__, 3);
+        foreach (['booking_form.php', 'edit_booking.php'] as $controller) {
+            $src = (string) file_get_contents($addon . '/controllers/frontend/novoton_booking/' . $controller);
+            self::assertStringContainsString("assign('novoton_show_guest_title', ConfigProvider::isGuestTitleShown())", $src, $controller);
+            self::assertStringContainsString("assign('novoton_show_guest_dob', ConfigProvider::isGuestBirthDateShown())", $src, $controller);
+        }
+
+        $xml = simplexml_load_file($addon . '/addon.xml');
+        self::assertNotFalse($xml);
+        foreach (['guest_title', 'guest_birth_date'] as $id) {
+            $item = $xml->xpath("//section[@id='general']//item[@id='{$id}']");
+            self::assertNotEmpty($item, $id);
+            self::assertSame('checkbox', (string) $item[0]->type);
+            self::assertSame('Y', (string) $item[0]->default_value, "{$id} is on by default");
+        }
+        foreach (['en', 'ro'] as $lang) {
+            $po = (string) file_get_contents(dirname(__DIR__, 6) . "/var/langs/{$lang}/addons/novoton_holidays.po");
+            foreach (['guest_form_header', 'guest_title', 'guest_birth_date'] as $id) {
+                self::assertStringContainsString("msgctxt \"SettingsOptions::novoton_holidays::{$id}\"", $po, "{$lang}: {$id}");
+            }
+        }
+    }
+
     public function testSharedRoomBodyCarriesTheIdsNovotonJsTargets(): void
     {
         $body = (string) file_get_contents(

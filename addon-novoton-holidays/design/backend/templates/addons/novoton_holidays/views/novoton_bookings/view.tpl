@@ -137,10 +137,14 @@
                 {foreach from=$guests_parsed item=guest name=nb_guests}
                 <tr>
                     <td>{$smarty.foreach.nb_guests.iteration}</td>
-                    <td><strong>{$guest.name}</strong></td>
+                    {* The title is stored as a code no language owns (mr, mrs…, a
+                       child's boy/girl): read here in the admin's language. *}
+                    <td><strong>{if $guest.title|default:''}{fn_travel_core_guest_title_label($guest.title)|escape:html} {/if}{$guest.name}</strong></td>
                     <td>{$guest.birthday|default:'-'}</td>
                     <td>{if $guest.type == 'child'}<span class="label label-info">Child</span>{else}<span class="label">Adult</span>{/if}</td>
-                    <td>{if $guest.type == 'child'}{$guest.age|default:''}{else}-{/if}</td>
+                    {* An adult's age is only real with a date of birth (the age at
+                       check-in sent to Novoton); without one it is the default 30. *}
+                    <td>{if $guest.type == 'child' || $guest.birthday|default:''}{$guest.age|default:''}{else}-{/if}</td>
                     <td>R{$guest.room|default:1}</td>
                 </tr>
                 {/foreach}

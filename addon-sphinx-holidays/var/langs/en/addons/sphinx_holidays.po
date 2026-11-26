@@ -788,6 +788,26 @@ msgctxt "Languages::sphinx_holidays.search_metrics"
 msgid "Enable search timing metrics"
 msgstr "Enable search timing metrics"
 
+msgctxt "Languages::sphinx_holidays.guest_form_header"
+msgid "Booking form: guest details"
+msgstr "Booking form: guest details"
+
+msgctxt "Languages::sphinx_holidays.guest_title"
+msgid "Ask each guest's title (for a child: boy or girl)"
+msgstr "Ask each guest's title (for a child: boy or girl)"
+
+msgctxt "Languages::sphinx_holidays.guest_title.tooltip"
+msgid "Hotels only: packages and circuits require each traveller's sex, so their forms keep the field. Sphinx receives the sex the title says (m or f)."
+msgstr "Hotels only: packages and circuits require each traveller's sex, so their forms keep the field. Sphinx receives the sex the title says (m or f)."
+
+msgctxt "Languages::sphinx_holidays.guest_birth_date"
+msgid "Ask each guest's date of birth"
+msgstr "Ask each guest's date of birth"
+
+msgctxt "Languages::sphinx_holidays.guest_birth_date.tooltip"
+msgid "Children's dates of birth stay required: Sphinx checks them against the ages it priced. When off, an adult is sent as 30 years old at check-in."
+msgstr "Children's dates of birth stay required: Sphinx checks them against the ages it priced. When off, an adult is sent as 30 years old at check-in."
+
 msgctxt "Languages::sphinx_holidays.addon_settings"
 msgid "Settings"
 msgstr "Settings"
@@ -1539,10 +1559,6 @@ msgstr "Sphinx did not make booking #[booking_id] ([what]) of order #[order_id]:
 msgctxt "Languages::sphinx_holidays.book_alert_pending"
 msgid "Sphinx gave no clear answer for booking #[booking_id] ([what]) of order #[order_id]: [reason]. It may exist at Sphinx: it stays pending, and the status sync looks it up by the order number. Do not book it again before checking it in Sphinx."
 msgstr "Sphinx gave no clear answer for booking #[booking_id] ([what]) of order #[order_id]: [reason]. It may exist at Sphinx: it stays pending, and the status sync looks it up by the order number. Do not book it again before checking it in Sphinx."
-
-msgctxt "Languages::sphinx_holidays.traveller_details_required"
-msgid "Please choose each traveller's gender, and fill in each child's date of birth."
-msgstr "Please choose each traveller's gender, and fill in each child's date of birth."
 
 msgctxt "Languages::sphinx_holidays.jobs_stage_reference"
 msgid "Reference data"

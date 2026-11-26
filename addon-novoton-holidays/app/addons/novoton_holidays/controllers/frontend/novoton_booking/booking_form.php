@@ -330,6 +330,10 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
     $view->assign('calendar_prices_currency', $calendar_prices_currency);
     $view->assign('show_calendar_prices', ConfigProvider::isShowCalendarPrices() ? 'Y' : 'N');
 
+    // The guest rows' switches (Add-ons → Novoton → Booking form: guest details).
+    $view->assign('novoton_show_guest_title', ConfigProvider::isGuestTitleShown());
+    $view->assign('novoton_show_guest_dob', ConfigProvider::isGuestBirthDateShown());
+
     // ── Shared 2-column summary sidebar (travel_core component) ───────────
     // Same builder as edit_booking: one page, one summary, whichever mode
     // rendered it.

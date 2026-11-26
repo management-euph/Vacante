@@ -47,25 +47,26 @@
 
     {* ── 1. Hotel ─────────────────────────────────────────────────────── *}
     <section class="travel-bcard travel-bcard--hotel">
-        {* Hero: the store's Settings -> Thumbnails WIDTH is the source of
-           truth, the height is derived from the card's 3:2 landscape ratio.
-           Passing the stored thumbnail height instead produced the tall,
-           squeezed crop this replaced — CS-Cart generated a portrait thumb and
-           the CSS had nothing to correct it with. The container enforces the
-           ratio, `object-fit: cover` does the cropping. *}
+        {* Hero: at most 400 x 264 (3:2), never stretched. CS-Cart makes and
+           caches that exact thumbnail (common/image.tpl calls
+           fn_image_to_display($images, 400, 264)), so the page no longer
+           loads the full gallery photo, and the img's width="400"
+           height="264" reserve its place before it loads (no layout shift).
+           A fixed size, not the store's list-thumbnail width: a wider setting
+           used to make the browser download more than the card can show. The
+           CSS keeps the ratio and lets `object-fit: cover` crop. *}
         {if $tbs.image_pair}
-            {$tbs_hero_w = $settings.Thumbnails.product_lists_thumbnail_width|default:400}
             <div class="travel-bsidebar-hero">
                 {include file="common/image.tpl"
                     images=$tbs.image_pair
-                    image_width=$tbs_hero_w
-                    image_height=($tbs_hero_w * 2 / 3)|round
+                    image_width=400
+                    image_height=264
                     no_ids=true
                 }
             </div>
         {elseif $tbs.image_url}
             <div class="travel-bsidebar-hero">
-                <img src="{$tbs.image_url|escape:html}" alt="{$tbs.name|escape:html}" loading="lazy">
+                <img src="{$tbs.image_url|escape:html}" alt="{$tbs.name|escape:html}" width="400" height="264" loading="lazy">
             </div>
         {/if}
 

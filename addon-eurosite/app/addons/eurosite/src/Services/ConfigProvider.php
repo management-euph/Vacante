@@ -105,6 +105,26 @@ class ConfigProvider extends AbstractConfigProvider
         return self::getSetting('hide_unavailable_products', 'Y') === 'Y';
     }
 
+    /**
+     * The title select that opens each guest row (Mr, Mrs… for an adult, boy
+     * or girl for a child), which gives AddBookingRequest its TGender. On
+     * unless the admin turned it off: a store the settings heal has not
+     * reached yet has no row at all, and the default is on.
+     */
+    public static function isGuestTitleShown(): bool
+    {
+        return self::getSetting('guest_title') !== 'N';
+    }
+
+    /**
+     * A stay's adults' dates of birth, as above. A child's is asked whatever
+     * this says, and so is a package's adult's: Eurosite needs them.
+     */
+    public static function isGuestBirthDateShown(): bool
+    {
+        return self::getSetting('guest_birth_date') !== 'N';
+    }
+
     /** @return list<int> days ahead to check, e.g. [14, 30, 60] */
     public static function getAvailabilityNearDays(): array
     {

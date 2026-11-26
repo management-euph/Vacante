@@ -30,6 +30,7 @@ use Tygh\Addons\Eurosite\Services\OfferContextStore;
 use Tygh\Addons\Eurosite\Services\RoomOccupancy;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\GuestFieldGaps;
 use Tygh\Addons\TravelCore\TravelConstants;
 use Tygh\Addons\TravelCore\ViewModels\BookingSidebarFactory;
 use Tygh\Tygh;
@@ -89,6 +90,14 @@ if ($parsed['invalid'] || !BookingGuests::roomsMatch($guests, $occupancy)) {
     fn_set_notification('E', __('error'), __('eurosite.guests_invalid', [
         '[default]' => 'Please fill in every guest (children need a date of birth).',
     ]));
+
+    return [CONTROLLER_STATUS_REDIRECT, 'eurosite_booking.booking_form?offer_key=' . $offerKey];
+}
+// The title and the adults' dates of birth the form asked for (the add-on's
+// switches), for a page that skipped the browser's check.
+$gap = GuestFieldGaps::messageKey($guests, ConfigProvider::isGuestTitleShown(), ConfigProvider::isGuestBirthDateShown(), true);
+if ($gap !== null) {
+    fn_set_notification('E', __('error'), __($gap));
 
     return [CONTROLLER_STATUS_REDIRECT, 'eurosite_booking.booking_form?offer_key=' . $offerKey];
 }

@@ -160,6 +160,46 @@ final class CartBookingDetailsTest extends TestCase
         self::assertStringContainsString("value=\"{\$_prefill.\$_pf_key.dob|default:''|escape:html}\"", $body);
     }
 
+    /**
+     * One guest row on every provider: the REQUIRED title select first (an
+     * adult's Apelativ, a child's Sex copil), nothing preselected but the
+     * prefilled code, its own required message; the old gender radios and
+     * their parameters are gone. Off (the default), the row is as before.
+     */
+    public function testTheTitleSelectOpensEachGuestRow(): void
+    {
+        $body = self::tpl('components/booking_guest_room_body.tpl');
+
+        self::assertStringContainsString('{$_show_title = $gb_show_title|default:false}', $body);
+        self::assertStringContainsString('{$_show_child_dob = $gb_show_child_dob|default:true}', $body);
+        foreach (['adult' => 'a', 'child' => 'c'] as $type => $short) {
+            $select = strpos($body, 'name="guests[{$_npfx}' . $type . '_{$_i}][title]"');
+            $last = strpos($body, 'name="guests[{$_npfx}' . $type . '_{$_i}][last_name]"');
+            self::assertNotFalse($select, $type);
+            self::assertNotFalse($last, $type);
+            self::assertLessThan($last, $select, $type . ': the title comes before Nume');
+            self::assertStringContainsString('<label for="guest_r{$_room_num}_' . $short . '{$_i}_title">', $body);
+            self::assertStringContainsString("fn_travel_core_guest_title_options('" . $type . "', \$_t_cur)", $body);
+        }
+        self::assertSame(2, substr_count($body, 'class="ty-input-text travel-guest-title" required aria-required="true"'));
+        self::assertStringContainsString('data-required-msg="{__("travel_core.guest_title_required")|escape:html}"', $body);
+        self::assertStringContainsString('data-required-msg="{__("travel_core.guest_title_child_required")|escape:html}"', $body);
+        self::assertSame(2, substr_count($body, '<option value="">{__("travel_core.guest_title_choose")}</option>'), 'nothing preselected');
+        self::assertSame(2, substr_count($body, '{if $_t_val == $_t_cur} selected{/if}'), 'the prefilled code is');
+        self::assertStringContainsString('travel-guest-grid{if $_show_title} travel-guest-grid--titled{/if}', $body);
+        foreach (['gb_gender_options', 'gb_child_gender', '[gender]', 'travel-guest-radio'] as $gone) {
+            self::assertStringNotContainsString($gone, $body, $gone);
+        }
+
+        $cards = self::tpl('components/booking_guest_cards.tpl');
+        self::assertStringContainsString('gb_show_title=$show_title|default:false', $cards);
+        self::assertStringContainsString('gb_show_child_dob=$show_child_dob|default:true', $cards);
+        self::assertStringNotContainsString('gender_options', $cards);
+
+        $hint = self::tpl('components/booking_guest_hint.tpl');
+        self::assertStringNotContainsString('same_surname', $hint, 'the same-surname shortcut is gone');
+    }
+
     public function testCardLangKeysAreSeeded(): void
     {
         $vars = require dirname(__DIR__, 3) . '/lang_keys.php';

@@ -9,19 +9,22 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 /**
  * Builds the guest_prefill map the shared guest cards
  * (booking_guest_room_body.tpl) consume in edit mode — keys match the input
- * names exactly ("room{N}_{adult|child}_{i}" => last_name/first_name/dob).
+ * names exactly ("room{N}_{adult|child}_{i}" => last_name/first_name/dob/
+ * title).
  *
  * One implementation for both providers' edit_booking controllers: the
  * stored guests_data arrives as a JSON string, a canonical keyed map or an
  * indexed row list — GuestDataNormalizer resolves the shape — and DOBs fall
  * back to the stored birthday (YYYY-MM-DD → DD/MM/YYYY, the mask format the
- * form renders).
+ * form renders). The title is the stored code, or for a booking made before
+ * titles the one its stored gender reads back as (Sphinx m/f, Eurosite B/F),
+ * so the select comes back filled in.
  */
 final class GuestPrefillBuilder
 {
     /**
      * @param array<array-key, mixed>|string $guestsData Stored guests_data (JSON string or array)
-     * @return array<string, array{last_name: string, first_name: string, dob: string}>
+     * @return array<string, array{last_name: string, first_name: string, dob: string, title: string}>
      */
     public static function build(array|string $guestsData): array
     {
@@ -53,6 +56,7 @@ final class GuestPrefillBuilder
                 'last_name' => TypeCoerce::toString($guest['last_name'] ?? ''),
                 'first_name' => TypeCoerce::toString($guest['first_name'] ?? ''),
                 'dob' => $dob,
+                'title' => GuestTitle::ofGuest($guest, $key),
             ];
         }
 

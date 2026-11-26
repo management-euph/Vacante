@@ -127,27 +127,14 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
     $check_in  = TypeCoerce::toString($verifiedHotel['check_in'] ?? '') ?: RequestCoerce::string($_REQUEST, 'check_in');
     $check_out = TypeCoerce::toString($verifiedHotel['check_out'] ?? '') ?: RequestCoerce::string($_REQUEST, 'check_out');
     $parsed_guests = $cartService->parseGuests(RequestCoerce::stringMap($_REQUEST, 'guests'), $check_in);
-    if ($parsed_guests === false) {
+    // packages/book wants each traveller's gender (m/f, which the title
+    // says) and each child's real birth date (Sphinx checks it against the
+    // priced age); the form asks both, and a request without them is refused
+    // here, not at Sphinx after payment (GuestFields).
+    if ($parsed_guests === false || \Tygh\Addons\SphinxHolidays\Services\GuestFields::missing($parsed_guests, 'package')) {
         return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.package_booking_form?' . http_build_query([
             'offer_id' => $offer_id,
         ])];
-    }
-    // packages/book wants each traveller's gender (m/f) and each child's
-    // real birth date (Sphinx checks it against the priced age); the form
-    // asks both, and a request without them is refused here, not at Sphinx
-    // after payment.
-    foreach (TypeCoerce::toRowList(array_values(TypeCoerce::toStringMap($parsed_guests['guests_data'] ?? []))) as $guest) {
-        $missingGender = !in_array(TypeCoerce::toString($guest['gender'] ?? ''), ['m', 'f'], true);
-        $missingChildBirth = TypeCoerce::toString($guest['type'] ?? '') === 'child' && TypeCoerce::toString($guest['birthday'] ?? '') === '';
-        if ($missingGender || $missingChildBirth) {
-            fn_set_notification('E', __('error'), __('sphinx_holidays.traveller_details_required', [
-                '[default]' => "Please choose each traveller's gender, and fill in each child's date of birth.",
-            ]));
-
-            return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.package_booking_form?' . http_build_query([
-                'offer_id' => $offer_id,
-            ])];
-        }
     }
 
     // Price guard: the package offer is priced for the ages the search ran

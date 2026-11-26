@@ -6,6 +6,7 @@ namespace Tygh\Addons\Eurosite\Services;
 
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\DateHelper;
+use Tygh\Addons\TravelCore\Services\GuestTitle;
 
 /**
  * The travellers a booking form posted, as both Eurosite forms (a stay's and
@@ -13,7 +14,10 @@ use Tygh\Addons\TravelCore\Services\DateHelper;
  * (guests[room{N}_{type}_{i}][…]) turned into what the booking row keeps and
  * AddBookingRequest sends — the name as Eurosite writes it ("LAST / First"),
  * PaxType, TGender (B male, F female, C a child), the date of birth and the
- * room.
+ * room. TGender comes from the guest row's title (Services\GuestTitle: mr
+ * is B; mrs, ms, miss are F), kept too so the admin reads it in its own
+ * language; a child is always C. Without a title (the add-on's switch off,
+ * or a page from before the select) a posted B/F counts, else B.
  *
  * Free of CS-Cart, so every rule is unit-tested: whether a card was left
  * incomplete, whether each room holds the travellers it was priced for, and
@@ -45,18 +49,21 @@ final class BookingGuests
             if ($first === '' || $last === '' || ($rawDob !== '' && $dob === '') || ($type === 'child' && $dob === '')) {
                 return ['guests' => [], 'holder' => '', 'invalid' => true];
             }
-            $gender = strtoupper(trim(TypeCoerce::toString($guest['gender'] ?? '')));
+            $title = GuestTitle::normalize($guest['title'] ?? '', $type);
             $entry = [
                 'type' => $type,
                 'first_name' => $first,
                 'last_name' => $last,
                 'name' => $last . ' / ' . $first,
-                'gender' => $type === 'child' ? 'C' : (in_array($gender, ['B', 'F'], true) ? $gender : 'B'),
+                'gender' => self::tGender($type, $title, $guest['gender'] ?? ''),
                 'dob' => $dob,
                 'room' => max(1, TypeCoerce::toInt($guest['room'] ?? 1)),
             ];
             if ($type === 'child') {
                 $entry['age'] = TypeCoerce::toInt($guest['age'] ?? 0);
+            }
+            if ($title !== '') {
+                $entry['title'] = $title;
             }
             if (!empty($guest['is_holder']) || $holder === '') {
                 $holder = $entry['name'];
@@ -65,6 +72,23 @@ final class BookingGuests
         }
 
         return ['guests' => $guests, 'holder' => $holder, 'invalid' => false];
+    }
+
+    /**
+     * AddBookingRequest's TGender: C for a child; for an adult, the sex the
+     * title says (B male, F female), else a posted B/F, else B.
+     */
+    private static function tGender(string $type, string $title, mixed $posted): string
+    {
+        if ($type === 'child') {
+            return 'C';
+        }
+        if ($title !== '') {
+            return GuestTitle::gender($title) === 'm' ? 'B' : 'F';
+        }
+        $gender = strtoupper(trim(TypeCoerce::toString($posted)));
+
+        return in_array($gender, ['B', 'F'], true) ? $gender : 'B';
     }
 
     /**

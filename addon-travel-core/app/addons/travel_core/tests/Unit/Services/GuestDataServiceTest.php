@@ -187,4 +187,30 @@ class GuestDataServiceTest extends TestCase
         $this->assertSame('m', $parsed['guests_data']['room1_adult_2']['gender']);
         $this->assertArrayNotHasKey('gender', $parsed['guests_data']['room1_child_1']);
     }
+
+    /**
+     * The title select posts a code; it is kept for the guest's type and the
+     * sex it says rides along as 'gender' (what Sphinx's book calls read),
+     * over any gender posted with it. A code of the wrong type, or a label,
+     * is no title.
+     */
+    public function testParseAndValidateGuestsStoresTheTitleCodeAndItsSex(): void
+    {
+        $parsed = GuestDataService::parseAndValidateGuests([
+            'room1_adult_1' => ['first_name' => 'Ana', 'last_name' => 'Pop', 'type' => 'adult', 'title' => 'MRS', 'gender' => 'm'],
+            'room1_adult_2' => ['first_name' => 'Ion', 'last_name' => 'Pop', 'type' => 'adult', 'title' => 'Dl.'],
+            'room1_child_1' => ['first_name' => 'Mia', 'last_name' => 'Pop', 'type' => 'child', 'title' => 'girl', 'dob' => '24/07/2019'],
+            'room1_child_2' => ['first_name' => 'Dan', 'last_name' => 'Pop', 'type' => 'child', 'title' => 'mr', 'dob' => '24/07/2020'],
+        ], '2026-07-24', 'sphinx');
+
+        $this->assertIsArray($parsed);
+        $guests = $parsed['guests_data'];
+        $this->assertSame('mrs', $guests['room1_adult_1']['title']);
+        $this->assertSame('f', $guests['room1_adult_1']['gender'], 'the title says the sex, over a posted one');
+        $this->assertArrayNotHasKey('title', $guests['room1_adult_2'], 'a label is not a code');
+        $this->assertArrayNotHasKey('gender', $guests['room1_adult_2']);
+        $this->assertSame('girl', $guests['room1_child_1']['title']);
+        $this->assertSame('f', $guests['room1_child_1']['gender']);
+        $this->assertArrayNotHasKey('title', $guests['room1_child_2'], "an adult's code is not a child's");
+    }
 }

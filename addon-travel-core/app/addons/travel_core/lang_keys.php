@@ -491,10 +491,6 @@ return [
         'en' => 'Free cancellation until',
         'ro' => 'Anulare gratuită până la',
     ],
-    'travel_core.gender' => [
-        'en' => 'Gender',
-        'ro' => 'Gen',
-    ],
     // Shared booking page: progress bar, availability, facilities, price,
     // cancellation & payment timeline, guest form and CTA.
     'travel_core.status_instant' => [
@@ -597,13 +593,62 @@ return [
         'en' => 'DD/MM/YYYY',
         'ro' => 'ZZ/LL/AAAA',
     ],
-    'travel_core.gender_male' => [
-        'en' => 'Male',
-        'ro' => 'Masculin',
+    // The title select that opens each guest row (booking_guest_room_body.tpl,
+    // Services\GuestTitle): an adult's Apelativ, a child's Sex copil. Romanian
+    // says "Dna." for Mrs, Ms and Miss alike; the select offers it once.
+    'travel_core.guest_title' => [
+        'en' => 'Title',
+        'ro' => 'Apelativ',
     ],
-    'travel_core.gender_female' => [
-        'en' => 'Female',
-        'ro' => 'Feminin',
+    'travel_core.guest_title_child' => [
+        'en' => 'Title',
+        'ro' => 'Sex copil',
+    ],
+    'travel_core.guest_title_choose' => [
+        'en' => 'Choose',
+        'ro' => 'Alegeți',
+    ],
+    'travel_core.guest_title_required' => [
+        'en' => 'Please choose a title.',
+        'ro' => 'Alegeți apelativul.',
+    ],
+    'travel_core.guest_title_child_required' => [
+        'en' => 'Please choose the child\'s title.',
+        'ro' => 'Alegeți sexul copilului.',
+    ],
+    // The server's word when a submission skipped the browser's check
+    // (Services\GuestFieldGaps::messageKey).
+    'travel_core.guest_title_missing' => [
+        'en' => 'Please choose a title for every guest (for a child: boy or girl).',
+        'ro' => 'Alegeți apelativul fiecărui turist (la copii: Băiat sau Fată).',
+    ],
+    'travel_core.guest_birth_date_missing' => [
+        'en' => 'Please fill in the date of birth of every guest.',
+        'ro' => 'Completați data nașterii fiecărui turist.',
+    ],
+    'travel_core.guest_title_mr' => [
+        'en' => 'Mr',
+        'ro' => 'Dl.',
+    ],
+    'travel_core.guest_title_mrs' => [
+        'en' => 'Mrs',
+        'ro' => 'Dna.',
+    ],
+    'travel_core.guest_title_ms' => [
+        'en' => 'Ms',
+        'ro' => 'Dna.',
+    ],
+    'travel_core.guest_title_miss' => [
+        'en' => 'Miss',
+        'ro' => 'Dna.',
+    ],
+    'travel_core.guest_title_boy' => [
+        'en' => 'Master',
+        'ro' => 'Băiat',
+    ],
+    'travel_core.guest_title_girl' => [
+        'en' => 'Miss',
+        'ro' => 'Fată',
     ],
     'travel_core.continue_to_checkout' => [
         'en' => 'Continue to checkout',
@@ -646,6 +691,11 @@ return [
     'travel_core.who_is_staying' => [
         'en' => 'Who is staying?',
         'ro' => 'Cine se cazează?',
+    ],
+    // The phone's line above the progress bar (booking_steps.tpl).
+    'travel_core.step_counter' => [
+        'en' => 'Step [current] of [total]',
+        'ro' => 'Pasul [current] din [total]',
     ],
     'travel_core.step_offer' => [
         'en' => 'Offer',
@@ -3427,11 +3477,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.edit_cancel' => [
         'en' => 'Cancel',
         'ro' => 'Anulează',
-    ],
-    // Guest form shortcut for families (booking_guest_hint.tpl).
-    'travel_core.same_surname' => [
-        'en' => 'Same last name as Adult 1 for every guest',
-        'ro' => 'Același nume de familie ca Adult 1 pentru toți turiștii',
     ],
     // Hotel list card (board 15): ViewModels\ListCardFactory, components/list_card.tpl,
     // components/list_view.tpl and the two list views in blocks/product_list_templates/.

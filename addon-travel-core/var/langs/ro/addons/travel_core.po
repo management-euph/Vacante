@@ -1386,10 +1386,6 @@ msgctxt "Languages::travel_core.free_cancellation_until"
 msgid "Free cancellation until"
 msgstr "Anulare gratuită până la"
 
-msgctxt "Languages::travel_core.gender"
-msgid "Gender"
-msgstr "Gen"
-
 msgctxt "Languages::travel_core.status_instant"
 msgid "Instant confirmation"
 msgstr "Confirmare instantă"
@@ -1490,13 +1486,57 @@ msgctxt "Languages::travel_core.dob_placeholder"
 msgid "DD/MM/YYYY"
 msgstr "ZZ/LL/AAAA"
 
-msgctxt "Languages::travel_core.gender_male"
-msgid "Male"
-msgstr "Masculin"
+msgctxt "Languages::travel_core.guest_title"
+msgid "Title"
+msgstr "Apelativ"
 
-msgctxt "Languages::travel_core.gender_female"
-msgid "Female"
-msgstr "Feminin"
+msgctxt "Languages::travel_core.guest_title_child"
+msgid "Title"
+msgstr "Sex copil"
+
+msgctxt "Languages::travel_core.guest_title_choose"
+msgid "Choose"
+msgstr "Alegeți"
+
+msgctxt "Languages::travel_core.guest_title_required"
+msgid "Please choose a title."
+msgstr "Alegeți apelativul."
+
+msgctxt "Languages::travel_core.guest_title_child_required"
+msgid "Please choose the child's title."
+msgstr "Alegeți sexul copilului."
+
+msgctxt "Languages::travel_core.guest_title_missing"
+msgid "Please choose a title for every guest (for a child: boy or girl)."
+msgstr "Alegeți apelativul fiecărui turist (la copii: Băiat sau Fată)."
+
+msgctxt "Languages::travel_core.guest_birth_date_missing"
+msgid "Please fill in the date of birth of every guest."
+msgstr "Completați data nașterii fiecărui turist."
+
+msgctxt "Languages::travel_core.guest_title_mr"
+msgid "Mr"
+msgstr "Dl."
+
+msgctxt "Languages::travel_core.guest_title_mrs"
+msgid "Mrs"
+msgstr "Dna."
+
+msgctxt "Languages::travel_core.guest_title_ms"
+msgid "Ms"
+msgstr "Dna."
+
+msgctxt "Languages::travel_core.guest_title_miss"
+msgid "Miss"
+msgstr "Dna."
+
+msgctxt "Languages::travel_core.guest_title_boy"
+msgid "Master"
+msgstr "Băiat"
+
+msgctxt "Languages::travel_core.guest_title_girl"
+msgid "Miss"
+msgstr "Fată"
 
 msgctxt "Languages::travel_core.continue_to_checkout"
 msgid "Continue to checkout"
@@ -1533,6 +1573,10 @@ msgstr "Facilitate #[code]"
 msgctxt "Languages::travel_core.who_is_staying"
 msgid "Who is staying?"
 msgstr "Cine se cazează?"
+
+msgctxt "Languages::travel_core.step_counter"
+msgid "Step [current] of [total]"
+msgstr "Pasul [current] din [total]"
 
 msgctxt "Languages::travel_core.step_offer"
 msgid "Offer"
@@ -4241,10 +4285,6 @@ msgstr "Înapoi la detalii rezervare"
 msgctxt "Languages::travel_core.edit_cancel"
 msgid "Cancel"
 msgstr "Anulează"
-
-msgctxt "Languages::travel_core.same_surname"
-msgid "Same last name as Adult 1 for every guest"
-msgstr "Același nume de familie ca Adult 1 pentru toți turiștii"
 
 msgctxt "Languages::travel_core.list_view_list"
 msgid "Travel Core: hotel cards, list"

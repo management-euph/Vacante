@@ -153,6 +153,11 @@ return [
     'sphinx_holidays.debug_header' => ['en' => 'Debug', 'ro' => 'Depanare'],
     'sphinx_holidays.debug_logging' => ['en' => 'Enable debug logging', 'ro' => 'Activează logare depanare'],
     'sphinx_holidays.search_metrics' => ['en' => 'Enable search timing metrics', 'ro' => 'Activează metrici de timp pentru căutare'],
+    'sphinx_holidays.guest_form_header' => ['en' => 'Booking form: guest details', 'ro' => 'Formular de rezervare: datele turiștilor'],
+    'sphinx_holidays.guest_title' => ['en' => 'Ask each guest\'s title (for a child: boy or girl)', 'ro' => 'Apelativ pentru fiecare turist (la copii: sexul)'],
+    'sphinx_holidays.guest_title.tooltip' => ['en' => 'Hotels only: packages and circuits require each traveller\'s sex, so their forms keep the field. Sphinx receives the sex the title says (m or f).', 'ro' => 'Doar la hoteluri: pachetele și circuitele cer sexul fiecărui turist, deci formularele lor păstrează câmpul. Sphinx primește sexul pe care îl indică apelativul (m sau f).'],
+    'sphinx_holidays.guest_birth_date' => ['en' => 'Ask each guest\'s date of birth', 'ro' => 'Data nașterii pentru fiecare turist'],
+    'sphinx_holidays.guest_birth_date.tooltip' => ['en' => 'Children\'s dates of birth stay required: Sphinx checks them against the ages it priced. When off, an adult is sent as 30 years old at check-in.', 'ro' => 'Data nașterii copiilor rămâne obligatorie: Sphinx o verifică față de vârstele pentru care a calculat prețul. Când e dezactivată, un adult se trimite cu 30 de ani la check-in.'],
     'sphinx_holidays.addon_settings' => [
         'en' => 'Settings',
         'ro' => 'Setări',
@@ -1101,10 +1106,6 @@ return [
     ],
     // Package add-to-cart: packages/book wants each traveller's gender and
     // each child's birth date.
-    'sphinx_holidays.traveller_details_required' => [
-        'en' => 'Please choose each traveller\'s gender, and fill in each child\'s date of birth.',
-        'ro' => 'Alegeți genul fiecărui turist și completați data nașterii fiecărui copil.',
-    ],
     // Scheduled jobs (Cron\CronPlan: stages, jobs, Sphinx's own ⋯ menu items)
     // and the dashboard's Queue images for a scope and Check one hotel cards.
     'sphinx_holidays.jobs_stage_reference' => [

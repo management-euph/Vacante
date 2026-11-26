@@ -9,6 +9,7 @@ if (!defined('BOOTSTRAP')) { exit('Access denied'); }
 
 use Tygh\Registry;
 use Tygh\Tygh;
+use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
 use Tygh\Addons\NovotonHolidays\Services\PriceInfoFormatter;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\CurrencyService;
@@ -205,6 +206,9 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
     $view->assign('cart_id', $cart_id);
     $view->assign('is_edit_mode', true);
     $view->assign('guest_prefill', $guest_prefill);
+    // The same guest fields as the booking form asked for (booking_form.php).
+    $view->assign('novoton_show_guest_title', ConfigProvider::isGuestTitleShown());
+    $view->assign('novoton_show_guest_dob', ConfigProvider::isGuestBirthDateShown());
     $edit_product_id = PriceInfoFormatter::toInt($booking_record['product_id'] ?? 0);
     $view->assign('product_id', $booking_record['product_id']);
     $view->assign('hotel_name', $hotel_name);
