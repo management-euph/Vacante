@@ -232,6 +232,26 @@ msgctxt "SettingsOptions::sphinx_holidays::debug_logging"
 msgid "Enable debug logging"
 msgstr "Enable debug logging"
 
+msgctxt "SettingsOptions::sphinx_holidays::guest_form_header"
+msgid "Booking form: guest details"
+msgstr "Booking form: guest details"
+
+msgctxt "SettingsOptions::sphinx_holidays::guest_title"
+msgid "Ask each guest's title (for a child: boy or girl)"
+msgstr "Ask each guest's title (for a child: boy or girl)"
+
+msgctxt "SettingsTooltips::sphinx_holidays::guest_title"
+msgid "Hotels only: packages and circuits require each traveller's sex, so their forms keep the field. Sphinx receives the sex the title says (m or f)."
+msgstr "Hotels only: packages and circuits require each traveller's sex, so their forms keep the field. Sphinx receives the sex the title says (m or f)."
+
+msgctxt "SettingsOptions::sphinx_holidays::guest_birth_date"
+msgid "Ask each guest's date of birth"
+msgstr "Ask each guest's date of birth"
+
+msgctxt "SettingsTooltips::sphinx_holidays::guest_birth_date"
+msgid "Children's dates of birth stay required: Sphinx checks them against the ages it priced. When off, an adult is sent as 30 years old at check-in."
+msgstr "Children's dates of birth stay required: Sphinx checks them against the ages it priced. When off, an adult is sent as 30 years old at check-in."
+
 msgctxt "Languages::sphinx_holidays.relink_existing_products"
 msgid "Re-link Existing Products"
 msgstr "Re-link Existing Products"

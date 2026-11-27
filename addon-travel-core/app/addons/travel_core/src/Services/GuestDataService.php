@@ -356,6 +356,12 @@ class GuestDataService implements GuestDataServiceInterface
                 'birthday' => $guest['birthday'] ?? '',
                 'room' => $guest['room'] ?? 1,
             ];
+            // The title, so the admin's booking page still reads "Mrs" once
+            // an order holds the booking (its card is built from these).
+            $title = GuestTitle::ofGuest($guest, $key);
+            if ($title !== '') {
+                $formatted[$key]['title'] = $title;
+            }
         }
 
         return $formatted;

@@ -238,7 +238,11 @@
                          install and a healed one list them in the same place.
                          Whatever Sphinx itself needs stays asked either way
                          (packages and circuits: every traveller's title, for
-                         the sex; every product: each child's date of birth). -->
+                         the sex; every product: each child's date of birth).
+                         Their labels live twice: SettingsOptions/SettingsTooltips
+                         in the .po files, which the settings heal reads when it
+                         creates or repairs the rows on an existing store, and
+                         the sphinx_holidays.* variables below for the seeder. -->
                     <item id="guest_form_header">
                         <type>header</type>
                         <variants/>

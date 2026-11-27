@@ -232,6 +232,26 @@ msgctxt "SettingsOptions::sphinx_holidays::debug_logging"
 msgid "Enable debug logging"
 msgstr "Activează logare depanare"
 
+msgctxt "SettingsOptions::sphinx_holidays::guest_form_header"
+msgid "Booking form: guest details"
+msgstr "Formular de rezervare: datele turiștilor"
+
+msgctxt "SettingsOptions::sphinx_holidays::guest_title"
+msgid "Ask each guest's title (for a child: boy or girl)"
+msgstr "Apelativ pentru fiecare turist (la copii: sexul)"
+
+msgctxt "SettingsTooltips::sphinx_holidays::guest_title"
+msgid "Hotels only: packages and circuits require each traveller's sex, so their forms keep the field. Sphinx receives the sex the title says (m or f)."
+msgstr "Doar la hoteluri: pachetele și circuitele cer sexul fiecărui turist, deci formularele lor păstrează câmpul. Sphinx primește sexul pe care îl indică apelativul (m sau f)."
+
+msgctxt "SettingsOptions::sphinx_holidays::guest_birth_date"
+msgid "Ask each guest's date of birth"
+msgstr "Data nașterii pentru fiecare turist"
+
+msgctxt "SettingsTooltips::sphinx_holidays::guest_birth_date"
+msgid "Children's dates of birth stay required: Sphinx checks them against the ages it priced. When off, an adult is sent as 30 years old at check-in."
+msgstr "Data nașterii copiilor rămâne obligatorie: Sphinx o verifică față de vârstele pentru care a calculat prețul. Când e dezactivată, un adult se trimite cu 30 de ani la check-in."
+
 msgctxt "Languages::sphinx_holidays.relink_existing_products"
 msgid "Re-link Existing Products"
 msgstr "Reconectează produsele existente"

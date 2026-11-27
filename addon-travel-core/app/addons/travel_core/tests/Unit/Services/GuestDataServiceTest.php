@@ -194,6 +194,27 @@ class GuestDataServiceTest extends TestCase
      * over any gender posted with it. A code of the wrong type, or a label,
      * is no title.
      */
+    /**
+     * Once an order holds a booking, the admin's booking card is built from
+     * the order line's guests as formatGuestsForOrderDisplay leaves them: the
+     * title rides along (an older booking's gender reads as one; a child
+     * stored as C has none).
+     */
+    public function testTheOrderDisplayKeepsEachGuestsTitle(): void
+    {
+        $formatted = GuestDataService::formatGuestsForOrderDisplay([
+            'room1_adult_1' => ['name' => 'Pop, Ana', 'type' => 'adult', 'title' => 'mrs', 'gender' => 'f'],
+            'room1_adult_2' => ['name' => 'Pop, Ion', 'type' => 'adult', 'gender' => 'm'],
+            'room1_child_1' => ['name' => 'Pop, Mia', 'type' => 'child', 'age' => 6, 'gender' => 'C'],
+            'room1_child_2' => ['name' => 'Pop, Dan', 'type' => 'child', 'age' => 4],
+        ]);
+
+        self::assertSame('mrs', $formatted['room1_adult_1']['title'] ?? null);
+        self::assertSame('mr', $formatted['room1_adult_2']['title'] ?? null);
+        self::assertArrayNotHasKey('title', $formatted['room1_child_1']);
+        self::assertArrayNotHasKey('title', $formatted['room1_child_2'], 'none stored, none made up');
+    }
+
     public function testParseAndValidateGuestsStoresTheTitleCodeAndItsSex(): void
     {
         $parsed = GuestDataService::parseAndValidateGuests([

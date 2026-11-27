@@ -132,8 +132,14 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
     // priced age); the form asks both, and a request without them is refused
     // here, not at Sphinx after payment (GuestFields).
     if ($parsed_guests === false || \Tygh\Addons\SphinxHolidays\Services\GuestFields::missing($parsed_guests, 'package')) {
+        // Back to the form with the party the search's link gave it: the
+        // form posts these back and the booking row stores them.
         return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.package_booking_form?' . http_build_query([
             'offer_id' => $offer_id,
+            'adults' => RequestCoerce::int($_REQUEST, 'adults', 2),
+            'children' => RequestCoerce::int($_REQUEST, 'children'),
+            'children_ages' => RequestCoerce::string($_REQUEST, 'children_ages'),
+            'rooms' => RequestCoerce::int($_REQUEST, 'num_rooms', 1),
         ])];
     }
 

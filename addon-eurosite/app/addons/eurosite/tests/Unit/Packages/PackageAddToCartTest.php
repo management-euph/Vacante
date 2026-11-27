@@ -42,8 +42,9 @@ final class PackageAddToCartTest extends TestCase
         self::assertSame('Pop / Ana', $parsed['holder']);
         self::assertSame([
             ['type' => 'adult', 'first_name' => 'Ana', 'last_name' => 'Pop', 'name' => 'Pop / Ana', 'gender' => 'F', 'dob' => '1988-03-14', 'room' => 1],
-            // A gender that is neither B nor F reads as B, as the hotel form has it.
-            ['type' => 'adult', 'first_name' => 'Mihai', 'last_name' => 'Pop', 'name' => 'Pop / Mihai', 'gender' => 'B', 'dob' => '1985-11-02', 'room' => 1],
+            // A gender that is neither B nor F is not stored: the submission
+            // sends Eurosite's default, B, as the hotel form has it.
+            ['type' => 'adult', 'first_name' => 'Mihai', 'last_name' => 'Pop', 'name' => 'Pop / Mihai', 'gender' => '', 'dob' => '1985-11-02', 'room' => 1],
             ['type' => 'child', 'first_name' => 'Ioana', 'last_name' => 'Pop', 'name' => 'Pop / Ioana', 'gender' => 'C', 'dob' => '2020-05-05', 'room' => 1, 'age' => 7],
         ], $parsed['guests']);
     }

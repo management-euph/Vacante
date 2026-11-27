@@ -200,6 +200,26 @@ final class CartBookingDetailsTest extends TestCase
         self::assertStringNotContainsString('same_surname', $hint, 'the same-surname shortcut is gone');
     }
 
+    /**
+     * On a desktop a titled row keeps its four fields on one line (title,
+     * Nume, Prenume, date of birth), as the approved mockup has it: the 200px
+     * floor of the other rows' fields pushed the date of birth alone onto a
+     * second line in the usual 724px grid beside the summary.
+     */
+    public function testATitledRowFitsOnOneLineOnADesktop(): void
+    {
+        // LF either way: a Windows checkout may store the file with CRLF.
+        $css = str_replace("\r\n", "\n", (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/responsive/css/addons/travel_core/booking-pages.css'));
+        $start = strpos($css, '@media (min-width: 768px) {' . "\n" . '    .travel-booking-page .travel-guest-grid--titled .travel-guest-field {');
+        self::assertNotFalse($start, 'the desktop block for titled rows');
+        $block = substr($css, $start, (int) strpos($css, "\n}", $start) - $start);
+
+        self::assertMatchesRegularExpression('/\.travel-guest-grid--titled \.travel-guest-field \{\s*min-width: 150px;/', $block);
+        self::assertMatchesRegularExpression('/\.travel-guest-grid--titled \.travel-guest-field--title \{\s*min-width: 0;/', $block);
+        self::assertMatchesRegularExpression('/\.travel-guest-grid--titled \.travel-guest-field--dob \{\s*flex: 0 0 164px;\s*min-width: 0;/', $block);
+        // 112 + 150 + 150 + 164 and three 10px gaps: 606px, under the 724px grid.
+    }
+
     public function testCardLangKeysAreSeeded(): void
     {
         $vars = require dirname(__DIR__, 3) . '/lang_keys.php';

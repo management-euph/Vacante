@@ -17,7 +17,10 @@ use Tygh\Addons\TravelCore\Services\GuestTitle;
  * room. TGender comes from the guest row's title (Services\GuestTitle: mr
  * is B; mrs, ms, miss are F), kept too so the admin reads it in its own
  * language; a child is always C. Without a title (the add-on's switch off,
- * or a page from before the select) a posted B/F counts, else B.
+ * or a page from before the select) a posted B/F counts; else nothing is
+ * stored, and the submission sends Eurosite's default, B
+ * (BookingSubmissionService): a stored B would read back as the guest's
+ * own "Mr" in the admin, a woman's included.
  *
  * Free of CS-Cart, so every rule is unit-tested: whether a card was left
  * incomplete, whether each room holds the travellers it was priced for, and
@@ -75,8 +78,9 @@ final class BookingGuests
     }
 
     /**
-     * AddBookingRequest's TGender: C for a child; for an adult, the sex the
-     * title says (B male, F female), else a posted B/F, else B.
+     * AddBookingRequest's TGender as the guest gave it: C for a child; for an
+     * adult, the sex the title says (B male, F female), else a posted B/F,
+     * else '' (none given: the submission sends Eurosite's default).
      */
     private static function tGender(string $type, string $title, mixed $posted): string
     {
@@ -88,7 +92,21 @@ final class BookingGuests
         }
         $gender = strtoupper(trim(TypeCoerce::toString($posted)));
 
-        return in_array($gender, ['B', 'F'], true) ? $gender : 'B';
+        return in_array($gender, ['B', 'F'], true) ? $gender : '';
+    }
+
+    /**
+     * The TGender a stored guest is sent with: its own, else Eurosite's
+     * default for its type (B for an adult the form asked no title of; C for
+     * a child, which every child already has).
+     */
+    public static function tGenderToSend(string $type, string $stored): string
+    {
+        if ($stored !== '') {
+            return $stored;
+        }
+
+        return $type === 'child' ? 'C' : 'B';
     }
 
     /**

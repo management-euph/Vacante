@@ -124,6 +124,51 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Services {
                 self::assertNotEmpty($item, $id);
                 self::assertSame('Y', (string) $item[0]->default_value, "{$id} is on by default");
             }
+            // The settings heal labels the rows it creates on an existing
+            // store from these .po entries only (SettingsMigrator::parsePoLabels).
+            foreach (['en', 'ro'] as $lang) {
+                $po = (string) file_get_contents(dirname(__DIR__, 6) . "/var/langs/{$lang}/addons/sphinx_holidays.po");
+                foreach (['SettingsOptions::sphinx_holidays::guest_form_header', 'SettingsOptions::sphinx_holidays::guest_title', 'SettingsTooltips::sphinx_holidays::guest_title', 'SettingsOptions::sphinx_holidays::guest_birth_date', 'SettingsTooltips::sphinx_holidays::guest_birth_date'] as $ctx) {
+                    self::assertStringContainsString("msgctxt \"{$ctx}\"", $po, "{$lang}: {$ctx}");
+                }
+            }
+        }
+
+        /**
+         * A refused post goes back to its form with the party it was opened
+         * with: the verify answer has no adults, children or room name at its
+         * top level, so the forms read them from the request, and a link
+         * without them showed 2 adults, no children and no room.
+         */
+        public function testARefusedPostGoesBackToItsFormWithItsParty(): void
+        {
+            $controllers = dirname(__DIR__, 3) . '/controllers/frontend/sphinx_booking/';
+            $hotel = (string) file_get_contents($controllers . 'add_to_cart.php');
+            $package = (string) file_get_contents($controllers . 'package_add_to_cart.php');
+
+            foreach (["'check_in' => RequestCoerce::string(\$_REQUEST, 'check_in')", "'adults' => RequestCoerce::int(\$_REQUEST, 'adults', 2)", "'children_ages' => RequestCoerce::string(\$_REQUEST, 'children_ages')", "'rooms' => RequestCoerce::int(\$_REQUEST, 'num_rooms', 1)", "'room_name' => RequestCoerce::string(\$_REQUEST, 'room_name')", "'board_name' => RequestCoerce::string(\$_REQUEST, 'board_name')"] as $param) {
+                self::assertStringContainsString($param, $hotel);
+            }
+            foreach (["'adults' => RequestCoerce::int(\$_REQUEST, 'adults', 2)", "'children' => RequestCoerce::int(\$_REQUEST, 'children')", "'children_ages' => RequestCoerce::string(\$_REQUEST, 'children_ages')", "'rooms' => RequestCoerce::int(\$_REQUEST, 'num_rooms', 1)"] as $param) {
+                self::assertStringContainsString($param, $package);
+            }
+        }
+
+        /**
+         * The edit page of a package line: its rooms keep Sphinx's own
+         * children_ages, which the guest cards read as childrenAges, so each
+         * child keeps the age it was priced for (it read as 0, and the age
+         * guard refused every date of birth). Its save adds no second, wrong
+         * error to the parser's own (a child 18 or older at check-in).
+         */
+        public function testAPackageLineCanBeEditedWithItsChildrensAges(): void
+        {
+            $controllers = dirname(__DIR__, 3) . '/controllers/frontend/sphinx_booking/';
+            $edit = (string) file_get_contents($controllers . 'edit_booking.php');
+            self::assertStringContainsString("\$room + ['childrenAges' => TypeCoerce::toIntList(\$room['children_ages'])]", $edit);
+
+            $update = (string) file_get_contents($controllers . 'update_booking.php');
+            self::assertStringNotContainsString('guest_details_invalid', $update);
         }
 
         /** @param array<string, string> $settings */

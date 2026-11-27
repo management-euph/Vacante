@@ -32,8 +32,13 @@ final class BookingGuestTitleTest extends TestCase
         self::assertSame(['mr', 'mrs', 'miss', 'girl'], array_column($parsed['guests'], 'title'));
     }
 
-    /** No title (the switch off, or a page from before the select): a posted B/F, else B, as before. */
-    public function testWithoutATitleThePostedGenderOrBCounts(): void
+    /**
+     * No title (the switch off, or a page from before the select): a posted
+     * B/F counts; else no sex is stored, so the admin does not read every
+     * adult, women included, as "Mr". Eurosite still gets its default, B
+     * (BookingSubmissionTGenderTest).
+     */
+    public function testWithoutATitleOnlyAPostedGenderIsStored(): void
     {
         $parsed = BookingGuests::parse([
             'room1_adult_1' => ['first_name' => 'Ana', 'last_name' => 'Pop', 'type' => 'adult', 'gender' => 'f', 'room' => '1'],
@@ -41,8 +46,16 @@ final class BookingGuestTitleTest extends TestCase
             'room1_adult_3' => ['title' => 'boy', 'first_name' => 'Dan', 'last_name' => 'Pop', 'type' => 'adult', 'room' => '1'],
         ]);
 
-        self::assertSame(['F', 'B', 'B'], array_column($parsed['guests'], 'gender'));
+        self::assertSame(['F', '', ''], array_column($parsed['guests'], 'gender'));
         self::assertSame([], array_column($parsed['guests'], 'title'), "none posted, and a child's code on an adult is none");
+    }
+
+    public function testEachStoredGuestIsSentWithItsOwnTGenderElseEurositesDefault(): void
+    {
+        self::assertSame('F', BookingGuests::tGenderToSend('adult', 'F'));
+        self::assertSame('B', BookingGuests::tGenderToSend('adult', ''), 'no title asked: B, as Eurosite has always been sent');
+        self::assertSame('C', BookingGuests::tGenderToSend('child', 'C'));
+        self::assertSame('C', BookingGuests::tGenderToSend('child', ''));
     }
 
     public function testBothFormsAskTheTitleBehindTheSwitch(): void
