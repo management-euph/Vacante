@@ -55,7 +55,7 @@ beforeAll(async () => {
                         </div>
                         <div class="travel-pdpa-sticky__side">
                             <button type="button" class="travel-pdpa-sticky__cta" data-travel-pdpa-cta
-                                    data-label-dates="Alege datele" data-label-dates-short="Date" data-label-departure="Alege data plecării"
+                                    data-label-dates="Alege datele" data-label-dates-short="Date" data-label-departure="Alege data plecării" data-label-departure-short="Data plecării"
                                     data-label-room="Alege cameră">Alege datele</button>
                             <button type="button" class="travel-pdpa-sticky__fav" data-travel-pdpa-fav aria-pressed="false" aria-label="Adaugă la favorite"></button>
                         </div>
@@ -544,13 +544,20 @@ describe('sticky header on the page (#40)', () => {
         expect(cta().textContent).toBe('Date');
         expect(cta().getAttribute('aria-label')).toBe('Alege datele');
 
-        // No shorter word for a departure: the whole label, and no aria-label.
+        // A package by coach or plane: its departure's shorter word.
         const results = page().querySelector('.travel-pdp-results');
         results.classList.add('travel-pdp-results--package');
         scrolled(1000);
-        expect(cta().textContent).toBe('Alege data plecării');
-        expect(cta().hasAttribute('aria-label')).toBe(false);
+        expect(cta().textContent).toBe('Data plecării');
+        expect(cta().getAttribute('aria-label')).toBe('Alege data plecării');
         results.classList.remove('travel-pdp-results--package');
+
+        // A label without a shorter word (an empty translation): the whole label, no aria-label.
+        cta().setAttribute('data-label-dates-short', '');
+        scrolled(1000);
+        expect(cta().textContent).toBe('Alege datele');
+        expect(cta().hasAttribute('aria-label')).toBe(false);
+        cta().setAttribute('data-label-dates-short', 'Date');
 
         delete window.matchMedia;
         scrolled(1000);

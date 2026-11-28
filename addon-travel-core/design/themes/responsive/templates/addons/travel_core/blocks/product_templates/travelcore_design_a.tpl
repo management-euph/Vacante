@@ -351,11 +351,14 @@
                     <div class="travel-pdpa-sticky__side">
                         {* Before a search: "Alege datele", or the title row's "Alege data
                            plecării" for a circuit (and, set by the script, for a
-                           package by coach or plane); after it "Alege cameră". *}
+                           package by coach or plane); after it "Alege cameră".
+                           A phone shows the shorter words (data-label-*-short:
+                           "Availability", "Data plecării"), so more of the name fits. *}
                         <button type="button" class="travel-pdpa-sticky__cta" data-travel-pdpa-cta
                                 data-label-dates="{if $travel_circuit_facts}{__("travel_core.choose_departure_date")|escape:html}{else}{__("travel_core.pdpa_check_availability")|escape:html}{/if}"
-                                data-label-dates-short="{if !$travel_circuit_facts}{__("travel_core.pdpa_availability_short")|escape:html}{/if}"
+                                data-label-dates-short="{if $travel_circuit_facts}{__("travel_core.choose_departure_date_short")|escape:html}{else}{__("travel_core.pdpa_availability_short")|escape:html}{/if}"
                                 data-label-departure="{__("travel_core.choose_departure_date")|escape:html}"
+                                data-label-departure-short="{__("travel_core.choose_departure_date_short")|escape:html}"
                                 data-label-room="{__("travel_core.pdpa_choose_room")|escape:html}">{if $travel_circuit_facts}{__("travel_core.choose_departure_date")}{else}{__("travel_core.pdpa_check_availability")}{/if}</button>
                         <button type="button" class="travel-pdpa-sticky__fav" data-travel-pdpa-fav aria-pressed="false"
                                 aria-label="{__("travel_core.pdpa_add_favourite")|escape:html}"

@@ -3575,6 +3575,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Choose a departure date',
         'ro' => 'Alege data plecării',
     ],
+    // The same button on a phone's sticky header (a circuit, a package by
+    // coach or plane), where every letter it saves shows more of the name.
+    'travel_core.choose_departure_date_short' => [
+        'en' => 'Departure date',
+        'ro' => 'Data plecării',
+    ],
     'travel_core.circuit_see_price' => [
         'en' => 'Check availability',
         'ro' => 'Verifică disponibilitatea',

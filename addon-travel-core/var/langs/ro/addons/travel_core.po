@@ -4386,6 +4386,10 @@ msgctxt "Languages::travel_core.choose_departure_date"
 msgid "Choose a departure date"
 msgstr "Alege data plecării"
 
+msgctxt "Languages::travel_core.choose_departure_date_short"
+msgid "Departure date"
+msgstr "Data plecării"
+
 msgctxt "Languages::travel_core.circuit_see_price"
 msgid "Check availability"
 msgstr "Verifică disponibilitatea"
