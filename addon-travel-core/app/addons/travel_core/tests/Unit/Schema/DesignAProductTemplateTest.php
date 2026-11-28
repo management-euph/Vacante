@@ -313,6 +313,32 @@ final class DesignAProductTemplateTest extends TestCase
         self::assertStringContainsString('.travel-pdpa--stacked .travel-pdpa-tabs [data-travel-pdpa-panel] {', $css);
     }
 
+    /**
+     * The header's two lines run on the hotel page's own column, not one of
+     * their own (a centred 1180px column sat 163px inside the page's text on
+     * a 1628px window): the script measures the column into two custom
+     * properties, both lines pad by them, and on a wide screen the first
+     * tab's label, not its pill, sits on the edge.
+     */
+    public function testStickyHeaderRunsOnThePagesOwnColumn(): void
+    {
+        $css = self::css();
+        $script = (string) file_get_contents(self::repoAddonRoot() . '/js/addons/travel_core/pdp-design-a.js');
+
+        self::assertStringContainsString("h.header.style.setProperty('--travel-pdpa-edge-l', edges.left + 'px');", $script);
+        self::assertStringContainsString("h.header.style.setProperty('--travel-pdpa-edge-r', edges.right + 'px');", $script);
+        foreach (['.travel-pdpa-sticky__inner {', '.travel-pdpa-sticky__tablist {'] as $selector) {
+            $at = strpos($css, "\n" . $selector);
+            self::assertIsInt($at, $selector);
+            $rule = substr($css, $at, (int) strpos($css, '}', $at) - $at);
+            self::assertStringContainsString('padding-left: var(--travel-pdpa-edge-l,', $rule, $selector);
+            self::assertStringContainsString('padding-right: var(--travel-pdpa-edge-r,', $rule, $selector);
+            self::assertStringNotContainsString('max-width', $rule, $selector . ': no column of its own');
+        }
+        self::assertStringContainsString('padding-left: calc(var(--travel-pdpa-edge-l, max(24px, calc((100% - 1132px) / 2))) - var(--travel-pdpa-tab-pad));', $css);
+        self::assertStringContainsString('padding: 0 var(--travel-pdpa-tab-pad);', $css);
+    }
+
     public function testPageScriptIsLoadedAndShipped(): void
     {
         self::assertStringContainsString('{script src="js/addons/travel_core/pdp-design-a.js"}', self::template());

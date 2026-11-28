@@ -96,6 +96,9 @@
     // heights line 2, then the whole header, stay away, leaving room to read.
     var LINE2_MIN_VIEW = 480;
     var HEADER_MIN_VIEW = 300;
+    // The header's lines keep at least this far from the window's sides,
+    // however close the page's own column comes to them (columnEdges).
+    var MIN_EDGE = 12;
 
     /**
      * What the sticky header shows, from where things are on screen (px from
@@ -556,9 +559,42 @@
         }
     }
 
+    /**
+     * Where the hotel page's own column starts and ends, from the window's
+     * left side and from its right side: the name, the first tab and the
+     * heart line up with it (the title row, the photos and the text under
+     * them), whatever width the store's layout gives the page, instead of a
+     * column of the header's own. Never under MIN_EDGE.
+     */
+    function columnEdges(page) {
+        var rect = page.getBoundingClientRect();
+        var style = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(page) : null;
+        var width = document.documentElement.clientWidth || window.innerWidth || 0;
+        return {
+            left: Math.max(MIN_EDGE, Math.round(rect.left + (style ? toInt(style.paddingLeft) : 0))),
+            right: Math.max(MIN_EDGE, Math.round(width - rect.right + (style ? toInt(style.paddingRight) : 0))),
+        };
+    }
+
+    /**
+     * The header's lines on the page's column (design-a.css pads both by
+     * --travel-pdpa-edge-l / -r), written only when it moved: a resize, or
+     * a scrollbar coming or going, which moves a centred page without one.
+     */
+    function alignHeader(h) {
+        var edges = columnEdges(h.page);
+        if (h.edges !== null && h.edges.left === edges.left && h.edges.right === edges.right) {
+            return;
+        }
+        h.edges = edges;
+        h.header.style.setProperty('--travel-pdpa-edge-l', edges.left + 'px');
+        h.header.style.setProperty('--travel-pdpa-edge-r', edges.right + 'px');
+    }
+
     function updateHeader(h) {
         var page = h.page;
         var view = viewHeight();
+        alignHeader(h);
         holdTab(h);
         // read once per window size (the phone's lines are shorter)
         var resized = h.lines === null;
@@ -646,6 +682,8 @@
             lockAt: 0,
             lockArrived: false,
             lines: null,
+            // the page's column, as the header's lines last took it (alignHeader)
+            edges: null,
             // what it covers (syncCover), and the theme's own CS-Cart offset
             cover: null,
             themeOffset: null,

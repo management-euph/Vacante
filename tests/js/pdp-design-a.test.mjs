@@ -753,6 +753,32 @@ describe('sticky header on the page (#40)', () => {
         other.remove();
         parent.appendChild(root);
     });
+
+    // Both lines run on the page's own column (design-a.css pads them by
+    // these), not a centred 1180px one that sat 163px inside the page's text
+    // on a 1628px window.
+    it('lines the header up with the page\'s own column, never closer than 12px to the window\'s sides', () => {
+        const el = page();
+        const edge = (side) => header().style.getPropertyValue('--travel-pdpa-edge-' + side);
+        const columnAt = (left, right, windowWidth) => {
+            Object.defineProperty(document.documentElement, 'clientWidth', { value: windowWidth, configurable: true });
+            el.getBoundingClientRect = () => ({ top: 0, bottom: 3000, left, right, x: left, y: 0, width: right - left, height: 3000 });
+            window.TravelPdpDesignA.updateHeaders();
+        };
+
+        columnAt(85, 1543, 1628);
+        expect([edge('l'), edge('r')]).toEqual(['85px', '85px']);
+
+        columnAt(24.4, 1255.6, 1280);
+        expect([edge('l'), edge('r')]).toEqual(['24px', '24px']);
+
+        // A page that runs to the window's sides (a phone, a full-width layout).
+        columnAt(0, 390, 390);
+        expect([edge('l'), edge('r')]).toEqual(['12px', '12px']);
+
+        delete el.getBoundingClientRect;
+        delete document.documentElement.clientWidth;
+    });
 });
 
 describe('photo height', () => {
