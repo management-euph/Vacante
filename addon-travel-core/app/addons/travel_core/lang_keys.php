@@ -2533,6 +2533,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Check availability',
         'ro' => 'Alege datele',
     ],
+    // The same button on a phone's sticky header, where every letter it
+    // saves shows more of the hotel's name ("Alege datele" is short already).
+    'travel_core.pdpa_availability_short' => [
+        'en' => 'Availability',
+        'ro' => 'Alege datele',
+    ],
     'travel_core.pdpa_choose_room' => [
         'en' => 'Select a room',
         'ro' => 'Alege cameră',

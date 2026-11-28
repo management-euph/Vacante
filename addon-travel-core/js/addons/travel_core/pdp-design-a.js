@@ -631,9 +631,22 @@
             // a package by coach or plane (board 16.2) chooses a departure, as a circuit does
             var key = state.searched ? 'data-label-room'
                 : (page.querySelector('.travel-pdp-results--package') ? 'data-label-departure' : 'data-label-dates');
-            var label = h.cta.getAttribute(key) || '';
+            var whole = h.cta.getAttribute(key) || '';
+            // A phone shows the shorter word where there is one ("Availability"),
+            // so more of the name fits; screen readers still get the whole
+            // label, which contains it (WCAG 2.5.3).
+            var brief = isPhone() ? h.cta.getAttribute(key + '-short') || '' : '';
+            var label = brief !== '' ? brief : whole;
             if (label !== '' && h.cta.textContent !== label) {
                 h.cta.textContent = label;
+            }
+            var spoken = brief !== '' && brief !== whole && whole !== '' ? whole : null;
+            if (h.cta.getAttribute('aria-label') !== spoken) {
+                if (spoken === null) {
+                    h.cta.removeAttribute('aria-label');
+                } else {
+                    h.cta.setAttribute('aria-label', spoken);
+                }
             }
             h.cta.classList.toggle('is-away', !state.cta);
         }

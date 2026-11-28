@@ -55,7 +55,7 @@ beforeAll(async () => {
                         </div>
                         <div class="travel-pdpa-sticky__side">
                             <button type="button" class="travel-pdpa-sticky__cta" data-travel-pdpa-cta
-                                    data-label-dates="Alege datele" data-label-departure="Alege data plecării"
+                                    data-label-dates="Alege datele" data-label-dates-short="Date" data-label-departure="Alege data plecării"
                                     data-label-room="Alege cameră">Alege datele</button>
                             <button type="button" class="travel-pdpa-sticky__fav" data-travel-pdpa-fav aria-pressed="false" aria-label="Adaugă la favorite"></button>
                         </div>
@@ -536,6 +536,26 @@ describe('sticky header on the page (#40)', () => {
         results.classList.remove('travel-pdp-results--package');
         scrolled(1000);
         expect(cta().textContent).toBe('Alege datele');
+    });
+
+    it('on a phone the button says its shorter word, the whole label still its accessible name', () => {
+        window.matchMedia = (query) => ({ matches: query === '(max-width: 767px)', media: query, addListener() {}, removeListener() {} });
+        scrolled(1000);
+        expect(cta().textContent).toBe('Date');
+        expect(cta().getAttribute('aria-label')).toBe('Alege datele');
+
+        // No shorter word for a departure: the whole label, and no aria-label.
+        const results = page().querySelector('.travel-pdp-results');
+        results.classList.add('travel-pdp-results--package');
+        scrolled(1000);
+        expect(cta().textContent).toBe('Alege data plecării');
+        expect(cta().hasAttribute('aria-label')).toBe(false);
+        results.classList.remove('travel-pdp-results--package');
+
+        delete window.matchMedia;
+        scrolled(1000);
+        expect(cta().textContent).toBe('Alege datele');
+        expect(cta().hasAttribute('aria-label')).toBe(false);
     });
 
     it('"Alege cameră" once rooms show, only while none is on screen; it brings the first under line 1', () => {

@@ -3362,6 +3362,10 @@ msgctxt "Languages::travel_core.pdpa_check_availability"
 msgid "Check availability"
 msgstr "Alege datele"
 
+msgctxt "Languages::travel_core.pdpa_availability_short"
+msgid "Availability"
+msgstr "Alege datele"
+
 msgctxt "Languages::travel_core.pdpa_choose_room"
 msgid "Select a room"
 msgstr "Alege cameră"

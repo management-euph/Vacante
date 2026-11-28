@@ -257,6 +257,10 @@ final class DesignAProductTemplateTest extends TestCase
         self::assertIsArray($langKeys);
         self::assertSame(['en' => 'Check availability', 'ro' => 'Alege datele'], $langKeys['travel_core.pdpa_check_availability'] ?? null);
         self::assertSame(['en' => 'Select a room', 'ro' => 'Alege cameră'], $langKeys['travel_core.pdpa_choose_room'] ?? null);
+        // A phone's sticky header says the shorter word, so more of the name
+        // fits ("Alege datele" is short already); a circuit has none.
+        self::assertStringContainsString('data-label-dates-short="{if !$travel_circuit_facts}{__("travel_core.pdpa_availability_short")|escape:html}{/if}"', $src);
+        self::assertSame(['en' => 'Availability', 'ro' => 'Alege datele'], $langKeys['travel_core.pdpa_availability_short'] ?? null);
 
         // The earlier summary strip is gone with its dates · guests and "Rezervă".
         foreach (['data-travel-pdpa-compact', 'travel_core.pdpa_summary_label', 'data-travel-goto-results'] as $gone) {

@@ -354,6 +354,7 @@
                            package by coach or plane); after it "Alege cameră". *}
                         <button type="button" class="travel-pdpa-sticky__cta" data-travel-pdpa-cta
                                 data-label-dates="{if $travel_circuit_facts}{__("travel_core.choose_departure_date")|escape:html}{else}{__("travel_core.pdpa_check_availability")|escape:html}{/if}"
+                                data-label-dates-short="{if !$travel_circuit_facts}{__("travel_core.pdpa_availability_short")|escape:html}{/if}"
                                 data-label-departure="{__("travel_core.choose_departure_date")|escape:html}"
                                 data-label-room="{__("travel_core.pdpa_choose_room")|escape:html}">{if $travel_circuit_facts}{__("travel_core.choose_departure_date")}{else}{__("travel_core.pdpa_check_availability")}{/if}</button>
                         <button type="button" class="travel-pdpa-sticky__fav" data-travel-pdpa-fav aria-pressed="false"
