@@ -628,6 +628,13 @@ class GuestDataService implements GuestDataServiceInterface
             }
         }
 
+        // An adult must be 18 or older at check-in; a younger traveller is
+        // booked as a child, with their age (AdultAge).
+        if (AdultAge::firstUnderage($guestsData, $checkIn) !== null) {
+            fn_set_notification('E', __('error'), __('travel_core.adult_must_be_18', ['[default]' => 'An adult must be at least 18 years old on the check-in date.']));
+            return false;
+        }
+
         // Resolve holder: prefer guest with is_holder flag, fallback to first guest
         $holderName = $guestNames[0] ?? '';
         foreach ($guestsData as $g) {

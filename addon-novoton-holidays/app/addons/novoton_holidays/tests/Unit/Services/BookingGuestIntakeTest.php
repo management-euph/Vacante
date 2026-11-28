@@ -136,6 +136,21 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Services {
             self::assertSame('novoton_holidays.child_must_be_under_18', $notices[0][2] ?? null);
         }
 
+        /** An adult must be 18 or older at check-in: a younger traveller is booked as a child. */
+        public function testAnAdultUnder18AtCheckInIsRefused(): void
+        {
+            $form = self::form();
+            $form['guests']['room1_adult_1']['dob'] = '11/07/2009';
+
+            self::assertNull(BookingGuestIntake::parse($form, new SecurityService()), '17 until the day after check-in');
+            self::assertSame([['E', 'error', 'travel_core.adult_must_be_18']], $GLOBALS['__nvt_test_notifications']);
+
+            $GLOBALS['__nvt_test_notifications'] = [];
+            $form['guests']['room1_adult_1']['dob'] = '10/07/2009';
+            self::assertIsArray(BookingGuestIntake::parse($form, new SecurityService()), '18 on the check-in day');
+            self::assertSame([], $GLOBALS['__nvt_test_notifications']);
+        }
+
         public function testTheWayBackIsTheBookingFormOfTheSameOffer(): void
         {
             $link = BookingGuestIntake::formLink(self::form() + [

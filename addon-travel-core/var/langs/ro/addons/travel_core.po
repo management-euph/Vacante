@@ -898,6 +898,14 @@ msgctxt "Languages::travel_core.must_be_under_18"
 msgid "Must be under 18 years old."
 msgstr "Trebuie să aibă sub 18 ani."
 
+msgctxt "Languages::travel_core.adult_must_be_18"
+msgid "An adult must be at least 18 years old on the check-in date. Add younger travellers as children, with their age."
+msgstr "Un adult trebuie să aibă cel puțin 18 ani la data check-in-ului. Adăugați turiștii mai tineri drept copii, cu vârsta lor."
+
+msgctxt "Languages::travel_core.adult_too_young"
+msgid "At check-in this guest will be [age]: an adult must be at least 18."
+msgstr "La check-in, turistul va avea [age] ani: un adult trebuie să aibă cel puțin 18 ani."
+
 msgctxt "Languages::travel_core.child_age_mismatch"
 msgid "The child [guest] will be [actual] years old at check-in, but the offer was priced for age [declared]. The search was re-run with the correct ages — please choose an offer again."
 msgstr "Copilul [guest] va avea [actual] ani la check-in, dar oferta a fost calculată pentru [declared] ani. Căutarea a fost refăcută cu vârstele corecte — vă rugăm să alegeți din nou o ofertă."

@@ -36,6 +36,7 @@ use Tygh\Addons\Eurosite\Services\PackageSnapshotStore;
 use Tygh\Addons\Eurosite\Services\RoomOccupancy;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\AdultAge;
 use Tygh\Addons\TravelCore\Services\GuestFieldGaps;
 use Tygh\Addons\TravelCore\TravelConstants;
 use Tygh\Addons\TravelCore\ViewModels\BookingSidebarFactory;
@@ -118,6 +119,12 @@ foreach ($guests as $guest) {
 $gap = GuestFieldGaps::messageKey($guests, ConfigProvider::isGuestTitleShown(), false, false);
 if ($gap !== null) {
     fn_set_notification('E', __('error'), __($gap));
+
+    return [CONTROLLER_STATUS_REDIRECT, 'eurosite_booking.package_booking_form?package_key=' . $packageKey];
+}
+// An adult must be 18 or older at check-in (a younger traveller is booked as a child).
+if (AdultAge::firstUnderage($guests, TypeCoerce::toString($snapshot['check_in'])) !== null) {
+    fn_set_notification('E', __('error'), __('travel_core.adult_must_be_18'));
 
     return [CONTROLLER_STATUS_REDIRECT, 'eurosite_booking.package_booking_form?package_key=' . $packageKey];
 }

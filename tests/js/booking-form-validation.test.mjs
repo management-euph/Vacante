@@ -234,6 +234,20 @@ describe('basic DOB validation (shared guest cards / js-dob-basics)', () => {
         expect(msgOf(input)).toBeNull();
     });
 
+    it('rejects an adult who is under 18 at check-in, naming the age', () => {
+        const input = makeInput('18/08/2008', { child: false, checkIn: '2026-08-17' });
+        expect(window.TravelBooking.validateDobBasics(input)).toBe(false);
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+        expect(msgOf(input).textContent).toContain('17');
+        expect(msgOf(input).textContent).toContain('18');
+    });
+
+    it('accepts an adult who turns 18 on the check-in day', () => {
+        const input = makeInput('17/08/2008', { child: false, checkIn: '2026-08-17' });
+        expect(window.TravelBooking.validateDobBasics(input)).toBe(true);
+        expect(msgOf(input)).toBeNull();
+    });
+
     it('leaves empty values to the required attribute', () => {
         const input = makeInput('');
         expect(window.TravelBooking.validateDobBasics(input)).toBe(true);

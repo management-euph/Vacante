@@ -733,18 +733,28 @@
             return fail(t.futureDate || 'Data nu poate fi in viitor');
         }
 
-        // Children must still be under 18 at check-in.
-        if (/child_\d+]/.test(input.name || '')) {
+        // Children must still be under 18 at check-in, and adults at least
+        // 18 (a younger traveller is booked as a child, with their age): the
+        // server's rules too (GuestDataService, AdultAge).
+        var isChild = /child_\d+]/.test(input.name || '');
+        var isAdult = /adult_\d+]/.test(input.name || '');
+        if (isChild || isAdult) {
             var form = input.form || input.closest('form');
             var checkInEl = form ? form.querySelector('input[name="check_in"]') : null;
             var checkIn = _checkInDate(checkInEl);
             if (checkIn) {
                 var age = calculateAgeAtDate(birth, checkIn);
-                if (age >= 18) {
+                if (isChild && age >= 18) {
                     return fail(
                         (t.notChild || 'La check-in, copilul va avea') + ' ' + age + ' '
                         + (t.ageLabel || 'ani') + '. '
                         + (t.mustBeUnder18 || 'Trebuie sa fie sub 18 ani.')
+                    );
+                }
+                if (isAdult && age < 18) {
+                    return fail(
+                        _t('adultTooYoung', 'La check-in, turistul va avea [age] ani: un adult trebuie sa aiba cel putin 18 ani.')
+                            .replace('[age]', String(age))
                     );
                 }
             }

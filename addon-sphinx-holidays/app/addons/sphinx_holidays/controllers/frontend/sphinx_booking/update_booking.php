@@ -48,7 +48,8 @@ $parsed_guests = $cartService->parseGuests(
     TypeCoerce::toString($booking_record['check_in'] ?? ''),
 );
 if ($parsed_guests === false) {
-    // The parser has told the customer why (a child 18 or older at check-in).
+    // The parser has told the customer why (at check-in, a child 18 or
+    // older, or an adult under 18).
     return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.edit_booking?' . http_build_query([
         'booking_id' => $booking_id,
         'cart_id' => $cart_id,

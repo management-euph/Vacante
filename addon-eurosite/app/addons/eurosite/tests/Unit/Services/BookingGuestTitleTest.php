@@ -95,6 +95,12 @@ final class BookingGuestTitleTest extends TestCase
             'GuestFieldGaps::messageKey($guests, ConfigProvider::isGuestTitleShown(), false, false)',
             (string) file_get_contents($controllers . 'package_add_to_cart.php'),
         );
+        // An adult must be 18 or older at check-in, a stay's and a package's alike.
+        foreach (['add_to_cart.php', 'package_add_to_cart.php'] as $controller) {
+            $src = (string) file_get_contents($controllers . $controller);
+            self::assertStringContainsString("AdultAge::firstUnderage(\$guests, TypeCoerce::toString(\$snapshot['check_in'])) !== null", $src, $controller);
+            self::assertStringContainsString("__('travel_core.adult_must_be_18')", $src, $controller);
+        }
     }
 
     public function testTheSwitchesExistOnByDefaultWithTheirLabels(): void

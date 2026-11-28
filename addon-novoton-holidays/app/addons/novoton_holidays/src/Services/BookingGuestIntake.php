@@ -32,8 +32,8 @@ final class BookingGuestIntake
 {
     /**
      * The parsed guests, or null when the booking cannot go on: the customer
-     * has been told why (a child 18 or older at check-in, or a field the form
-     * asked for left out) and goes back to the form.
+     * has been told why (at check-in a child 18 or older, or an adult under
+     * 18; or a field the form asked for left out) and goes back to the form.
      *
      * @param array<string, mixed> $request the posted form
      * @param string $checkIn the stay's check-in (Y-m-d); '' for the posted one

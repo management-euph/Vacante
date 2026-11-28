@@ -31,7 +31,7 @@ final class ClientI18nTest extends TestCase
      * @var list<string>
      */
     private const REQUIRED_KEYS = [
-        'addRoom', 'adult', 'adults', 'ageLabel', 'ageLabelSingular', 'ageOfChild',
+        'addRoom', 'adult', 'adults', 'adultTooYoung', 'ageLabel', 'ageLabelSingular', 'ageOfChild',
         'applyChanges', 'april', 'august', 'availability', 'available', 'bookYourStay',
         'calendarPriceFooter', 'changeSearch', 'checkIn', 'checkInPast', 'checkOut',
         'child', 'childAge', 'childLabel', 'children', 'childrenAges', 'continueWithNewRoom',
