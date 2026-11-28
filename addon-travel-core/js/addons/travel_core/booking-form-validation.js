@@ -752,9 +752,11 @@
                     );
                 }
                 if (isAdult && age < 18) {
+                    // The age with its unit ("1 an", "17 ani"; "1 year", "17 years").
+                    var agePhrase = age + ' ' + (age === 1 ? _t('ageLabelSingular', 'an') : _t('ageLabel', 'ani'));
                     return fail(
-                        _t('adultTooYoung', 'La check-in, turistul va avea [age] ani: un adult trebuie sa aiba cel putin 18 ani.')
-                            .replace('[age]', String(age))
+                        _t('adultTooYoung', 'La check-in, turistul va avea [age]: un adult trebuie sa aiba cel putin 18 ani.')
+                            .replace('[age]', agePhrase)
                     );
                 }
             }

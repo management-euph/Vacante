@@ -242,6 +242,13 @@ describe('basic DOB validation (shared guest cards / js-dob-basics)', () => {
         expect(msgOf(input).textContent).toContain('18');
     });
 
+    it('says "1 an", not "1 ani", for an adult row given a one-year-old\'s date', () => {
+        const input = makeInput('17/08/2025', { child: false, checkIn: '2026-08-17' });
+        expect(window.TravelBooking.validateDobBasics(input)).toBe(false);
+        expect(msgOf(input).textContent).toContain('1 an:');
+        expect(msgOf(input).textContent).not.toContain('1 ani');
+    });
+
     it('accepts an adult who turns 18 on the check-in day', () => {
         const input = makeInput('17/08/2008', { child: false, checkIn: '2026-08-17' });
         expect(window.TravelBooking.validateDobBasics(input)).toBe(true);

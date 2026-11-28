@@ -171,6 +171,23 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Services {
             self::assertStringNotContainsString('guest_details_invalid', $update);
         }
 
+        /**
+         * The circuit form gives the browser the date the server judges ages
+         * at (the departure), under the name the shared date-of-birth checks
+         * read: without it an adult under 18, a child of 18 or a wrong priced
+         * age went through the browser, and the server's refusal brought the
+         * customer back to an empty form.
+         */
+        public function testTheCircuitFormGivesTheDateOfBirthChecksItsCheckIn(): void
+        {
+            $tpl = (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/responsive/templates/addons/sphinx_holidays/views/sphinx_booking/circuit_booking_form.tpl');
+
+            self::assertStringContainsString('<input type="hidden" name="check_in" value="{$sphinx_circuit_booking.departure_date|escape:html}">', $tpl);
+            $add = (string) file_get_contents(dirname(__DIR__, 3) . '/controllers/frontend/sphinx_booking/circuit_add_to_cart.php');
+            self::assertStringNotContainsString("\$_REQUEST, 'check_in'", $add, 'display-only: add-to-cart judges at the stored departure');
+            self::assertStringNotContainsString("\$_REQUEST['check_in']", $add);
+        }
+
         /** @param array<string, string> $settings */
         private static function switches(array $settings): void
         {

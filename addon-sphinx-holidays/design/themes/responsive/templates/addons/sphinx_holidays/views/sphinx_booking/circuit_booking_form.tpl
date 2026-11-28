@@ -34,6 +34,12 @@
         <input type="hidden" name="offer_id" value="{$sphinx_circuit_booking.offer_id}">
         <input type="hidden" name="circuit_id" value="{$sphinx_circuit_booking.circuit_id}">
         <input type="hidden" name="departure_date" value="{$sphinx_circuit_booking.departure_date}">
+        {* The date the guests' ages are judged at, under the name every
+           booking form gives it: the shared date-of-birth checks read
+           check_in (adult 18 or older, child under 18, the priced age), as
+           circuit_add_to_cart judges them at the departure. Display-only:
+           add-to-cart reads the stored quote's departure, never this. *}
+        <input type="hidden" name="check_in" value="{$sphinx_circuit_booking.departure_date|escape:html}">
         <input type="hidden" name="departure_id" value="{$sphinx_circuit_booking.departure_id}">
         <input type="hidden" name="departure_name" value="{$sphinx_circuit_booking.departure_name|escape:html}">
         <input type="hidden" name="title" value="{$sphinx_circuit_booking.title|escape:html}">

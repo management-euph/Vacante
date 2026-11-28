@@ -903,8 +903,8 @@ msgid "An adult must be at least 18 years old on the check-in date. Add younger 
 msgstr "An adult must be at least 18 years old on the check-in date. Add younger travellers as children, with their age."
 
 msgctxt "Languages::travel_core.adult_too_young"
-msgid "At check-in this guest will be [age]: an adult must be at least 18."
-msgstr "At check-in this guest will be [age]: an adult must be at least 18."
+msgid "At check-in this guest will be [age] old: an adult must be at least 18."
+msgstr "At check-in this guest will be [age] old: an adult must be at least 18."
 
 msgctxt "Languages::travel_core.child_age_mismatch"
 msgid "The child [guest] will be [actual] years old at check-in, but the offer was priced for age [declared]. The search was re-run with the correct ages — please choose an offer again."

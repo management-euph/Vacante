@@ -4480,14 +4480,14 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     ],
     // An adult's minimum age (Services\AdultAge): the server's notification,
     // and the inline message under an adult's date of birth ([age] = the
-    // age that date gives at check-in).
+    // age that date gives at check-in, with its unit: "17 ani", "1 an").
     'travel_core.adult_must_be_18' => [
         'en' => 'An adult must be at least 18 years old on the check-in date. Add younger travellers as children, with their age.',
         'ro' => 'Un adult trebuie să aibă cel puțin 18 ani la data check-in-ului. Adăugați turiștii mai tineri drept copii, cu vârsta lor.',
     ],
     'travel_core.adult_too_young' => [
-        'en' => 'At check-in this guest will be [age]: an adult must be at least 18.',
-        'ro' => 'La check-in, turistul va avea [age] ani: un adult trebuie să aibă cel puțin 18 ani.',
+        'en' => 'At check-in this guest will be [age] old: an adult must be at least 18.',
+        'ro' => 'La check-in, turistul va avea [age]: un adult trebuie să aibă cel puțin 18 ani.',
     ],
     'travel_core.child_age_mismatch' => [
         'en' => 'The child [guest] will be [actual] years old at check-in, but the offer was priced for age [declared]. The search was re-run with the correct ages — please choose an offer again.',
