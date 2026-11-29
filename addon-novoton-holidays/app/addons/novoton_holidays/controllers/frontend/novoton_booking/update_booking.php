@@ -58,8 +58,6 @@ use Tygh\Addons\TravelCore\Services\GuestDataNormalizer;
         return [CONTROLLER_STATUS_REDIRECT, 'checkout.cart'];
     }
 
-    // Process guest information — sanitize via SecurityService
-    $guests = is_array($bookingData['guests'] ?? null) ? $security->sanitizeGuestData(TypeCoerce::toStringMap($bookingData['guests'])) : [];
     $raw_contact = is_array($bookingData['contact'] ?? null) ? $bookingData['contact'] : [];
     $contact = [
         'email' => filter_var(trim(PriceInfoFormatter::toScalar($raw_contact['email'] ?? '')), FILTER_SANITIZE_EMAIL),
@@ -70,9 +68,10 @@ use Tygh\Addons\TravelCore\Services\GuestDataNormalizer;
     $existing_for_checkin = _nvt_booking_repo()->findById($booking_id);
     $check_in_for_validation = is_array($existing_for_checkin) ? PriceInfoFormatter::toScalar($existing_for_checkin['check_in'] ?? '') : '';
 
-    // Parse and validate guests (returns false if validation fails)
-    $parsed_guests = \Tygh\Addons\TravelCore\Services\GuestDataService::parseAndValidateGuests($guests, $check_in_for_validation, 'novoton');
-    if ($parsed_guests === false) {
+    // Guests as add_to_cart takes them (sanitized, the fields the form asks
+    // for checked, aged at the stay's check-in); null: the customer was told
+    $parsed_guests = \Tygh\Addons\NovotonHolidays\Services\BookingGuestIntake::parse($bookingData, $security, $check_in_for_validation);
+    if ($parsed_guests === null) {
         return [CONTROLLER_STATUS_REDIRECT, "novoton_booking.edit_booking?booking_id={$booking_id}&cart_id={$cart_id}"];
     }
 

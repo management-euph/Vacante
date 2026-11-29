@@ -26,6 +26,9 @@
        its scrolls under the header. */
     --travel-pdpa-sticky-line1: 56px;
     --travel-pdpa-sticky-line2: 48px;
+    /* A line-2 tab's side padding: on a wide screen the first tab's label
+       sits on the page's edge, its pill this much outside it. */
+    --travel-pdpa-tab-pad: 14px;
 }
 
 /* The page stacks its rows (title, photos) full width, whatever layout the
@@ -640,14 +643,18 @@
     -webkit-backdrop-filter: saturate(180%) blur(10px);
     backdrop-filter: saturate(180%) blur(10px);
 }
+/* Both lines run on the hotel page's own column, whatever width the
+   store's layout gives it: the name, the first tab and the text under the
+   header start on one edge, the heart ends on the other. pdp-design-a.js
+   measures the column (alignHeader) into --travel-pdpa-edge-l / -r; until
+   it has, a centred 1180px column (1132px inside its 24px padding). */
 .travel-pdpa-sticky__inner {
     display: flex;
     align-items: center;
     gap: 16px;
-    max-width: 1180px;
     height: 100%;
-    margin: 0 auto;
-    padding: 0 24px;
+    padding-right: var(--travel-pdpa-edge-r, max(24px, calc((100% - 1132px) / 2)));
+    padding-left: var(--travel-pdpa-edge-l, max(24px, calc((100% - 1132px) / 2)));
 }
 /* The name takes what is left once the stars, the pin, the button and the
    heart have their room; past that it ends with "…". */
@@ -879,12 +886,19 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    max-width: 1180px;
     height: 100%;
-    margin: 0 auto;
-    padding: 0 24px;
+    padding-right: var(--travel-pdpa-edge-r, max(24px, calc((100% - 1132px) / 2)));
+    padding-left: var(--travel-pdpa-edge-l, max(24px, calc((100% - 1132px) / 2)));
     overflow-x: auto;
     scrollbar-width: none;
+}
+/* On a wide screen the first tab's label, not its pill, starts on the
+   page's edge, in line with the name above it and the text below: the
+   pill's padding hangs outside. A phone keeps its pills inside the edge. */
+@media (min-width: 768px) {
+    .travel-pdpa-sticky__tablist {
+        padding-left: calc(var(--travel-pdpa-edge-l, max(24px, calc((100% - 1132px) / 2))) - var(--travel-pdpa-tab-pad));
+    }
 }
 .travel-pdpa-sticky__tablist::-webkit-scrollbar {
     display: none;
@@ -917,7 +931,7 @@
     flex: none;
     height: 34px;
     margin: 0;
-    padding: 0 14px;
+    padding: 0 var(--travel-pdpa-tab-pad);
     border: 0;
     border-radius: 6px;
     background: transparent;
@@ -2301,10 +2315,12 @@
     .travel-pdpa {
         --travel-pdpa-sticky-line1: 52px;
         --travel-pdpa-sticky-line2: 44px;
+        --travel-pdpa-tab-pad: 12px;
     }
     .travel-pdpa-sticky__inner {
         gap: 8px;
-        padding: 0 12px;
+        padding-right: var(--travel-pdpa-edge-r, 12px);
+        padding-left: var(--travel-pdpa-edge-l, 12px);
     }
     .travel-pdpa-sticky__id {
         display: contents;
@@ -2319,19 +2335,21 @@
     .travel-pdpa-sticky__side {
         gap: 8px;
     }
+    /* Room for the name's first letters (44px), the heart (40px) and the
+       gaps (16px) inside the line's padding: past it the label ends in "…". */
     .travel-pdpa .travel-pdpa-sticky__cta {
-        max-width: calc(100vw - 124px);
+        max-width: calc(100vw - 100px - var(--travel-pdpa-edge-l, 12px) - var(--travel-pdpa-edge-r, 12px));
         padding: 0 12px;
         font-size: 14px;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .travel-pdpa-sticky__tablist {
-        padding: 0 12px;
+        padding-right: var(--travel-pdpa-edge-r, 12px);
+        padding-left: var(--travel-pdpa-edge-l, 12px);
     }
     .travel-pdpa .travel-pdpa-sticky__tab {
         height: 32px;
-        padding: 0 12px;
         font-size: 14px;
     }
 }

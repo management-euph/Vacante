@@ -48,7 +48,15 @@ $parsed_guests = $cartService->parseGuests(
     TypeCoerce::toString($booking_record['check_in'] ?? ''),
 );
 if ($parsed_guests === false) {
-    fn_set_notification('E', __('error'), __('travel_core.guest_details_invalid', ['[default]' => 'Please fill in all guest names.']));
+    // The parser has told the customer why (at check-in, a child 18 or
+    // older, or an adult under 18).
+    return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.edit_booking?' . http_build_query([
+        'booking_id' => $booking_id,
+        'cart_id' => $cart_id,
+    ])];
+}
+// The fields the booking's own form asked for (edit_booking showed the same).
+if (\Tygh\Addons\SphinxHolidays\Services\GuestFields::missing($parsed_guests, \Tygh\Addons\SphinxHolidays\Services\CheckoutBookingBinder::bookingTypeOf($booking_record))) {
     return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.edit_booking?' . http_build_query([
         'booking_id' => $booking_id,
         'cart_id' => $cart_id,

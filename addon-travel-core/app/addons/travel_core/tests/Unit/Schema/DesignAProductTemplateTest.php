@@ -257,6 +257,12 @@ final class DesignAProductTemplateTest extends TestCase
         self::assertIsArray($langKeys);
         self::assertSame(['en' => 'Check availability', 'ro' => 'Alege datele'], $langKeys['travel_core.pdpa_check_availability'] ?? null);
         self::assertSame(['en' => 'Select a room', 'ro' => 'Alege cameră'], $langKeys['travel_core.pdpa_choose_room'] ?? null);
+        // A phone's sticky header says the shorter words, so more of the name
+        // fits ("Alege datele" is short already).
+        self::assertStringContainsString('data-label-dates-short="{if $travel_circuit_facts}{__("travel_core.choose_departure_date_short")|escape:html}{else}{__("travel_core.pdpa_availability_short")|escape:html}{/if}"', $src);
+        self::assertStringContainsString('data-label-departure-short="{__("travel_core.choose_departure_date_short")|escape:html}"', $src);
+        self::assertSame(['en' => 'Availability', 'ro' => 'Alege datele'], $langKeys['travel_core.pdpa_availability_short'] ?? null);
+        self::assertSame(['en' => 'Departure date', 'ro' => 'Data plecării'], $langKeys['travel_core.choose_departure_date_short'] ?? null);
 
         // The earlier summary strip is gone with its dates · guests and "Rezervă".
         foreach (['data-travel-pdpa-compact', 'travel_core.pdpa_summary_label', 'data-travel-goto-results'] as $gone) {
@@ -311,6 +317,32 @@ final class DesignAProductTemplateTest extends TestCase
         self::assertLessThan(1000, (int) $z[1]);
         self::assertStringContainsString('.travel-pdpa-sticky.is-shown {', $css);
         self::assertStringContainsString('.travel-pdpa--stacked .travel-pdpa-tabs [data-travel-pdpa-panel] {', $css);
+    }
+
+    /**
+     * The header's two lines run on the hotel page's own column, not one of
+     * their own (a centred 1180px column sat 163px inside the page's text on
+     * a 1628px window): the script measures the column into two custom
+     * properties, both lines pad by them, and on a wide screen the first
+     * tab's label, not its pill, sits on the edge.
+     */
+    public function testStickyHeaderRunsOnThePagesOwnColumn(): void
+    {
+        $css = self::css();
+        $script = (string) file_get_contents(self::repoAddonRoot() . '/js/addons/travel_core/pdp-design-a.js');
+
+        self::assertStringContainsString("h.header.style.setProperty('--travel-pdpa-edge-l', edges.left + 'px');", $script);
+        self::assertStringContainsString("h.header.style.setProperty('--travel-pdpa-edge-r', edges.right + 'px');", $script);
+        foreach (['.travel-pdpa-sticky__inner {', '.travel-pdpa-sticky__tablist {'] as $selector) {
+            $at = strpos($css, "\n" . $selector);
+            self::assertIsInt($at, $selector);
+            $rule = substr($css, $at, (int) strpos($css, '}', $at) - $at);
+            self::assertStringContainsString('padding-left: var(--travel-pdpa-edge-l,', $rule, $selector);
+            self::assertStringContainsString('padding-right: var(--travel-pdpa-edge-r,', $rule, $selector);
+            self::assertStringNotContainsString('max-width', $rule, $selector . ': no column of its own');
+        }
+        self::assertStringContainsString('padding-left: calc(var(--travel-pdpa-edge-l, max(24px, calc((100% - 1132px) / 2))) - var(--travel-pdpa-tab-pad));', $css);
+        self::assertStringContainsString('padding: 0 var(--travel-pdpa-tab-pad);', $css);
     }
 
     public function testPageScriptIsLoadedAndShipped(): void

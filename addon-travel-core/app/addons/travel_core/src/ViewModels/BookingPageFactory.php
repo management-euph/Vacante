@@ -6,6 +6,7 @@ namespace Tygh\Addons\TravelCore\ViewModels;
 
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\DateHelper;
+use Tygh\Addons\TravelCore\Services\GuestTitle;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
 use Tygh\Addons\TravelCore\TravelConstants;
 
@@ -329,12 +330,14 @@ final class BookingPageFactory
 
     /**
      * Guests as the page lists them: a name, child or adult, the age when
-     * known, the lead guest marked. The card's guests carry
-     * {name, is_child, age, is_holder}; a row's guests_json carries the
-     * provider's own keys (first_name / last_name or name, type, is_holder).
+     * known, the lead guest marked, the title code when the guest has one
+     * (the view prints its label in the admin's language). The card's guests
+     * carry {name, is_child, age, is_holder, title}; a row's guests_json
+     * carries the provider's own keys (first_name / last_name or name, type,
+     * is_holder, title or a legacy gender).
      *
      * @param list<array<string, mixed>> $guests
-     * @return list<array{name: string, is_child: bool, age: string, is_holder: bool}>
+     * @return list<array{name: string, is_child: bool, age: string, is_holder: bool, title: string}>
      */
     private static function guests(array $guests): array
     {
@@ -353,6 +356,7 @@ final class BookingPageFactory
                 'is_child' => !empty($guest['is_child']) || strtolower(TypeCoerce::toString($guest['type'] ?? '')) === 'child',
                 'age' => $age > 0 ? (string) $age : '',
                 'is_holder' => !empty($guest['is_holder']),
+                'title' => GuestTitle::ofGuest($guest),
             ];
         }
 

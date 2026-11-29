@@ -1168,6 +1168,26 @@ msgctxt "SettingsTooltips::novoton_holidays::debug_mode"
 msgid "Enable JavaScript console debug logging on storefront. Shows detailed [Novoton] messages in browser console."
 msgstr "Enable JavaScript console debug logging on storefront. Shows detailed [Novoton] messages in browser console."
 
+msgctxt "SettingsOptions::novoton_holidays::guest_form_header"
+msgid "Booking form: guest details"
+msgstr "Booking form: guest details"
+
+msgctxt "SettingsOptions::novoton_holidays::guest_title"
+msgid "Ask each guest's title (for a child: boy or girl)"
+msgstr "Ask each guest's title (for a child: boy or girl)"
+
+msgctxt "SettingsTooltips::novoton_holidays::guest_title"
+msgid "Mr, Mrs, Ms or Miss for adults, Master or Miss for children. It is kept with the booking and shown in the admin; Novoton's booking request has no field for it, so it is not sent to Novoton."
+msgstr "Mr, Mrs, Ms or Miss for adults, Master or Miss for children. It is kept with the booking and shown in the admin; Novoton's booking request has no field for it, so it is not sent to Novoton."
+
+msgctxt "SettingsOptions::novoton_holidays::guest_birth_date"
+msgid "Ask each guest's date of birth"
+msgstr "Ask each guest's date of birth"
+
+msgctxt "SettingsTooltips::novoton_holidays::guest_birth_date"
+msgid "When on, the age sent to Novoton is worked out from the date of birth, at check-in. When off, adults are sent as 30 years old and children with the age chosen in the search."
+msgstr "When on, the age sent to Novoton is worked out from the date of birth, at check-in. When off, adults are sent as 30 years old and children with the age chosen in the search."
+
 msgctxt "Languages::novoton_holidays.availability"
 msgid "Availability"
 msgstr "Availability"

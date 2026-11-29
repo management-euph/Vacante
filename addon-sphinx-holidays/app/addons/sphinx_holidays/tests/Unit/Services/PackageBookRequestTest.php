@@ -121,6 +121,27 @@ final class PackageBookRequestTest extends TestCase
         self::assertSame(['1990-03-04', ''], array_column($guests, 'birth_date'), 'an adult\'s DD/MM/YYYY read; the child\'s left empty');
     }
 
+    /**
+     * The guest row's title is what says each traveller's sex now: Dl./Mr is
+     * m, Dna./Mrs/Ms/Miss f, a child's Băiat/Fată m/f. It wins over a stored
+     * gender; a guest stored before titles keeps sending its gender.
+     */
+    public function testTheGenderSentIsTheOneTheTitleSays(): void
+    {
+        $row = ['offer_id' => 'O-3', 'check_in' => '2027-07-22', 'guests_data' => json_encode([
+            'room1_adult_1' => ['first_name' => 'Ana', 'last_name' => 'Pop', 'type' => 'adult', 'birthday' => '1990-03-04', 'room' => 1, 'title' => 'mrs'],
+            'room1_adult_2' => ['first_name' => 'Ion', 'last_name' => 'Pop', 'type' => 'adult', 'birthday' => '1989-01-02', 'room' => 1, 'title' => 'mr', 'gender' => 'f'],
+            'room1_adult_3' => ['first_name' => 'Eva', 'last_name' => 'Pop', 'type' => 'adult', 'birthday' => '1991-05-06', 'room' => 1, 'gender' => 'f'],
+            'room1_child_1' => ['first_name' => 'Mia', 'last_name' => 'Pop', 'type' => 'child', 'birthday' => '2022-03-04', 'room' => 1, 'title' => 'girl'],
+            'room1_child_2' => ['first_name' => 'Dan', 'last_name' => 'Pop', 'type' => 'child', 'birthday' => '2021-03-04', 'room' => 1, 'title' => 'mr'],
+        ])];
+
+        $guests = PackageBookRequest::build($row, null, 7)['occupancy'][0]['guests'];
+
+        self::assertSame(['f', 'm', 'f', 'f'], array_column($guests, 'gender'));
+        self::assertArrayNotHasKey('gender', $guests[4], "an adult's code on a child says nothing");
+    }
+
     public function testTheChosenServicesAreTheStoredOnes(): void
     {
         self::assertSame(['456'], PackageBookRequest::chosenServices(self::row()));

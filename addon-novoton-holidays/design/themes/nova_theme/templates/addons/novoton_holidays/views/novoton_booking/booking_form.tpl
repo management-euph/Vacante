@@ -119,14 +119,20 @@
                        pricing API, the DOB age-recheck that re-prices,
                        booking-wide sequential labels and the bed-type
                        sublabel. Name/DOB prefill comes from the guest_prefill
-                       map built by edit_booking.php. *}
+                       map built by edit_booking.php. The title select and the
+                       dates of birth follow the add-on's two switches (Booking
+                       form: guest details); a date of birth shown is required,
+                       and the server ages each guest at check-in from it. *}
                     {include file="addons/travel_core/components/booking_guest_room_body.tpl"
                         gb_room=$room
                         gb_room_num=$room_num
                         gb_room_idx=$room_idx
                         gb_label_prefix="travel_core"
                         gb_prefill=$guest_prefill|default:[]
-                        gb_show_adult_dob=false
+                        gb_show_title=$novoton_show_guest_title|default:true
+                        gb_show_adult_dob=$novoton_show_guest_dob|default:true
+                        gb_adult_dob_required=$novoton_show_guest_dob|default:true
+                        gb_show_child_dob=$novoton_show_guest_dob|default:true
                         gb_child_dob_required=true
                         gb_adult_age_value="30"
                         gb_child_dob_onblur="validateAndCheckAge"

@@ -144,7 +144,7 @@ class BookingSubmissionService
             $entry = [
                 'type' => $type,
                 'name' => TypeCoerce::toString($guest['name'] ?? ''),
-                'gender' => TypeCoerce::toString($guest['gender'] ?? ''),
+                'gender' => BookingGuests::tGenderToSend($type, TypeCoerce::toString($guest['gender'] ?? '')),
                 'dob' => TypeCoerce::toString($guest['dob'] ?? ''),
             ];
             if ($type === 'child') {

@@ -213,11 +213,9 @@ foreach ($occupancy as $i => $room) {
     $seq += $room['adults'] + count($room['children_ages']);
 }
 $view->assign('eurosite_rooms', $guestRooms);
-// AddBookingRequest TGender: B (male) / F (female), as the hotel form.
-$view->assign('eurosite_gender_options', [
-    'B' => TypeCoerce::toString(__('travel_core.gender_male')),
-    'F' => TypeCoerce::toString(__('travel_core.gender_female')),
-]);
+// The title select, as the hotel form (the add-on's switch): each adult's
+// TGender. Every date of birth is asked here: the passenger list needs it.
+$view->assign('eurosite_show_guest_title', ConfigProvider::isGuestTitleShown());
 // Display-only, for the shared child-age guard; add-to-cart reads the snapshot.
 $view->assign('eurosite_check_in', $offer->hotel->checkIn);
 $view->assign('eurosite_package_key', $packageKey);

@@ -276,6 +276,9 @@ try {
     $view->assign('sphinx_booking_data', $bfBookingData);
 
     $view->assign('sphinx_provider', 'sphinx');
+    // The guest rows' fields (Add-ons → Sphinx → Booking form: guest details)
+    $view->assign('sphinx_show_guest_title', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsTitle('hotel'));
+    $view->assign('sphinx_show_guest_dob', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsAdultDob());
 
     // ── Shared 2-column summary sidebar (travel_core component) ───────────
     // Same builder as edit_booking: one page, one summary, whichever mode

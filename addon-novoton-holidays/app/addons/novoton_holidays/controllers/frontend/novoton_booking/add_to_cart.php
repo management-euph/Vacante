@@ -105,12 +105,12 @@ use Tygh\Addons\TravelCore\Services\GuestDataNormalizer;
         $hotel_info = _nvt_hotel_repo()->findById($bdHotelId);
     }
 
-    // Process guest information — sanitize via SecurityService
-    $rawGuests = TypeCoerce::toStringMap($bookingData['guests'] ?? null);
-    $guests = $rawGuests !== [] ? $security->sanitizeGuestData($rawGuests) : [];
+    // Guests: sanitized, parsed at check-in, the fields the form asks for checked, aged at check-in
+    $parsed_guests = \Tygh\Addons\NovotonHolidays\Services\BookingGuestIntake::parse($bookingData, $security);
+    if ($parsed_guests === null) {
+        return [CONTROLLER_STATUS_REDIRECT, \Tygh\Addons\NovotonHolidays\Services\BookingGuestIntake::formLink($bookingData, $product_id)];
+    }
     $contact = TypeCoerce::toStringMap($bookingData['contact'] ?? []);
-    // Parse guests (no full DOB validation needed at add_to_cart, that happens in update_booking)
-    $parsed_guests = \Tygh\Addons\TravelCore\Services\GuestDataService::parseAndValidateGuests($guests, '', 'novoton');
     $guests_data = TypeCoerce::toStringMap($parsed_guests['guests_data'] ?? []);
     $guest_names = $parsed_guests['guest_names'] ?? [];
     $guest_list = TypeCoerce::toString($parsed_guests['guest_list'] ?? '');

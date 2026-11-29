@@ -17,6 +17,7 @@ namespace Tygh\Addons\SphinxHolidays\Services;
 use Tygh\Addons\SphinxHolidays\Repository\SphinxCacheRepository;
 use Tygh\Addons\TravelCore\Contracts\SecurityServiceInterface;
 use Tygh\Addons\TravelCore\Helpers\ValidationHelpers;
+use Tygh\Addons\TravelCore\Services\GuestTitle;
 use Tygh\Addons\TravelCore\TravelConstants;
 
 class SecurityService implements SecurityServiceInterface
@@ -202,7 +203,14 @@ class SecurityService implements SecurityServiceInterface
             if (preg_match('#^(\d{2}/\d{2}/\d{4}|\d{4}-\d{2}-\d{2})$#', $dob) === 1) {
                 $sanitized[$key]['dob'] = $dob;
             }
-            // Sphinx's book calls want each guest's gender: m or f.
+            // Sphinx's book calls want each guest's gender: m or f. The
+            // title select's code (mr, mrs, ms, miss; a child's boy, girl)
+            // says it, and passes only when it is one of the guest's type;
+            // a bare gender is what a page from before the select posts.
+            $title = GuestTitle::normalize($guest['title'] ?? '', GuestTitle::typeOf($key, $sanitized[$key]));
+            if ($title !== '') {
+                $sanitized[$key]['title'] = $title;
+            }
             $gender = strtolower(trim(ValidationHelpers::toString($guest['gender'] ?? '')));
             if (in_array($gender, ['m', 'f'], true)) {
                 $sanitized[$key]['gender'] = $gender;

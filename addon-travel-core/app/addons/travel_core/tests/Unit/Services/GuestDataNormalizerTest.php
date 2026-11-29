@@ -71,6 +71,23 @@ class GuestDataNormalizerTest extends TestCase
         $this->assertSame('Alan', $result['room1_adult_2']['first_name']);
     }
 
+    /**
+     * A submitted booking's guests are a row list: their title and the sex it
+     * says survive the conversion, and a guest without them gets none.
+     */
+    public function testIndexedRowsKeepTheirTitleAndGenderOnlyWhenTheyHaveThem(): void
+    {
+        $result = $this->normalizer->normalize([
+            ['first_name' => 'Ana', 'last_name' => 'Pop', 'type' => 'adult', 'room' => 1, 'title' => 'mrs', 'gender' => 'f'],
+            ['first_name' => 'Ion', 'last_name' => 'Pop', 'type' => 'adult', 'room' => 1],
+        ]);
+
+        $this->assertSame('mrs', $result['room1_adult_1']['title']);
+        $this->assertSame('f', $result['room1_adult_1']['gender']);
+        $this->assertArrayNotHasKey('title', $result['room1_adult_2']);
+        $this->assertArrayNotHasKey('gender', $result['room1_adult_2']);
+    }
+
     public function testNormalizeUnknownStructureAppliesFieldDefaults(): void
     {
         // Arbitrary string keys that don't match the room pattern and

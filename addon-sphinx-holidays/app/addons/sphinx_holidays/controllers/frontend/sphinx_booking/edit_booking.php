@@ -75,6 +75,15 @@ if (is_string($roomsDataRaw)) {
     $roomsDataRaw = is_array($decoded) ? $decoded : [];
 }
 $roomsData = TypeCoerce::toRowList($roomsDataRaw);
+// A package line keeps Sphinx's own room shape (children_ages), while the
+// guest cards read childrenAges: without it every child read as 0 years old
+// and the age guard refused the date of birth the line was priced with.
+$roomsData = array_map(
+    static fn (array $room): array => isset($room['childrenAges']) || !isset($room['children_ages'])
+        ? $room
+        : $room + ['childrenAges' => TypeCoerce::toIntList($room['children_ages'])],
+    $roomsData,
+);
 
 // Prefill map keyed exactly like the shared guest-card input names
 // (room{N}_adult_{i} / room{N}_child_{i}) — the shared builder handles the
@@ -185,6 +194,11 @@ $view->assign('is_edit_mode', true);
 $view->assign('edit_booking_id', $booking_id);
 $view->assign('edit_cart_id', $cart_id);
 $view->assign('guest_prefill', $guest_prefill);
+// The fields the booking's own form asked for: this page renders the hotel
+// form for every Sphinx line, and a package or circuit keeps its title select.
+$editBookingType = \Tygh\Addons\SphinxHolidays\Services\CheckoutBookingBinder::bookingTypeOf($booking_record);
+$view->assign('sphinx_show_guest_title', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsTitle($editBookingType));
+$view->assign('sphinx_show_guest_dob', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsAdultDob());
 
 $page_title = TypeCoerce::toString(__('sphinx_holidays.edit_booking', ['[default]' => 'Edit booking']));
 $view->assign('page_title', $page_title);

@@ -249,11 +249,10 @@ try {
     $view->assign('travel_booking_sidebar', $pkgSidebar->toViewArray());
 
     $view->assign('sphinx_provider', 'sphinx');
-    // packages/book wants every traveller's gender (m or f), children too.
-    $view->assign('sphinx_gender_options', [
-        'm' => TypeCoerce::toString(__('travel_core.gender_male')),
-        'f' => TypeCoerce::toString(__('travel_core.gender_female')),
-    ]);
+    // packages/book wants every traveller's gender (m or f), children too: the
+    // form always asks the title, which says it. An adult's date of birth
+    // follows the add-on's switch (GuestFields).
+    $view->assign('sphinx_show_guest_dob', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsAdultDob());
 
 } catch (\Throwable $e) {
     fn_log_event('general', 'runtime', [

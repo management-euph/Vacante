@@ -10,9 +10,9 @@ declare(strict_types=1);
  * occupancy cannot be tampered with.
  *
  * Eurosite pax specifics (AddBookingRequest): per guest name, PaxType
- * adult/child, TGender B/F (C for children), DOB, ChildAge — passed to the
- * shared booking_guest_room_body.tpl as its opt-in gb_gender_options /
- * gb_child_gender params.
+ * adult/child, TGender B/F (C for children), DOB, ChildAge — the shared
+ * booking_guest_room_body.tpl's title select gives the TGender
+ * (BookingGuests), its date fields the DOB.
  */
 
 use Tygh\Addons\Eurosite\Services\BookingSidebarBuilder;
@@ -148,12 +148,11 @@ foreach ($occupancy as $i => $room) {
     $seq += $room['adults'] + count($room['children_ages']);
 }
 $view->assign('eurosite_rooms', $guestRooms);
-// AddBookingRequest TGender: B (male) / F (female); explicit words, no
-// preselection (the shared radios are required).
-$view->assign('eurosite_gender_options', [
-    'B' => TypeCoerce::toString(__('travel_core.gender_male')),
-    'F' => TypeCoerce::toString(__('travel_core.gender_female')),
-]);
+// The guest rows' fields (Add-ons → Eurosite → Booking form: guest details):
+// the title select gives AddBookingRequest its TGender (BookingGuests); a
+// child's date of birth is always asked.
+$view->assign('eurosite_show_guest_title', ConfigProvider::isGuestTitleShown());
+$view->assign('eurosite_show_guest_dob', ConfigProvider::isGuestBirthDateShown());
 // Display-only: the shared child-age guard reads the form's check_in.
 // add_to_cart re-reads every fact from the snapshot.
 $view->assign('eurosite_check_in', TypeCoerce::toString($snapshot['check_in']));

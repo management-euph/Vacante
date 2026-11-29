@@ -84,35 +84,36 @@ final class BookingSidebarTest extends TestCase
     }
 
     /**
-     * The hero still honours the store's Settings ▸ Thumbnails, per the brief —
-     * but only its WIDTH. The stored thumbnail HEIGHT is what produced the
-     * tall, squeezed crop the field reported: CS-Cart generated a portrait
-     * thumbnail and `height: auto` let it through untouched. Width from the
-     * setting, height derived from the card's landscape ratio, and the CSS
-     * container enforces the shape.
+     * The hero is at most 400 x 264 (3:2), never stretched: CS-Cart makes and
+     * caches that exact thumbnail (common/image.tpl -> fn_image_to_display),
+     * so the page does not load the full gallery photo, and the img's
+     * width/height reserve its place (no layout shift). The store's list
+     * thumbnail width no longer sizes it. The container keeps the 400:264
+     * shape and the image fills it, cropped rather than squeezed: never
+     * `height: auto`, which once let a portrait thumbnail through.
      */
-    public function testHeroUsesTheStoresThumbnailWidthAtALandscapeRatio(): void
+    public function testHeroIsA400By264ThumbnailCroppedToItsBox(): void
     {
         $tpl = self::tpl();
 
         self::assertStringContainsString('{include file="common/image.tpl"', $tpl);
-        self::assertStringContainsString('$settings.Thumbnails.product_lists_thumbnail_width', $tpl);
-        self::assertStringContainsString('image_height=($tbs_hero_w * 2 / 3)|round', $tpl);
-        self::assertStringNotContainsString('product_lists_thumbnail_height', $tpl);
+        self::assertMatchesRegularExpression('/images=\$tbs\.image_pair\s+image_width=400\s+image_height=264/', $tpl);
+        self::assertStringContainsString('width="400" height="264"', $tpl, 'the image URL fallback has the same box');
+        self::assertStringNotContainsString('product_lists_thumbnail', $tpl);
 
-        // The ratio is enforced by the container, and the image is cropped to
-        // it rather than squeezed.
         $css = self::css();
         $start = strpos($css, '.travel-booking-page .travel-bsidebar-hero {');
         self::assertNotFalse($start);
         $rule = substr($css, $start, (int) strpos($css, '}', $start) - $start);
-        self::assertStringContainsString('aspect-ratio: 3 / 2', $rule);
+        self::assertStringContainsString('aspect-ratio: 400 / 264', $rule);
+        self::assertStringContainsString('max-width: 400px', $rule);
         self::assertStringContainsString('overflow: hidden', $rule);
 
         $imgStart = strpos($css, '.travel-booking-page .travel-bsidebar-hero img {');
         self::assertNotFalse($imgStart);
         $imgRule = substr($css, $imgStart, (int) strpos($css, '}', $imgStart) - $imgStart);
         self::assertStringContainsString('object-fit: cover', $imgRule);
+        self::assertStringContainsString('max-width: 400px', $imgRule);
         self::assertStringNotContainsString('height: auto', $imgRule);
     }
 

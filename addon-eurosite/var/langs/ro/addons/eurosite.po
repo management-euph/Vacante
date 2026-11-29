@@ -140,6 +140,26 @@ msgctxt "SettingsTooltips::eurosite::update_products_per_run"
 msgid "At most this many products are refreshed by one update_products run; Eurosite is asked only about those whose details are older than 30 days. &limit=N on the cron line overrides it. Default: 200"
 msgstr "Cel mult atâtea produse sunt actualizate la o rulare update_products; Eurosite este întrebat doar despre cele cu detalii mai vechi de 30 de zile. &limit=N pe linia de cron are prioritate. Implicit: 200"
 
+msgctxt "SettingsOptions::eurosite::guest_form_header"
+msgid "Booking form: guest details"
+msgstr "Formular de rezervare: datele turiștilor"
+
+msgctxt "SettingsOptions::eurosite::guest_title"
+msgid "Ask each guest's title (for a child: boy or girl)"
+msgstr "Apelativ pentru fiecare turist (la copii: sexul)"
+
+msgctxt "SettingsTooltips::eurosite::guest_title"
+msgid "Eurosite receives the sex the title says (B male, F female; a child is always C). When off, every adult is sent as B, Eurosite's default."
+msgstr "Eurosite primește sexul pe care îl indică apelativul (B bărbat, F femeie; un copil este mereu C). Când e dezactivat, fiecare adult se trimite ca B, valoarea implicită Eurosite."
+
+msgctxt "SettingsOptions::eurosite::guest_birth_date"
+msgid "Ask each guest's date of birth"
+msgstr "Data nașterii pentru fiecare turist"
+
+msgctxt "SettingsTooltips::eurosite::guest_birth_date"
+msgid "Children's dates of birth stay required, and so do a package's adults': Eurosite needs them."
+msgstr "Data nașterii copiilor rămâne obligatorie, la fel și a adulților la pachete: Eurosite o cere."
+
 msgctxt "SettingsOptions::eurosite::products_header"
 msgid "Hotels and products"
 msgstr "Hoteluri și produse"

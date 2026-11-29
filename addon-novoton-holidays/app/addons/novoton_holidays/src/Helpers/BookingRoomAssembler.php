@@ -7,6 +7,7 @@ namespace Tygh\Addons\NovotonHolidays\Helpers;
 use Tygh\Addons\NovotonHolidays\Services\PriceInfoFormatter;
 use Tygh\Addons\NovotonHolidays\Services\RoomAvailability;
 use Tygh\Addons\NovotonHolidays\Services\RoomOfferRows;
+use Tygh\Addons\TravelCore\Services\GuestTitle;
 
 /**
  * Assembles multi-room booking data into the reservation requests and guest
@@ -163,7 +164,7 @@ class BookingRoomAssembler
                     'age' => PriceInfoFormatter::toInt($guestEntry['age'] ?? 30),
                     'type' => 'adult',
                     'room' => $roomNum,
-                ];
+                ] + self::titleOf($guestEntry, 'adult');
                 $roomGuests[] = $guest;
                 $allGuests[] = $guest;
             }
@@ -199,7 +200,7 @@ class BookingRoomAssembler
                     'age' => $age,
                     'type' => 'child',
                     'room' => $roomNum,
-                ];
+                ] + self::titleOf($childEntry, 'child');
                 $roomGuests[] = $guest;
                 $allGuests[] = $guest;
             }
@@ -250,5 +251,21 @@ class BookingRoomAssembler
         }
 
         return '';
+    }
+
+    /**
+     * The guest's title code and the sex it says (GuestTitle), when the
+     * guest row asked for one: the booking record built from these guests
+     * keeps them, so the admin still reads "Mrs" after the order. Novoton
+     * is not sent either (ReservationApiClient writes Name, BirthDay, Age).
+     *
+     * @param array<int|string, mixed> $entry
+     * @return array{title?: string, gender?: string}
+     */
+    private static function titleOf(array $entry, string $type): array
+    {
+        $title = GuestTitle::normalize($entry['title'] ?? '', $type);
+
+        return $title !== '' ? ['title' => $title, 'gender' => GuestTitle::gender($title)] : [];
     }
 }

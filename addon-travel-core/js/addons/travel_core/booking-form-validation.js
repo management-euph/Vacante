@@ -733,18 +733,30 @@
             return fail(t.futureDate || 'Data nu poate fi in viitor');
         }
 
-        // Children must still be under 18 at check-in.
-        if (/child_\d+]/.test(input.name || '')) {
+        // Children must still be under 18 at check-in, and adults at least
+        // 18 (a younger traveller is booked as a child, with their age): the
+        // server's rules too (GuestDataService, AdultAge).
+        var isChild = /child_\d+]/.test(input.name || '');
+        var isAdult = /adult_\d+]/.test(input.name || '');
+        if (isChild || isAdult) {
             var form = input.form || input.closest('form');
             var checkInEl = form ? form.querySelector('input[name="check_in"]') : null;
             var checkIn = _checkInDate(checkInEl);
             if (checkIn) {
                 var age = calculateAgeAtDate(birth, checkIn);
-                if (age >= 18) {
+                if (isChild && age >= 18) {
                     return fail(
                         (t.notChild || 'La check-in, copilul va avea') + ' ' + age + ' '
                         + (t.ageLabel || 'ani') + '. '
                         + (t.mustBeUnder18 || 'Trebuie sa fie sub 18 ani.')
+                    );
+                }
+                if (isAdult && age < 18) {
+                    // The age with its unit ("1 an", "17 ani"; "1 year", "17 years").
+                    var agePhrase = age + ' ' + (age === 1 ? _t('ageLabelSingular', 'an') : _t('ageLabel', 'ani'));
+                    return fail(
+                        _t('adultTooYoung', 'La check-in, turistul va avea [age]: un adult trebuie sa aiba cel putin 18 ani.')
+                            .replace('[age]', agePhrase)
                     );
                 }
             }
@@ -813,7 +825,7 @@
     // =========================================================================
     // The browser's own "Please fill in this field" bubble vanishes on the
     // next click and never says which guest it meant; novoton used alert().
-    // On the shared booking page every missing name / gender / DOB gets an
+    // On the shared booking page every missing title / name / DOB gets an
     // inline message under its field instead, cleared as soon as it is filled.
     // Format errors stay with the DOB validators above.
 
@@ -863,9 +875,15 @@
     /**
      * "Please fill in the Last Name field." / "Please choose Male or
      * Female." — the message names what is missing, so the guest does not
-     * have to work out which of eight fields it meant.
+     * have to work out which of eight fields it meant. A field that says it
+     * itself wins: the title select's data-required-msg ("Alegeți
+     * apelativul.") reads better than "fill in the Apelativ field".
      */
     function _requiredMessage(el) {
+        var own = el.getAttribute ? el.getAttribute('data-required-msg') : '';
+        if (own) {
+            return own;
+        }
         if (el.type === 'radio') {
             var options = [];
             var group = el.form && el.name

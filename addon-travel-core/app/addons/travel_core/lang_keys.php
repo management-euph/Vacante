@@ -491,10 +491,6 @@ return [
         'en' => 'Free cancellation until',
         'ro' => 'Anulare gratuită până la',
     ],
-    'travel_core.gender' => [
-        'en' => 'Gender',
-        'ro' => 'Gen',
-    ],
     // Shared booking page: progress bar, availability, facilities, price,
     // cancellation & payment timeline, guest form and CTA.
     'travel_core.status_instant' => [
@@ -597,13 +593,62 @@ return [
         'en' => 'DD/MM/YYYY',
         'ro' => 'ZZ/LL/AAAA',
     ],
-    'travel_core.gender_male' => [
-        'en' => 'Male',
-        'ro' => 'Masculin',
+    // The title select that opens each guest row (booking_guest_room_body.tpl,
+    // Services\GuestTitle): an adult's Apelativ, a child's Sex copil. Romanian
+    // says "Dna." for Mrs, Ms and Miss alike; the select offers it once.
+    'travel_core.guest_title' => [
+        'en' => 'Title',
+        'ro' => 'Apelativ',
     ],
-    'travel_core.gender_female' => [
-        'en' => 'Female',
-        'ro' => 'Feminin',
+    'travel_core.guest_title_child' => [
+        'en' => 'Title',
+        'ro' => 'Sex copil',
+    ],
+    'travel_core.guest_title_choose' => [
+        'en' => 'Choose',
+        'ro' => 'Alegeți',
+    ],
+    'travel_core.guest_title_required' => [
+        'en' => 'Please choose a title.',
+        'ro' => 'Alegeți apelativul.',
+    ],
+    'travel_core.guest_title_child_required' => [
+        'en' => 'Please choose the child\'s title.',
+        'ro' => 'Alegeți sexul copilului.',
+    ],
+    // The server's word when a submission skipped the browser's check
+    // (Services\GuestFieldGaps::messageKey).
+    'travel_core.guest_title_missing' => [
+        'en' => 'Please choose a title for every guest (for a child: boy or girl).',
+        'ro' => 'Alegeți apelativul fiecărui turist (la copii: Băiat sau Fată).',
+    ],
+    'travel_core.guest_birth_date_missing' => [
+        'en' => 'Please fill in the date of birth of every guest.',
+        'ro' => 'Completați data nașterii fiecărui turist.',
+    ],
+    'travel_core.guest_title_mr' => [
+        'en' => 'Mr',
+        'ro' => 'Dl.',
+    ],
+    'travel_core.guest_title_mrs' => [
+        'en' => 'Mrs',
+        'ro' => 'Dna.',
+    ],
+    'travel_core.guest_title_ms' => [
+        'en' => 'Ms',
+        'ro' => 'Dna.',
+    ],
+    'travel_core.guest_title_miss' => [
+        'en' => 'Miss',
+        'ro' => 'Dna.',
+    ],
+    'travel_core.guest_title_boy' => [
+        'en' => 'Master',
+        'ro' => 'Băiat',
+    ],
+    'travel_core.guest_title_girl' => [
+        'en' => 'Miss',
+        'ro' => 'Fată',
     ],
     'travel_core.continue_to_checkout' => [
         'en' => 'Continue to checkout',
@@ -646,6 +691,11 @@ return [
     'travel_core.who_is_staying' => [
         'en' => 'Who is staying?',
         'ro' => 'Cine se cazează?',
+    ],
+    // The phone's line above the progress bar (booking_steps.tpl).
+    'travel_core.step_counter' => [
+        'en' => 'Step [current] of [total]',
+        'ro' => 'Pasul [current] din [total]',
     ],
     'travel_core.step_offer' => [
         'en' => 'Offer',
@@ -2483,6 +2533,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Check availability',
         'ro' => 'Alege datele',
     ],
+    // The same button on a phone's sticky header, where every letter it
+    // saves shows more of the hotel's name ("Alege datele" is short already).
+    'travel_core.pdpa_availability_short' => [
+        'en' => 'Availability',
+        'ro' => 'Alege datele',
+    ],
     'travel_core.pdpa_choose_room' => [
         'en' => 'Select a room',
         'ro' => 'Alege cameră',
@@ -3428,11 +3484,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Cancel',
         'ro' => 'Anulează',
     ],
-    // Guest form shortcut for families (booking_guest_hint.tpl).
-    'travel_core.same_surname' => [
-        'en' => 'Same last name as Adult 1 for every guest',
-        'ro' => 'Același nume de familie ca Adult 1 pentru toți turiștii',
-    ],
     // Hotel list card (board 15): ViewModels\ListCardFactory, components/list_card.tpl,
     // components/list_view.tpl and the two list views in blocks/product_list_templates/.
     'travel_core.list_view_list' => [
@@ -3523,6 +3574,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.choose_departure_date' => [
         'en' => 'Choose a departure date',
         'ro' => 'Alege data plecării',
+    ],
+    // The same button on a phone's sticky header (a circuit, a package by
+    // coach or plane), where every letter it saves shows more of the name.
+    'travel_core.choose_departure_date_short' => [
+        'en' => 'Departure date',
+        'ro' => 'Data plecării',
     ],
     'travel_core.circuit_see_price' => [
         'en' => 'Check availability',
@@ -4432,6 +4489,17 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.must_be_under_18' => [
         'en' => 'Must be under 18 years old.',
         'ro' => 'Trebuie să aibă sub 18 ani.',
+    ],
+    // An adult's minimum age (Services\AdultAge): the server's notification,
+    // and the inline message under an adult's date of birth ([age] = the
+    // age that date gives at check-in, with its unit: "17 ani", "1 an").
+    'travel_core.adult_must_be_18' => [
+        'en' => 'An adult must be at least 18 years old on the check-in date. Add younger travellers as children, with their age.',
+        'ro' => 'Un adult trebuie să aibă cel puțin 18 ani la data check-in-ului. Adăugați turiștii mai tineri drept copii, cu vârsta lor.',
+    ],
+    'travel_core.adult_too_young' => [
+        'en' => 'At check-in this guest will be [age] old: an adult must be at least 18.',
+        'ro' => 'La check-in, turistul va avea [age]: un adult trebuie să aibă cel puțin 18 ani.',
     ],
     'travel_core.child_age_mismatch' => [
         'en' => 'The child [guest] will be [actual] years old at check-in, but the offer was priced for age [declared]. The search was re-run with the correct ages — please choose an offer again.',

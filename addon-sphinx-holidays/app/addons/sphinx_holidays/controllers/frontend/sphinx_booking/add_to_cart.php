@@ -123,9 +123,22 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
     // Guest validation
     $check_in = TypeCoerce::toString($verifyResult['check_in'] ?? $bookingData['check_in'] ?? '');
     $parsed_guests = $cartService->parseGuests(RequestCoerce::stringMap($_REQUEST, 'guests'), $check_in);
-    if ($parsed_guests === false) {
+    // The fields the form asked for (the add-on's switches; a child's date of
+    // birth always): refused here when a page skipped the browser's check.
+    if ($parsed_guests === false || \Tygh\Addons\SphinxHolidays\Services\GuestFields::missing($parsed_guests, 'hotel')) {
+        // Back to the form as the search's Book link opened it: the verify
+        // answer carries no party and no room name at its top level, so
+        // booking_form reads them from the request (as circuits do, $formUrl).
         return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.booking_form?' . http_build_query([
             'offer_id' => $offer_id, 'hotel_id' => $hotel_id, 'product_id' => $product_id,
+            'check_in' => RequestCoerce::string($_REQUEST, 'check_in'),
+            'check_out' => RequestCoerce::string($_REQUEST, 'check_out'),
+            'adults' => RequestCoerce::int($_REQUEST, 'adults', 2),
+            'children' => RequestCoerce::int($_REQUEST, 'children'),
+            'children_ages' => RequestCoerce::string($_REQUEST, 'children_ages'),
+            'rooms' => RequestCoerce::int($_REQUEST, 'num_rooms', 1),
+            'room_name' => RequestCoerce::string($_REQUEST, 'room_name'),
+            'board_name' => RequestCoerce::string($_REQUEST, 'board_name'),
         ])];
     }
 

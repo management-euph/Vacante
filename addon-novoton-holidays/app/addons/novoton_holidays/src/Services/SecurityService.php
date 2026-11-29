@@ -19,6 +19,7 @@ use Tygh\Addons\NovotonHolidays\Repository\CacheRepositoryInterface;
 use Tygh\Addons\TravelCore\Helpers\SessionAccessor;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\ValidationHelpers;
+use Tygh\Addons\TravelCore\Services\GuestTitle;
 use Tygh\Addons\TravelCore\TravelConstants;
 
 class SecurityService implements SecurityServiceInterface
@@ -251,6 +252,13 @@ class SecurityService implements SecurityServiceInterface
                 'room' => max(1, min(5, PriceInfoFormatter::toInt($guest['room'] ?? 1))),
                 'is_holder' => !empty($guest['is_holder']),
             ];
+
+            // The title select's code (mr, mrs, ms, miss; a child's boy,
+            // girl): only a code of the guest's own type passes.
+            $title = GuestTitle::normalize($guest['title'] ?? '', GuestTitle::typeOf($key, $sanitized[$key]));
+            if ($title !== '') {
+                $sanitized[$key]['title'] = $title;
+            }
 
             // Validate and pass through DOB (DD/MM/YYYY format from form)
             if (!empty($guest['dob'])) {

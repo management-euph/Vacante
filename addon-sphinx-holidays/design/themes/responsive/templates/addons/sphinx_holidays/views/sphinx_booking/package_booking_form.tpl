@@ -64,21 +64,22 @@
                contract all sphinx forms post: guests[room{N}_{type}_{i}][...]).
                rooms_data is normalized by the controller (CartService::
                normalizeRoomsForDisplay), incl. the one-room fallback the old
-               duplicated {else} branch existed for. Adult DOB stays REQUIRED
-               (package manifests need it); the age guard arms the client-side
-               DOB-vs-priced-age check to match the server gate. The
-               booking wants every traveller's gender (m/f), children too. *}
+               duplicated {else} branch existed for. An adult's date of birth
+               follows the add-on's switch (required when shown; off, the book
+               call sends the doc's default, 30 at check-in); the age guard
+               arms the client-side DOB-vs-priced-age check to match the server
+               gate. The booking wants every traveller's sex (m/f), children
+               too: the title select, always shown here, says it. *}
             {include file="addons/travel_core/components/booking_guest_cards.tpl"
                      guest_rooms=$sphinx_package_booking.rooms_data
                      guest_num_rooms=$sphinx_package_booking.rooms_data|count
                      guest_label_prefix="travel_core"
                      guest_extra_class="sphinx-room-header"
-                     show_adult_dob=true
-                     adult_dob_required=true
+                     show_title=true
+                     show_adult_dob=$sphinx_show_guest_dob|default:true
+                     adult_dob_required=$sphinx_show_guest_dob|default:true
                      child_dob_required=true
-                     guard_expected_ages=true
-                     guest_gender_options=$sphinx_gender_options
-                     guest_child_gender_options=$sphinx_gender_options}
+                     guard_expected_ages=true}
         </div>
 
         {* Optional services, as whole-row cards: the picked ones turn green

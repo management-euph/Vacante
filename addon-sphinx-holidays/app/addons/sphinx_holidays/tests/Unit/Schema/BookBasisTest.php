@@ -47,11 +47,14 @@ final class BookBasisTest extends TestCase
         self::assertStringContainsString('$basePrice     = $total_price;', $src, 'base_price is the selling price the book call sends');
         self::assertStringNotContainsString("['supplier_price']", $src, 'never the supplier price');
         self::assertStringNotContainsString('$bookingData', $src, 'nothing is stored from the form request');
-        self::assertStringContainsString("__('sphinx_holidays.traveller_details_required'", $src);
+        // The book call wants each traveller's sex: the form always asks the
+        // title (which says it), and add-to-cart refuses a post without one.
+        $kind = str_replace('_add_to_cart.php', '', $controller);
+        self::assertStringContainsString("GuestFields::missing(\$parsed_guests, '{$kind}')", $src);
 
         $form = self::template($template);
-        self::assertStringContainsString('guest_gender_options=$sphinx_gender_options', $form);
-        self::assertStringContainsString('guest_child_gender_options=$sphinx_gender_options', $form);
+        self::assertStringContainsString('show_title=true', $form);
+        self::assertStringNotContainsString('gender_options', $form, 'the m/f radios gave way to the title select');
     }
 
     /** Circuits have no verify: the quote the form got is kept with its pricing and rooms, and add-to-cart reads them. */

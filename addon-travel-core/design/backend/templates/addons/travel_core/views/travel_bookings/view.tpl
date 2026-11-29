@@ -136,7 +136,7 @@
                                     <tbody>
                                         {foreach from=$bv_room.guests item="bv_guest"}
                                             <tr>
-                                                <td>{$bv_guest.name|escape:html}{if $bv_guest.is_holder} <span class="travel-obc__lead">{__("travel_core.lead_guest")}</span>{/if}</td>
+                                                <td>{if $bv_guest.title|default:""}{fn_travel_core_guest_title_label($bv_guest.title)|escape:html} {/if}{$bv_guest.name|escape:html}{if $bv_guest.is_holder} <span class="travel-obc__lead">{__("travel_core.lead_guest")}</span>{/if}</td>
                                                 <td>{if $bv_guest.is_child}{__("travel_core.bv_child")}{else}{__("travel_core.bv_adult")}{/if}</td>
                                                 <td>{if $bv_guest.age}{$bv_guest.age|escape:html}{else}&mdash;{/if}</td>
                                             </tr>

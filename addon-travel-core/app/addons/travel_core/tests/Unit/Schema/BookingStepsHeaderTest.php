@@ -157,44 +157,30 @@ final class BookingStepsHeaderTest extends TestCase
     }
 
     /**
-     * The sidebar never gets its own scrollbar: the page scrolls as one and
-     * only the price + cancellation cards stay pinned beside the form.
+     * The summary is an ordinary column that grows with its cards and scrolls
+     * with the page: no stickiness, no height cap, no scroll area of its own.
+     * The capped, sticky column gave laptops a second scrollbar, let the wheel
+     * scroll the card instead of the page and cut the photo's top off. The
+     * price and cancellation cards stay in their wrapper, which keeps no box.
      */
-    /**
-     * The whole summary follows the guest down the form: what they are
-     * buying and what it costs stay in view while they fill in the names
-     * and tick the extras. A summary taller than the screen scrolls inside
-     * itself, and the price card pins to the floor of that scroll, so the
-     * running total is never the thing that scrolls away.
-     */
-    public function testTheWholeSummaryFollowsTheGuestDownTheForm(): void
+    public function testTheSummaryScrollsWithThePageWithoutAScrollbarOfItsOwn(): void
     {
         $sidebar = (string) file_get_contents(
             self::root() . '/addon-travel-core/design/themes/responsive/templates/addons/travel_core/components/booking_sidebar.tpl',
         );
-        $sticky = strpos($sidebar, '<div class="travel-bsidebar__sticky">');
-        self::assertNotFalse($sticky);
-        self::assertLessThan(strpos($sidebar, 'travel-bcard--price'), $sticky, 'the price card is inside the pinned block');
+        $wrapper = strpos($sidebar, '<div class="travel-bsidebar__sticky">');
+        self::assertNotFalse($wrapper);
+        self::assertLessThan(strpos($sidebar, 'travel-bcard--price'), $wrapper, 'the price card is inside the wrapper');
         self::assertLessThan(strpos($sidebar, '</aside>'), (int) strpos($sidebar, 'id="travel-cancel-card"'));
 
-        $css = (string) file_get_contents(
-            self::root() . '/addon-travel-core/design/themes/responsive/css/addons/travel_core/booking-pages.css',
-        );
-        // The column itself sticks and holds its own scroll.
-        self::assertMatchesRegularExpression(
-            '/\.travel-booking-page \.travel-bsidebar \{\s*position: sticky;\s*top: 20px;[^}]*max-height: calc\(100vh - 40px\);\s*overflow-y: auto;/',
-            $css,
-        );
-        // The price card pins to the floor of that scroll.
-        self::assertMatchesRegularExpression(
-            '/\.travel-booking-page \.travel-bsidebar \.travel-bcard--price \{\s*position: sticky;\s*bottom: 0;/',
-            $css,
-        );
-        // The wrapper keeps no box, so the card pins against the column and
-        // not against the wrapper (which starts where the card does).
-        self::assertMatchesRegularExpression('/\.travel-bsidebar__sticky \{\s*display: contents;/', $css);
-        // Only at desktop width: a phone keeps the folding bar above the form.
-        self::assertStringContainsString('@media (min-width: 901px)', $css);
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $css = (string) file_get_contents(
+                self::root() . '/addon-travel-core/design/themes/' . $theme . '/css/addons/travel_core/booking-pages.css',
+            );
+            self::assertDoesNotMatchRegularExpression('/\.travel-bsidebar \{[^}]*(position: sticky|max-height|overflow-y)/', $css, $theme);
+            self::assertDoesNotMatchRegularExpression('/\.travel-bcard--price \{[^}]*position: sticky/', $css, $theme);
+            self::assertMatchesRegularExpression('/\.travel-bsidebar__sticky \{\s*display: contents;/', $css, $theme);
+        }
     }
 
     /**

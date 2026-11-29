@@ -6,8 +6,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
  *  - inline required-field messages instead of browser bubbles / alert()
  *    (booking-form-validation.js),
  *  - the facility chips' "+N more" toggle, the mobile bottom bar's submit
- *    proxy, the server-HTML conditions section, the "same last name as
- *    Adult 1" shortcut and the guest form kept in view (booking-conditions.js).
+ *    proxy, the server-HTML conditions section and the guest form kept in
+ *    view (booking-conditions.js).
  */
 beforeAll(async () => {
     window.TravelBooking = window.TravelBooking || {};
@@ -94,6 +94,22 @@ describe('named messages and a red state that follows the messages', () => {
         document.querySelector('input[value="B"]').dispatchEvent(new Event('invalid', { cancelable: true }));
 
         expect(document.querySelector('.js-required-msg').textContent).toBe('Please choose Male or Female.');
+    });
+
+    it('lets a field say what it needs: the title select\'s own message', () => {
+        page('<div class="travel-guest-field"><label for="t">Apelativ<span class="travel-guest-required">*</span></label>'
+            + '<select id="t" required data-required-msg="Alegeți apelativul."><option value="">Alegeți</option>'
+            + '<option value="mr">Dl.</option><option value="ms">Dna.</option></select></div>');
+        const select = document.getElementById('t');
+        select.dispatchEvent(new Event('invalid', { cancelable: true }));
+
+        expect(document.querySelector('.js-required-msg').textContent).toBe('Alegeți apelativul.');
+        expect(select.getAttribute('aria-invalid')).toBe('true');
+
+        select.value = 'ms';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(document.querySelector('.js-required-msg')).toBeNull();
+        expect(select.hasAttribute('aria-invalid')).toBe(false);
     });
 
     it('keeps the red state while another message still stands for the field', () => {
@@ -250,115 +266,6 @@ describe('conditions modal: server-rendered room section', () => {
 
         window.TravelConditions.setRoomHtml(1, '', '');
         expect(host.children.length).toBe(0);
-    });
-});
-
-describe('"same last name as Adult 1"', () => {
-    function page(guests) {
-        let fields = '';
-        for (let i = 1; i <= guests; i++) {
-            fields += '<input id="last' + i + '" autocomplete="family-name"><input id="first' + i + '" autocomplete="given-name">';
-        }
-        document.body.innerHTML = '<div class="travel-booking-page"><form id="f">'
-            + '<label class="travel-same-surname" data-travel-same-surname hidden><input type="checkbox" id="same"></label>'
-            + fields + '</form></div>';
-        window.TravelConditions.armSameSurname(document);
-        return document.getElementById('same');
-    }
-    function type(id, value) {
-        const input = document.getElementById(id);
-        input.value = value;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    function tick(box) {
-        box.checked = true;
-        box.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    function untick(box) {
-        box.checked = false;
-        box.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
-    it('is offered only to two guests or more', () => {
-        expect(page(1).closest('label').hidden).toBe(true);
-        expect(page(2).closest('label').hidden).toBe(false);
-    });
-
-    it('gives every guest Adult 1\'s last name, and keeps them in step', () => {
-        const box = page(3);
-        type('last1', 'Popescu');
-        tick(box);
-
-        expect(document.getElementById('last2').value).toBe('Popescu');
-        expect(document.getElementById('last3').value).toBe('Popescu');
-        expect(document.getElementById('first2').value, 'first names are their own').toBe('');
-
-        type('last1', 'Ionescu');
-        expect(document.getElementById('last3').value).toBe('Ionescu');
-        expect(box.checked).toBe(true);
-    });
-
-    it('lets go when a guest types a last name of their own', () => {
-        const box = page(2);
-        type('last1', 'Popescu');
-        tick(box);
-        type('last2', 'Ilie');
-
-        expect(box.checked).toBe(false);
-        type('last1', 'Ionescu');
-        expect(document.getElementById('last2').value).toBe('Ilie');
-    });
-
-    it('takes the copies back when unticked, and gives each guest what they had before', () => {
-        const box = page(4);
-        type('last1', 'Popescu');
-        type('last3', 'Ilie');
-        tick(box);
-        expect(['last2', 'last3', 'last4'].map((id) => document.getElementById(id).value)).toEqual(['Popescu', 'Popescu', 'Popescu']);
-
-        untick(box);
-        expect(document.getElementById('last1').value).toBe('Popescu');
-        expect(['last2', 'last3', 'last4'].map((id) => document.getElementById(id).value)).toEqual(['', 'Ilie', '']);
-    });
-
-    it('takes back the copies Adult 1 kept in step, too', () => {
-        const box = page(3);
-        type('last1', 'Popescu');
-        tick(box);
-        type('last1', 'Ionescu');
-        untick(box);
-
-        expect(document.getElementById('last2').value).toBe('');
-        expect(document.getElementById('last3').value).toBe('');
-    });
-
-    it('keeps the names once a guest typed their own, and a later untick only undoes the later tick', () => {
-        const box = page(3);
-        type('last1', 'Popescu');
-        tick(box);
-        type('last2', 'Marin');
-        expect(box.checked).toBe(false);
-        expect(document.getElementById('last3').value, 'the other copies stay').toBe('Popescu');
-
-        type('last1', 'Ionescu');
-        expect(document.getElementById('last3').value, 'no longer in step').toBe('Popescu');
-
-        tick(box);
-        expect(document.getElementById('last2').value).toBe('Ionescu');
-        untick(box);
-        expect(document.getElementById('last2').value).toBe('Marin');
-        expect(document.getElementById('last3').value).toBe('Popescu');
-    });
-
-    it('lets the validation script see a name taken back', () => {
-        const box = page(2);
-        type('last1', 'Popescu');
-        tick(box);
-        const seen = [];
-        document.getElementById('last2').addEventListener('input', (e) => seen.push(e.target.value));
-        untick(box);
-
-        expect(seen).toEqual(['']);
     });
 });
 

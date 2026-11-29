@@ -238,6 +238,24 @@ class SecurityServiceTest extends TestCase
         $this->assertEquals(99, $result[0]['age']);
     }
 
+    /** The title select's code passes only when it is one of the guest's own type. */
+    public function testSanitizeGuestDataKeepsOnlyATitleCodeOfTheGuestsType(): void
+    {
+        $result = $this->sut->sanitizeGuestData([
+            'room1_adult_1' => ['type' => 'adult', 'title' => ' MRS '],
+            'room1_adult_2' => ['type' => 'adult', 'title' => 'girl'],
+            'room1_child_1' => ['type' => 'child', 'title' => 'boy'],
+            'room1_child_2' => ['type' => 'child', 'title' => '<b>mr</b>'],
+            'room1_adult_3' => ['type' => 'adult'],
+        ]);
+
+        $this->assertSame('mrs', $result['room1_adult_1']['title'] ?? null);
+        $this->assertArrayNotHasKey('title', $result['room1_adult_2'], "a child's code on an adult");
+        $this->assertSame('boy', $result['room1_child_1']['title'] ?? null);
+        $this->assertArrayNotHasKey('title', $result['room1_child_2']);
+        $this->assertArrayNotHasKey('title', $result['room1_adult_3'], 'none posted, none kept');
+    }
+
     // ── encrypt / decrypt ───────────────────────────────────────────────
 
     public function testEncryptDecryptRoundTrip(): void

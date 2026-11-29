@@ -55,7 +55,7 @@ beforeAll(async () => {
                         </div>
                         <div class="travel-pdpa-sticky__side">
                             <button type="button" class="travel-pdpa-sticky__cta" data-travel-pdpa-cta
-                                    data-label-dates="Alege datele" data-label-departure="Alege data plecării"
+                                    data-label-dates="Alege datele" data-label-dates-short="Date" data-label-departure="Alege data plecării" data-label-departure-short="Data plecării"
                                     data-label-room="Alege cameră">Alege datele</button>
                             <button type="button" class="travel-pdpa-sticky__fav" data-travel-pdpa-fav aria-pressed="false" aria-label="Adaugă la favorite"></button>
                         </div>
@@ -538,6 +538,33 @@ describe('sticky header on the page (#40)', () => {
         expect(cta().textContent).toBe('Alege datele');
     });
 
+    it('on a phone the button says its shorter word, the whole label still its accessible name', () => {
+        window.matchMedia = (query) => ({ matches: query === '(max-width: 767px)', media: query, addListener() {}, removeListener() {} });
+        scrolled(1000);
+        expect(cta().textContent).toBe('Date');
+        expect(cta().getAttribute('aria-label')).toBe('Alege datele');
+
+        // A package by coach or plane: its departure's shorter word.
+        const results = page().querySelector('.travel-pdp-results');
+        results.classList.add('travel-pdp-results--package');
+        scrolled(1000);
+        expect(cta().textContent).toBe('Data plecării');
+        expect(cta().getAttribute('aria-label')).toBe('Alege data plecării');
+        results.classList.remove('travel-pdp-results--package');
+
+        // A label without a shorter word (an empty translation): the whole label, no aria-label.
+        cta().setAttribute('data-label-dates-short', '');
+        scrolled(1000);
+        expect(cta().textContent).toBe('Alege datele');
+        expect(cta().hasAttribute('aria-label')).toBe(false);
+        cta().setAttribute('data-label-dates-short', 'Date');
+
+        delete window.matchMedia;
+        scrolled(1000);
+        expect(cta().textContent).toBe('Alege datele');
+        expect(cta().hasAttribute('aria-label')).toBe(false);
+    });
+
     it('"Alege cameră" once rooms show, only while none is on screen; it brings the first under line 1', () => {
         addRoom();
         scrolled(1000); // the room at -100–200: in view under line 1
@@ -752,6 +779,32 @@ describe('sticky header on the page (#40)', () => {
         expect(other.querySelector('[data-travel-pdpa-sticky-tabs]').hidden).toBe(true);
         other.remove();
         parent.appendChild(root);
+    });
+
+    // Both lines run on the page's own column (design-a.css pads them by
+    // these), not a centred 1180px one that sat 163px inside the page's text
+    // on a 1628px window.
+    it('lines the header up with the page\'s own column, never closer than 12px to the window\'s sides', () => {
+        const el = page();
+        const edge = (side) => header().style.getPropertyValue('--travel-pdpa-edge-' + side);
+        const columnAt = (left, right, windowWidth) => {
+            Object.defineProperty(document.documentElement, 'clientWidth', { value: windowWidth, configurable: true });
+            el.getBoundingClientRect = () => ({ top: 0, bottom: 3000, left, right, x: left, y: 0, width: right - left, height: 3000 });
+            window.TravelPdpDesignA.updateHeaders();
+        };
+
+        columnAt(85, 1543, 1628);
+        expect([edge('l'), edge('r')]).toEqual(['85px', '85px']);
+
+        columnAt(24.4, 1255.6, 1280);
+        expect([edge('l'), edge('r')]).toEqual(['24px', '24px']);
+
+        // A page that runs to the window's sides (a phone, a full-width layout).
+        columnAt(0, 390, 390);
+        expect([edge('l'), edge('r')]).toEqual(['12px', '12px']);
+
+        delete el.getBoundingClientRect;
+        delete document.documentElement.clientWidth;
     });
 });
 

@@ -8,6 +8,7 @@ use Tygh\Addons\TravelCore\Dto\Hotel\HotelSeoData;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\DateHelper;
 use Tygh\Addons\TravelCore\Services\DepositCartLine;
+use Tygh\Addons\TravelCore\Services\GuestTitle;
 use Tygh\Addons\TravelCore\Services\HotelLocationLine;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
 
@@ -281,9 +282,11 @@ final class CartBookingCardFactory
     /**
      * Guests from guests_data (JSON or array; keyed "room1_adult_1" or a
      * list), in the order entered. The name is the provider's own display
-     * name, else "last first", else empty (the template numbers it).
+     * name, else "last first", else empty (the template numbers it). The
+     * title is the guest's code (Services\GuestTitle; '' when none), for the
+     * displays that print it before the name in their own language.
      *
-     * @return list<array{name: string, is_holder: bool, is_child: bool, age: int, room: int}>
+     * @return list<array{name: string, is_holder: bool, is_child: bool, age: int, room: int, title: string}>
      */
     public static function guests(mixed $guestsData): array
     {
@@ -315,6 +318,7 @@ final class CartBookingCardFactory
                 'is_child' => strtolower(TypeCoerce::toString($g['type'] ?? '')) === 'child',
                 'age' => $age > 0 && $age < 18 ? $age : 0,
                 'room' => max(0, TypeCoerce::toInt($g['room'] ?? 0)),
+                'title' => GuestTitle::ofGuest($g),
             ];
         }
 

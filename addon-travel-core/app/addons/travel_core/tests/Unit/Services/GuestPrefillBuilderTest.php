@@ -22,10 +22,36 @@ final class GuestPrefillBuilderTest extends TestCase
         ]);
 
         self::assertSame(
-            ['last_name' => 'Popescu', 'first_name' => 'Ion', 'dob' => '27/05/1990'],
+            ['last_name' => 'Popescu', 'first_name' => 'Ion', 'dob' => '27/05/1990', 'title' => ''],
             $prefill['room1_adult_1'],
         );
         self::assertSame('', $prefill['room1_child_1']['dob'], 'missing dob resolves to empty string');
+    }
+
+    /**
+     * The title select comes back filled in on the edit page: the stored code,
+     * or, for a booking made before titles, the one its stored gender reads
+     * back as (Sphinx m/f, Eurosite B/F; Eurosite's C for a child says no sex).
+     */
+    public function testTheTitleComesBackAsItsCodeOrFromAnOlderGender(): void
+    {
+        $prefill = GuestPrefillBuilder::build([
+            'room1_adult_1' => ['last_name' => 'Pop', 'first_name' => 'Ana', 'title' => 'mrs', 'gender' => 'f'],
+            'room1_adult_2' => ['last_name' => 'Pop', 'first_name' => 'Ion', 'gender' => 'm'],
+            'room2_adult_1' => ['last_name' => 'Rus', 'first_name' => 'Eva', 'gender' => 'F'],
+            'room2_adult_2' => ['last_name' => 'Rus', 'first_name' => 'Dan', 'gender' => 'B'],
+            'room1_child_1' => ['last_name' => 'Pop', 'first_name' => 'Mia', 'type' => 'child', 'gender' => 'f'],
+            'room2_child_1' => ['last_name' => 'Rus', 'first_name' => 'Ola', 'type' => 'child', 'gender' => 'C'],
+            'room1_child_2' => ['last_name' => 'Pop', 'first_name' => 'Tom', 'type' => 'child', 'title' => 'mr'],
+        ]);
+
+        self::assertSame('mrs', $prefill['room1_adult_1']['title'], 'the stored code wins');
+        self::assertSame('mr', $prefill['room1_adult_2']['title'], 'Sphinx m');
+        self::assertSame('ms', $prefill['room2_adult_1']['title'], 'Eurosite F reads as the neutral Ms');
+        self::assertSame('mr', $prefill['room2_adult_2']['title'], 'Eurosite B');
+        self::assertSame('girl', $prefill['room1_child_1']['title'], 'a child\'s f');
+        self::assertSame('', $prefill['room2_child_1']['title'], 'Eurosite C says no sex');
+        self::assertSame('', $prefill['room1_child_2']['title'], 'an adult code is not a child\'s');
     }
 
     public function testIndexedRowsGetRoomTypeCounterKeys(): void

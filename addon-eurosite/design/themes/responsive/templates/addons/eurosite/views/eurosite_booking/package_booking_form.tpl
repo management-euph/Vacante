@@ -52,13 +52,12 @@
                     gb_room_num=$es_room.num
                     gb_room_idx=$es_room.idx
                     gb_label_prefix="travel_core"
+                    gb_show_title=$eurosite_show_guest_title|default:true
                     gb_show_adult_dob=true
                     gb_adult_dob_required=true
                     gb_child_dob_required=true
                     gb_guard_expected_ages=true
-                    gb_seq_offset=$es_room.seq_offset
-                    gb_gender_options=$eurosite_gender_options
-                    gb_child_gender="C"}
+                    gb_seq_offset=$es_room.seq_offset}
                 </div>
             {/foreach}
         </div>

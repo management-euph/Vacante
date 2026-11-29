@@ -9,8 +9,10 @@
  * snapshot + hotel row + getItemFees).
  *
  * Eurosite pax specifics ride on the shared guest cards as opt-in params:
- * required Male/Female radios per adult (AddBookingRequest TGender B/F) and
- * a hidden C for children. Contact (email/phone) is collected by CS-Cart checkout, as
+ * the title select (Apelativ / Sex copil), which gives each adult's
+ * AddBookingRequest TGender (B/F; a child is always C), and the adults'
+ * dates of birth, each behind the add-on's switch; a child's date of birth
+ * is always asked. Contact (email/phone) is collected by CS-Cart checkout, as
  * for the other providers.
  *
  * The offer itself rides ONLY as offer_key — add_to_cart re-reads the
@@ -51,12 +53,12 @@
                     gb_room_num=$es_room.num
                     gb_room_idx=$es_room.idx
                     gb_label_prefix="travel_core"
-                    gb_show_adult_dob=true
+                    gb_show_title=$eurosite_show_guest_title|default:true
+                    gb_show_adult_dob=$eurosite_show_guest_dob|default:true
+                    gb_adult_dob_required=$eurosite_show_guest_dob|default:true
                     gb_child_dob_required=true
                     gb_guard_expected_ages=true
-                    gb_seq_offset=$es_room.seq_offset
-                    gb_gender_options=$eurosite_gender_options
-                    gb_child_gender="C"}
+                    gb_seq_offset=$es_room.seq_offset}
                 </div>
             {/foreach}
         </div>

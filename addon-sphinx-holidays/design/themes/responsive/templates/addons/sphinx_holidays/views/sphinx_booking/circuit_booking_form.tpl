@@ -34,6 +34,12 @@
         <input type="hidden" name="offer_id" value="{$sphinx_circuit_booking.offer_id}">
         <input type="hidden" name="circuit_id" value="{$sphinx_circuit_booking.circuit_id}">
         <input type="hidden" name="departure_date" value="{$sphinx_circuit_booking.departure_date}">
+        {* The date the guests' ages are judged at, under the name every
+           booking form gives it: the shared date-of-birth checks read
+           check_in (adult 18 or older, child under 18, the priced age), as
+           circuit_add_to_cart judges them at the departure. Display-only:
+           add-to-cart reads the stored quote's departure, never this. *}
+        <input type="hidden" name="check_in" value="{$sphinx_circuit_booking.departure_date|escape:html}">
         <input type="hidden" name="departure_id" value="{$sphinx_circuit_booking.departure_id}">
         <input type="hidden" name="departure_name" value="{$sphinx_circuit_booking.departure_name|escape:html}">
         <input type="hidden" name="title" value="{$sphinx_circuit_booking.title|escape:html}">
@@ -60,21 +66,22 @@
                contract all sphinx forms post: guests[room{N}_{type}_{i}][...]).
                rooms_data is normalized by the controller (CartService::
                normalizeRoomsForDisplay), incl. the one-room fallback the old
-               duplicated {else} branch existed for. Adult DOB stays REQUIRED
-               (circuit manifests need it); the age guard arms the client-side
-               DOB-vs-priced-age check to match the server gate. The
-               booking wants every traveller's gender (m/f), children too. *}
+               duplicated {else} branch existed for. An adult's date of birth
+               follows the add-on's switch (required when shown; off, the book
+               call sends the doc's default, 30 at check-in); the age guard
+               arms the client-side DOB-vs-priced-age check to match the server
+               gate. The booking wants every traveller's sex (m/f), children
+               too: the title select, always shown here, says it. *}
             {include file="addons/travel_core/components/booking_guest_cards.tpl"
                      guest_rooms=$sphinx_circuit_booking.rooms_data
                      guest_num_rooms=$sphinx_circuit_booking.rooms_data|count
                      guest_label_prefix="travel_core"
                      guest_extra_class="sphinx-room-header"
-                     show_adult_dob=true
-                     adult_dob_required=true
+                     show_title=true
+                     show_adult_dob=$sphinx_show_guest_dob|default:true
+                     adult_dob_required=$sphinx_show_guest_dob|default:true
                      child_dob_required=true
-                     guard_expected_ages=true
-                     guest_gender_options=$sphinx_gender_options
-                     guest_child_gender_options=$sphinx_gender_options}
+                     guard_expected_ages=true}
         </div>
 
         {* Optional excursions and services, as whole-row cards: the ticked

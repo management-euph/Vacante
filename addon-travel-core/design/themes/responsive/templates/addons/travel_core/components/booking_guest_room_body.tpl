@@ -5,10 +5,10 @@
  * targets) reuses the SAME guest-card markup instead of duplicating it.
  *
  * POST field contract (identical across providers, parsed by each
- * add_to_cart): guests[room{N}_{type}_{i}][last_name|first_name|type|age|
- * room|is_holder|dob]. Roomless (participant) mode drops the room{N}_ prefix
- * and the [room] hidden — those key names reach the provider API, so the
- * wire contract must not change.
+ * add_to_cart): guests[room{N}_{type}_{i}][title|last_name|first_name|type|
+ * age|room|is_holder|dob]. Roomless (participant) mode drops the room{N}_
+ * prefix and the [room] hidden — those key names reach the provider API, so
+ * the wire contract must not change.
  *
  * Parameters (gb_ = guest body):
  *   gb_room                (array, required) one rooms_data entry: adults,
@@ -43,17 +43,20 @@
  *                          ("3. Adult") offset by guests in earlier rooms.
  *   gb_adult_sublabel      (string, default '') note under each adult label
  *                          (novoton: bed type).
- *   gb_gender_options      (map, default []) value => label; when set, each
- *                          adult gets REQUIRED guests[...][gender] radios with
- *                          explicit labels and nothing preselected (eurosite:
- *                          TGender B/F). Empty — no field, markup unchanged.
- *   gb_child_gender        (string, default '') when set, a hidden
- *                          guests[...][gender] with this value per child
- *                          (eurosite: C).
- *   gb_child_gender_options (map, default []) value => label; when set, each
- *                          child gets REQUIRED guests[...][gender] radios,
- *                          like an adult's (sphinx packages: m/f for every
- *                          traveller). Wins over gb_child_gender.
+ *   gb_show_title          (bool, default false) open each row with a
+ *                          REQUIRED title select, nothing preselected: an
+ *                          adult's Apelativ / Title (Dl., Dna. — Mr, Mrs, Ms,
+ *                          Miss), a child's Sex copil / Title (Băiat, Fată —
+ *                          Master, Miss). It posts guests[...][title] as a
+ *                          code no language owns (mr, mrs, ms, miss, boy,
+ *                          girl: Services\GuestTitle); each provider maps
+ *                          it to what its supplier wants (Sphinx m/f,
+ *                          Eurosite TGender). Off: no select, markup as
+ *                          before.
+ *   gb_show_child_dob      (bool, default true) render each child's DOB.
+ *                          Only Novoton, whose request takes an age, lets
+ *                          its "date of birth" switch hide it; the hidden
+ *                          [age] (the age searched) then stands alone.
  *
  * @package TravelCore
  *}
@@ -69,9 +72,8 @@
 {$_dob_onblur = $gb_child_dob_onblur|default:''}
 {$_seq_off = $gb_seq_offset|default:-1}
 {$_adult_sublabel = $gb_adult_sublabel|default:''}
-{$_gender_options = $gb_gender_options|default:[]}
-{$_child_gender = $gb_child_gender|default:''}
-{$_child_gender_options = $gb_child_gender_options|default:[]}
+{$_show_title = $gb_show_title|default:false}
+{$_show_child_dob = $gb_show_child_dob|default:true}
 {* Field-name prefix: '' in roomless (participant) mode, room{N}_ otherwise *}
 {if $_roomless}{$_npfx = ''}{else}{$_npfx = "room`$_room_num`_"}{/if}
 
@@ -88,11 +90,28 @@
             {if $_room_idx == 0 && $_i == 1} <span class="travel-holder-tag">{__("`$_gp`.main_guest")|default:"Main Guest"}</span>{/if}
         </div>
         {if $_adult_sublabel}<div class="travel-guest-sublabel">{$_adult_sublabel}</div>{/if}
-        <div class="travel-guest-grid">
+        {$_pf_key = "`$_npfx`adult_`$_i`"}
+        <div class="travel-guest-grid{if $_show_title} travel-guest-grid--titled{/if}">
+            {if $_show_title}
+            {* The title opens the row: Apelativ, then Nume, Prenume. *}
+            {$_t_cur = $_prefill.$_pf_key.title|default:''}
+            <div class="travel-guest-field travel-guest-field--title">
+                <label for="guest_r{$_room_num}_a{$_i}_title">{__("travel_core.guest_title")}<span class="travel-guest-required" aria-hidden="true">*</span></label>
+                <select id="guest_r{$_room_num}_a{$_i}_title"
+                        name="guests[{$_npfx}adult_{$_i}][title]"
+                        class="ty-input-text travel-guest-title" required aria-required="true"
+                        data-required-msg="{__("travel_core.guest_title_required")|escape:html}">
+                    <option value="">{__("travel_core.guest_title_choose")}</option>
+                    {$_t_opts = fn_travel_core_guest_title_options('adult', $_t_cur)}
+                    {foreach $_t_opts as $_t_val => $_t_label}
+                        <option value="{$_t_val|escape:html}"{if $_t_val == $_t_cur} selected{/if}>{$_t_label|escape:html}</option>
+                    {/foreach}
+                </select>
+            </div>
+            {/if}
             {* Nume (last name) FIRST, Prenume second — novoton field order *}
             <div class="travel-guest-field">
                 <label for="guest_r{$_room_num}_a{$_i}_last">{__("`$_gp`.last_name")|default:"Last Name"}<span class="travel-guest-required" aria-hidden="true">*</span></label>
-                {$_pf_key = "`$_npfx`adult_`$_i`"}
                 <input type="text" id="guest_r{$_room_num}_a{$_i}_last"
                        name="guests[{$_npfx}adult_{$_i}][last_name]"
                        value="{$_prefill.$_pf_key.last_name|default:''|escape:html}"
@@ -115,16 +134,6 @@
                        value="{$_prefill.$_pf_key.first_name|default:''|escape:html}"
                        class="ty-input-text" required aria-required="true" pattern=".*\S.*" autocomplete="given-name">
             </div>
-            {if $_gender_options}
-            <div class="travel-guest-field travel-guest-field--gender">
-                <span class="travel-guest-field-label" id="guest_r{$_room_num}_a{$_i}_gender">{__("`$_gp`.gender")|default:"Gender"}<span class="travel-guest-required" aria-hidden="true">*</span></span>
-                <div class="travel-guest-radios" role="radiogroup" aria-labelledby="guest_r{$_room_num}_a{$_i}_gender">
-                    {foreach $_gender_options as $_g_val => $_g_label}
-                        <label class="travel-guest-radio"><input type="radio" name="guests[{$_npfx}adult_{$_i}][gender]" value="{$_g_val|escape:html}" required{if $_prefill.$_pf_key.gender|default:'' == $_g_val} checked{/if}> {$_g_label|escape:html}</label>
-                    {/foreach}
-                </div>
-            </div>
-            {/if}
             {if $_show_adult_dob}
             <div class="travel-guest-field travel-guest-field--dob">
                 <label for="guest_r{$_room_num}_a{$_i}_dob">{__("`$_gp`.date_of_birth")|default:"Date of Birth"}{if $gb_adult_dob_required|default:false}<span class="travel-guest-required" aria-hidden="true">*</span>{/if}</label>
@@ -157,24 +166,38 @@
                    different age at check-in. *}
                 <span class="travel-guest-age-note" id="child_age_display_r{$_room_num}_c{$_i}"> ({$child_age} {if $child_age == 1}{__("`$_gp`.year_old")|default:"year old"}{else}{__("`$_gp`.years_old")|default:"years old"}{/if})</span>
             </div>
-            {if $_dob_onblur}
+            {if $_dob_onblur && $_show_child_dob}
             {* Age info message area written by the onblur recheck function *}
             <div id="dob_info_r{$_room_num}_c{$_i}" class="dob-info-message travel-dob-info" style="display: none;"></div>
             {/if}
-            <div class="travel-guest-grid">
+            {$_pf_key = "`$_npfx`child_`$_i`"}
+            <div class="travel-guest-grid{if $_show_title} travel-guest-grid--titled{/if}">
+                {if $_show_title}
+                {* A child's title is its sex: Sex copil (Băiat / Fată). *}
+                {$_t_cur = $_prefill.$_pf_key.title|default:''}
+                <div class="travel-guest-field travel-guest-field--title">
+                    <label for="guest_r{$_room_num}_c{$_i}_title">{__("travel_core.guest_title_child")}<span class="travel-guest-required" aria-hidden="true">*</span></label>
+                    <select id="guest_r{$_room_num}_c{$_i}_title"
+                            name="guests[{$_npfx}child_{$_i}][title]"
+                            class="ty-input-text travel-guest-title" required aria-required="true"
+                            data-required-msg="{__("travel_core.guest_title_child_required")|escape:html}">
+                        <option value="">{__("travel_core.guest_title_choose")}</option>
+                        {$_t_opts = fn_travel_core_guest_title_options('child', $_t_cur)}
+                        {foreach $_t_opts as $_t_val => $_t_label}
+                            <option value="{$_t_val|escape:html}"{if $_t_val == $_t_cur} selected{/if}>{$_t_label|escape:html}</option>
+                        {/foreach}
+                    </select>
+                </div>
+                {/if}
                 {* Nume (last name) FIRST, Prenume second — novoton field order *}
                 <div class="travel-guest-field">
                     <label for="guest_r{$_room_num}_c{$_i}_last">{__("`$_gp`.last_name")|default:"Last Name"}<span class="travel-guest-required" aria-hidden="true">*</span></label>
-                    {$_pf_key = "`$_npfx`child_`$_i`"}
                     <input type="text" id="guest_r{$_room_num}_c{$_i}_last"
                            name="guests[{$_npfx}child_{$_i}][last_name]"
                            value="{$_prefill.$_pf_key.last_name|default:''|escape:html}"
                            class="ty-input-text" required aria-required="true" pattern=".*\S.*" autocomplete="off">
                     <input type="hidden" name="guests[{$_npfx}child_{$_i}][type]" id="child_type_r{$_room_num}_c{$_i}" value="child">
                     <input type="hidden" name="guests[{$_npfx}child_{$_i}][age]" id="child_age_r{$_room_num}_c{$_i}" value="{$child_age}">
-                    {if $_child_gender != '' && !$_child_gender_options}
-                    <input type="hidden" name="guests[{$_npfx}child_{$_i}][gender]" value="{$_child_gender|escape:html}">
-                    {/if}
                     {if !$_roomless}
                     <input type="hidden" name="guests[{$_npfx}child_{$_i}][room]" value="{$_room_num}">
                     {/if}
@@ -186,16 +209,7 @@
                            value="{$_prefill.$_pf_key.first_name|default:''|escape:html}"
                            class="ty-input-text" required aria-required="true" pattern=".*\S.*" autocomplete="off">
                 </div>
-                {if $_child_gender_options}
-                <div class="travel-guest-field travel-guest-field--gender">
-                    <span class="travel-guest-field-label" id="guest_r{$_room_num}_c{$_i}_gender">{__("`$_gp`.gender")|default:"Gender"}<span class="travel-guest-required" aria-hidden="true">*</span></span>
-                    <div class="travel-guest-radios" role="radiogroup" aria-labelledby="guest_r{$_room_num}_c{$_i}_gender">
-                        {foreach $_child_gender_options as $_g_val => $_g_label}
-                            <label class="travel-guest-radio"><input type="radio" name="guests[{$_npfx}child_{$_i}][gender]" value="{$_g_val|escape:html}" required{if $_prefill.$_pf_key.gender|default:'' == $_g_val} checked{/if}> {$_g_label|escape:html}</label>
-                        {/foreach}
-                    </div>
-                </div>
-                {/if}
+                {if $_show_child_dob}
                 <div class="travel-guest-field travel-guest-field--dob">
                     <label for="dob_r{$_room_num}_c{$_i}">{__("`$_gp`.date_of_birth")|default:"Date of Birth"}{if $_child_dob_required}<span class="travel-guest-required" aria-hidden="true">*</span>{/if}</label>
                     {* data-expected-age arms the shared JS + server guard: the DOB
@@ -213,8 +227,9 @@
                            oninput="TravelBooking.applyDobMask(this)"
                            {if $_dob_onblur}onblur="{$_dob_onblur}('r{$_room_num}_c{$_i}', {$child_age})"{/if}>
                 </div>
+                {/if}
             </div>
-            {if $_dob_onblur}
+            {if $_dob_onblur && $_show_child_dob}
             <div id="dob_error_r{$_room_num}_c{$_i}" class="dob-validation-error" style="display: none;"></div>
             {/if}
         </div>

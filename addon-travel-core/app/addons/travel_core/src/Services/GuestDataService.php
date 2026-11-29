@@ -356,6 +356,12 @@ class GuestDataService implements GuestDataServiceInterface
                 'birthday' => $guest['birthday'] ?? '',
                 'room' => $guest['room'] ?? 1,
             ];
+            // The title, so the admin's booking page still reads "Mrs" once
+            // an order holds the booking (its card is built from these).
+            $title = GuestTitle::ofGuest($guest, $key);
+            if ($title !== '') {
+                $formatted[$key]['title'] = $title;
+            }
         }
 
         return $formatted;
@@ -499,10 +505,15 @@ class GuestDataService implements GuestDataServiceInterface
             $firstName = trim(TypeCoerce::toString($guest['first_name'] ?? ''));
             $lastName = trim(TypeCoerce::toString($guest['last_name'] ?? ''));
             $name = trim(TypeCoerce::toString($guest['name'] ?? ''));
-            // Kept only when the form asks it (Sphinx packages: m/f, each
-            // provider's sanitizer decides which values pass).
-            $gender = trim(TypeCoerce::toString($guest['gender'] ?? ''));
-            $genderField = $gender !== '' ? ['gender' => $gender] : [];
+            // The title select (Apelativ / Sex copil) posts a code no
+            // language owns (Services\GuestTitle); the sex it says rides
+            // along as 'gender' (m/f), which Sphinx's book calls read. A
+            // form without the select may still post a gender (an older
+            // cached page): kept as it came, each provider's sanitizer
+            // having decided which values pass.
+            $title = GuestTitle::normalize($guest['title'] ?? '', GuestTitle::typeOf($key, $guest));
+            $gender = $title !== '' ? GuestTitle::gender($title) : trim(TypeCoerce::toString($guest['gender'] ?? ''));
+            $genderField = ($title !== '' ? ['title' => $title] : []) + ($gender !== '' ? ['gender' => $gender] : []);
 
             // The age the form DECLARED for this guest (for children this is the
             // age the offer was searched/priced for — the hidden [age] field).
@@ -615,6 +626,13 @@ class GuestDataService implements GuestDataServiceInterface
                     'is_holder' => !empty($guest['is_holder']) ? 1 : 0,
                 ] + $genderField;
             }
+        }
+
+        // An adult must be 18 or older at check-in; a younger traveller is
+        // booked as a child, with their age (AdultAge).
+        if (AdultAge::firstUnderage($guestsData, $checkIn) !== null) {
+            fn_set_notification('E', __('error'), __('travel_core.adult_must_be_18', ['[default]' => 'An adult must be at least 18 years old on the check-in date.']));
+            return false;
         }
 
         // Resolve holder: prefer guest with is_holder flag, fallback to first guest

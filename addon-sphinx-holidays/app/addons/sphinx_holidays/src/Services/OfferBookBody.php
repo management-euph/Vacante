@@ -6,6 +6,7 @@ namespace Tygh\Addons\SphinxHolidays\Services;
 
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\GuestDataService;
+use Tygh\Addons\TravelCore\Services\GuestTitle;
 
 /**
  * The part of a book request the Sphinx doc writes the same for packages
@@ -196,7 +197,13 @@ final class OfferBookBody
         }
 
         $out = ['first_name' => $first, 'last_name' => $last, 'birth_date' => $birth];
-        $gender = strtolower(TypeCoerce::toString($guest['gender'] ?? ''));
+        // The sex the guest's title says (Dl./Mr → m, Dna./Mrs/Ms/Miss → f, a
+        // child's Băiat/Fată → m/f); a guest stored before titles has its
+        // gender alone.
+        $gender = GuestTitle::gender(GuestTitle::normalize($guest['title'] ?? '', $type));
+        if ($gender === '') {
+            $gender = strtolower(TypeCoerce::toString($guest['gender'] ?? ''));
+        }
         if (in_array($gender, ['m', 'f'], true)) {
             $out['gender'] = $gender;
         }

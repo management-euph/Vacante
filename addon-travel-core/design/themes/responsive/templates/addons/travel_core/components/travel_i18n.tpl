@@ -111,6 +111,7 @@ window.TravelTranslations = Object.assign(window.TravelTranslations || {ldelim}{
     futureDate: '{__("novoton_holidays.future_date")|default:"Data nu poate fi in viitor"|escape:"javascript"}',
     notChild: '{__("novoton_holidays.not_child")|default:"La check-in, copilul va avea"|escape:"javascript"}',
     mustBeUnder18: '{__("travel_core.must_be_under_18")|default:"Trebuie sa fie sub 18 ani."|escape:"javascript"}',
+    adultTooYoung: '{__("travel_core.adult_too_young")|default:"La check-in, turistul va avea [age]: un adult trebuie sa aiba cel putin 18 ani."|escape:"javascript"}',
     fieldRequired: '{__("travel_core.field_required")|escape:"javascript"}',
     chooseOption: '{__("travel_core.choose_option")|escape:"javascript"}',
     fieldRequiredNamed: '{__("travel_core.field_required_named")|escape:"javascript"}',

@@ -122,23 +122,12 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
     // only as a fallback): Sphinx checks each age at that date.
     $departure_date = $storedQuote['departure_date'] !== '' ? $storedQuote['departure_date'] : RequestCoerce::string($_REQUEST, 'departure_date');
     $parsed_guests = $cartService->parseGuests(RequestCoerce::stringMap($_REQUEST, 'guests'), $departure_date);
-    if ($parsed_guests === false) {
+    // circuits/book wants each traveller's gender (m/f, which the title
+    // says) and each child's real birth date (Sphinx checks it against the
+    // quoted age); the form asks both, and a request without them is refused
+    // here, not at Sphinx after payment (GuestFields).
+    if ($parsed_guests === false || \Tygh\Addons\SphinxHolidays\Services\GuestFields::missing($parsed_guests, 'circuit')) {
         return [CONTROLLER_STATUS_REDIRECT, $formUrl];
-    }
-    // circuits/book wants each traveller's gender (m/f) and each child's
-    // real birth date (Sphinx checks it against the quoted age); the form
-    // asks both, and a request without them is refused here, not at Sphinx
-    // after payment.
-    foreach (TypeCoerce::toRowList(array_values(TypeCoerce::toStringMap($parsed_guests['guests_data'] ?? []))) as $guest) {
-        $missingGender = !in_array(TypeCoerce::toString($guest['gender'] ?? ''), ['m', 'f'], true);
-        $missingChildBirth = TypeCoerce::toString($guest['type'] ?? '') === 'child' && TypeCoerce::toString($guest['birthday'] ?? '') === '';
-        if ($missingGender || $missingChildBirth) {
-            fn_set_notification('E', __('error'), __('sphinx_holidays.traveller_details_required', [
-                '[default]' => "Please choose each traveller's gender, and fill in each child's date of birth.",
-            ]));
-
-            return [CONTROLLER_STATUS_REDIRECT, $formUrl];
-        }
     }
 
     // Price guard: the circuit quote is priced for the child ages the search

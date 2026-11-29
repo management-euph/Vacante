@@ -43,6 +43,7 @@
     {/if}
     {if !$bs_edit_mode|default:false}
     <nav class="travel-steps-nav" aria-label="{__("travel_core.booking_progress")|escape:html}">
+    <p class="travel-steps-count" aria-hidden="true">{__("travel_core.step_counter", ["[current]" => 2, "[total]" => 3])}</p>
     <ol class="travel-steps">
         <li class="travel-steps__item travel-steps__item--done">
             {if $bs_back}
