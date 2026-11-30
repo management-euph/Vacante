@@ -52,9 +52,18 @@ wait_for_db() {
 ingest_kit() {
     # Accept either a .zip archive or an already-extracted directory in /kit
     # (same contract as docker/test-db/build.sh's CSCART_SRC).
-    local zip src inner tmp
-    # Several zips (an old kit left next to a new one): the highest version.
-    zip="$(find "$KIT" -maxdepth 1 -iname '*.zip' 2>/dev/null | sort -V | tail -n1 || true)"
+    local zip='' candidate src inner tmp
+    # Several zips (an old kit left next to a new one): the highest version
+    # that is a full kit (has install/index.php). An upgrade package
+    # (upgrade_4.21.2-4.22.1…) is not a kit: it goes to the admin's Upgrade
+    # center, and is skipped here even though its name sorts last.
+    while IFS= read -r candidate; do
+        if unzip -Z1 "$candidate" 2>/dev/null | grep -qE '(^|/)install/index\.php$'; then
+            zip=$candidate
+            break
+        fi
+        log "Skipping $(basename "$candidate"): not a full CS-Cart kit (an upgrade package goes to Admin -> Upgrade center)."
+    done < <(find "$KIT" -maxdepth 1 -iname '*.zip' 2>/dev/null | sort -rV)
     if [ -n "$zip" ]; then
         log "Unzipping kit: $zip"
         tmp="$(mktemp -d)"
@@ -158,11 +167,13 @@ patch_core_php83() {
     # CS-Cart 4.21.2 core assigns an undeclared Breadcrumbs::$_has_history_links,
     # which PHP 8.2+ reports as "Deprecated: Creation of dynamic property" and
     # DEVELOPMENT mode prints at the top of admin pages. Declare the property
-    # (idempotent; a no-op once core ships the fix).
+    # (idempotent; a no-op once core ships the fix). Any declaration counts,
+    # with or without a default value or type: a second one is a fatal error.
     local f="$DOCROOT/app/Tygh/Navigation/Breadcrumbs.php"
-    if [ -f "$f" ] && ! grep -q '\$_has_history_links;' "$f"; then
+    local declared='^[[:space:]]*(public|protected|private|var)[^;(]*\$_has_history_links[[:space:]]*(=|;)'
+    if [ -f "$f" ] && grep -q '_has_history_links' "$f" && ! grep -qE "$declared" "$f"; then
         sed -i '0,/^{[[:space:]]*$/{s//{\n    public $_has_history_links;/}' "$f"
-        if grep -q '\$_has_history_links;' "$f"; then
+        if grep -qE "$declared" "$f"; then
             log "Declared Breadcrumbs::\$_has_history_links (PHP 8.3 deprecation)."
         else
             log "Could not patch Breadcrumbs.php; the dynamic-property deprecation will still show."

@@ -1,4 +1,5 @@
-# Full-store CS-Cart 4.21.2 app image (the version production runs; Apache + PHP 8.3).
+# Full-store CS-Cart app image: any full kit in ./kit (production runs 4.21.2).
+# Apache + PHP 8.3, as production.
 FROM php:8.3-apache
 
 # CS-Cart platform extensions — the same set docker/test-db/build.sh
