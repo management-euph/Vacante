@@ -43,7 +43,7 @@ function fn_travel_core_fetch_bnr_rates(): string|false
     $response = curl_exec($ch);
     $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error = curl_error($ch);
-    curl_close($ch);
+    unset($ch);
 
     if ($error !== '') {
         fn_log_event('general', 'runtime', [

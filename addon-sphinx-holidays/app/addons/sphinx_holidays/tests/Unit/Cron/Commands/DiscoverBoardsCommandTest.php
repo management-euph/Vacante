@@ -36,7 +36,6 @@ final class DiscoverBoardsCommandTest extends TestCase
     private function resolveCountryCodes(array $params): array
     {
         $m = new ReflectionMethod($this->command, 'resolveCountryCodes');
-        $m->setAccessible(true);
         /** @var list<string> $result */
         $result = $m->invoke($this->command, $params);
 
@@ -57,7 +56,6 @@ final class DiscoverBoardsCommandTest extends TestCase
     private function pollResults(object $api, string $cursor): mixed
     {
         $m = new ReflectionMethod($this->command, 'pollResults');
-        $m->setAccessible(true);
 
         return $m->invoke($this->command, $api, $cursor);
     }

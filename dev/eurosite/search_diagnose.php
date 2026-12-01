@@ -69,7 +69,7 @@ function diag_call(array $cfg, string $label, string $requestType, string $detai
     $info = curl_getinfo($ch);
     $errno = curl_errno($ch);
     $error = curl_error($ch);
-    curl_close($ch);
+    unset($ch);
 
     $responseTime = '';
     $responseId = '';

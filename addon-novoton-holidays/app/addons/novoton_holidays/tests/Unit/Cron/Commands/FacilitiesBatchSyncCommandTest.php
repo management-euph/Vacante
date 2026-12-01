@@ -84,7 +84,6 @@ final class FacilitiesBatchSyncCommandTest extends TestCase
     private function invoke(string $method, mixed ...$args): mixed
     {
         $m = new ReflectionMethod($this->command, $method);
-        $m->setAccessible(true);
 
         return $m->invoke($this->command, ...$args);
     }

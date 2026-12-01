@@ -212,7 +212,7 @@ function euro_call(array $cfg, string $envelope): array
     $ms    = (microtime(true) - $start) * 1000;
     $code  = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $error = $body === false ? curl_error($ch) : '';
-    curl_close($ch);
+    unset($ch);
 
     return ['code' => $code, 'body' => is_string($body) ? $body : '', 'error' => $error, 'ms' => $ms];
 }
