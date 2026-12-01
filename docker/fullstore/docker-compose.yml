@@ -1,7 +1,7 @@
 # Local full-store CS-Cart sandbox for addon testing.
 #
 #   cp .env.example .env         # then fill CSCART_LICENSE_KEY
-#   (drop a full kit, cscart_v4.21.2.zip or cscart_v4.22.1.zip, into ./kit/)
+#   (drop cscart_v4.22.1.zip into ./kit/)
 #   docker compose up -d --build
 #
 # Store       http://localhost:8080   (admin at /admin.php)
@@ -15,7 +15,10 @@ services:
   app:
     build:
       context: .
-    image: novotonbun-fullstore-app:latest
+      args:
+        # 8.4 or 8.5 (CS-Cart 4.22.1 supports both). Rebuild after a change.
+        PHP_VERSION: "${CSCART_PHP_VERSION:-8.4}"
+    image: novotonbun-fullstore-app:php${CSCART_PHP_VERSION:-8.4}
     depends_on:
       db:
         condition: service_healthy

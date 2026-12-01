@@ -37,7 +37,6 @@ final class DestinationSyncCommandTest extends TestCase
     private function normalize(array $raw): ?array
     {
         $m = new ReflectionMethod($this->command, 'normalizeDestination');
-        $m->setAccessible(true);
         /** @var array<string, mixed>|null $result */
         $result = $m->invoke($this->command, $raw);
 
@@ -127,7 +126,6 @@ final class DestinationSyncCommandTest extends TestCase
     private function extract(array $response): array
     {
         $m = new ReflectionMethod($this->command, 'extractItems');
-        $m->setAccessible(true);
         /** @var list<mixed> $result */
         $result = $m->invoke($this->command, $response);
 
@@ -148,7 +146,6 @@ final class DestinationSyncCommandTest extends TestCase
     private function hasMore(array $response, int $page, int $perPage, int $fetched): bool
     {
         $m = new ReflectionMethod($this->command, 'hasMorePages');
-        $m->setAccessible(true);
 
         return (bool) $m->invoke($this->command, $response, $page, $perPage, $fetched);
     }

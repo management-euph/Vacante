@@ -145,7 +145,7 @@ class SphinxHttpClientTest extends TestCase
             $result = $ref->invoke($client, $ch, $header);
             return $result;
         } finally {
-            curl_close($ch);
+            unset($ch);
         }
     }
 

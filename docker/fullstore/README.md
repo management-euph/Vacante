@@ -1,6 +1,6 @@
 # Full-store CS-Cart sandbox
 
-A disposable, local CS-Cart store on **MariaDB 10.11** (matching the
+A disposable, local CS-Cart 4.22.1 store on **PHP 8.4 or 8.5** and **MariaDB 10.11** (matching the
 production server) with the repo addons (travel core, Novoton, Sphinx, FGO, Eurosite, Netopia payments and profile types) linked in for live testing —
 install/uninstall, crons, booking flows, templates, and emails — without
 touching devx.
@@ -12,8 +12,8 @@ touching devx.
 
 - **Docker Desktop** (you already have it) with the **WSL2 backend** enabled
   (Settings → General → *Use the WSL 2 based engine*).
-- A **full CS-Cart kit** (`cscart_v4.21.2.zip`, the version production runs, or
-  `cscart_v4.22.1.zip`; a zip or an extracted folder) and a **valid license key**.
+- A **full CS-Cart kit** (`cscart_v4.22.1.zip`, or `cscart_v4.21.2.zip`, the version
+  production runs; a zip or an extracted folder) and a **valid license key**.
   Nothing in the repo ships the CS-Cart core — you supply it. Both stay gitignored.
   An *upgrade* package (`upgrade_4.21.2-4.22.1…`) is not a kit: it is applied in the
   admin, see [CS-Cart 4.22.1](#cs-cart-4221-rehearse-the-production-upgrade).
@@ -37,7 +37,7 @@ touching devx.
 
 3. **Drop your kit** into `./kit/`:
    ```bash
-   cp /mnt/c/path/to/cscart_v4.21.2.zip ./kit/
+   cp /mnt/c/path/to/cscart_v4.22.1.zip ./kit/
    ```
 
 4. **Build and start**:
@@ -230,9 +230,9 @@ a hotel page append `&travel_debug=1` and read the `[travel_debug]` object in th
 ### Changing the CS-Cart version (e.g. 4.21.2 → 4.22.1)
 
 The kit is read only on the first provision: a restart keeps the version the store
-was installed with. Put the new full kit in `./kit/` (with several there, the
-highest-versioned full kit is used; upgrade packages are skipped), then wipe and
-re-provision:
+was installed with. Put the new full kit in `./kit/`, as a zip or an extracted folder (with
+several there, the highest-versioned full kit is used; upgrade packages are skipped),
+then wipe and re-provision:
 ```bash
 cp /mnt/c/path/to/cscart_v4.22.1.zip ./kit/
 docker compose down -v && docker compose up -d --build
@@ -243,12 +243,13 @@ shows the version a store runs.
 
 ### CS-Cart 4.22.1: rehearse the production upgrade
 
-Production runs 4.21.2 and will be upgraded with the **Upgrade 4.21.2 - 4.22.1**
-package from the Upgrade center, not reinstalled. To see what that does to the
-add-ons, do the same here:
+Production runs 4.21.2 on PHP 8.3 and will be upgraded with the **Upgrade 4.21.2 -
+4.22.1** package from the Upgrade center, not reinstalled. To see what that does to
+the add-ons, do the same here:
 
-1. **Start from 4.21.2**, as production: only `cscart_v4.21.2.zip` as a kit in `./kit/`,
-   then `docker compose down -v && docker compose up -d --build`.
+1. **Start from 4.21.2**, as production: only `cscart_v4.21.2.zip` as a full kit in
+   `./kit/` (the upgrade package may stay there: it is skipped), `CSCART_PHP_VERSION=8.3`
+   in `.env`, then `docker compose down -v && docker compose up -d --build`.
 2. **Install the add-ons production has**, as on production (the travel add-ons
    install themselves; *Pages in blocks*, *Profile types*, *Netopia* from
    Add-ons → Manage add-ons), and add some test data: a Page content block,
@@ -256,23 +257,36 @@ add-ons, do the same here:
 3. **Back up the sandbox first** if you want to repeat the upgrade:
    `docker compose exec db mariadb-dump -uroot -proot cscart > before-422.sql`
    (the files come back with a fresh provision).
-4. **Admin → Upgrade center**: upload the 4.22.1 package you
-   downloaded. Read its checks before you start it. Two things are expected here:
-   - `app/Tygh/Navigation/Breadcrumbs.php` listed as changed: the entrypoint
-     declares a property there for PHP 8.3; let the upgrade overwrite it
-     (the next restart declares it again only if 4.22.1 still needs it).
-   - add-ons whose `addon.xml` allows CS-Cart **up to 4.21.2** (`<max>`):
-     today `travel_core`, `novoton_holidays`, `sphinx_holidays`, `fgo_invoicing`
-     and `eurosite`. Note exactly what the Upgrade center and then the Add-ons page
-     say about them: production will do the same.
-5. **After the upgrade:** `docker compose restart app` (re-links; `link-addons.sh`
-   warns about every add-on whose version range leaves out the store's version),
-   open any admin page once, **Clear cache**, then check the storefront, a hotel
-   page and booking, and the add-ons' own pages (the add-ons' READMEs have
-   their checklists; *Pages in blocks*: "Before going live").
+4. **Admin → Upgrade center**: upload the 4.22.1 package you downloaded. Read its
+   checks before you start it. No core file should be listed as changed: the
+   sandbox edits none. Note what it and then the Add-ons page say about each
+   add-on's `addon.xml` version range (`<core_version>`): production will do the same.
+5. **After the upgrade:** set `CSCART_PHP_VERSION=8.4` (or `8.5`) in `.env` and
+   `docker compose up -d --build` (rebuilds the app on the new PHP and re-links;
+   `link-addons.sh` warns about every add-on whose version range leaves out the
+   store's version), open any admin page once, **Clear cache**, then check the
+   storefront, a hotel page and booking, and the add-ons' own pages (the add-ons'
+   READMEs have their checklists; *Pages in blocks*: "Before going live").
 
 A store can also be provisioned straight on 4.22.1 (above), but that installs the
 add-ons fresh, which is not what production will go through.
+
+### Changing the PHP version (8.4 or 8.5)
+
+CS-Cart supports PHP 8.4 and 8.5 from 4.22.1 (older kits need PHP 8.3: use
+`CSCART_PHP_VERSION=8.3` for them). Set `CSCART_PHP_VERSION` in `.env`, then rebuild the app:
+```bash
+docker compose up -d --build
+```
+No re-provision: the store and its data stay in their volumes. Each version
+gets its own image (`novotonbun-fullstore-app:php8.5`), so switching back is quick.
+`docker compose exec app php -v` shows the version the store runs.
+
+The sandbox no longer edits any CS-Cart core file, so **Administration → File
+changes detector** should find nothing. The PHP 8.3 build once declared
+`Breadcrumbs::$_has_history_links` in core; if a store provisioned then still
+shows `app/Tygh/Navigation/Breadcrumbs.php` as changed, the re-provision for the
+new kit replaces it.
 
 ## Storefront theme (nova_theme vs responsive)
 

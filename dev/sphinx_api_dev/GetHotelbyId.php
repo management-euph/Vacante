@@ -77,7 +77,7 @@ function sphinx_get(string $baseUrl, string $endpoint, string $token, bool $inse
     $body = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $err  = curl_error($ch);
-    curl_close($ch);
+    unset($ch);
 
     return [
         'code' => $code,

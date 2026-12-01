@@ -34,7 +34,7 @@ function fetchDestinationsPage(string $baseUrl, string $token, int $page, int $p
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error    = curl_error($ch);
-    curl_close($ch);
+    unset($ch);
 
     if ($response === false) {
         echo "  [ERROR] cURL error: {$error}\n";

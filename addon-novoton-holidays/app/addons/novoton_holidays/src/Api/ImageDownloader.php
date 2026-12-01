@@ -46,7 +46,7 @@ final class ImageDownloader
             $gate->release($tickets);
         }
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        unset($ch);
 
         return is_string($body) && $status === 200 && $body !== '' && strlen($body) <= self::MAX_BYTES ? $body : null;
     }
