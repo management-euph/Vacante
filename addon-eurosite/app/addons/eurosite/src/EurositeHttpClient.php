@@ -201,7 +201,7 @@ final class EurositeHttpClient implements EurositeTransportInterface
             curl_error($ch),
             curl_errno($ch),
         ];
-        curl_close($ch);
+        unset($ch);
 
         return $result;
     }

@@ -218,7 +218,7 @@ class NovotonHttpClient implements HttpClientInterface
                 ? $this->gate->acquireWithin(self::CUSTOMER_GATE_WAIT)
                 : $this->gate->acquire();
             if ($tickets === null) {
-                curl_close($ch);
+                unset($ch);
                 $this->lastError = 'Busy: no free slot for a Novoton request within ' . self::CUSTOMER_GATE_WAIT . 's';
                 throw ApiException::busy($function, self::CUSTOMER_GATE_WAIT);
             }
@@ -231,7 +231,7 @@ class NovotonHttpClient implements HttpClientInterface
             $lastError = curl_error($ch);
             $lastErrno = curl_errno($ch);
 
-            curl_close($ch);
+            unset($ch);
 
             if (($lastError === '' || $lastError === '0') && $lastHttpCode >= 200 && $lastHttpCode < 300) {
                 $this->recordSuccess();
@@ -395,7 +395,7 @@ class NovotonHttpClient implements HttpClientInterface
                 }
 
                 curl_multi_remove_handle($mh, $ch);
-                curl_close($ch);
+                unset($ch);
             }
 
             usleep(Constants::API_DELAY_LIGHT);

@@ -167,7 +167,7 @@ function nvt_call(array $cfg, string $function, string $xml, ?string $lang = nul
     $ms    = (microtime(true) - $start) * 1000;
     $code  = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $err   = curl_error($ch);
-    curl_close($ch);
+    unset($ch);
 
     return [
         'code'  => $code,

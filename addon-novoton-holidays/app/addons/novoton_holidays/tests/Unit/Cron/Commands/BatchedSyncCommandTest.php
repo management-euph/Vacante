@@ -43,14 +43,12 @@ final class BatchedSyncCommandTest extends TestCase
     private function setParams(array $params): void
     {
         $prop = new ReflectionProperty($this->command, 'params');
-        $prop->setAccessible(true);
         $prop->setValue($this->command, $params);
     }
 
     private function invoke(string $method, mixed ...$args): mixed
     {
         $m = new ReflectionMethod($this->command, $method);
-        $m->setAccessible(true);
 
         return $m->invoke($this->command, ...$args);
     }

@@ -78,11 +78,9 @@ final class GeocodeAddressesCommandTest extends TestCase
         $cmd = (new \ReflectionClass(GeocodeAddressesCommand::class))->newInstanceWithoutConstructor();
 
         $paramsProp = new \ReflectionProperty(\Tygh\Addons\NovotonHolidays\Cron\AbstractCronCommand::class, 'params');
-        $paramsProp->setAccessible(true);
         $paramsProp->setValue($cmd, $params);
 
         $startProp = new \ReflectionProperty(\Tygh\Addons\TravelCore\Cron\AbstractCronCommand::class, 'startTime');
-        $startProp->setAccessible(true);
         $startProp->setValue($cmd, microtime(true));
 
         $cmd->setOutputCallback(function (string $msg, bool $addNewline = true): void {

@@ -59,7 +59,6 @@ final class CleanupCommandTest extends TestCase
         $cmd = (new \ReflectionClass(CleanupCommand::class))->newInstanceWithoutConstructor();
 
         $startProp = new \ReflectionProperty(\Tygh\Addons\TravelCore\Cron\AbstractCronCommand::class, 'startTime');
-        $startProp->setAccessible(true);
         $startProp->setValue($cmd, microtime(true));
 
         $cmd->setOutputCallback(function (string $msg, bool $addNewline = true): void {

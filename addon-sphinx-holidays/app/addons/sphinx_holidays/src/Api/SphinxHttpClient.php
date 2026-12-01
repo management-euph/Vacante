@@ -333,7 +333,7 @@ class SphinxHttpClient
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $errno = curl_errno($ch);
         $error = curl_error($ch);
-        curl_close($ch);
+        unset($ch);
 
         return [is_string($response) ? $response : false, $code, $errno, $error];
     }

@@ -196,7 +196,7 @@ class DiagnoseImagesCommand extends AbstractSyncCommand
             $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $contentType = TypeCoerce::toString(curl_getinfo($ch, CURLINFO_CONTENT_TYPE));
             $curlError = curl_error($ch);
-            curl_close($ch);
+            unset($ch);
             fclose($fp);
 
             $fileSize = file_exists($tempFile) ? (int) filesize($tempFile) : 0;
