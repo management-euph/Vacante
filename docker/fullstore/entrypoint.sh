@@ -63,9 +63,12 @@ ingest_kit() {
         # package (upgrade_4.21.2-4.22.1…) is not a kit: it goes to the
         # admin's Upgrade center, and is skipped here though its name sorts last.
         while IFS= read -r candidate; do
+            # No `| grep -q` here: it stops at the first match, the lister
+            # still writing gets SIGPIPE, and pipefail reads that as "no
+            # match", so every real kit (thousands of files) was skipped.
             if [ -d "$KIT/$candidate" ]; then
-                find "$KIT/$candidate" -maxdepth 3 -type f -path '*/install/index.php' 2>/dev/null | grep -q . && pick=$candidate
-            elif unzip -Z1 "$KIT/$candidate" 2>/dev/null | grep -qE '(^|/)install/index\.php$'; then
+                [ -n "$(find "$KIT/$candidate" -maxdepth 3 -type f -path '*/install/index.php' -print -quit 2>/dev/null)" ] && pick=$candidate
+            elif [ "$(unzip -Z1 "$KIT/$candidate" 2>/dev/null | grep -cE '(^|/)install/index\.php$' || true)" -gt 0 ]; then
                 pick=$candidate
             fi
             [ -n "$pick" ] && break
