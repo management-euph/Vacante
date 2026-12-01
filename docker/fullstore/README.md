@@ -1,6 +1,6 @@
 # Full-store CS-Cart sandbox
 
-A disposable, local CS-Cart 4.21.2 store (the version production runs) on **MariaDB 10.11** (matching the
+A disposable, local CS-Cart 4.22.1 store on **PHP 8.4 or 8.5** and **MariaDB 10.11** (matching the
 production server) with the repo addons (travel core, Novoton, Sphinx, FGO, Eurosite, Netopia payments and profile types) linked in for live testing —
 install/uninstall, crons, booking flows, templates, and emails — without
 touching devx.
@@ -12,7 +12,7 @@ touching devx.
 
 - **Docker Desktop** (you already have it) with the **WSL2 backend** enabled
   (Settings → General → *Use the WSL 2 based engine*).
-- Your **CS-Cart 4.21.2 kit** (`cscart_v4.21.2.zip` or an extracted folder) and
+- Your **CS-Cart 4.22.1 kit** (`cscart_v4.22.1.zip` or an extracted folder) and
   a **valid license key**. Nothing in the repo ships the CS-Cart core — you
   supply it. Both stay gitignored.
 
@@ -35,7 +35,7 @@ touching devx.
 
 3. **Drop your kit** into `./kit/`:
    ```bash
-   cp /mnt/c/path/to/cscart_v4.21.2.zip ./kit/
+   cp /mnt/c/path/to/cscart_v4.22.1.zip ./kit/
    ```
 
 4. **Build and start**:
@@ -224,18 +224,35 @@ a hotel page append `&travel_debug=1` and read the `[travel_debug]` object in th
   docker compose down -v && docker compose up -d --build
   ```
 
-### Changing the CS-Cart version (e.g. 4.20.1 → 4.21.2)
+### Changing the CS-Cart version (e.g. 4.21.2 → 4.22.1)
 
 The kit is read only on the first provision: a restart keeps the version the store
-was installed with. Put the new kit in `./kit/` (with several zips there, the highest
-version is used), then wipe and re-provision:
+was installed with. Put the new kit in `./kit/`, as a zip or an extracted folder (with
+several kits there, the highest version in the name is used), then wipe and re-provision:
 ```bash
-cp /mnt/c/path/to/cscart_v4.21.2.zip ./kit/
+cp /mnt/c/path/to/cscart_v4.22.1.zip ./kit/
 docker compose down -v && docker compose up -d --build
 ```
 This drops the sandbox database (test orders, settings, synced data) and installs
 everything again on the new version. `docker compose exec app grep PRODUCT_VERSION config.php`
 shows the version a store runs.
+
+### Changing the PHP version (8.4 or 8.5)
+
+CS-Cart supports PHP 8.4 and 8.5 from 4.22.1 (older kits need PHP 8.3: use
+`CSCART_PHP_VERSION=8.3` for them). Set `CSCART_PHP_VERSION` in `.env`, then rebuild the app:
+```bash
+docker compose up -d --build
+```
+No re-provision: the store and its data stay in their volumes. Each version
+gets its own image (`novotonbun-fullstore-app:php8.5`), so switching back is quick.
+`docker compose exec app php -v` shows the version the store runs.
+
+The sandbox no longer edits any CS-Cart core file, so **Administration → File
+changes detector** should find nothing. The PHP 8.3 build once declared
+`Breadcrumbs::$_has_history_links` in core; if a store provisioned then still
+shows `app/Tygh/Navigation/Breadcrumbs.php` as changed, the re-provision for the
+new kit replaces it.
 
 ## Storefront theme (nova_theme vs responsive)
 

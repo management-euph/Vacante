@@ -35,7 +35,7 @@ LINK_ADDONS=/repo/docker/fullstore/link-addons.sh
 wait_for_db() {
     # Probe with PHP's mysqli — the exact driver CS-Cart uses, and always
     # present in this image. (The old `mysqladmin ping` broke once the
-    # php:8.3-apache base moved to Debian trixie, whose MariaDB client 11.x
+    # php:*-apache base moved to Debian trixie, whose MariaDB client 11.x
     # dropped the mysql-named tools; the command was simply absent.)
     log "Waiting for the database at ${DB_HOST}..."
     for _ in $(seq 1 60); do
@@ -52,17 +52,32 @@ wait_for_db() {
 ingest_kit() {
     # Accept either a .zip archive or an already-extracted directory in /kit
     # (same contract as docker/test-db/build.sh's CSCART_SRC).
-    local zip src inner tmp
-    # Several zips (an old kit left next to a new one): the highest version.
-    zip="$(find "$KIT" -maxdepth 1 -iname '*.zip' 2>/dev/null | sort -V | tail -n1 || true)"
-    if [ -n "$zip" ]; then
-        log "Unzipping kit: $zip"
-        tmp="$(mktemp -d)"
-        unzip -q "$zip" -d "$tmp"
-        src="$tmp"
+    local zip src inner tmp pick
+    if [ -f "$KIT/install/index.php" ]; then
+        # The kit extracted straight into ./kit.
+        pick=""
     else
-        src="$KIT"
+        # Several kits (an old one left next to a new one, zipped or
+        # extracted, e.g. cscart_v4.21.2.zip and cscart_v4.22.1/): the highest
+        # version in the name wins.
+        pick="$(find "$KIT" -mindepth 1 -maxdepth 1 \( -iname '*.zip' -o -type d \) ! -name '.*' -printf '%f\n' 2>/dev/null | sort -V | tail -n1 || true)"
     fi
+    case "$pick" in
+        *.zip|*.ZIP)
+            zip="$KIT/$pick"
+            log "Unzipping kit: $zip"
+            tmp="$(mktemp -d)"
+            unzip -q "$zip" -d "$tmp"
+            src="$tmp"
+            ;;
+        "")
+            src="$KIT"
+            ;;
+        *)
+            log "Using the extracted kit: $KIT/$pick"
+            src="$KIT/$pick"
+            ;;
+    esac
 
     # Normalise: CS-Cart zips often nest under one top-level folder. Locate the
     # dir that actually contains install/index.php.
@@ -154,22 +169,6 @@ enable_dev_mode() {
     fi
 }
 
-patch_core_php83() {
-    # CS-Cart 4.21.2 core assigns an undeclared Breadcrumbs::$_has_history_links,
-    # which PHP 8.2+ reports as "Deprecated: Creation of dynamic property" and
-    # DEVELOPMENT mode prints at the top of admin pages. Declare the property
-    # (idempotent; a no-op once core ships the fix).
-    local f="$DOCROOT/app/Tygh/Navigation/Breadcrumbs.php"
-    if [ -f "$f" ] && ! grep -q '\$_has_history_links;' "$f"; then
-        sed -i '0,/^{[[:space:]]*$/{s//{\n    public $_has_history_links;/}' "$f"
-        if grep -q '\$_has_history_links;' "$f"; then
-            log "Declared Breadcrumbs::\$_has_history_links (PHP 8.3 deprecation)."
-        else
-            log "Could not patch Breadcrumbs.php; the dynamic-property deprecation will still show."
-        fi
-    fi
-}
-
 serve_own_url() {
     # CS-Cart's SEO add-on checks URL rewriting by fetching its own URL
     # (http://${HTTP_HOST}/check_url_rewrite.html) from INSIDE this container
@@ -253,8 +252,5 @@ else
     log "Already provisioned; re-linking addons for freshness."
     DOCROOT="$DOCROOT" REPO=/repo bash "$LINK_ADDONS" || true
 fi
-
-# Every start, not just first run: an already-provisioned store needs it too.
-patch_core_php83
 
 exec "$@"
