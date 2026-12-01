@@ -53,6 +53,7 @@ parameters:
         - addon-travel-core/app/addons/travel_core/hooks
         - addon-travel-core/app/addons/travel_core/func.php
         - addon-travel-core/app/addons/travel_core/init.php
+        - addon-travel-core/app/addons/travel_core/autoload.php
         - addon-sphinx-holidays/app/addons/sphinx_holidays/src
         - addon-sphinx-holidays/app/addons/sphinx_holidays/controllers
         - addon-sphinx-holidays/app/addons/sphinx_holidays/func.php

@@ -46,5 +46,11 @@ class FuncSelfSufficiencyTest extends TestCase
             "install-time settings-variants callbacks did not complete:\n{$output}",
         );
         self::assertStringNotContainsString('Fatal error', $output);
+        // Every callback ran: the availability-mode ones need classes of src/
+        // beyond TypeCoerce (TravelProviderRegistry, AvailabilityMode), which
+        // only an autoloader registered by func.php itself makes available.
+        foreach (['availability_mode_novoton', 'availability_mode_eurosite', 'availability_mode_sphinx', 'default_currency', 'skip_cart_for'] as $setting) {
+            self::assertMatchesRegularExpression('/OK all variants \\(\\d+\\): .*\\b' . $setting . '\\b/', $output, $setting);
+        }
     }
 }
