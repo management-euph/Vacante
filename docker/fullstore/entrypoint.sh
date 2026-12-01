@@ -52,15 +52,25 @@ wait_for_db() {
 ingest_kit() {
     # Accept either a .zip archive or an already-extracted directory in /kit
     # (same contract as docker/test-db/build.sh's CSCART_SRC).
-    local zip src inner tmp pick
+    local zip src inner tmp pick='' candidate
     if [ -f "$KIT/install/index.php" ]; then
         # The kit extracted straight into ./kit.
-        pick=""
+        :
     else
-        # Several kits (an old one left next to a new one, zipped or
-        # extracted, e.g. cscart_v4.21.2.zip and cscart_v4.22.1/): the highest
-        # version in the name wins.
-        pick="$(find "$KIT" -mindepth 1 -maxdepth 1 \( -iname '*.zip' -o -type d \) ! -name '.*' -printf '%f\n' 2>/dev/null | sort -V | tail -n1 || true)"
+        # Several kits (an old one left next to a new one, zipped or extracted,
+        # e.g. cscart_v4.21.2.zip and cscart_v4.22.1/): the highest version in
+        # the name that is a full kit (has install/index.php). An upgrade
+        # package (upgrade_4.21.2-4.22.1…) is not a kit: it goes to the
+        # admin's Upgrade center, and is skipped here though its name sorts last.
+        while IFS= read -r candidate; do
+            if [ -d "$KIT/$candidate" ]; then
+                find "$KIT/$candidate" -maxdepth 3 -type f -path '*/install/index.php' 2>/dev/null | grep -q . && pick=$candidate
+            elif unzip -Z1 "$KIT/$candidate" 2>/dev/null | grep -qE '(^|/)install/index\.php$'; then
+                pick=$candidate
+            fi
+            [ -n "$pick" ] && break
+            log "Skipping ${candidate}: not a full CS-Cart kit (an upgrade package goes to Admin -> Upgrade center)."
+        done < <(find "$KIT" -mindepth 1 -maxdepth 1 \( -iname '*.zip' -o -type d \) ! -name '.*' -printf '%f\n' 2>/dev/null | sort -rV)
     fi
     case "$pick" in
         *.zip|*.ZIP)

@@ -35,12 +35,12 @@
     <compatibility>
         <core_version>
             <min>4.9.3</min>
-            <max>4.21.2</max>
+            <max>4.22.1</max>
         </core_version>
         <core_edition>ULTIMATE</core_edition>
         <php_version>
             <min>8.3.0</min>
-            <max>8.4.99</max>
+            <max>8.5.99</max>
         </php_version>
         <php_extensions>
             <curl>

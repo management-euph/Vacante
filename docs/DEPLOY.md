@@ -45,7 +45,7 @@ an unmanaged VPS or any Linux server with SSH. On Hetzner's managed products
   `ufw`): GitHub's runners use changing addresses from shared cloud ranges,
   and GitHub advises against allowing them by IP. If you must restrict it,
   see "If GitHub cannot reach the server".
-- CS-Cart **4.19.1–4.21.2** (the `<max>` in each `addon.xml`), MySQL 8.0+ /
+- CS-Cart **4.19.1–4.22.1** (the `<max>` in each `addon.xml`), MySQL 8.0+ /
   MariaDB 10.6+, the `responsive` or `nova_theme` theme (`docs/INSTALL.md`,
   section 1). A newer CS-Cart refuses to install the add-ons until their
   `<max>` is raised, after testing that release in Docker.
