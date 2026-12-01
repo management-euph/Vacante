@@ -22,6 +22,10 @@ use Tygh\Registry;
 
 if (!defined('BOOTSTRAP')) { exit('Access denied'); }
 
+// The add-on's class autoloader, also when CS-Cart loads this file to install
+// the add-on, before init.php ever runs (see autoload.php).
+require_once __DIR__ . '/autoload.php';
+
 // Get addon directory
 $addon_dir_raw = Registry::get('config.dir.addons');
 $addon_dir = (is_scalar($addon_dir_raw) ? (string) $addon_dir_raw : '') . 'novoton_holidays/';
