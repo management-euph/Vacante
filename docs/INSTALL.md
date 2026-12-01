@@ -8,8 +8,8 @@ current schema** — no upgrade items or migrations need to be applied.
 
 | Requirement | Value | Why / how to check |
 |---|---|---|
-| CS-Cart | **4.19.1 – 4.21.2** | developed against 4.20.1, tested on 4.21.2 (each addon.xml's `<max>`; raise it only after testing a newer release); requires the Smarty 5 engine (CS-Cart ≥ 4.19.1) — the addons duck-type the view object and never check `instanceof \Smarty` (gone in Smarty 5) |
-| PHP | **8.3+** | typed class constants, readonly properties (`composer.json` requires `^8.3`) |
+| CS-Cart | **4.19.1 – 4.22.1** | developed against 4.20.1, tested on 4.21.2, allowed on 4.22.1 for its sandbox test (each addon.xml's `<max>`; raise it only after testing a newer release); requires the Smarty 5 engine (CS-Cart ≥ 4.19.1) — the addons duck-type the view object and never check `instanceof \Smarty` (gone in Smarty 5) |
+| PHP | **8.3 – 8.5** | the add-ons' tests pass on 8.3, 8.4 and 8.5 (each addon.xml's `<php_version>`); typed class constants, readonly properties (`composer.json` requires `^8.3`) |
 | Database | **MySQL 8.0+ or MariaDB 10.6+** | all upserts use the portable `VALUES(col)` form (converted 2026-07-03; the earlier MySQL-only `AS new_row` alias is gone). Change-detection upserts proven on MariaDB 10.11. Check with `SELECT VERSION();`. |
 | Theme | `responsive` or `nova_theme` | the addons ship design files for both |
 
