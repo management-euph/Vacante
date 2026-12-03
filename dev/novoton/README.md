@@ -25,29 +25,6 @@ from `NOVOTON_API_*` env vars, defaulting to the committed dev creds.
 | `reservation.php` | `hotel_res_RQ` | **Submit a booking** (dry-run by default) | `--hotel_id --room_id --board_id --check_in --check_out --holder --guests --send --real` |
 | `reservation_info.php` | `resinfo` | Status of an existing reservation | `--id_num` or `--confirm_agency` |
 
-## With the store's own login (fullstore sandbox)
-
-`with-store-config.php` runs any probe with the Docker store's Novoton
-settings (Add-ons → Novoton Holidays → Settings), so nothing is typed or
-committed. It prints only whether each setting is set, never a value.
-
-```bash
-# Can this store get prices? Tests the login (priceinfo) and one resort
-# price search (room_price, the request of cron mode room_price).
-docker compose exec app php /var/www/html/dev/novoton/with-store-config.php check
-#   --resort="SUNNY BEACH"  --hotel_id=476  --check_in=YYYY-MM-DD  --nights=7  --adults=2
-
-# Any probe, with the store's login
-docker compose exec app php /var/www/html/dev/novoton/with-store-config.php room_price.php \
-    --hotel_id=476 --room_id="DBL 2+1" --check_in=2027-06-07 --check_out=2027-06-14
-```
-
-`hotel_list`, `hotelinfo`, `resort_list` and `hotel_quota` answer even
-without a valid login, so a working hotel sync does not prove it.
-`priceinfo` says "Invalid username or password!", and `room_price` /
-`frmsearch` answer with an empty body (HTTP 200, 0 bytes): the "empty reply"
-of the cron log.
-
 ## Typical flow
 
 ```bash
