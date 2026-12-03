@@ -1398,4 +1398,31 @@ return [
         'en' => 'Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync.',
         'ro' => 'Ștergeți hotelurile selectate care nu au produs? Datele Novoton (detalii, pachete, prețuri, facilități) sunt eliminate; hotelurile cu produs sunt sărite. Hotelurile pe care Novoton încă le listează revin la următoarea sincronizare a listei de hoteluri.',
     ],
+
+    // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"
+    // from schemas/menu/menu.post.php, so each key needs a label of its own.
+    'novoton_holidays' => [
+        'en' => 'Novoton Holidays',
+        'ro' => 'Novoton Holidays',
+    ],
+    'novoton_dashboard' => [
+        'en' => 'Novoton Dashboard',
+        'ro' => 'Novoton Dashboard',
+    ],
+    'novoton_hotels' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'novoton_destinations' => [
+        'en' => 'Destinations',
+        'ro' => 'Destinații',
+    ],
+    'novoton_list_facilities' => [
+        'en' => 'Import All Facilities from API',
+        'ro' => 'Importă Toate Facilitățile din API',
+    ],
+    'novoton_seo_templates' => [
+        'en' => 'SEO Templates',
+        'ro' => 'Șabloane SEO',
+    ],
 ];

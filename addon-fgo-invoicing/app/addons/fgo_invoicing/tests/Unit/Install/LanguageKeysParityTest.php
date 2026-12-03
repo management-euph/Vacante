@@ -41,7 +41,7 @@ final class LanguageKeysParityTest extends TestCase
         $src = (string) file_get_contents($path);
         $out = [];
         preg_match_all(
-            '/msgctxt "Languages::(fgo_invoicing\.[a-z0-9_]+)"\nmsgid "(?:[^"\\\\]|\\\\.)*"\nmsgstr "((?:[^"\\\\]|\\\\.)*)"/',
+            '/msgctxt "Languages::([a-z0-9_.]+)"\nmsgid "(?:[^"\\\\]|\\\\.)*"\nmsgstr "((?:[^"\\\\]|\\\\.)*)"/',
             $src,
             $matches,
             PREG_SET_ORDER,

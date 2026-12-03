@@ -849,4 +849,11 @@ return [
         'en' => 'Request sent (CNP masked)',
         'ro' => 'Cerere trimisă (CNP mascat)',
     ],
+
+    // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"
+    // from schemas/menu/menu.post.php, so each key needs a label of its own.
+    'fgo_invoices' => [
+        'en' => 'FGO Invoices',
+        'ro' => 'Facturi FGO',
+    ],
 ];

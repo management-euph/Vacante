@@ -1656,4 +1656,35 @@ return [
         'en' => 'No problems in the log.',
         'ro' => 'Nicio problemă în jurnal.',
     ],
+
+    // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"
+    // from schemas/menu/menu.post.php, so each key needs a label of its own.
+    'sphinx_dashboard' => [
+        'en' => 'Sphinx Dashboard',
+        'ro' => 'Panou Sphinx',
+    ],
+    'sphinx_destinations' => [
+        'en' => 'Destinations',
+        'ro' => 'Destinații',
+    ],
+    'sphinx_hotels' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'sphinx_circuits' => [
+        'en' => 'Circuits',
+        'ro' => 'Circuite',
+    ],
+    'sphinx_package_routes' => [
+        'en' => 'Package routes',
+        'ro' => 'Rute pachete',
+    ],
+    'sphinx_whitelist' => [
+        'en' => 'Destination Whitelist',
+        'ro' => 'Listă Albă Destinații',
+    ],
+    'sphinx_seo_templates' => [
+        'en' => 'SEO Templates',
+        'ro' => 'Șabloane SEO',
+    ],
 ];

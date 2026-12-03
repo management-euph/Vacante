@@ -5541,3 +5541,28 @@ msgstr "Niciuna"
 msgctxt "Languages::travel_core.circuit_admin_no_program"
 msgid "The supplier sent no day-by-day program for this circuit."
 msgstr "Furnizorul nu a trimis programul pe zile pentru acest circuit."
+
+msgctxt "Languages::travel_bookings"
+msgid "Travel Bookings"
+msgstr "Rezervări Turism"
+
+msgctxt "Languages::travel_alternatives"
+msgid "Availability Requests"
+msgstr "Cereri de Disponibilitate"
+
+msgctxt "Languages::travel_hotel_availability"
+msgid "Hotel availability"
+msgstr "Disponibilitate hoteluri"
+
+msgctxt "Languages::travel_feature_mappings"
+msgid "Feature Mappings"
+msgstr "Mapare Caracteristici"
+
+msgctxt "Languages::travel_booking_styles"
+msgid "Booking Form Appearance"
+msgstr "Aspect formular rezervare"
+
+msgctxt "Languages::travel_tools"
+msgid "Tools & Cron"
+msgstr "Instrumente & Cron"
+

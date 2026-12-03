@@ -1565,4 +1565,35 @@ return [
         'en' => 'Room only',
         'ro' => 'Fără masă',
     ],
+
+    // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"
+    // from schemas/menu/menu.post.php, so each key needs a label of its own.
+    'eurosite' => [
+        'en' => 'Eurosite Touring',
+        'ro' => 'Eurosite Touring',
+    ],
+    'eurosite_dashboard' => [
+        'en' => 'Dashboard',
+        'ro' => 'Panou de control',
+    ],
+    'eurosite_hotels' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'eurosite_package_routes' => [
+        'en' => 'Package routes',
+        'ro' => 'Rutele pachetelor',
+    ],
+    'eurosite_whitelist' => [
+        'en' => 'Destination whitelist',
+        'ro' => 'Listă destinații active',
+    ],
+    'eurosite_seo_templates' => [
+        'en' => 'SEO Templates',
+        'ro' => 'Șabloane SEO',
+    ],
+    'eurosite_bookings' => [
+        'en' => 'Bookings',
+        'ro' => 'Rezervări',
+    ],
 ];

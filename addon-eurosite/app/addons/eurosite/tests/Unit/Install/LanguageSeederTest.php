@@ -31,7 +31,9 @@ final class LanguageSeederTest extends TestCase
 
         self::assertNotEmpty($vars);
         foreach ($vars as $name => $texts) {
-            self::assertStringStartsWith('eurosite.', $name, 'an unprefixed key would collide with the core');
+            // eurosite.* labels; the admin menu keys (eurosite, eurosite_hotels…)
+            // are labels too, because CS-Cart titles admin pages from them.
+            self::assertMatchesRegularExpression('/^eurosite(\\.|_|$)/', $name, 'an unprefixed key would collide with the core');
             self::assertArrayHasKey('en', $texts, $name);
             self::assertArrayHasKey('ro', $texts, $name);
             self::assertNotSame('', trim($texts['en']), $name);

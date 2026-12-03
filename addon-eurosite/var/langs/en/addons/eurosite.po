@@ -1755,3 +1755,32 @@ msgstr "Meal vouchers"
 msgctxt "Languages::eurosite.meal_plan_room_only"
 msgid "Room only"
 msgstr "Room only"
+
+msgctxt "Languages::eurosite"
+msgid "Eurosite Touring"
+msgstr "Eurosite Touring"
+
+msgctxt "Languages::eurosite_dashboard"
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgctxt "Languages::eurosite_hotels"
+msgid "Hotels"
+msgstr "Hotels"
+
+msgctxt "Languages::eurosite_package_routes"
+msgid "Package routes"
+msgstr "Package routes"
+
+msgctxt "Languages::eurosite_whitelist"
+msgid "Destination whitelist"
+msgstr "Destination whitelist"
+
+msgctxt "Languages::eurosite_seo_templates"
+msgid "SEO Templates"
+msgstr "SEO Templates"
+
+msgctxt "Languages::eurosite_bookings"
+msgid "Bookings"
+msgstr "Bookings"
+
