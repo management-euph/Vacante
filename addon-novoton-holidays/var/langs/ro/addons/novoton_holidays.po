@@ -3399,3 +3399,463 @@ msgstr "Novoton nu adaugă hoteluri ca produse: nu este aleasă nicio categorie 
 msgctxt "Languages::novoton_holidays.categories_root_missing"
 msgid "Novoton is not adding hotels as products: the root category chosen for them (#[id]) no longer exists. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a> again."
 msgstr "Novoton nu adaugă hoteluri ca produse: categoria rădăcină aleasă pentru ele (#[id]) nu mai există. Hoteluri cu prețuri în așteptare: [n]. <a href=\"[link]\">Alege din nou categoria rădăcină</a>."
+
+msgctxt "Languages::novoton_holidays.cat_title"
+msgid "Categories"
+msgstr "Categorii"
+
+msgctxt "Languages::novoton_holidays.cat_page_title"
+msgid "Category mapping"
+msgstr "Maparea categoriilor"
+
+msgctxt "Languages::novoton_holidays.cat_intro"
+msgid "You create one root category in CS-Cart, for example Hotel, and choose it here. Below it, each country and each resort gets its own category with its first hotel; later hotels reuse it. These categories are remembered by ID, so you can rename them or rearrange them inside the root without creating duplicates. Saving never moves existing products."
+msgstr "Creezi o singură categorie rădăcină în CS-Cart, de exemplu Hotel, și o alegi aici. Sub ea, fiecare țară și fiecare stațiune primește propria categorie odată cu primul hotel; hotelurile următoare o refolosesc. Aceste categorii sunt reținute după ID, așa că le poți redenumi sau rearanja în interiorul rădăcinii fără să apară duplicate. Salvarea nu mută niciodată produsele existente."
+
+msgctxt "Languages::novoton_holidays.cat_alert_no_root"
+msgid "<b>Novoton is not adding hotels as products.</b> No root category is chosen. Priced hotels waiting: [n]. Existing products still get their prices and offers."
+msgstr "<b>Novoton nu adaugă hoteluri ca produse.</b> Nu este aleasă nicio categorie rădăcină. Hoteluri cu prețuri în așteptare: [n]. Produsele existente își primesc în continuare prețurile și ofertele."
+
+msgctxt "Languages::novoton_holidays.cat_alert_root_missing"
+msgid "<b>Novoton is not adding hotels as products.</b> The root category chosen (#[id]) no longer exists. Priced hotels waiting: [n]. Existing products still get their prices and offers."
+msgstr "<b>Novoton nu adaugă hoteluri ca produse.</b> Categoria rădăcină aleasă (#[id]) nu mai există. Hoteluri cu prețuri în așteptare: [n]. Produsele existente își primesc în continuare prețurile și ofertele."
+
+msgctxt "Languages::novoton_holidays.cat_choose_root"
+msgid "Choose a root category"
+msgstr "Alege o categorie rădăcină"
+
+msgctxt "Languages::novoton_holidays.cat_alert_warnings"
+msgid "[n] category needs a look: see the rows marked below.|[n] categories need a look: see the rows marked below."
+msgstr "[n] categorie trebuie verificată: vezi rândurile marcate mai jos.|[n] categorii trebuie verificate: vezi rândurile marcate mai jos.|[n] de categorii trebuie verificate: vezi rândurile marcate mai jos."
+
+msgctxt "Languages::novoton_holidays.cat_show_them"
+msgid "Show them"
+msgstr "Arată-le"
+
+msgctxt "Languages::novoton_holidays.cat_tile_sold"
+msgid "Sold destinations"
+msgstr "Destinații vândute"
+
+msgctxt "Languages::novoton_holidays.cat_n_countries"
+msgid "[n] country|[n] countries"
+msgstr "[n] țară|[n] țări|[n] de țări"
+
+msgctxt "Languages::novoton_holidays.cat_n_resorts"
+msgid "[n] resort|[n] resorts"
+msgstr "[n] stațiune|[n] stațiuni|[n] de stațiuni"
+
+msgctxt "Languages::novoton_holidays.cat_n_hotels"
+msgid "[n] hotel|[n] hotels"
+msgstr "[n] hotel|[n] hoteluri|[n] de hoteluri"
+
+msgctxt "Languages::novoton_holidays.cat_tile_sold_note"
+msgid "What Destinations sells"
+msgstr "Ce vinde pagina Destinații"
+
+msgctxt "Languages::novoton_holidays.cat_tile_ready"
+msgid "Categories in place"
+msgstr "Categorii existente"
+
+msgctxt "Languages::novoton_holidays.cat_tile_ready_note"
+msgid "Remembered by ID, or found by name"
+msgstr "Reținute după ID sau găsite după nume"
+
+msgctxt "Languages::novoton_holidays.cat_tile_new"
+msgid "Not created yet"
+msgstr "Necreate încă"
+
+msgctxt "Languages::novoton_holidays.cat_tile_new_note"
+msgid "Created with their first hotel"
+msgstr "Create odată cu primul hotel"
+
+msgctxt "Languages::novoton_holidays.cat_tile_to_move"
+msgid "Products to move"
+msgstr "Produse de mutat"
+
+msgctxt "Languages::novoton_holidays.cat_tile_to_move_note"
+msgid "Of [n] Novoton product: not yet in its category|Of [n] Novoton products: not yet in their category"
+msgstr "Din [n] produs Novoton: încă nu e în categoria lui|Din [n] produse Novoton: încă nu sunt în categoria lor|Din [n] de produse Novoton: încă nu sunt în categoria lor"
+
+msgctxt "Languages::novoton_holidays.cat_tile_waiting"
+msgid "Hotels waiting"
+msgstr "Hoteluri în așteptare"
+
+msgctxt "Languages::novoton_holidays.cat_tile_waiting_note"
+msgid "Priced hotels, not added as products until a root category is chosen"
+msgstr "Hoteluri cu prețuri, neadăugate ca produse până alegi o categorie rădăcină"
+
+msgctxt "Languages::novoton_holidays.cat_tile_products"
+msgid "Novoton products"
+msgstr "Produse Novoton"
+
+msgctxt "Languages::novoton_holidays.cat_tile_products_note"
+msgid "Hotels already added as products"
+msgstr "Hoteluri deja adăugate ca produse"
+
+msgctxt "Languages::novoton_holidays.cat_where_title"
+msgid "Where hotels go"
+msgstr "Unde ajung hotelurile"
+
+msgctxt "Languages::novoton_holidays.cat_where_sub"
+msgid "— every hotel, no exceptions"
+msgstr "— fiecare hotel, fără excepții"
+
+msgctxt "Languages::novoton_holidays.cat_one_setting"
+msgid "ONE SETTING FOR ALL COUNTRIES"
+msgstr "O SETARE PENTRU TOATE ȚĂRILE"
+
+msgctxt "Languages::novoton_holidays.cat_root_label"
+msgid "Root category"
+msgstr "Categoria rădăcină"
+
+msgctxt "Languages::novoton_holidays.cat_root_choose"
+msgid "— Choose a category —"
+msgstr "— Alege o categorie —"
+
+msgctxt "Languages::novoton_holidays.cat_root_hint"
+msgid "Create it in Products › Categories first. The add-on never changes it."
+msgstr "Creeaz-o mai întâi în Produse › Categorii. Add-on-ul nu o modifică niciodată."
+
+msgctxt "Languages::novoton_holidays.cat_root_open"
+msgid "Open it in Categories"
+msgstr "Deschide-o în Categorii"
+
+msgctxt "Languages::novoton_holidays.cat_root_none_inline"
+msgid "<b>No root category.</b> Novoton adds no hotels as products until you choose one. Existing products keep their prices and offers."
+msgstr "<b>Nicio categorie rădăcină.</b> Novoton nu adaugă hoteluri ca produse până nu alegi una. Produsele existente își păstrează prețurile și ofertele."
+
+msgctxt "Languages::novoton_holidays.cat_auto_title"
+msgid "Created automatically below it"
+msgstr "Create automat sub ea"
+
+msgctxt "Languages::novoton_holidays.cat_auto_text"
+msgid "A category for each country, and one for each resort inside it."
+msgstr "O categorie pentru fiecare țară și câte una pentru fiecare stațiune din ea."
+
+msgctxt "Languages::novoton_holidays.cat_names_label"
+msgid "Country names per language (RO Grecia, EN Greece)"
+msgstr "Numele țărilor pe limbă (RO Grecia, EN Greece)"
+
+msgctxt "Languages::novoton_holidays.cat_names_hint"
+msgid "For the country categories created from now on; existing ones keep their names."
+msgstr "Pentru categoriile de țară create de acum înainte; cele existente își păstrează numele."
+
+msgctxt "Languages::novoton_holidays.cat_does_title"
+msgid "What it does"
+msgstr "Ce face"
+
+msgctxt "Languages::novoton_holidays.cat_goes_to"
+msgid "Hotels go to"
+msgstr "Hotelurile ajung în"
+
+msgctxt "Languages::novoton_holidays.cat_pattern_root"
+msgid "{root category}"
+msgstr "{categoria rădăcină}"
+
+msgctxt "Languages::novoton_holidays.cat_pattern_tail"
+msgid "› {country} › {resort}"
+msgstr "› {țară} › {stațiune}"
+
+msgctxt "Languages::novoton_holidays.cat_pattern_wait"
+msgid ", once you choose one"
+msgstr ", după ce alegi una"
+
+msgctxt "Languages::novoton_holidays.cat_not_added"
+msgid "Not added"
+msgstr "Neadăugat"
+
+msgctxt "Languages::novoton_holidays.cat_ex_none"
+msgid "waits until you choose a root"
+msgstr "așteaptă până alegi o rădăcină"
+
+msgctxt "Languages::novoton_holidays.cat_ex_ready"
+msgid "exists #[id]"
+msgstr "există #[id]"
+
+msgctxt "Languages::novoton_holidays.cat_ex_new_resort"
+msgid "created with its first hotel"
+msgstr "creată odată cu primul hotel"
+
+msgctxt "Languages::novoton_holidays.cat_ex_new_country"
+msgid "country and resort both created"
+msgstr "se creează și țara, și stațiunea"
+
+msgctxt "Languages::novoton_holidays.cat_stale"
+msgid "The examples and the list below are for the saved root category. Save to see the change."
+msgstr "Exemplele și lista de mai jos sunt pentru categoria rădăcină salvată. Salvează ca să vezi schimbarea."
+
+msgctxt "Languages::novoton_holidays.cat_search"
+msgid "Search a country or resort…"
+msgstr "Caută o țară sau o stațiune…"
+
+msgctxt "Languages::novoton_holidays.cat_filter_label"
+msgid "Show"
+msgstr "Arată"
+
+msgctxt "Languages::novoton_holidays.cat_filter_all"
+msgid "All"
+msgstr "Toate"
+
+msgctxt "Languages::novoton_holidays.cat_filter_new"
+msgid "Not created yet"
+msgstr "Necreate încă"
+
+msgctxt "Languages::novoton_holidays.cat_filter_warn"
+msgid "Needs a look"
+msgstr "De verificat"
+
+msgctxt "Languages::novoton_holidays.cat_filter_to_move"
+msgid "To move"
+msgstr "De mutat"
+
+msgctxt "Languages::novoton_holidays.cat_col_destination"
+msgid "Destination"
+msgstr "Destinație"
+
+msgctxt "Languages::novoton_holidays.cat_col_products"
+msgid "Products"
+msgstr "Produse"
+
+msgctxt "Languages::novoton_holidays.cat_col_category"
+msgid "Category"
+msgstr "Categorie"
+
+msgctxt "Languages::novoton_holidays.cat_n_to_move"
+msgid "[n] to move"
+msgstr "[n] de mutat"
+
+msgctxt "Languages::novoton_holidays.cat_n_warn"
+msgid "[n] to check"
+msgstr "[n] de verificat"
+
+msgctxt "Languages::novoton_holidays.cat_no_resorts"
+msgid "No hotels synced for this country yet: its category is created with its first hotel."
+msgstr "Încă nu sunt hoteluri sincronizate pentru această țară: categoria ei se creează odată cu primul hotel."
+
+msgctxt "Languages::novoton_holidays.cat_none_sold"
+msgid "Nothing is sold yet: choose the countries on <a href=\"[link]\">Destinations</a>."
+msgstr "Încă nu se vinde nimic: alege țările în <a href=\"[link]\">Destinații</a>."
+
+msgctxt "Languages::novoton_holidays.cat_no_match"
+msgid "No country or resort matches."
+msgstr "Nicio țară sau stațiune nu se potrivește."
+
+msgctxt "Languages::novoton_holidays.cat_not_sold"
+msgid "Not sold: [countries]. They get no categories until <a href=\"[link]\">Destinations</a> sells them."
+msgstr "Nu se vând: [countries]. Nu primesc categorii până nu le vinde pagina <a href=\"[link]\">Destinații</a>."
+
+msgctxt "Languages::novoton_holidays.cat_badge_auto"
+msgid "AUTO"
+msgstr "AUTO"
+
+msgctxt "Languages::novoton_holidays.cat_badge_found"
+msgid "FOUND"
+msgstr "GĂSITĂ"
+
+msgctxt "Languages::novoton_holidays.cat_badge_new"
+msgid "NOT YET"
+msgstr "ÎNCĂ NU"
+
+msgctxt "Languages::novoton_holidays.cat_badge_same"
+msgid "SAME PLACE"
+msgstr "ACELAȘI LOC"
+
+msgctxt "Languages::novoton_holidays.cat_badge_none"
+msgid "NOT ADDED"
+msgstr "NEADĂUGAT"
+
+msgctxt "Languages::novoton_holidays.cat_note_none"
+msgid "waits for a root category"
+msgstr "așteaptă o categorie rădăcină"
+
+msgctxt "Languages::novoton_holidays.cat_note_found"
+msgid "already there by this name; used from the first hotel"
+msgstr "există deja cu acest nume; folosită de la primul hotel"
+
+msgctxt "Languages::novoton_holidays.cat_note_new"
+msgid "created with its first hotel"
+msgstr "creată odată cu primul hotel"
+
+msgctxt "Languages::novoton_holidays.cat_note_same"
+msgid "other spelling of [name], joined automatically"
+msgstr "altă scriere pentru [name], unite automat"
+
+msgctxt "Languages::novoton_holidays.cat_note_country"
+msgid "no resort name: goes to its country"
+msgstr "fără nume de stațiune: ajunge în țara ei"
+
+msgctxt "Languages::novoton_holidays.cat_warn_disabled"
+msgid "Disabled in Categories: its hotels do not show in the store."
+msgstr "Dezactivată în Categorii: hotelurile ei nu apar în magazin."
+
+msgctxt "Languages::novoton_holidays.cat_warn_hidden"
+msgid "Hidden in Categories: not in the store's menus; its hotels still show."
+msgstr "Ascunsă în Categorii: nu apare în meniurile magazinului; hotelurile ei apar în continuare."
+
+msgctxt "Languages::novoton_holidays.cat_warn_deleted"
+msgid "The category it used (#[id]) was deleted; the next hotel goes to the one shown."
+msgstr "Categoria folosită (#[id]) a fost ștearsă; următorul hotel ajunge în cea afișată."
+
+msgctxt "Languages::novoton_holidays.cat_warn_moved_out"
+msgid "The category it used (#[id]) is now outside the root, at [path]; the next hotel goes to the one shown."
+msgstr "Categoria folosită (#[id]) este acum în afara rădăcinii, la [path]; următorul hotel ajunge în cea afișată."
+
+msgctxt "Languages::novoton_holidays.cat_summary_title"
+msgid "Summary"
+msgstr "Rezumat"
+
+msgctxt "Languages::novoton_holidays.cat_root_gone"
+msgid "Deleted (#[id])"
+msgstr "Ștearsă (#[id])"
+
+msgctxt "Languages::novoton_holidays.cat_root_not_chosen"
+msgid "Not chosen"
+msgstr "Nealeasă"
+
+msgctxt "Languages::novoton_holidays.cat_save"
+msgid "Save mapping"
+msgstr "Salvează maparea"
+
+msgctxt "Languages::novoton_holidays.cat_save_note"
+msgid "Saving never moves a product. It sets where the products created from now on go."
+msgstr "Salvarea nu mută niciodată un produs. Stabilește unde ajung produsele create de acum înainte."
+
+msgctxt "Languages::novoton_holidays.cat_existing_title"
+msgid "Existing products"
+msgstr "Produse existente"
+
+msgctxt "Languages::novoton_holidays.cat_existing_note"
+msgid "Saving does not move them: they stay where they are."
+msgstr "Salvarea nu le mută: rămân unde sunt."
+
+msgctxt "Languages::novoton_holidays.cat_existing_note_no_root"
+msgid "They keep their prices and offers while no root category is chosen."
+msgstr "Își păstrează prețurile și ofertele cât timp nu e aleasă o categorie rădăcină."
+
+msgctxt "Languages::novoton_holidays.cat_test_title"
+msgid "Test a hotel"
+msgstr "Testează un hotel"
+
+msgctxt "Languages::novoton_holidays.cat_test_label"
+msgid "Hotel code or name"
+msgstr "Codul sau numele hotelului"
+
+msgctxt "Languages::novoton_holidays.cat_test_button"
+msgid "Test"
+msgstr "Testează"
+
+msgctxt "Languages::novoton_holidays.cat_test_hint"
+msgid "Shows where a hotel would go, without creating anything."
+msgstr "Arată unde ar ajunge un hotel, fără să creeze nimic."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_match"
+msgid "No hotel matches “[q]”."
+msgstr "Niciun hotel nu se potrivește cu „[q]”."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_root"
+msgid "<b>Would not be added.</b> No root category is chosen, so Novoton adds no hotels as products."
+msgstr "<b>Nu ar fi adăugat.</b> Nu este aleasă nicio categorie rădăcină, așa că Novoton nu adaugă hoteluri ca produse."
+
+msgctxt "Languages::novoton_holidays.cat_test_root_missing"
+msgid "<b>Would not be added.</b> The root category (#[id]) no longer exists."
+msgstr "<b>Nu ar fi adăugat.</b> Categoria rădăcină (#[id]) nu mai există."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_country"
+msgid "It has no country, so no product is added for it."
+msgstr "Nu are țară, așa că nu se adaugă niciun produs pentru el."
+
+msgctxt "Languages::novoton_holidays.cat_test_not_sold"
+msgid "Not sold: Destinations does not sell this resort, so product runs skip it. Below is where it would go."
+msgstr "Nu se vinde: pagina Destinații nu vinde această stațiune, așa că rulările de produse îl sar. Mai jos e locul unde ar ajunge."
+
+msgctxt "Languages::novoton_holidays.cat_test_root"
+msgid "Root"
+msgstr "Rădăcină"
+
+msgctxt "Languages::novoton_holidays.cat_test_country"
+msgid "Country"
+msgstr "Țară"
+
+msgctxt "Languages::novoton_holidays.cat_test_resort"
+msgid "Resort"
+msgstr "Stațiune"
+
+msgctxt "Languages::novoton_holidays.cat_test_chosen"
+msgid "chosen by you"
+msgstr "aleasă de tine"
+
+msgctxt "Languages::novoton_holidays.cat_test_state_remembered"
+msgid "in use"
+msgstr "în uz"
+
+msgctxt "Languages::novoton_holidays.cat_test_state_found"
+msgid "found by name, used from the first hotel"
+msgstr "găsită după nume, folosită de la primul hotel"
+
+msgctxt "Languages::novoton_holidays.cat_test_state_new"
+msgid "new, created with the first hotel"
+msgstr "nouă, creată odată cu primul hotel"
+
+msgctxt "Languages::novoton_holidays.cat_test_goes"
+msgid "Goes to <b>[path]</b>"
+msgstr "Ajunge în <b>[path]</b>"
+
+msgctxt "Languages::novoton_holidays.cat_test_new"
+msgid "new"
+msgstr "nouă"
+
+msgctxt "Languages::novoton_holidays.cat_test_in_place"
+msgid "Its product (#[id]) is already there."
+msgstr "Produsul lui (#[id]) este deja acolo."
+
+msgctxt "Languages::novoton_holidays.cat_test_elsewhere"
+msgid "Its product (#[id]) is in [path]. Saving does not move it."
+msgstr "Produsul lui (#[id]) este în [path]. Salvarea nu îl mută."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_category"
+msgid "Its product (#[id]) has no main category."
+msgstr "Produsul lui (#[id]) nu are categorie principală."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_product"
+msgid "No product yet: the next product run creates it, once the hotel has prices."
+msgstr "Încă nu are produs: următoarea rulare de produse îl creează, după ce hotelul are prețuri."
+
+msgctxt "Languages::novoton_holidays.cat_test_others"
+msgid "Also:"
+msgstr "Și:"
+
+msgctxt "Languages::novoton_holidays.cat_unknown_root"
+msgid "That category does not exist. Choose the root category from the list."
+msgstr "Categoria nu există. Alege categoria rădăcină din listă."
+
+msgctxt "Languages::novoton_holidays.cat_save_failed"
+msgid "The root category could not be saved. Try again, or choose it on the add-on's settings page."
+msgstr "Categoria rădăcină nu a putut fi salvată. Încearcă din nou sau alege-o în setările add-on-ului."
+
+msgctxt "Languages::novoton_holidays.cat_saved"
+msgid "Saved. New hotels go to the chosen root category from the next product run."
+msgstr "Salvat. Hotelurile noi ajung în categoria rădăcină aleasă de la următoarea rulare de produse."
+
+msgctxt "Languages::novoton_holidays.cat_saved_no_root"
+msgid "Saved without a root category: Novoton adds no hotels as products until you choose one."
+msgstr "Salvat fără categorie rădăcină: Novoton nu adaugă hoteluri ca produse până nu alegi una."
+
+msgctxt "Languages::novoton_holidays.cat_w_root_change"
+msgid "Root category: [from] → [to]"
+msgstr "Categoria rădăcină: [from] → [to]"
+
+msgctxt "Languages::novoton_holidays.cat_w_root_removed"
+msgid "Root category removed: Novoton stops adding hotels as products"
+msgstr "Categoria rădăcină scoasă: Novoton nu mai adaugă hoteluri ca produse"
+
+msgctxt "Languages::novoton_holidays.cat_w_names_on"
+msgid "Country names per language: on"
+msgstr "Numele țărilor pe limbă: activat"
+
+msgctxt "Languages::novoton_holidays.cat_w_names_off"
+msgid "Country names per language: off"
+msgstr "Numele țărilor pe limbă: dezactivat"
+
+msgctxt "Languages::novoton_holidays.cat_w_none"
+msgid "none"
+msgstr "niciuna"

@@ -250,14 +250,18 @@ function fn_novoton_holidays_dispatch_before_display(): void
 /**
  * No hotel becomes a product while no root category is chosen for them, or
  * the chosen one was deleted (Categories\HotelCategoryResolver). Say so on
- * every Novoton admin page and on the add-on's settings page, where it is
- * chosen, with the number of priced hotels waiting. Pages only: an AJAX
- * request or a POST (which redirects to a page) gets nothing.
+ * every Novoton admin page and on the add-on's settings page, with the number
+ * of priced hotels waiting, and link to the Categories page, where it is
+ * chosen. Not on that page, which says it in its own words. Pages only: an
+ * AJAX request or a POST (which redirects to a page) gets nothing.
  */
 function fn_novoton_holidays_root_category_notice(string $dispatch): void
 {
     $settingsPage = str_starts_with($dispatch, 'addons.update') && RequestCoerce::string($_REQUEST, 'addon') === 'novoton_holidays';
     if (!$settingsPage && !str_starts_with($dispatch, 'novoton_')) {
+        return;
+    }
+    if (str_starts_with($dispatch, 'novoton_categories.')) {
         return;
     }
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || defined('AJAX_REQUEST')) {
@@ -280,7 +284,7 @@ function fn_novoton_holidays_root_category_notice(string $dispatch): void
             [
                 '[n]' => $waiting,
                 '[id]' => $categories->rootId(),
-                '[link]' => fn_url('addons.update?addon=novoton_holidays'),
+                '[link]' => fn_url('novoton_categories.manage'),
             ],
         ));
     } catch (\Throwable $e) {

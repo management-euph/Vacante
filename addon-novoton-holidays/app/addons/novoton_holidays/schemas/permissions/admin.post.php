@@ -21,6 +21,15 @@ $schema['novoton_destinations'] = [
     ],
 ];
 
+// novoton_categories controller (where hotels become products: the root
+// category, and each destination's category)
+$schema['novoton_categories'] = [
+    'modes' => [
+        'manage' => ['permissions' => 'manage_catalog'],
+        'save'   => ['permissions' => 'manage_catalog'],
+    ],
+];
+
 // novoton_holidays controller (main dashboard, hotel catalog, sync)
 $schema['novoton_holidays'] = [
     'modes' => [

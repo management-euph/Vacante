@@ -34,4 +34,15 @@ interface CategoryTreeInterface
 
     /** @return list<string> the store's active languages */
     public function languages(): array;
+
+    /**
+     * The categories among $categoryIds that exist, for showing them: the
+     * name in $language (another of its names when it has none there), the
+     * status (A active, D disabled, H hidden) and the id_path.
+     *
+     * @param list<int> $categoryIds
+     *
+     * @return array<int, array{name: string, status: string, id_path: string}>
+     */
+    public function describe(array $categoryIds, string $language): array;
 }

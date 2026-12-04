@@ -20,7 +20,7 @@ final class WaitingHotels
     public static function count(DestinationScope $scope, HotelSearchRepositoryInterface $hotels, array $countries): int
     {
         $waiting = 0;
-        foreach (array_values(array_unique(array_map(strtoupper(...), $countries))) as $country) {
+        foreach (array_unique(array_map(strtoupper(...), $countries)) as $country) {
             $query = $scope->productQuery($country);
             if (!$query['skip']) {
                 $waiting += $hotels->countUnlinkedWithPrices($country, $query['exclude'], $query['only']);

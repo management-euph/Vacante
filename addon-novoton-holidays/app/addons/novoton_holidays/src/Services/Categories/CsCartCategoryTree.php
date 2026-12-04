@@ -93,4 +93,37 @@ final class CsCartCategoryTree implements CategoryTreeInterface
     {
         return TypeCoerce::toStringList(db_get_fields("SELECT lang_code FROM ?:languages WHERE status = 'A'"));
     }
+
+    #[\Override]
+    public function describe(array $categoryIds, string $language): array
+    {
+        $ids = array_values(array_unique(array_filter($categoryIds, static fn (int $id): bool => $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+
+        // One row per name, the one in $language first.
+        $described = [];
+        foreach (TypeCoerce::toRowList(db_get_array(
+            'SELECT c.category_id, c.id_path, c.status, cd.category
+             FROM ?:categories c
+             LEFT JOIN ?:category_descriptions cd ON cd.category_id = c.category_id
+             WHERE c.category_id IN (?n)
+             ORDER BY c.category_id, cd.lang_code = ?s DESC',
+            $ids,
+            $language,
+        )) as $row) {
+            $id = TypeCoerce::toInt($row['category_id'] ?? 0);
+            if ($id <= 0 || isset($described[$id])) {
+                continue;
+            }
+            $described[$id] = [
+                'name' => TypeCoerce::toString($row['category'] ?? ''),
+                'status' => TypeCoerce::toString($row['status'] ?? ''),
+                'id_path' => TypeCoerce::toString($row['id_path'] ?? ''),
+            ];
+        }
+
+        return $described;
+    }
 }

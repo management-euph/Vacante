@@ -143,6 +143,18 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Hooks {
             self::assertCount(1, self::notices());
         }
 
+        /** The Categories page says it in its own words; the notice elsewhere links to that page. */
+        public function testTheCategoriesPageHasItsOwnWarningAndTheOthersLinkToIt(): void
+        {
+            fn_novoton_holidays_root_category_notice('novoton_categories.manage');
+
+            self::assertSame([], self::notices());
+            self::assertSame([], $this->counted);
+
+            $hook = (string) file_get_contents(dirname(__DIR__, 3) . '/hooks/cart_hooks.php');
+            self::assertStringContainsString("'[link]' => fn_url('novoton_categories.manage')", $hook);
+        }
+
         public function testOtherPagesAndPostsSayNothing(): void
         {
             fn_novoton_holidays_root_category_notice('products.manage');

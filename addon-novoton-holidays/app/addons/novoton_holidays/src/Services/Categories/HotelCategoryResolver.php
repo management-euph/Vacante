@@ -27,6 +27,8 @@ use Tygh\Addons\NovotonHolidays\Services\DisplayFormatter;
  *
  * Every product creator uses it: add_hotels_as_products, offers_update and
  * the admin run. Make one per run: it keeps what it resolved for the run.
+ * The Categories page asks preview(), which follows the same steps and
+ * creates and remembers nothing.
  */
 final class HotelCategoryResolver
 {
@@ -38,6 +40,21 @@ final class HotelCategoryResolver
 
     /** The chosen root category no longer exists. */
     public const string ROOT_MISSING = 'missing';
+
+    /** A level in use: remembered by ID, and still inside the root. */
+    public const string LEVEL_REMEMBERED = 'remembered';
+
+    /** Not remembered: the parent has a category with this name, used (and remembered) from the next hotel. */
+    public const string LEVEL_FOUND = 'found';
+
+    /** Created with the next hotel that needs it. */
+    public const string LEVEL_NEW = 'new';
+
+    /** The remembered category was deleted. */
+    public const string LOST_DELETED = 'deleted';
+
+    /** The remembered category is no longer inside the root (it is left where it was put). */
+    public const string LOST_MOVED_OUT = 'moved_out';
 
     /** ?:novoton_categories keys are varchar(100). */
     private const int KEY_LENGTH = 100;
@@ -51,6 +68,9 @@ final class HotelCategoryResolver
 
     /** @var non-empty-list<string>|null */
     private ?array $languages = null;
+
+    /** @var array<string, array{category_id: int, state: string, lost: string, lost_id: int}> country => its level, for preview() */
+    private array $previewedCountries = [];
 
     public function __construct(
         private readonly int $rootId,
@@ -130,6 +150,46 @@ final class HotelCategoryResolver
     }
 
     /**
+     * Where a hotel in $resort, $country would go now, creating and
+     * remembering nothing: what categoryFor() would do, level by level below
+     * the root (the country, then the resort). Nothing when there is no root.
+     *
+     * Each level: the category used (category_id 0: created with the next
+     * hotel), how it is found (LEVEL_REMEMBERED, LEVEL_FOUND, LEVEL_NEW), why
+     * a remembered one is no longer used (lost: LOST_DELETED,
+     * LOST_MOVED_OUT, with its lost_id), and the names a new one gets.
+     * A country is looked at once per resolver.
+     *
+     * @return list<array{level: string, key: string, names: array<string, string>, category_id: int, state: string, lost: string, lost_id: int}>
+     */
+    public function preview(string $country, ?string $resort): array
+    {
+        $rootPath = $this->rootPath();
+        $country = self::clip(mb_strtoupper(trim($country)));
+        if ($rootPath === null || $country === '') {
+            return [];
+        }
+
+        $countryNames = CountryNames::forLanguages($country, $this->languages(), $this->countryNamesPerLanguage);
+        $this->previewedCountries[$country] ??= $this->look($rootPath, $this->rootId, $country, '', [...array_values($countryNames), $country]);
+        $countryLevel = $this->previewedCountries[$country];
+        $levels = [self::previewLevel('country', '', $countryNames, $countryLevel)];
+
+        $resort = trim((string) $resort);
+        $resortKey = self::key($resort);
+        if ($resortKey !== '') {
+            $levels[] = self::previewLevel(
+                'resort',
+                $resortKey,
+                array_fill_keys($this->languages(), DashboardSummary::displayName($resort)),
+                $this->look($rootPath, $countryLevel['category_id'], $country, $resortKey, [$resort]),
+            );
+        }
+
+        return $levels;
+    }
+
+    /**
      * How names compare: case, punctuation and "&" / "AND" aside, so
      * "St. Constantine & Elena" matches ST.CONSTANTINE AND ELENA.
      */
@@ -152,9 +212,9 @@ final class HotelCategoryResolver
             return $this->resolved[$runKey];
         }
 
-        $categoryId = $this->memory->find($country, $resortKey);
-        if ($categoryId <= 0 || !$this->isInside($categoryId, $rootPath)) {
-            $categoryId = $this->child($parentId, $matches);
+        $look = $this->look($rootPath, $parentId, $country, $resortKey, $matches);
+        $categoryId = $look['category_id'];
+        if ($look['state'] !== self::LEVEL_REMEMBERED) {
             if ($categoryId <= 0) {
                 $categoryId = $this->tree->create($parentId, $names);
             }
@@ -170,6 +230,57 @@ final class HotelCategoryResolver
         return $this->resolved[$runKey];
     }
 
+    /**
+     * One level, read only: the remembered category while it is inside the
+     * root, else the parent's child with one of $matches as its name (none
+     * when the parent is still to be created), else nothing (LEVEL_NEW).
+     *
+     * @param list<string> $matches
+     *
+     * @return array{category_id: int, state: string, lost: string, lost_id: int}
+     */
+    private function look(string $rootPath, int $parentId, string $country, string $resortKey, array $matches): array
+    {
+        $lost = '';
+        $remembered = $this->memory->find($country, $resortKey);
+        if ($remembered > 0) {
+            // Below the root, at any depth (the root itself is not inside it).
+            $path = $this->tree->idPath($remembered);
+            if ($path !== null && str_starts_with($path, $rootPath . '/')) {
+                return ['category_id' => $remembered, 'state' => self::LEVEL_REMEMBERED, 'lost' => '', 'lost_id' => 0];
+            }
+            $lost = $path === null ? self::LOST_DELETED : self::LOST_MOVED_OUT;
+        }
+
+        $found = $parentId > 0 ? $this->child($parentId, $matches) : 0;
+
+        return [
+            'category_id' => $found,
+            'state' => $found > 0 ? self::LEVEL_FOUND : self::LEVEL_NEW,
+            'lost' => $lost,
+            'lost_id' => $lost !== '' ? $remembered : 0,
+        ];
+    }
+
+    /**
+     * @param array<string, string> $names
+     * @param array{category_id: int, state: string, lost: string, lost_id: int} $look
+     *
+     * @return array{level: string, key: string, names: array<string, string>, category_id: int, state: string, lost: string, lost_id: int}
+     */
+    private static function previewLevel(string $level, string $key, array $names, array $look): array
+    {
+        return [
+            'level' => $level,
+            'key' => $key,
+            'names' => $names,
+            'category_id' => $look['category_id'],
+            'state' => $look['state'],
+            'lost' => $look['lost'],
+            'lost_id' => $look['lost_id'],
+        ];
+    }
+
     /** @param list<string> $matches */
     private function child(int $parentId, array $matches): int
     {
@@ -183,14 +294,6 @@ final class HotelCategoryResolver
         }
 
         return 0;
-    }
-
-    /** Below the root, at any depth (the root itself is not inside it). */
-    private function isInside(int $categoryId, string $rootPath): bool
-    {
-        $path = $this->tree->idPath($categoryId);
-
-        return $path !== null && str_starts_with($path, $rootPath . '/');
     }
 
     private function rootPath(): ?string

@@ -8,11 +8,11 @@ use Tygh\Addons\NovotonHolidays\Services\Categories\CategoryTreeInterface;
 
 /**
  * The store's categories in memory, with what an admin can do to them:
- * rename, move, delete (with everything below).
+ * rename, move, disable, delete (with everything below).
  */
 final class CategoryTreeFake implements CategoryTreeInterface
 {
-    /** @var array<int, array{parent: int, names: array<string, string>}> */
+    /** @var array<int, array{parent: int, names: array<string, string>, status: string}> */
     private array $categories = [];
 
     /** @var list<int> the categories create() made, in order */
@@ -29,9 +29,15 @@ final class CategoryTreeFake implements CategoryTreeInterface
     }
 
     /** @param array<string, string> $names lang_code => name */
-    public function add(int $id, int $parent, array $names): void
+    public function add(int $id, int $parent, array $names, string $status = 'A'): void
     {
-        $this->categories[$id] = ['parent' => $parent, 'names' => $names];
+        $this->categories[$id] = ['parent' => $parent, 'names' => $names, 'status' => $status];
+    }
+
+    /** A (active), D (disabled) or H (hidden), as in CS-Cart. */
+    public function setStatus(int $id, string $status): void
+    {
+        $this->categories[$id]['status'] = $status;
     }
 
     public function rename(int $id, string $language, string $name): void
@@ -111,5 +117,25 @@ final class CategoryTreeFake implements CategoryTreeInterface
     public function languages(): array
     {
         return $this->languages;
+    }
+
+    #[\Override]
+    public function describe(array $categoryIds, string $language): array
+    {
+        $described = [];
+        foreach ($categoryIds as $id) {
+            $path = $this->idPath($id);
+            if ($path === null) {
+                continue;
+            }
+            $names = $this->categories[$id]['names'];
+            $described[$id] = [
+                'name' => $names[$language] ?? (string) (reset($names) ?: ''),
+                'status' => $this->categories[$id]['status'],
+                'id_path' => $path,
+            ];
+        }
+
+        return $described;
     }
 }
