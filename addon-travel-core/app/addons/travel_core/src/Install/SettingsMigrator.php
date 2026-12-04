@@ -112,6 +112,12 @@ final class SettingsMigrator
             // 2026), so it became sync_interval_price_info_full_days, default
             // 30: a store keeping its old row would have kept the weekly pass.
             'sync_interval_price_info_days',
+            // "Country → Category mapping", a COUNTRY:id textarea. Hotels now
+            // go to {hotels_category_id} › {country} › {resort}, created and
+            // remembered by Novoton's HotelCategoryResolver
+            // (docs/novoton-category-mapping-plan.md). There is no
+            // travel_core setting of that name, so its value goes with it.
+            'country_category_map',
         ],
         // `cron_access_key` was the only field under these two headers, and it
         // has moved to Travel Core. The header row survives its own <item>

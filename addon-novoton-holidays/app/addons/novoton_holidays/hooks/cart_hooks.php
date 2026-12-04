@@ -10,7 +10,8 @@ declare(strict_types=1);
  *   - calculate_cart_items_post: Ensure rooms_data is preserved as array
  *   - checkout_pre_dispatch: Debug info on checkout pages
  *   - dispatch_before_display: Meta variables, Smarty modifiers, CSS loading,
- *     admin-side "Array to string conversion" trap
+ *     admin-side "Array to string conversion" trap, the "no root category"
+ *     warning on Novoton's admin pages
  *
  * Also contains the fn_novoton_holidays_add_booking_display_data() helper that formats
  * booking details for display in cart/checkout.
@@ -22,8 +23,11 @@ declare(strict_types=1);
 use Tygh\Addons\NovotonHolidays\Helpers\JsonDecoder;
 use Tygh\Addons\NovotonHolidays\Repository\CartBookingRepository;
 use Tygh\Addons\NovotonHolidays\Services\CartBookingGuard;
+use Tygh\Addons\NovotonHolidays\Services\Categories\HotelCategoryResolver;
+use Tygh\Addons\NovotonHolidays\Services\Categories\WaitingHotels;
 use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
 use Tygh\Addons\NovotonHolidays\Services\Container;
+use Tygh\Addons\NovotonHolidays\Services\DestinationScope;
 use Tygh\Addons\NovotonHolidays\Services\PriceInfoFormatter;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\SessionAccessor;
@@ -209,6 +213,10 @@ function fn_novoton_holidays_dispatch_before_display(): void
         fn_novoton_holidays_install_array_warning_trap();
     }
 
+    if (defined('AREA') && AREA === 'A') {
+        fn_novoton_holidays_root_category_notice($dispatch);
+    }
+
     // Meta variable null-safety for our frontend controllers only.
     // Admin pages do not render meta.tpl and must not receive array-typed
     // Smarty variables (e.g. hreflang_links) that CS-Cart head templates
@@ -236,6 +244,48 @@ function fn_novoton_holidays_dispatch_before_display(): void
                 Registry::set('runtime.styles', $styles);
             }
         }
+    }
+}
+
+/**
+ * No hotel becomes a product while no root category is chosen for them, or
+ * the chosen one was deleted (Categories\HotelCategoryResolver). Say so on
+ * every Novoton admin page and on the add-on's settings page, where it is
+ * chosen, with the number of priced hotels waiting. Pages only: an AJAX
+ * request or a POST (which redirects to a page) gets nothing.
+ */
+function fn_novoton_holidays_root_category_notice(string $dispatch): void
+{
+    $settingsPage = str_starts_with($dispatch, 'addons.update') && RequestCoerce::string($_REQUEST, 'addon') === 'novoton_holidays';
+    if (!$settingsPage && !str_starts_with($dispatch, 'novoton_')) {
+        return;
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || defined('AJAX_REQUEST')) {
+        return;
+    }
+
+    try {
+        $categories = HotelCategoryResolver::fromSettings();
+        $problem = $categories->rootProblem();
+        if ($problem === HotelCategoryResolver::ROOT_OK) {
+            return;
+        }
+        $waiting = WaitingHotels::count(
+            DestinationScope::current(),
+            Container::getInstance()->hotelSearchRepository(),
+            array_values(ConfigProvider::getSelectedCountries()),
+        );
+        fn_set_notification('W', __('warning'), __(
+            $problem === HotelCategoryResolver::ROOT_MISSING ? 'novoton_holidays.categories_root_missing' : 'novoton_holidays.categories_no_root',
+            [
+                '[n]' => $waiting,
+                '[id]' => $categories->rootId(),
+                '[link]' => fn_url('addons.update?addon=novoton_holidays'),
+            ],
+        ));
+    } catch (\Throwable $e) {
+        // A warning must never take an admin page down.
+        error_log('novoton_holidays: root category notice failed — ' . $e->getMessage());
     }
 }
 

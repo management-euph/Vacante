@@ -22,6 +22,7 @@ use Tygh\Addons\NovotonHolidays\Cron\Commands\CleanupCommand;
 use Tygh\Addons\NovotonHolidays\Helpers\OutputWriterTrait;
 use Tygh\Addons\NovotonHolidays\Helpers\PriceCheckFlags;
 use Tygh\Addons\NovotonHolidays\Repository\CacheRepository;
+use Tygh\Addons\NovotonHolidays\Services\Categories\HotelCategoryResolver;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\TravelConstants;
 
@@ -187,6 +188,12 @@ class AdminCronService implements AdminCronServiceInterface
         $hotelRepo = $this->container->hotelRepository();
         $grand_added = 0;
         $grand_total = 0;
+        $grand_waiting = 0;
+        // {root} › {country} › {resort}, as add_hotels_as_products; with no
+        // root, no hotel becomes a product (an existing one is linked).
+        $categories = HotelCategoryResolver::fromSettings();
+        $noRoot = $categories->rootProblem() !== HotelCategoryResolver::ROOT_OK;
+        $this->output($categories->summaryLine() . "\n");
 
         foreach ($countries as $country) {
             $this->output("=== {$country} ===");
@@ -205,11 +212,8 @@ class AdminCronService implements AdminCronServiceInterface
                 continue;
             }
 
-            $category_id = ConfigProvider::getCategoryForCountry($country);
-            if ($category_id === 0) {
-                $category_id = fn_novoton_holidays_get_or_create_category(str_replace('{country}', $country, \Tygh\Addons\NovotonHolidays\Constants::PRODUCT_CATEGORY_TEMPLATE));
-            }
             $added = 0;
+            $waiting = 0;
 
             foreach ($hotels as $hotel) {
                 $hotel_id = TypeCoerce::toString($hotel['hotel_id']);
@@ -223,6 +227,18 @@ class AdminCronService implements AdminCronServiceInterface
                 if ($existing) {
                     $hotelRepo->linkToProduct($hotel_id, TypeCoerce::toInt($existing));
                     $this->output('LINKED');
+                    continue;
+                }
+
+                if ($noRoot) {
+                    $waiting++;
+                    $this->output('WAITING (no root category)');
+                    continue;
+                }
+                $hotel_city = TypeCoerce::toString($hotel['city'] ?? '');
+                $category_id = $categories->categoryFor($country, $hotel_city);
+                if ($category_id === 0) {
+                    $this->output("FAILED (no category for {$country} › {$hotel_city}: see the event log)");
                     continue;
                 }
 
@@ -250,15 +266,17 @@ class AdminCronService implements AdminCronServiceInterface
                 usleep(Constants::API_DELAY_LIGHT);
             }
 
-            $this->output("{$country}: Added {$added} of " . count($hotels) . "\n");
+            $this->output("{$country}: Added {$added} of " . count($hotels) . ($waiting > 0 ? ", {$waiting} waiting for a root category" : '') . "\n");
             $grand_added += $added;
             $grand_total += count($hotels);
+            $grand_waiting += $waiting;
         }
 
         return [
             'success' => true,
             'message' => "Added: {$grand_added} products across " . count($countries)
-                         . " countries (total candidates: {$grand_total})",
+                         . " countries (total candidates: {$grand_total})"
+                         . ($grand_waiting > 0 ? "; {$grand_waiting} waiting for a root category" : ''),
         ];
     }
 

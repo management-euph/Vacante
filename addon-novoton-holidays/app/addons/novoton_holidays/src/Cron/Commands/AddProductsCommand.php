@@ -7,6 +7,7 @@ namespace Tygh\Addons\NovotonHolidays\Cron\Commands;
 use Tygh\Addons\NovotonHolidays\Api\PropertyTypeDetector;
 use Tygh\Addons\NovotonHolidays\Constants;
 use Tygh\Addons\NovotonHolidays\Cron\AbstractCronCommand;
+use Tygh\Addons\NovotonHolidays\Services\Categories\HotelCategoryResolver;
 use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
 use Tygh\Addons\NovotonHolidays\Services\Container;
 use Tygh\Addons\NovotonHolidays\Services\DestinationScope;
@@ -73,11 +74,17 @@ class AddProductsCommand extends AbstractCronCommand
         // (has_room_price='Y'), not-yet-linked hotels are added.
         $this->output('Prerequisite: run mode=room_price first — it sets has_room_price=Y (the flag this mode requires).');
         $this->output('Options: &country=XX  &limit=N  &exclude_resorts=a,b (added to the saved scope)   |   already-linked hotels are skipped (no force re-add).');
+        // {root} › {country} › {resort} for every hotel; with no root, no
+        // hotel becomes a product (a product that already exists is linked).
+        $categories = HotelCategoryResolver::fromSettings();
+        $noRoot = $categories->rootProblem() !== HotelCategoryResolver::ROOT_OK;
+        $this->output($categories->summaryLine());
         $this->output('');
 
         $hotelRepo = Container::getInstance()->hotelRepository();
         $grand_total = 0;
         $grand_added = 0;
+        $grand_waiting = 0;
 
         foreach ($countries as $country) {
             $this->output("=== {$country} ===");
@@ -121,20 +128,8 @@ class AddProductsCommand extends AbstractCronCommand
                 continue;
             }
 
-            $category_id = ConfigProvider::getCategoryForCountry($country);
-            if ($category_id === 0) {
-                $category_path = str_replace('{country}', $country, \Tygh\Addons\NovotonHolidays\Constants::PRODUCT_CATEGORY_TEMPLATE);
-                $category_id = fn_novoton_holidays_get_or_create_category($category_path);
-            }
-
-            if ($category_id === 0) {
-                $this->output("ERROR: No category mapping for '{$country}' and auto-creation failed. Skipping.");
-                $this->output('');
-                $grand_total += count($hotels);
-                continue;
-            }
-
             $added = 0;
+            $waiting = 0;
 
             foreach ($hotels as $hotel) {
                 $hotel_id = PriceInfoFormatter::toScalar($hotel['hotel_id'] ?? '');
@@ -166,6 +161,17 @@ class AddProductsCommand extends AbstractCronCommand
                     }
 
                     $this->output('LINKED ' . self::memory());
+                    continue;
+                }
+
+                if ($noRoot) {
+                    $waiting++;
+                    $this->output('WAITING (no root category)');
+                    continue;
+                }
+                $category_id = $categories->categoryFor($country, $hotel_city);
+                if ($category_id === 0) {
+                    $this->output("FAILED (no category for {$country} › {$hotel_city}: see the event log)");
                     continue;
                 }
 
@@ -277,10 +283,11 @@ class AddProductsCommand extends AbstractCronCommand
                 usleep(Constants::API_DELAY_NORMAL);
             }
 
-            $this->output("{$country}: Added {$added} of " . count($hotels));
+            $this->output("{$country}: Added {$added} of " . count($hotels) . ($waiting > 0 ? ", {$waiting} waiting for a root category" : ''));
             $this->output('');
             $grand_total += count($hotels);
             $grand_added += $added;
+            $grand_waiting += $waiting;
         }
 
         // Clear FeatureMapper cache after batch import to free memory
@@ -288,6 +295,9 @@ class AddProductsCommand extends AbstractCronCommand
 
         $this->output('=== TOTAL ===');
         $this->output("Added: {$grand_added} of {$grand_total}");
+        if ($grand_waiting > 0) {
+            $this->output("Waiting for a root category: {$grand_waiting}");
+        }
 
         $stats = ['added' => $grand_added, 'total' => $grand_total, 'countries' => count($countries)];
         $this->sendReport('add_products', [

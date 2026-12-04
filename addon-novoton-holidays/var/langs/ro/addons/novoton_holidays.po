@@ -1164,13 +1164,21 @@ msgctxt "SettingsTooltips::novoton_holidays::delete_products_on_uninstall"
 msgid "If enabled, all products created by this addon will be deleted when the addon is uninstalled. Only products tracked in the addon database will be deleted - manually created products are not affected."
 msgstr "Dacă este activat, toate produsele create de acest addon vor fi șterse la dezinstalare. Doar produsele înregistrate în baza de date a addon-ului vor fi șterse - produsele create manual nu sunt afectate."
 
-msgctxt "SettingsOptions::novoton_holidays::country_category_map"
-msgid "Country → Category mapping"
-msgstr "Mapare Țară → Categorie"
+msgctxt "SettingsOptions::novoton_holidays::hotels_category_id"
+msgid "Root category for hotels"
+msgstr "Categorie rădăcină pentru hoteluri"
 
-msgctxt "SettingsTooltips::novoton_holidays::country_category_map"
-msgid "Map each country to an existing CS-Cart category ID. One per line: COUNTRY:category_id (e.g. BULGARIA:123). Countries without a mapping use auto-created categories."
-msgstr "Asociază fiecare țară cu un ID de categorie CS-Cart existent. Câte una pe linie: TARA:id_categorie (ex. BULGARIA:123). Țările fără mapare folosesc categorii create automat."
+msgctxt "SettingsTooltips::novoton_holidays::hotels_category_id"
+msgid "Hotels go to {root category} › {country} › {resort}. Create this category in Products → Categories, then choose it here; the country and resort categories below it are created automatically. Until one is chosen, no hotels are added as products."
+msgstr "Hotelurile ajung în {categoria rădăcină} › {țară} › {stațiune}. Creează categoria în Produse → Categorii, apoi alege-o aici; categoriile pentru țări și stațiuni se creează automat sub ea. Până nu alegi una, nu se adaugă hoteluri ca produse."
+
+msgctxt "SettingsOptions::novoton_holidays::country_names_per_language"
+msgid "Country names per language"
+msgstr "Nume de țări pe limbă"
+
+msgctxt "SettingsTooltips::novoton_holidays::country_names_per_language"
+msgid "Name each country category in every store language (RO Grecia, EN Greece). Off: Novoton's English name in every language. Applies to the categories created from now on."
+msgstr "Fiecare categorie de țară primește numele în fiecare limbă a magazinului (RO Grecia, EN Greece). Dezactivat: numele englezesc de la Novoton în toate limbile. Se aplică categoriilor create de acum înainte."
 
 msgctxt "SettingsOptions::novoton_holidays::excluded_resorts"
 msgid "Excluded Resorts (JSON)"
@@ -3383,3 +3391,11 @@ msgstr "Ștergeți [hotel]? Datele Novoton (detalii, pachete, prețuri, facilit�
 msgctxt "Languages::novoton_holidays.hotels_confirm_delete_bulk"
 msgid "Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync."
 msgstr "Ștergeți hotelurile selectate care nu au produs? Datele Novoton (detalii, pachete, prețuri, facilități) sunt eliminate; hotelurile cu produs sunt sărite. Hotelurile pe care Novoton încă le listează revin la următoarea sincronizare a listei de hoteluri."
+
+msgctxt "Languages::novoton_holidays.categories_no_root"
+msgid "Novoton is not adding hotels as products: no root category is chosen. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a>; create it in Products → Categories first."
+msgstr "Novoton nu adaugă hoteluri ca produse: nu este aleasă nicio categorie rădăcină. Hoteluri cu prețuri în așteptare: [n]. <a href=\"[link]\">Alege categoria rădăcină</a>; creeaz-o mai întâi în Produse → Categorii."
+
+msgctxt "Languages::novoton_holidays.categories_root_missing"
+msgid "Novoton is not adding hotels as products: the root category chosen for them (#[id]) no longer exists. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a> again."
+msgstr "Novoton nu adaugă hoteluri ca produse: categoria rădăcină aleasă pentru ele (#[id]) nu mai există. Hoteluri cu prețuri în așteptare: [n]. <a href=\"[link]\">Alege din nou categoria rădăcină</a>."

@@ -1484,13 +1484,21 @@ msgctxt "SettingsTooltips::novoton_holidays::delete_products_on_uninstall"
 msgid "If enabled, all products created by this addon will be deleted when the addon is uninstalled. Only products tracked in the addon database will be deleted - manually created products are not affected."
 msgstr "If enabled, all products created by this addon will be deleted when the addon is uninstalled. Only products tracked in the addon database will be deleted - manually created products are not affected."
 
-msgctxt "SettingsOptions::novoton_holidays::country_category_map"
-msgid "Country → Category mapping"
-msgstr "Country → Category mapping"
+msgctxt "SettingsOptions::novoton_holidays::hotels_category_id"
+msgid "Root category for hotels"
+msgstr "Root category for hotels"
 
-msgctxt "SettingsTooltips::novoton_holidays::country_category_map"
-msgid "Map each country to an existing CS-Cart category ID. One per line: COUNTRY:category_id (e.g. BULGARIA:123). Countries without a mapping use auto-created categories."
-msgstr "Map each country to an existing CS-Cart category ID. One per line: COUNTRY:category_id (e.g. BULGARIA:123). Countries without a mapping use auto-created categories."
+msgctxt "SettingsTooltips::novoton_holidays::hotels_category_id"
+msgid "Hotels go to {root category} › {country} › {resort}. Create this category in Products → Categories, then choose it here; the country and resort categories below it are created automatically. Until one is chosen, no hotels are added as products."
+msgstr "Hotels go to {root category} › {country} › {resort}. Create this category in Products → Categories, then choose it here; the country and resort categories below it are created automatically. Until one is chosen, no hotels are added as products."
+
+msgctxt "SettingsOptions::novoton_holidays::country_names_per_language"
+msgid "Country names per language"
+msgstr "Country names per language"
+
+msgctxt "SettingsTooltips::novoton_holidays::country_names_per_language"
+msgid "Name each country category in every store language (RO Grecia, EN Greece). Off: Novoton's English name in every language. Applies to the categories created from now on."
+msgstr "Name each country category in every store language (RO Grecia, EN Greece). Off: Novoton's English name in every language. Applies to the categories created from now on."
 
 msgctxt "SettingsOptions::novoton_holidays::excluded_resorts"
 msgid "Excluded Resorts (JSON)"
@@ -3383,3 +3391,11 @@ msgstr "Delete [hotel]? Its Novoton data (details, packages, prices, facilities)
 msgctxt "Languages::novoton_holidays.hotels_confirm_delete_bulk"
 msgid "Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync."
 msgstr "Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync."
+
+msgctxt "Languages::novoton_holidays.categories_no_root"
+msgid "Novoton is not adding hotels as products: no root category is chosen. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a>; create it in Products → Categories first."
+msgstr "Novoton is not adding hotels as products: no root category is chosen. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a>; create it in Products → Categories first."
+
+msgctxt "Languages::novoton_holidays.categories_root_missing"
+msgid "Novoton is not adding hotels as products: the root category chosen for them (#[id]) no longer exists. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a> again."
+msgstr "Novoton is not adding hotels as products: the root category chosen for them (#[id]) no longer exists. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a> again."
