@@ -6,9 +6,10 @@ declare(strict_types=1);
  *
  * Every hotel goes to {root category} › {country} › {resort}. The page shows
  * the root category (the add-on setting hotels_category_id, chosen here or on
- * the settings page), each destination sold with the category the next
- * product run would use (HotelCategoryResolver::preview(): nothing is created
- * or remembered), and where one hotel would go.
+ * the settings page), what needs a look among the categories of the
+ * destinations sold, as the next product run would see them
+ * (HotelCategoryResolver::preview(): nothing is created or remembered), and
+ * where one hotel would go.
  *
  * Modes:
  *   - manage (GET):  the page; &hotel=NVT10482 (or part of a name) tests a hotel
@@ -18,7 +19,6 @@ declare(strict_types=1);
  * @package NovotonHolidays
  */
 
-use Tygh\Addons\NovotonHolidays\Constants;
 use Tygh\Addons\NovotonHolidays\Repository\CategoryPageRepository;
 use Tygh\Addons\NovotonHolidays\Repository\DestinationWhitelistRepository;
 use Tygh\Addons\NovotonHolidays\Services\Categories\CategoriesPage;
@@ -111,14 +111,24 @@ if ($mode === 'manage') {
         ];
     }
 
-    $notSold = CategoriesPage::notSold(Constants::COUNTRIES, $destinations, $language);
+    // What needs a look, each with where to fix it in Products › Categories:
+    // the category moved out of the root (moved back, it is used again), else
+    // the one the next hotel uses (disabled or hidden, or found in place of a
+    // deleted one). A deleted one with nothing in its place has no link.
+    $problems = [];
+    foreach ($page['problems'] as $problem) {
+        $level = $problem['level'];
+        $fixId = $level['lost'] === HotelCategoryResolver::LOST_MOVED_OUT ? $level['lost_id'] : $level['category_id'];
+        $problems[] = $problem + [
+            'url' => $fixId > 0 ? TypeCoerce::toString(fn_url('categories.update?category_id=' . $fixId)) : '',
+        ];
+    }
 
     // The script's words: the unsaved changes it lists.
     $words = [];
     foreach ([
         'pending' => 'travel_core.dest_w_pending',
         'clean' => 'travel_core.dest_w_no_pending',
-        'showing' => 'travel_core.dest_w_showing',
         'root_change' => 'novoton_holidays.cat_w_root_change',
         'root_removed' => 'novoton_holidays.cat_w_root_removed',
         'names_on' => 'novoton_holidays.cat_w_names_on',
@@ -136,8 +146,8 @@ if ($mode === 'manage') {
         'root_options' => CategoriesPage::rootOptions(CategoryOptions::build(), $page['root_id']),
         'names_per_language' => ConfigProvider::isCountryNamesPerLanguage(),
         'waiting' => $rootOk ? 0 : WaitingHotels::count($scope, Container::getInstance()->hotelSearchRepository(), $countries),
-        'not_sold' => implode(', ', $notSold),
-        'not_sold_n' => count($notSold),
+        'problems' => $problems,
+        'to_move' => array_sum(array_column($page['to_move'], 'n')),
         'test_query' => $query,
         'test' => $test,
         'test_others' => $others,

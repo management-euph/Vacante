@@ -10,9 +10,12 @@ use Tygh\Addons\NovotonHolidays\Services\DestinationScope;
 
 /**
  * Novoton → Categories (docs/novoton-category-mapping-plan.md, phase 2):
- * where each destination sold puts its hotels, as the resolver's preview()
- * says, so the page shows what the next product run does. Saving the root
- * category here never moves a product.
+ * the root category, three examples of where a hotel goes, and what needs a
+ * look among the categories of the destinations sold, as the resolver's
+ * preview() sees them, so the page shows what the next product run does.
+ * Which destinations are sold is Destinations' business, and the categories
+ * themselves are in Products › Categories: this lists only what is wrong.
+ * Saving the root category here never moves a product.
  *
  * Built from plain data (the catalog of resorts, the products' places), so
  * it is tested without a store. It returns states and numbers; the words are
@@ -28,8 +31,10 @@ use Tygh\Addons\NovotonHolidays\Services\DestinationScope;
  * it remembered was deleted or moved out of the root (lost).
  *
  * @phpstan-type Level array{state: string, category_id: int, name: string, path: string, status: string, lost: string, lost_id: int, lost_path: string, warn: bool}
- * @phpstan-type ResortRow array{key: string, name: string, label: string, hotels: int, priced: int, products: int, to_move: int, same_as: string, level: Level, search: string}
- * @phpstan-type CountryRow array{key: string, name: string, resorts: int, hotels: int, products: int, to_move: int, level: Level, rows: list<ResortRow>, search: string, new: int, warn: int}
+ * @phpstan-type Problem array{where: string, level: Level}
+ * @phpstan-type Example array{where: string, path: string, category_id: int, kind: string}
+ * @phpstan-type Row array{name: string, same_as: bool, level: Level}
+ * @phpstan-type CountryRow array{key: string, name: string, level: Level, rows: list<Row>, problems: list<Problem>, to_move: int}
  * @phpstan-type Destinations array<string, list<array{resort: string, hotels: int, priced: int}>>
  * @phpstan-type ProductPlace array{product_id: int, country: string, resort: string, category_id: int}
  */
@@ -91,13 +96,16 @@ final class CategoriesPage
     }
 
     /**
-     * The page: every destination sold with its category, the counts and
-     * three examples of where a hotel goes.
+     * The page: the root category, whether anything is sold, three examples
+     * of where a hotel goes, and what needs a look: a category that is
+     * disabled or hidden, or one it remembered that was deleted or moved out
+     * of the root (problems), and, by country, the products that are not in
+     * the category their destination gets (to_move).
      *
      * @param Destinations $destinations from destinations()
      * @param list<ProductPlace> $products CategoryPageRepository::productPlaces()
      *
-     * @return array{root_id: int, root_problem: string, root_label: string, countries: list<CountryRow>, tiles: array<string, int>, examples: list<array{where: string, path: string, category_id: int, kind: string}>, warnings: int, filters: array{new: int, warn: int, to_move: int}}
+     * @return array{root_id: int, root_problem: string, root_label: string, sold: bool, examples: list<Example>, problems: list<Problem>, to_move: list<array{name: string, n: int}>}
      */
     public static function build(HotelCategoryResolver $resolver, CategoryTreeInterface $tree, array $destinations, array $products, string $language): array
     {
@@ -130,61 +138,48 @@ final class CategoriesPage
         foreach (array_keys($destinations) as $country) {
             $countryName = self::countryName($country, $language);
             $countryLevel = self::levelView($previews[$country]['country'][0] ?? null, $paths, $rootLabel, $language);
+            $countryProblems = $countryLevel['warn'] ? [['where' => $country, 'level' => $countryLevel]] : [];
 
             $rows = [];
+            $outOfPlace = 0;
             foreach ($groups[$country] as $group) {
                 // A resort whose name folds to nothing goes to its country.
                 $level = $group['key'] === ''
                     ? $countryLevel
                     : self::levelView($previews[$country]['resorts'][$group['key']] ?? null, $paths, $countryLevel['path'], $language);
-                $main = DashboardSummary::displayName($group['spellings'][0]['resort']);
+                // Once per resort: its spellings share the category.
+                if ($group['key'] !== '' && $level['warn']) {
+                    $countryProblems[] = ['where' => $group['spellings'][0]['resort'] . ', ' . $country, 'level' => $level];
+                }
                 foreach ($group['spellings'] as $i => $spelling) {
-                    [$productCount, $toMove] = self::productCounts($placed[$country][mb_strtoupper($spelling['resort'])] ?? [], $level);
-                    $rows[] = [
-                        'key' => $group['key'],
-                        'name' => $spelling['resort'],
-                        'label' => DashboardSummary::displayName($spelling['resort']),
-                        'hotels' => $spelling['hotels'],
-                        'priced' => $spelling['priced'],
-                        'products' => $productCount,
-                        'to_move' => $toMove,
-                        'same_as' => $i > 0 ? $main : '',
-                        'level' => $level,
-                        'search' => mb_strtolower($spelling['resort']),
-                    ];
+                    $outOfPlace += self::outOfPlace($placed[$country][mb_strtoupper($spelling['resort'])] ?? [], $level);
+                    $rows[] = ['name' => $spelling['resort'], 'same_as' => $i > 0, 'level' => $level];
                 }
             }
 
-            $countries[] = [
-                'key' => $country,
-                'name' => $countryName,
-                'resorts' => count(array_filter($groups[$country], static fn (array $g): bool => $g['key'] !== '')),
-                'hotels' => array_sum(array_column($rows, 'hotels')),
-                'products' => array_sum(array_column($rows, 'products')),
-                'to_move' => array_sum(array_column($rows, 'to_move')),
-                'level' => $countryLevel,
-                'rows' => $rows,
-                'search' => mb_strtolower($countryName . ' ' . $country . ' ' . implode(' ', array_column($rows, 'name'))),
-                'new' => self::countLevels($countryLevel, $rows, static fn (array $l): bool => $l['state'] === HotelCategoryResolver::LEVEL_NEW),
-                'warn' => self::countLevels($countryLevel, $rows, static fn (array $l): bool => $l['warn']),
-            ];
+            $countries[] = ['key' => $country, 'name' => $countryName, 'level' => $countryLevel, 'rows' => $rows, 'problems' => $countryProblems, 'to_move' => $outOfPlace];
         }
         usort($countries, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
+
+        $problems = [];
+        $toMove = [];
+        foreach ($countries as $country) {
+            foreach ($country['problems'] as $problem) {
+                $problems[] = $problem;
+            }
+            if ($country['to_move'] > 0) {
+                $toMove[] = ['name' => $country['name'], 'n' => $country['to_move']];
+            }
+        }
 
         return [
             'root_id' => $rootId,
             'root_problem' => $rootProblem,
             'root_label' => $rootLabel,
-            'countries' => $countries,
-            'tiles' => self::tiles($countries),
+            'sold' => $destinations !== [],
             'examples' => self::examples($countries),
-            'warnings' => array_sum(array_column($countries, 'warn')),
-            // The countries each filter of the page shows.
-            'filters' => [
-                'new' => count(array_filter($countries, static fn (array $c): bool => $c['new'] > 0)),
-                'warn' => count(array_filter($countries, static fn (array $c): bool => $c['warn'] > 0)),
-                'to_move' => count(array_filter($countries, static fn (array $c): bool => $c['to_move'] > 0)),
-            ],
+            'problems' => $problems,
+            'to_move' => $toMove,
         ];
     }
 
@@ -247,27 +242,6 @@ final class CategoriesPage
         }
 
         return $list;
-    }
-
-    /**
-     * The add-on's countries that are not sold, named in $language.
-     *
-     * @param list<string> $allCountries Constants::COUNTRIES
-     * @param Destinations $destinations
-     *
-     * @return list<string>
-     */
-    public static function notSold(array $allCountries, array $destinations, string $language): array
-    {
-        $names = [];
-        foreach ($allCountries as $country) {
-            if (!isset($destinations[$country])) {
-                $names[] = self::countryName($country, $language);
-            }
-        }
-        sort($names);
-
-        return $names;
     }
 
     /** @param array{skip: bool, exclude: list<string>, only: list<string>|null} $query */
@@ -363,74 +337,19 @@ final class CategoriesPage
     }
 
     /**
-     * Its products, and how many are not in the category the rule gives them
-     * (none counted while there is no root: nothing can be moved).
+     * How many of these products are not in the category the rule gives
+     * them (none while there is no root: nothing can be moved).
      *
      * @param list<int> $categories each product's main category
      * @param Level $level
-     *
-     * @return array{0: int, 1: int}
      */
-    private static function productCounts(array $categories, array $level): array
+    private static function outOfPlace(array $categories, array $level): int
     {
         if ($level['state'] === self::STATE_NONE) {
-            return [count($categories), 0];
-        }
-        $toMove = 0;
-        foreach ($categories as $categoryId) {
-            if ($level['category_id'] === 0 || $categoryId !== $level['category_id']) {
-                $toMove++;
-            }
+            return 0;
         }
 
-        return [count($categories), $toMove];
-    }
-
-    /**
-     * The levels of a country matching $test: the country's, and each
-     * resort's once (spellings of one resort share it).
-     *
-     * @param Level $countryLevel
-     * @param list<ResortRow> $rows
-     * @param callable(Level): bool $test
-     */
-    private static function countLevels(array $countryLevel, array $rows, callable $test): int
-    {
-        $n = $test($countryLevel) ? 1 : 0;
-        foreach ($rows as $row) {
-            if ($row['same_as'] === '' && $row['key'] !== '' && $test($row['level'])) {
-                $n++;
-            }
-        }
-
-        return $n;
-    }
-
-    /**
-     * @param list<CountryRow> $countries
-     *
-     * @return array<string, int>
-     */
-    private static function tiles(array $countries): array
-    {
-        $tiles = ['countries' => count($countries), 'resorts' => 0, 'ready_countries' => 0, 'ready_resorts' => 0, 'new_countries' => 0, 'new_resorts' => 0, 'products' => 0, 'to_move' => 0];
-        $ready = [HotelCategoryResolver::LEVEL_REMEMBERED, HotelCategoryResolver::LEVEL_FOUND];
-        foreach ($countries as $country) {
-            $tiles['resorts'] += $country['resorts'];
-            $tiles['products'] += $country['products'];
-            $tiles['to_move'] += $country['to_move'];
-            $tiles['ready_countries'] += in_array($country['level']['state'], $ready, true) ? 1 : 0;
-            $tiles['new_countries'] += $country['level']['state'] === HotelCategoryResolver::LEVEL_NEW ? 1 : 0;
-            foreach ($country['rows'] as $row) {
-                if ($row['same_as'] !== '' || $row['key'] === '') {
-                    continue;
-                }
-                $tiles['ready_resorts'] += in_array($row['level']['state'], $ready, true) ? 1 : 0;
-                $tiles['new_resorts'] += $row['level']['state'] === HotelCategoryResolver::LEVEL_NEW ? 1 : 0;
-            }
-        }
-
-        return $tiles;
+        return count(array_filter($categories, static fn (int $id): bool => $level['category_id'] === 0 || $id !== $level['category_id']));
     }
 
     /**
@@ -440,14 +359,14 @@ final class CategoriesPage
      *
      * @param list<CountryRow> $countries
      *
-     * @return list<array{where: string, path: string, category_id: int, kind: string}>
+     * @return list<Example>
      */
     private static function examples(array $countries): array
     {
         $picked = [];
         foreach ($countries as $country) {
             foreach ($country['rows'] as $row) {
-                if ($row['same_as'] !== '') {
+                if ($row['same_as']) {
                     continue;
                 }
                 $kind = match (true) {

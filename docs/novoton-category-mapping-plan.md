@@ -118,35 +118,36 @@ You can rename any of them afterwards.
 ### Phase 2 — Novoton → Categories page (screen 1) (done)
 
 Novoton Holidays → **Categories** (`novoton_categories.manage`), in the
-add-on's menu and in the tabs of its pages.
+add-on's menu and in the tabs of its pages. Destinations says what is sold
+and Products › Categories holds the categories, so the page does not list
+them again: on 2026-12-05 it lost the list of destinations, its counts,
+search and filters, and the "Existing products" box, and kept only what
+needs a look.
 
 - **The settings.** The root category and "Country names per language" on
   one page, saved as the same two settings (read back after saving: a
   setting row that is not there yet would otherwise drop the value
   silently). Changing them lists the change, shows the save bar and asks
   before leaving; Undo puts the saved values back. Until they are saved, a
-  note says the examples and the list are for the saved root.
+  note says the examples and what needs a look are for the saved root.
 - **Where hotels go.** The pattern with the chosen root, and three examples
-  from the destinations sold: a resort whose category exists, a new resort,
-  a new country.
-- **The destinations sold**, by country, as a product run takes them (the
-  whitelist, or the selected countries minus the excluded resorts), with
-  their resorts, hotels, products and the category each goes to, from the
+  from the destinations sold (as a product run takes them: the whitelist, or
+  the selected countries minus the excluded resorts): a resort whose
+  category exists, a new resort, a new country. They come from the
   resolver's dry run (`HotelCategoryResolver::preview()`, which creates and
-  remembers nothing):
-  - AUTO: remembered by ID;
-  - FOUND: not remembered yet, but its parent has a category with that
-    name, which the first hotel uses;
-  - NOT YET: created with the destination's first hotel;
-  - SAME PLACE: another spelling of a resort, sharing its category;
-  - NOT ADDED: no root category.
+  remembers nothing).
+- **Needs a look**, at the top of the page, and only when something does:
+  - a category that is disabled or hidden;
+  - a remembered one that was deleted (the next hotel goes to the one
+    shown) or moved out of the root (shown with where it is now; moved back
+    inside the root, it is used again);
+  - by country, the products that are not in the category their
+    destination gets: none while every product is created under the chosen
+    root; after a change of root, the ones to move by hand.
 
-  "To move" counts the products whose main category is not the one the rule
-  gives them: none while every product is created under the chosen root;
-  after a change of root, the ones to move by hand. Search by country or
-  resort; filters for Not created yet, Needs a look and To move.
-- **Needs a look**: a disabled or hidden category, and a remembered one that
-  was deleted or moved out of the root (shown with where it is now).
+  Each category links to where to fix it in Products › Categories. A resort
+  spelt two ways is listed once. After a change of root, every category
+  remembered under the old root is outside the new one, so each is listed.
 - **Test a hotel**: a code (NVT10482) or part of a name; shows each level,
   where the hotel goes, and where its product is now. Nothing is created.
 - Saving never moves a product.
@@ -181,8 +182,8 @@ add-on's menu and in the tabs of its pages.
 | File | Change |
 |---|---|
 | `controllers/backend/novoton_categories.php` | The page (`manage`) and saving the two settings (`save`) |
-| `design/backend/templates/addons/novoton_holidays/views/novoton_categories/manage.tpl`, `components/category_level.tpl`, `components/category_test.tpl` | The page; Travel Core's destination picker styles for the layout, summary, chips and save bar |
-| `design/backend/css/addons/novoton_holidays/categories.css`, `js/addons/novoton_holidays/categories.js` | The page's own styles; the search, filters, opening a country and the unsaved changes |
+| `design/backend/templates/addons/novoton_holidays/views/novoton_categories/manage.tpl`, `components/category_test.tpl` | The page; Travel Core's destination picker styles for the layout, summary and save bar |
+| `design/backend/css/addons/novoton_holidays/categories.css`, `js/addons/novoton_holidays/categories.js` | The page's own styles; the unsaved changes |
 | `src/Services/Categories/HotelCategoryResolver.php` | `preview()`: the lookup without creating or remembering; `categoryFor()` shares its steps |
 | `src/Services/Categories/CategoryTreeInterface.php`, `CsCartCategoryTree.php` | `describe()`: name, status and path of several categories in one query |
 | `src/Services/Categories/CategoriesPage.php`, `CategoryPaths.php` | The page's data, built from plain data and tested without a store |
@@ -204,13 +205,16 @@ add-on's menu and in the tabs of its pages.
    category.
 4. **Delete Hotel › Bulgaria › Sunny Beach.** Its next hotel creates it
    again, inside the root.
-5. **Open Novoton → Categories.** The destinations sold are listed with
-   their categories: AUTO with an ID where they exist, NOT YET where the
-   first hotel creates them. "Test a hotel" with a hotel code shows the same
-   path the next run uses, and creates nothing (compare Products →
-   Categories before and after).
-6. **Disable a resort's category.** The page counts it under Needs a look
-   and says its hotels do not show in the store.
+5. **Open Novoton → Categories.** With every category in order there is no
+   "Needs a look": the root, the pattern with three examples from the
+   destinations sold, and "Test a hotel". "Test a hotel" with a hotel code
+   shows the same path the next run uses, and creates nothing (compare
+   Products → Categories before and after).
+6. **Disable a resort's category.** "Needs a look" appears at the top with
+   that resort, says its hotels do not show in the store, and links to the
+   category in Products → Categories.
 7. **Choose another root on the page, without saving.** The pattern
    follows, the save bar appears, and leaving the page asks first. Save: the
-   settings page shows the same root, and no product moved.
+   settings page shows the same root, and no product moved. Unless the new
+   root contains the old one, "Needs a look" lists the old categories as
+   outside the root and, by country, the products to move by hand.
