@@ -364,31 +364,23 @@ class ConfigProvider extends AbstractConfigProvider
     }
 
     /**
-     * Get the configured category ID for a country.
-     *
-     * Reads the country_category_map setting (one "COUNTRY:id" per line).
-     * Returns the mapped category_id, or 0 if no mapping exists.
+     * The root category hotels go under ({root} › {country} › {resort},
+     * Categories\HotelCategoryResolver); 0 when none is chosen, and then no
+     * hotel is added as a product.
      */
-    public static function getCategoryForCountry(string $country): int
+    public static function getHotelsCategoryId(): int
     {
-        $raw = trim(TypeCoerce::toString(self::settings()['country_category_map'] ?? ''));
-        if ($raw === '') {
-            return 0;
-        }
+        return max(0, TypeCoerce::toInt(self::settings()['hotels_category_id'] ?? 0));
+    }
 
-        foreach (explode("\n", $raw) as $line) {
-            $line = trim($line);
-            if ($line === '' || !str_contains($line, ':')) {
-                continue;
-            }
-            [$key, $value] = explode(':', $line, 2);
-            if (strtoupper(trim($key)) === strtoupper($country)) {
-                $id = (int) trim($value);
-                return max($id, 0);
-            }
-        }
-
-        return 0;
+    /**
+     * Country categories named in each store language (RO Grecia, EN
+     * Greece). On unless turned off: a store the settings heal has not
+     * reached yet has no row, and the default is on.
+     */
+    public static function isCountryNamesPerLanguage(): bool
+    {
+        return (self::settings()['country_names_per_language'] ?? 'Y') !== 'N';
     }
 
     /** @return list<string> Resorts that are internal-only and hidden from all UI listings. */

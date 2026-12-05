@@ -32,6 +32,12 @@ $schema['central']['novoton_holidays'] = [
             'position' => 150,
             'title' => __('novoton_holidays.dest_title', ['[default]' => 'Destinations']),
         ],
+        'novoton_categories' => [
+            'attrs' => ['class' => 'is-addon'],
+            'href' => 'novoton_categories.manage',
+            'position' => 160,
+            'title' => __('novoton_holidays.cat_title', ['[default]' => 'Categories']),
+        ],
         'novoton_list_facilities' => [
             'attrs' => ['class' => 'is-addon'],
             'href' => 'novoton_holidays.list_facilities',

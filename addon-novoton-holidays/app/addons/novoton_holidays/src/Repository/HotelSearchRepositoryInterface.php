@@ -61,6 +61,14 @@ interface HotelSearchRepositoryInterface
      */
     public function findUnlinkedWithPrices(string $country, array $excludeResorts = [], int $limit = 0, ?array $onlyResorts = null): array;
 
+    /**
+     * How many hotels findUnlinkedWithPrices() would return without a limit.
+     *
+     * @param list<string> $excludeResorts
+     * @param list<string>|null $onlyResorts null = every resort; a list = only these (the destination whitelist)
+     */
+    public function countUnlinkedWithPrices(string $country, array $excludeResorts = [], ?array $onlyResorts = null): int;
+
     /** @return list<HotelRow> */
     public function findUnlinkedForAdmin(string $country, string $filter = 'prices', int $limit = 500): array;
 

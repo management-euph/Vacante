@@ -164,18 +164,6 @@ class ProductFactory implements ProductFactoryInterface
     }
 
     /**
-     * Get or create category by path
-     */
-    public static function getOrCreateCategory(string $categoryPath): int
-    {
-        if (function_exists('fn_novoton_holidays_get_or_create_category')) {
-            return fn_novoton_holidays_get_or_create_category($categoryPath);
-        }
-
-        return 1;
-    }
-
-    /**
      * Build the placeholder map for SEO template rendering from Novoton hotel data.
      *
      * @param array<string, mixed> $hotel Hotel row from novoton_hotels table

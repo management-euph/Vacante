@@ -334,9 +334,6 @@ final class Constants
 
     public const string PRODUCT_CODE_PREFIX = 'NVT';
 
-    /** Category path template for hotel products. {country} is replaced at runtime. */
-    public const string PRODUCT_CATEGORY_TEMPLATE = '{country}/Litoral {country}';
-
     // ========== Sync Log ==========
 
     public const int SYNC_LOG_RETENTION_DAYS = 30;

@@ -27,6 +27,11 @@ $tabs = [
         'text'     => __('novoton_holidays.dest_title'),
         'position' => 100,
     ],
+    'novoton_categories' => [
+        'href'     => 'novoton_categories.manage',
+        'text'     => __('novoton_holidays.cat_title'),
+        'position' => 150,
+    ],
     'list_facilities' => [
         'href'     => 'novoton_holidays.list_facilities',
         'text'     => __('novoton_holidays.actions.import_facilities'),
@@ -43,6 +48,7 @@ $pages = [
     'novoton_holidays.manage',
     'novoton_hotels.manage',
     'novoton_destinations.manage',
+    'novoton_categories.manage',
     'novoton_holidays.list_facilities',
     'novoton_seo_templates.manage',
 ];

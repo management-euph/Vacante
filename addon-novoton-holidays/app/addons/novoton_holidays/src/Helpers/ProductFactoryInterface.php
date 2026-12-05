@@ -38,11 +38,4 @@ interface ProductFactoryInterface
      * Build hotel title for SEO.
      */
     public static function buildHotelTitle(string $hotelName, string $city, string $country, string $year): string;
-
-    /**
-     * Get or create category by path.
-     *
-     * @return int Category ID
-     */
-    public static function getOrCreateCategory(string $categoryPath): int;
 }

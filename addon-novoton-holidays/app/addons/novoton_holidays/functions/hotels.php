@@ -441,17 +441,6 @@ function fn_novoton_holidays_get_hotel_id_by_product(int $product_id): ?string
 }
 
 /**
- * Get or create category by path
- * 
- * @param string $path Category path (e.g., "Bulgaria/Golden Sands")
- * @return int Category ID
- */
-function fn_novoton_holidays_get_or_create_category(string $path): int
-{
-    return fn_travel_core_get_or_create_category($path);
-}
-
-/**
  * Sync resort list from API (resort_list endpoint)
  * Stores the authoritative resort names that room_price API accepts.
  *

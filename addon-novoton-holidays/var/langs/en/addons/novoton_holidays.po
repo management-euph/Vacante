@@ -1484,13 +1484,21 @@ msgctxt "SettingsTooltips::novoton_holidays::delete_products_on_uninstall"
 msgid "If enabled, all products created by this addon will be deleted when the addon is uninstalled. Only products tracked in the addon database will be deleted - manually created products are not affected."
 msgstr "If enabled, all products created by this addon will be deleted when the addon is uninstalled. Only products tracked in the addon database will be deleted - manually created products are not affected."
 
-msgctxt "SettingsOptions::novoton_holidays::country_category_map"
-msgid "Country → Category mapping"
-msgstr "Country → Category mapping"
+msgctxt "SettingsOptions::novoton_holidays::hotels_category_id"
+msgid "Root category for hotels"
+msgstr "Root category for hotels"
 
-msgctxt "SettingsTooltips::novoton_holidays::country_category_map"
-msgid "Map each country to an existing CS-Cart category ID. One per line: COUNTRY:category_id (e.g. BULGARIA:123). Countries without a mapping use auto-created categories."
-msgstr "Map each country to an existing CS-Cart category ID. One per line: COUNTRY:category_id (e.g. BULGARIA:123). Countries without a mapping use auto-created categories."
+msgctxt "SettingsTooltips::novoton_holidays::hotels_category_id"
+msgid "Hotels go to {root category} › {country} › {resort}. Create this category in Products → Categories, then choose it here; the country and resort categories below it are created automatically. Until one is chosen, no hotels are added as products."
+msgstr "Hotels go to {root category} › {country} › {resort}. Create this category in Products → Categories, then choose it here; the country and resort categories below it are created automatically. Until one is chosen, no hotels are added as products."
+
+msgctxt "SettingsOptions::novoton_holidays::country_names_per_language"
+msgid "Country names per language"
+msgstr "Country names per language"
+
+msgctxt "SettingsTooltips::novoton_holidays::country_names_per_language"
+msgid "Name each country category in every store language (RO Grecia, EN Greece). Off: Novoton's English name in every language. Applies to the categories created from now on."
+msgstr "Name each country category in every store language (RO Grecia, EN Greece). Off: Novoton's English name in every language. Applies to the categories created from now on."
 
 msgctxt "SettingsOptions::novoton_holidays::excluded_resorts"
 msgid "Excluded Resorts (JSON)"
@@ -3384,6 +3392,474 @@ msgctxt "Languages::novoton_holidays.hotels_confirm_delete_bulk"
 msgid "Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync."
 msgstr "Delete the selected hotels that have no product? Their Novoton data (details, packages, prices, facilities) is removed; hotels with a product are skipped. Hotels Novoton still lists come back on the next hotel list sync."
 
+msgctxt "Languages::novoton_holidays.categories_no_root"
+msgid "Novoton is not adding hotels as products: no root category is chosen. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a>; create it in Products → Categories first."
+msgstr "Novoton is not adding hotels as products: no root category is chosen. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a>; create it in Products → Categories first."
+
+msgctxt "Languages::novoton_holidays.categories_root_missing"
+msgid "Novoton is not adding hotels as products: the root category chosen for them (#[id]) no longer exists. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a> again."
+msgstr "Novoton is not adding hotels as products: the root category chosen for them (#[id]) no longer exists. Priced hotels waiting: [n]. <a href=\"[link]\">Choose the root category</a> again."
+
+msgctxt "Languages::novoton_holidays.cat_title"
+msgid "Categories"
+msgstr "Categories"
+
+msgctxt "Languages::novoton_holidays.cat_page_title"
+msgid "Category mapping"
+msgstr "Category mapping"
+
+msgctxt "Languages::novoton_holidays.cat_intro"
+msgid "You create one root category in CS-Cart, for example Hotel, and choose it here. Below it, each country and each resort gets its own category with its first hotel; later hotels reuse it. These categories are remembered by ID, so you can rename them or rearrange them inside the root without creating duplicates. Saving never moves existing products."
+msgstr "You create one root category in CS-Cart, for example Hotel, and choose it here. Below it, each country and each resort gets its own category with its first hotel; later hotels reuse it. These categories are remembered by ID, so you can rename them or rearrange them inside the root without creating duplicates. Saving never moves existing products."
+
+msgctxt "Languages::novoton_holidays.cat_alert_no_root"
+msgid "<b>Novoton is not adding hotels as products.</b> No root category is chosen. Priced hotels waiting: [n]. Existing products still get their prices and offers."
+msgstr "<b>Novoton is not adding hotels as products.</b> No root category is chosen. Priced hotels waiting: [n]. Existing products still get their prices and offers."
+
+msgctxt "Languages::novoton_holidays.cat_alert_root_missing"
+msgid "<b>Novoton is not adding hotels as products.</b> The root category chosen (#[id]) no longer exists. Priced hotels waiting: [n]. Existing products still get their prices and offers."
+msgstr "<b>Novoton is not adding hotels as products.</b> The root category chosen (#[id]) no longer exists. Priced hotels waiting: [n]. Existing products still get their prices and offers."
+
+msgctxt "Languages::novoton_holidays.cat_choose_root"
+msgid "Choose a root category"
+msgstr "Choose a root category"
+
+msgctxt "Languages::novoton_holidays.cat_alert_warnings"
+msgid "[n] category needs a look: see the rows marked below.|[n] categories need a look: see the rows marked below."
+msgstr "[n] category needs a look: see the rows marked below.|[n] categories need a look: see the rows marked below."
+
+msgctxt "Languages::novoton_holidays.cat_show_them"
+msgid "Show them"
+msgstr "Show them"
+
+msgctxt "Languages::novoton_holidays.cat_tile_sold"
+msgid "Sold destinations"
+msgstr "Sold destinations"
+
+msgctxt "Languages::novoton_holidays.cat_n_countries"
+msgid "[n] country|[n] countries"
+msgstr "[n] country|[n] countries"
+
+msgctxt "Languages::novoton_holidays.cat_n_resorts"
+msgid "[n] resort|[n] resorts"
+msgstr "[n] resort|[n] resorts"
+
+msgctxt "Languages::novoton_holidays.cat_n_hotels"
+msgid "[n] hotel|[n] hotels"
+msgstr "[n] hotel|[n] hotels"
+
+msgctxt "Languages::novoton_holidays.cat_tile_sold_note"
+msgid "What Destinations sells"
+msgstr "What Destinations sells"
+
+msgctxt "Languages::novoton_holidays.cat_tile_ready"
+msgid "Categories in place"
+msgstr "Categories in place"
+
+msgctxt "Languages::novoton_holidays.cat_tile_ready_note"
+msgid "Remembered by ID, or found by name"
+msgstr "Remembered by ID, or found by name"
+
+msgctxt "Languages::novoton_holidays.cat_tile_new"
+msgid "Not created yet"
+msgstr "Not created yet"
+
+msgctxt "Languages::novoton_holidays.cat_tile_new_note"
+msgid "Created with their first hotel"
+msgstr "Created with their first hotel"
+
+msgctxt "Languages::novoton_holidays.cat_tile_to_move"
+msgid "Products to move"
+msgstr "Products to move"
+
+msgctxt "Languages::novoton_holidays.cat_tile_to_move_note"
+msgid "Of [n] Novoton product: not yet in its category|Of [n] Novoton products: not yet in their category"
+msgstr "Of [n] Novoton product: not yet in its category|Of [n] Novoton products: not yet in their category"
+
+msgctxt "Languages::novoton_holidays.cat_tile_waiting"
+msgid "Hotels waiting"
+msgstr "Hotels waiting"
+
+msgctxt "Languages::novoton_holidays.cat_tile_waiting_note"
+msgid "Priced hotels, not added as products until a root category is chosen"
+msgstr "Priced hotels, not added as products until a root category is chosen"
+
+msgctxt "Languages::novoton_holidays.cat_tile_products"
+msgid "Novoton products"
+msgstr "Novoton products"
+
+msgctxt "Languages::novoton_holidays.cat_tile_products_note"
+msgid "Hotels already added as products"
+msgstr "Hotels already added as products"
+
+msgctxt "Languages::novoton_holidays.cat_where_title"
+msgid "Where hotels go"
+msgstr "Where hotels go"
+
+msgctxt "Languages::novoton_holidays.cat_where_sub"
+msgid "— every hotel, no exceptions"
+msgstr "— every hotel, no exceptions"
+
+msgctxt "Languages::novoton_holidays.cat_one_setting"
+msgid "ONE SETTING FOR ALL COUNTRIES"
+msgstr "ONE SETTING FOR ALL COUNTRIES"
+
+msgctxt "Languages::novoton_holidays.cat_root_label"
+msgid "Root category"
+msgstr "Root category"
+
+msgctxt "Languages::novoton_holidays.cat_root_choose"
+msgid "— Choose a category —"
+msgstr "— Choose a category —"
+
+msgctxt "Languages::novoton_holidays.cat_root_hint"
+msgid "Create it in Products › Categories first. The add-on never changes it."
+msgstr "Create it in Products › Categories first. The add-on never changes it."
+
+msgctxt "Languages::novoton_holidays.cat_root_open"
+msgid "Open it in Categories"
+msgstr "Open it in Categories"
+
+msgctxt "Languages::novoton_holidays.cat_root_none_inline"
+msgid "<b>No root category.</b> Novoton adds no hotels as products until you choose one. Existing products keep their prices and offers."
+msgstr "<b>No root category.</b> Novoton adds no hotels as products until you choose one. Existing products keep their prices and offers."
+
+msgctxt "Languages::novoton_holidays.cat_auto_title"
+msgid "Created automatically below it"
+msgstr "Created automatically below it"
+
+msgctxt "Languages::novoton_holidays.cat_auto_text"
+msgid "A category for each country, and one for each resort inside it."
+msgstr "A category for each country, and one for each resort inside it."
+
+msgctxt "Languages::novoton_holidays.cat_names_label"
+msgid "Country names per language (RO Grecia, EN Greece)"
+msgstr "Country names per language (RO Grecia, EN Greece)"
+
+msgctxt "Languages::novoton_holidays.cat_names_hint"
+msgid "For the country categories created from now on; existing ones keep their names."
+msgstr "For the country categories created from now on; existing ones keep their names."
+
+msgctxt "Languages::novoton_holidays.cat_does_title"
+msgid "What it does"
+msgstr "What it does"
+
+msgctxt "Languages::novoton_holidays.cat_goes_to"
+msgid "Hotels go to"
+msgstr "Hotels go to"
+
+msgctxt "Languages::novoton_holidays.cat_pattern_root"
+msgid "{root category}"
+msgstr "{root category}"
+
+msgctxt "Languages::novoton_holidays.cat_pattern_tail"
+msgid "› {country} › {resort}"
+msgstr "› {country} › {resort}"
+
+msgctxt "Languages::novoton_holidays.cat_pattern_wait"
+msgid ", once you choose one"
+msgstr ", once you choose one"
+
+msgctxt "Languages::novoton_holidays.cat_not_added"
+msgid "Not added"
+msgstr "Not added"
+
+msgctxt "Languages::novoton_holidays.cat_ex_none"
+msgid "waits until you choose a root"
+msgstr "waits until you choose a root"
+
+msgctxt "Languages::novoton_holidays.cat_ex_ready"
+msgid "exists #[id]"
+msgstr "exists #[id]"
+
+msgctxt "Languages::novoton_holidays.cat_ex_new_resort"
+msgid "created with its first hotel"
+msgstr "created with its first hotel"
+
+msgctxt "Languages::novoton_holidays.cat_ex_new_country"
+msgid "country and resort both created"
+msgstr "country and resort both created"
+
+msgctxt "Languages::novoton_holidays.cat_stale"
+msgid "The examples and the list below are for the saved root category. Save to see the change."
+msgstr "The examples and the list below are for the saved root category. Save to see the change."
+
+msgctxt "Languages::novoton_holidays.cat_search"
+msgid "Search a country or resort…"
+msgstr "Search a country or resort…"
+
+msgctxt "Languages::novoton_holidays.cat_filter_label"
+msgid "Show"
+msgstr "Show"
+
+msgctxt "Languages::novoton_holidays.cat_filter_all"
+msgid "All"
+msgstr "All"
+
+msgctxt "Languages::novoton_holidays.cat_filter_new"
+msgid "Not created yet"
+msgstr "Not created yet"
+
+msgctxt "Languages::novoton_holidays.cat_filter_warn"
+msgid "Needs a look"
+msgstr "Needs a look"
+
+msgctxt "Languages::novoton_holidays.cat_filter_to_move"
+msgid "To move"
+msgstr "To move"
+
+msgctxt "Languages::novoton_holidays.cat_col_destination"
+msgid "Destination"
+msgstr "Destination"
+
+msgctxt "Languages::novoton_holidays.cat_col_products"
+msgid "Products"
+msgstr "Products"
+
+msgctxt "Languages::novoton_holidays.cat_col_category"
+msgid "Category"
+msgstr "Category"
+
+msgctxt "Languages::novoton_holidays.cat_n_to_move"
+msgid "[n] to move"
+msgstr "[n] to move"
+
+msgctxt "Languages::novoton_holidays.cat_n_warn"
+msgid "[n] to check"
+msgstr "[n] to check"
+
+msgctxt "Languages::novoton_holidays.cat_no_resorts"
+msgid "No hotels synced for this country yet: its category is created with its first hotel."
+msgstr "No hotels synced for this country yet: its category is created with its first hotel."
+
+msgctxt "Languages::novoton_holidays.cat_none_sold"
+msgid "Nothing is sold yet: choose the countries on <a href=\"[link]\">Destinations</a>."
+msgstr "Nothing is sold yet: choose the countries on <a href=\"[link]\">Destinations</a>."
+
+msgctxt "Languages::novoton_holidays.cat_no_match"
+msgid "No country or resort matches."
+msgstr "No country or resort matches."
+
+msgctxt "Languages::novoton_holidays.cat_not_sold"
+msgid "Not sold: [countries]. They get no categories until <a href=\"[link]\">Destinations</a> sells them."
+msgstr "Not sold: [countries]. They get no categories until <a href=\"[link]\">Destinations</a> sells them."
+
+msgctxt "Languages::novoton_holidays.cat_badge_auto"
+msgid "AUTO"
+msgstr "AUTO"
+
+msgctxt "Languages::novoton_holidays.cat_badge_found"
+msgid "FOUND"
+msgstr "FOUND"
+
+msgctxt "Languages::novoton_holidays.cat_badge_new"
+msgid "NOT YET"
+msgstr "NOT YET"
+
+msgctxt "Languages::novoton_holidays.cat_badge_same"
+msgid "SAME PLACE"
+msgstr "SAME PLACE"
+
+msgctxt "Languages::novoton_holidays.cat_badge_none"
+msgid "NOT ADDED"
+msgstr "NOT ADDED"
+
+msgctxt "Languages::novoton_holidays.cat_note_none"
+msgid "waits for a root category"
+msgstr "waits for a root category"
+
+msgctxt "Languages::novoton_holidays.cat_note_found"
+msgid "already there by this name; used from the first hotel"
+msgstr "already there by this name; used from the first hotel"
+
+msgctxt "Languages::novoton_holidays.cat_note_new"
+msgid "created with its first hotel"
+msgstr "created with its first hotel"
+
+msgctxt "Languages::novoton_holidays.cat_note_same"
+msgid "other spelling of [name], joined automatically"
+msgstr "other spelling of [name], joined automatically"
+
+msgctxt "Languages::novoton_holidays.cat_note_country"
+msgid "no resort name: goes to its country"
+msgstr "no resort name: goes to its country"
+
+msgctxt "Languages::novoton_holidays.cat_warn_disabled"
+msgid "Disabled in Categories: its hotels do not show in the store."
+msgstr "Disabled in Categories: its hotels do not show in the store."
+
+msgctxt "Languages::novoton_holidays.cat_warn_hidden"
+msgid "Hidden in Categories: not in the store's menus; its hotels still show."
+msgstr "Hidden in Categories: not in the store's menus; its hotels still show."
+
+msgctxt "Languages::novoton_holidays.cat_warn_deleted"
+msgid "The category it used (#[id]) was deleted; the next hotel goes to the one shown."
+msgstr "The category it used (#[id]) was deleted; the next hotel goes to the one shown."
+
+msgctxt "Languages::novoton_holidays.cat_warn_moved_out"
+msgid "The category it used (#[id]) is now outside the root, at [path]; the next hotel goes to the one shown."
+msgstr "The category it used (#[id]) is now outside the root, at [path]; the next hotel goes to the one shown."
+
+msgctxt "Languages::novoton_holidays.cat_summary_title"
+msgid "Summary"
+msgstr "Summary"
+
+msgctxt "Languages::novoton_holidays.cat_root_gone"
+msgid "Deleted (#[id])"
+msgstr "Deleted (#[id])"
+
+msgctxt "Languages::novoton_holidays.cat_root_not_chosen"
+msgid "Not chosen"
+msgstr "Not chosen"
+
+msgctxt "Languages::novoton_holidays.cat_save"
+msgid "Save mapping"
+msgstr "Save mapping"
+
+msgctxt "Languages::novoton_holidays.cat_save_note"
+msgid "Saving never moves a product. It sets where the products created from now on go."
+msgstr "Saving never moves a product. It sets where the products created from now on go."
+
+msgctxt "Languages::novoton_holidays.cat_existing_title"
+msgid "Existing products"
+msgstr "Existing products"
+
+msgctxt "Languages::novoton_holidays.cat_existing_note"
+msgid "Saving does not move them: they stay where they are."
+msgstr "Saving does not move them: they stay where they are."
+
+msgctxt "Languages::novoton_holidays.cat_existing_note_no_root"
+msgid "They keep their prices and offers while no root category is chosen."
+msgstr "They keep their prices and offers while no root category is chosen."
+
+msgctxt "Languages::novoton_holidays.cat_test_title"
+msgid "Test a hotel"
+msgstr "Test a hotel"
+
+msgctxt "Languages::novoton_holidays.cat_test_label"
+msgid "Hotel code or name"
+msgstr "Hotel code or name"
+
+msgctxt "Languages::novoton_holidays.cat_test_button"
+msgid "Test"
+msgstr "Test"
+
+msgctxt "Languages::novoton_holidays.cat_test_hint"
+msgid "Shows where a hotel would go, without creating anything."
+msgstr "Shows where a hotel would go, without creating anything."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_match"
+msgid "No hotel matches “[q]”."
+msgstr "No hotel matches “[q]”."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_root"
+msgid "<b>Would not be added.</b> No root category is chosen, so Novoton adds no hotels as products."
+msgstr "<b>Would not be added.</b> No root category is chosen, so Novoton adds no hotels as products."
+
+msgctxt "Languages::novoton_holidays.cat_test_root_missing"
+msgid "<b>Would not be added.</b> The root category (#[id]) no longer exists."
+msgstr "<b>Would not be added.</b> The root category (#[id]) no longer exists."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_country"
+msgid "It has no country, so no product is added for it."
+msgstr "It has no country, so no product is added for it."
+
+msgctxt "Languages::novoton_holidays.cat_test_not_sold"
+msgid "Not sold: Destinations does not sell this resort, so product runs skip it. Below is where it would go."
+msgstr "Not sold: Destinations does not sell this resort, so product runs skip it. Below is where it would go."
+
+msgctxt "Languages::novoton_holidays.cat_test_root"
+msgid "Root"
+msgstr "Root"
+
+msgctxt "Languages::novoton_holidays.cat_test_country"
+msgid "Country"
+msgstr "Country"
+
+msgctxt "Languages::novoton_holidays.cat_test_resort"
+msgid "Resort"
+msgstr "Resort"
+
+msgctxt "Languages::novoton_holidays.cat_test_chosen"
+msgid "chosen by you"
+msgstr "chosen by you"
+
+msgctxt "Languages::novoton_holidays.cat_test_state_remembered"
+msgid "in use"
+msgstr "in use"
+
+msgctxt "Languages::novoton_holidays.cat_test_state_found"
+msgid "found by name, used from the first hotel"
+msgstr "found by name, used from the first hotel"
+
+msgctxt "Languages::novoton_holidays.cat_test_state_new"
+msgid "new, created with the first hotel"
+msgstr "new, created with the first hotel"
+
+msgctxt "Languages::novoton_holidays.cat_test_goes"
+msgid "Goes to <b>[path]</b>"
+msgstr "Goes to <b>[path]</b>"
+
+msgctxt "Languages::novoton_holidays.cat_test_new"
+msgid "new"
+msgstr "new"
+
+msgctxt "Languages::novoton_holidays.cat_test_in_place"
+msgid "Its product (#[id]) is already there."
+msgstr "Its product (#[id]) is already there."
+
+msgctxt "Languages::novoton_holidays.cat_test_elsewhere"
+msgid "Its product (#[id]) is in [path]. Saving does not move it."
+msgstr "Its product (#[id]) is in [path]. Saving does not move it."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_category"
+msgid "Its product (#[id]) has no main category."
+msgstr "Its product (#[id]) has no main category."
+
+msgctxt "Languages::novoton_holidays.cat_test_no_product"
+msgid "No product yet: the next product run creates it, once the hotel has prices."
+msgstr "No product yet: the next product run creates it, once the hotel has prices."
+
+msgctxt "Languages::novoton_holidays.cat_test_others"
+msgid "Also:"
+msgstr "Also:"
+
+msgctxt "Languages::novoton_holidays.cat_unknown_root"
+msgid "That category does not exist. Choose the root category from the list."
+msgstr "That category does not exist. Choose the root category from the list."
+
+msgctxt "Languages::novoton_holidays.cat_save_failed"
+msgid "The root category could not be saved. Try again, or choose it on the add-on's settings page."
+msgstr "The root category could not be saved. Try again, or choose it on the add-on's settings page."
+
+msgctxt "Languages::novoton_holidays.cat_saved"
+msgid "Saved. New hotels go to the chosen root category from the next product run."
+msgstr "Saved. New hotels go to the chosen root category from the next product run."
+
+msgctxt "Languages::novoton_holidays.cat_saved_no_root"
+msgid "Saved without a root category: Novoton adds no hotels as products until you choose one."
+msgstr "Saved without a root category: Novoton adds no hotels as products until you choose one."
+
+msgctxt "Languages::novoton_holidays.cat_w_root_change"
+msgid "Root category: [from] → [to]"
+msgstr "Root category: [from] → [to]"
+
+msgctxt "Languages::novoton_holidays.cat_w_root_removed"
+msgid "Root category removed: Novoton stops adding hotels as products"
+msgstr "Root category removed: Novoton stops adding hotels as products"
+
+msgctxt "Languages::novoton_holidays.cat_w_names_on"
+msgid "Country names per language: on"
+msgstr "Country names per language: on"
+
+msgctxt "Languages::novoton_holidays.cat_w_names_off"
+msgid "Country names per language: off"
+msgstr "Country names per language: off"
+
+msgctxt "Languages::novoton_holidays.cat_w_none"
+msgid "none"
+msgstr "none"
+
 msgctxt "Languages::novoton_holidays"
 msgid "Novoton Holidays"
 msgstr "Novoton Holidays"
@@ -3400,6 +3876,10 @@ msgctxt "Languages::novoton_destinations"
 msgid "Destinations"
 msgstr "Destinations"
 
+msgctxt "Languages::novoton_categories"
+msgid "Categories"
+msgstr "Categories"
+
 msgctxt "Languages::novoton_list_facilities"
 msgid "Import All Facilities from API"
 msgstr "Import All Facilities from API"
@@ -3407,4 +3887,3 @@ msgstr "Import All Facilities from API"
 msgctxt "Languages::novoton_seo_templates"
 msgid "SEO Templates"
 msgstr "SEO Templates"
-

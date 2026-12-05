@@ -37,9 +37,6 @@
         // product_code_prefixes: short text -> medium
         $settings.find('[id^="addon_option_novoton_holidays_product_code_prefixes"]').addClass('input-text-medium');
 
-        // country_category_map: multi-line data -> textarea-long
-        $settings.find('[id^="addon_option_novoton_holidays_country_category_map"]').addClass('input-textarea-long');
-
         // cron_access_key: security token -> large
         $settings.find('[id^="addon_option_novoton_holidays_cron_access_key"]').addClass('input-text-large');
 

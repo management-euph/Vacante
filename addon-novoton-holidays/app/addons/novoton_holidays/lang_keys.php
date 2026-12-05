@@ -1417,6 +1417,10 @@ return [
         'en' => 'Destinations',
         'ro' => 'Destinații',
     ],
+    'novoton_categories' => [
+        'en' => 'Categories',
+        'ro' => 'Categorii',
+    ],
     'novoton_list_facilities' => [
         'en' => 'Import All Facilities from API',
         'ro' => 'Importă Toate Facilitățile din API',

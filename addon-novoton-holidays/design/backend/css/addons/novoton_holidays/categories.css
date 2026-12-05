@@ -1,0 +1,438 @@
+/* ─── Novoton → Categories (views/novoton_categories/manage.tpl) ───
+   Where hotels become products: {root category} › {country} › {resort}.
+   Travel Core's destination picker styles give the layout, the summary, the
+   chips, the badges and the unsaved bar; these are the page's own parts:
+   the "Where hotels go" card, the destinations table, the category badges
+   and "Test a hotel". A category that exists is a solid box with its ID; one
+   the first hotel creates is dashed. Loaded by the page itself ({style}
+   inside the mainbox capture). */
+
+.nvt-cat__alert {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+}
+
+.nvt-cat__alert-text {
+    flex: 1 1 420px;
+}
+
+/* ── "Where hotels go": the root category and what it does ── */
+
+.nvt-cat-card {
+    margin: 0 0 16px;
+    padding: 16px 18px;
+    border: 1px solid #dde1e6;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.nvt-cat-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.nvt-cat-card__head h4 {
+    margin: 0;
+}
+
+.nvt-cat-card__sub {
+    font-weight: 400;
+}
+
+.nvt-cat-card__cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 14px 24px;
+    align-items: start;
+}
+
+.nvt-cat-label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.nvt-cat .nvt-cat-select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.nvt-cat-hint {
+    margin: 4px 0 0;
+    color: #5b6470;
+    font-size: 12px;
+}
+
+.nvt-cat-sub {
+    margin: 14px 0 4px;
+    font-weight: 600;
+}
+
+.nvt-cat-sub--first {
+    margin-top: 0;
+}
+
+.nvt-cat-text {
+    margin: 0;
+}
+
+.nvt-cat-check {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 8px 0 0;
+}
+
+.nvt-cat-check input {
+    margin: 0;
+}
+
+.nvt-cat-inline-alert {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border: 1px solid #e8a3a3;
+    border-radius: 4px;
+    background: #fdecec;
+    color: #7c1013;
+}
+
+.nvt-cat-stale {
+    margin: 10px 0 0;
+    padding: 6px 10px;
+    border: 1px solid #f3c58f;
+    border-radius: 4px;
+    background: #fff8e6;
+    color: #5c3d00;
+    font-size: 12px;
+}
+
+.nvt-cat-pattern {
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: #f1f3f5;
+    color: #1f2937;
+    font-size: 12px;
+    white-space: normal;
+}
+
+.nvt-cat-examples {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nvt-cat-examples li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+}
+
+.nvt-cat-examples__where {
+    min-width: 170px;
+    color: #4b5563;
+}
+
+.nvt-cat-unit {
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* ── A destination's category ── */
+
+.nvt-cat-level {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+}
+
+.nvt-cat-path {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid #dde3ea;
+    border-radius: 4px;
+    background: #f7f9fb;
+    color: #1f2937;
+}
+
+.nvt-cat-path code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #5b6470;
+    font-size: 11px;
+}
+
+.nvt-cat-path--new {
+    border-style: dashed;
+    border-color: #b8c2cd;
+}
+
+.nvt-cat-path--none {
+    border-color: #e8a3a3;
+    background: #fdecec;
+    color: #7c1013;
+}
+
+.nvt-cat-note {
+    margin: 0;
+    color: #5b6470;
+    font-size: 12px;
+}
+
+.nvt-cat-note--ok {
+    color: #1e6b34;
+    font-weight: 600;
+}
+
+.nvt-cat-note--bad {
+    color: #7c1013;
+    font-weight: 600;
+}
+
+/* What needs a look: on its own line under the category. */
+.nvt-cat-warn {
+    display: block;
+    flex-basis: 100%;
+    color: #7a5200;
+    font-size: 12px;
+}
+
+.nvt-cat-badge--auto {
+    background: #e3f4e8;
+    color: #1e6b34;
+}
+
+.nvt-cat-badge--found {
+    background: #e6f0fa;
+    color: #0b4d7a;
+}
+
+.nvt-cat-badge--new {
+    background: #e9edf1;
+    color: #4a5360;
+}
+
+.nvt-cat-badge--same {
+    background: #dff1ef;
+    color: #0f5f59;
+}
+
+.nvt-cat-badge--none {
+    background: #fdecec;
+    color: #7c1013;
+}
+
+.nvt-cat-badge--warn {
+    margin-left: 4px;
+    background: #fff1d6;
+    color: #7a5200;
+}
+
+/* ── The destinations: a country row, its resorts below when open ── */
+
+.nvt-cat-tablewrap {
+    overflow-x: auto;
+    border: 1px solid #dde1e6;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.nvt-cat-table {
+    width: 100%;
+    min-width: 680px;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+.nvt-cat-table th {
+    padding: 8px 12px;
+    background: #f7f9fb;
+    color: #4b5563;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.nvt-cat-table td {
+    padding: 9px 12px;
+    border-top: 1px solid #e9edf1;
+    vertical-align: middle;
+}
+
+.nvt-cat-table .nvt-cat-table__num {
+    width: 110px;
+}
+
+.nvt-cat-toggle {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nvt-cat-toggle:focus-visible {
+    outline: 2px solid #0b7fc7;
+    outline-offset: 2px;
+}
+
+.nvt-cat-toggle__arrow {
+    width: 14px;
+    color: #888;
+    font-size: 10px;
+}
+
+.nvt-cat-meta {
+    padding-left: 20px;
+    color: #5b6470;
+    font-size: 12px;
+}
+
+.nvt-cat-resorts td {
+    background: #fafbfc;
+}
+
+.nvt-cat-resorts td:first-child {
+    padding-left: 32px;
+}
+
+.nvt-cat-resorts .nvt-cat-meta {
+    padding-left: 0;
+}
+
+.nvt-cat-resort {
+    font-weight: 600;
+}
+
+.nvt-cat-move {
+    display: block;
+    color: #7a5200;
+    font-size: 12px;
+}
+
+.nvt-cat-foot {
+    margin: 0;
+    padding: 10px 12px;
+    border-top: 1px solid #e9edf1;
+    color: #4b5563;
+    font-size: 12px;
+}
+
+/* ── The summary ── */
+
+.nvt-cat-bad {
+    color: #b42318;
+}
+
+.nvt-cat-pending-list {
+    margin: 0;
+    padding: 8px 10px 8px 26px;
+    border: 1px solid #f3c58f;
+    border-radius: 4px;
+    background: #fff8e6;
+    color: #5c3d00;
+    font-size: 12px;
+}
+
+.nvt-cat-pending-list:empty {
+    display: none;
+}
+
+.nvt-cat-movelist {
+    margin: 0;
+    padding-left: 18px;
+    color: #4b5563;
+    font-size: 12px;
+}
+
+/* ── Test a hotel ── */
+
+.nvt-cat-test__form {
+    margin: 0;
+}
+
+.nvt-cat-test__row {
+    display: flex;
+    gap: 6px;
+}
+
+.nvt-cat-test__row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.nvt-cat-test__result {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+}
+
+/* IDs and codes: grey, not the admin's red code style. */
+.nvt-cat-test__result code {
+    padding: 0 4px;
+    border: 0;
+    border-radius: 3px;
+    background: #f1f3f5;
+    color: #4a5360;
+    font-size: 11px;
+}
+
+.nvt-cat-test__hotel,
+.nvt-cat-test__others,
+.nvt-cat-test__none {
+    margin: 0;
+}
+
+.nvt-cat-test__levels {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nvt-cat-test__what {
+    display: inline-block;
+    min-width: 56px;
+    font-weight: 600;
+}
+
+.nvt-cat-goes {
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: #e3f4e8;
+    color: #1e6b34;
+}
+
+.nvt-cat-goes--none {
+    background: #fdecec;
+    color: #7c1013;
+}
+
+.nvt-cat-goes--off {
+    background: #f1f3f5;
+    color: #4a5360;
+}
