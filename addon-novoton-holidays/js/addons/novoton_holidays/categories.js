@@ -3,14 +3,12 @@
  *
  * The page works without this file: the root category and "Country names per
  * language" are a plain form, "Test a hotel" a GET form. This adds:
- *   - opening a country to see its resorts;
- *   - the search (a country or a resort) and the filters (Not created yet,
- *     Needs a look, To move), with "[shown] of [total]";
  *   - the unsaved changes: listed in the summary, the bar at the bottom of
  *     the window, Undo, and a question before leaving;
  *   - the pattern ({root} › {country} › {resort}) following the chosen root,
- *     the "no root" warning, and a note that the examples and the list are
- *     for the saved root until it is saved.
+ *     the "no root" warning, and a note that the examples and what needs a
+ *     look are for the saved root until it is saved;
+ *   - "Choose a root category" taking you to the select.
  *
  * Saved state is each control's defaultSelected / defaultChecked, so Undo
  * needs no extra markup. Loaded inside the mainbox capture (the admin's AJAX
@@ -22,7 +20,6 @@
     'use strict';
 
     function arr(list) { return Array.prototype.slice.call(list || []); }
-    function num(el, attr) { return parseInt((el && el.getAttribute(attr)) || '0', 10) || 0; }
 
     // "[n] change|[n] changes", and Romanian's third form ("[n] de …"), as
     // Travel Core's destination picker reads them.
@@ -57,14 +54,8 @@
         var form = page.querySelector('[data-nvt-cat-form]');
         var root = page.querySelector('[data-nvt-cat-root]');
         var names = page.querySelector('[data-nvt-cat-names]');
-        var search = page.querySelector('[data-nvt-cat-search]');
         var savebar = page.querySelector('[data-nvt-cat-savebar]');
         var pendingList = page.querySelector('[data-nvt-cat-pending-list]');
-        var countEl = page.querySelector('[data-nvt-cat-count]');
-        var noneEl = page.querySelector('[data-nvt-cat-none]');
-        var countries = arr(page.querySelectorAll('[data-nvt-cat-country]'));
-        var filter = 'all';
-        var lastQuery = '';
         var submitting = false;
 
         function show(selector, visible) {
@@ -141,110 +132,11 @@
             renderPending();
         }
 
-        // ── The destinations: open, search, filter ──
-
-        function bodyOf(country) { return document.getElementById(country.getAttribute('data-nvt-cat-country') || ''); }
-        function toggleOf(country) { return country.querySelector('[data-nvt-cat-toggle]'); }
-        function isOpen(country) {
-            var button = toggleOf(country);
-            return !!button && button.getAttribute('aria-expanded') === 'true';
-        }
-
-        function setOpen(country, open) {
-            var button = toggleOf(country);
-            if (button) {
-                button.setAttribute('aria-expanded', open ? 'true' : 'false');
-                var arrow = button.querySelector('.nvt-cat-toggle__arrow');
-                if (arrow) { arrow.textContent = open ? '▼' : '▶'; }
-            }
-        }
-
-        function matches(el, prefix) {
-            if (filter === 'new') { return prefix === 'row' ? el.getAttribute('data-state') === 'new' : num(el, 'data-new') > 0; }
-            if (filter === 'warn') { return prefix === 'row' ? el.getAttribute('data-warn') === '1' : num(el, 'data-warn') > 0; }
-            if (filter === 'to_move') { return num(el, 'data-to-move') > 0; }
-            return true;
-        }
-
-        function render() {
-            var q = search ? search.value.trim().toLowerCase() : '';
-            var searched = q !== lastQuery;
-            lastQuery = q;
-            var shown = 0;
-
-            countries.forEach(function (country) {
-                var body = bodyOf(country);
-                var button = toggleOf(country);
-                var own = ((button ? button.textContent : '') + ' ' + (country.getAttribute('data-key') || '')).toLowerCase();
-                var countryHit = q === '' || own.indexOf(q) !== -1;
-                var rowsShown = 0;
-                arr(body ? body.querySelectorAll('tr[data-search]') : []).forEach(function (row) {
-                    var visible = matches(row, 'row') && (countryHit || (row.getAttribute('data-search') || '').indexOf(q) !== -1);
-                    row.hidden = !visible;
-                    if (visible) { rowsShown++; }
-                });
-
-                var visible = matches(country, 'country') && (countryHit || rowsShown > 0);
-                country.hidden = !visible;
-                if (visible) { shown++; }
-
-                // A search that finds a resort opens its country; clearing the
-                // search closes what it opened.
-                if (searched) {
-                    if (q !== '' && !countryHit && rowsShown > 0 && !isOpen(country)) {
-                        setOpen(country, true);
-                        country.__nvtSearchOpened = true;
-                    } else if (q === '' && country.__nvtSearchOpened) {
-                        setOpen(country, false);
-                        country.__nvtSearchOpened = false;
-                    }
-                }
-                if (body) { body.hidden = !(visible && isOpen(country)); }
-            });
-
-            if (countEl) {
-                countEl.textContent = (q !== '' || filter !== 'all') && countries.length > 0
-                    ? fill(w('showing'), { shown: shown, total: countries.length })
-                    : '';
-            }
-            if (noneEl) { noneEl.hidden = shown > 0 || countries.length === 0; }
-        }
-
-        function setFilter(value) {
-            filter = value || 'all';
-            arr(page.querySelectorAll('[data-nvt-cat-filter]')).forEach(function (chip) {
-                chip.setAttribute('aria-pressed', chip.getAttribute('data-nvt-cat-filter') === filter ? 'true' : 'false');
-            });
-            render();
-        }
-
         // ── Events ──
 
         page.addEventListener('click', function (e) {
             var target = e.target instanceof Element ? e.target : null;
             if (!target) {
-                return;
-            }
-            var toggle = target.closest('[data-nvt-cat-toggle]');
-            if (toggle) {
-                var country = toggle.closest('[data-nvt-cat-country]');
-                if (country) {
-                    setOpen(country, !isOpen(country));
-                    country.__nvtSearchOpened = false;
-                    render();
-                }
-                return;
-            }
-            var chip = target.closest('[data-nvt-cat-filter]');
-            if (chip) {
-                setFilter(chip.getAttribute('data-nvt-cat-filter'));
-                return;
-            }
-            var showFilter = target.closest('[data-nvt-cat-show]');
-            if (showFilter) {
-                setFilter(showFilter.getAttribute('data-nvt-cat-show'));
-                var table = page.querySelector('[data-nvt-cat-table]');
-                if (table && table.scrollIntoView) { table.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
                 return;
             }
             if (target.closest('[data-nvt-cat-undo]')) {
@@ -262,7 +154,6 @@
 
         if (root) { root.addEventListener('change', renderPending); }
         if (names) { names.addEventListener('change', renderPending); }
-        if (search) { search.addEventListener('input', render); }
         if (form) {
             form.addEventListener('submit', function () { submitting = true; });
         }
@@ -275,7 +166,6 @@
             }
         });
 
-        render();
         renderPending();
     }
 

@@ -14,8 +14,9 @@ use Tygh\Addons\NovotonHolidays\Tests\Support\CategoryTreeFake;
 use Tygh\Registry;
 
 /**
- * Novoton → Categories: every destination sold with the category its hotels
- * go to, as the next product run would do it (docs/novoton-category-mapping-plan.md,
+ * Novoton → Categories: the root category, three examples of where a hotel
+ * goes, and what needs a look among the categories of the destinations sold,
+ * as the next product run would see them (docs/novoton-category-mapping-plan.md,
  * phase 2). The store: Catalog #12 › Hotel #500 (the root), Oferte speciale
  * #300 elsewhere, and the old category BULGARIA › Litoral BULGARIA #90.
  */
@@ -52,6 +53,9 @@ final class CategoriesPageTest extends TestCase
     }
 
     /**
+     * Bulgaria's resorts, biggest first: SUNNY BEACH (74), ALBENA (21), then
+     * St. Constantine & Elena (12), spelt two ways.
+     *
      * @return array<string, list<array{resort: string, hotels: int, priced: int}>>
      */
     private static function sold(): array
@@ -73,7 +77,7 @@ final class CategoriesPageTest extends TestCase
      * @param array<string, list<array{resort: string, hotels: int, priced: int}>> $sold
      * @param list<array{product_id: int, country: string, resort: string, category_id: int}> $products
      *
-     * @return array{root_id: int, root_problem: string, root_label: string, countries: list<array<string, mixed>>, tiles: array<string, int>, examples: list<array{where: string, path: string, category_id: int, kind: string}>, warnings: int}
+     * @return array{root_id: int, root_problem: string, root_label: string, sold: bool, examples: list<array{where: string, path: string, category_id: int, kind: string}>, problems: list<array{where: string, level: array{state: string, category_id: int, name: string, path: string, status: string, lost: string, lost_id: int, lost_path: string, warn: bool}}>, to_move: list<array{name: string, n: int}>}
      */
     private function page(array $sold, array $products = [], int $root = self::ROOT): array
     {
@@ -81,35 +85,18 @@ final class CategoriesPageTest extends TestCase
     }
 
     /**
-     * @param array{countries: list<array<string, mixed>>} $page
+     * What needs a look, one line each.
      *
-     * @return array<string, mixed>
-     */
-    private static function country(array $page, string $key): array
-    {
-        foreach ($page['countries'] as $country) {
-            if ($country['key'] === $key) {
-                return $country;
-            }
-        }
-        self::fail("no {$key}");
-    }
-
-    /**
-     * @param array<string, mixed> $country
+     * @param array{problems: list<array{where: string, level: array{state: string, category_id: int, status: string, lost: string, lost_id: int}}>} $page
      *
-     * @return list<string> "NAME: state path #id"
+     * @return list<array{0: string, 1: string, 2: int, 3: string, 4: string, 5: int}> where, state, category_id, status, lost, lost_id
      */
-    private static function rows(array $country): array
+    private static function problems(array $page): array
     {
-        $out = [];
-        /** @var list<array{name: string, same_as: string, level: array{state: string, path: string, category_id: int}}> $rows */
-        $rows = $country['rows'];
-        foreach ($rows as $row) {
-            $out[] = "{$row['name']}: {$row['level']['state']} {$row['level']['path']} #{$row['level']['category_id']}" . ($row['same_as'] !== '' ? " = {$row['same_as']}" : '');
-        }
-
-        return $out;
+        return array_map(
+            static fn (array $p): array => [$p['where'], $p['level']['state'], $p['level']['category_id'], $p['level']['status'], $p['level']['lost'], $p['level']['lost_id']],
+            $page['problems'],
+        );
     }
 
     public function testAProductRunsDestinationsAreTheOnesListed(): void
@@ -146,59 +133,49 @@ final class CategoriesPageTest extends TestCase
         self::assertFalse(CategoriesPage::isSold($scope, $scope->countries(), 'TURKEY', 'SIDE'));
     }
 
-    public function testAnEmptyRootShowsEveryCategoryAsNotYetWithItsFuturePath(): void
+    public function testAnEmptyRootNeedsNoLookAndCreatesNothing(): void
     {
         $page = $this->page(self::sold());
 
         self::assertSame(HotelCategoryResolver::ROOT_OK, $page['root_problem']);
-        self::assertSame('Hotel', $page['root_label']);
-        self::assertSame(['Bulgaria', 'Egipt'], array_column($page['countries'], 'name'), 'named in the admin language, by name');
-
-        $bulgaria = self::country($page, 'BULGARIA');
-        self::assertSame(['state' => 'new', 'path' => 'Hotel › Bulgaria'], array_intersect_key($bulgaria['level'], ['state' => 1, 'path' => 1]));
-        self::assertSame([
-            'SUNNY BEACH: new Hotel › Bulgaria › Sunny Beach #0',
-            'ALBENA: new Hotel › Bulgaria › Albena #0',
-            'ST.CONSTANTINE & ELENA: new Hotel › Bulgaria › St. Constantine & Elena #0',
-            'ST. CONSTANTINE AND ELENA: new Hotel › Bulgaria › St. Constantine & Elena #0 = St. Constantine & Elena',
-        ], self::rows($bulgaria), 'biggest first; a second spelling sits with its resort');
-        self::assertSame(3, $bulgaria['resorts']);
-        self::assertSame(107, $bulgaria['hotels']);
-
+        self::assertSame([self::ROOT, 'Hotel', true], [$page['root_id'], $page['root_label'], $page['sold']]);
         self::assertSame(
-            ['countries' => 2, 'resorts' => 4, 'ready_countries' => 0, 'ready_resorts' => 0, 'new_countries' => 2, 'new_resorts' => 4, 'products' => 0, 'to_move' => 0],
-            $page['tiles'],
+            [['where' => 'SUNNY BEACH, BULGARIA', 'path' => 'Hotel › Bulgaria › Sunny Beach', 'category_id' => 0, 'kind' => 'new_country']],
+            $page['examples'],
+            'the biggest resort of the first country, named in the admin language; nothing exists yet',
         );
+        self::assertSame([], $page['problems']);
+        self::assertSame([], $page['to_move']);
         self::assertSame([], $this->tree->created, 'the page creates nothing');
         self::assertSame([], $this->memory->rows);
     }
 
-    public function testCategoriesInUseAreShownWithTheirIdsAndProductsCounted(): void
+    public function testNothingSoldGivesNoExamples(): void
+    {
+        $page = $this->page([]);
+        self::assertSame([false, [], [], []], [$page['sold'], $page['examples'], $page['problems'], $page['to_move']]);
+
+        $cyprus = $this->page(['CYPRUS' => []]);
+        self::assertSame([true, []], [$cyprus['sold'], $cyprus['examples']], 'sold, no hotel synced yet');
+    }
+
+    public function testProductsNotInTheirCategoryAreCountedByCountry(): void
     {
         $sunnyBeach = $this->resolver()->categoryFor('BULGARIA', 'SUNNY BEACH');
-        $bulgariaId = $this->tree->parentOf($sunnyBeach);
         $page = $this->page(self::sold(), [
             ['product_id' => 1, 'country' => 'BULGARIA', 'resort' => 'SUNNY BEACH', 'category_id' => $sunnyBeach],
             ['product_id' => 2, 'country' => 'BULGARIA', 'resort' => 'Sunny Beach', 'category_id' => 90],
             ['product_id' => 3, 'country' => 'BULGARIA', 'resort' => 'ALBENA', 'category_id' => 90],
-            ['product_id' => 4, 'country' => 'TURKEY', 'resort' => 'SIDE', 'category_id' => 90],
+            ['product_id' => 4, 'country' => 'BULGARIA', 'resort' => 'ST. CONSTANTINE AND ELENA', 'category_id' => 90],
+            ['product_id' => 5, 'country' => 'TURKEY', 'resort' => 'SIDE', 'category_id' => 90],
         ]);
 
-        $bulgaria = self::country($page, 'BULGARIA');
-        self::assertSame('remembered', $bulgaria['level']['state']);
-        self::assertSame($bulgariaId, $bulgaria['level']['category_id']);
-        self::assertSame("SUNNY BEACH: remembered Hotel › Bulgaria › Sunny Beach #{$sunnyBeach}", self::rows($bulgaria)[0]);
-        self::assertSame('ALBENA: new Hotel › Bulgaria › Albena #0', self::rows($bulgaria)[1]);
-        self::assertSame([2, 1], [$bulgaria['rows'][0]['products'], $bulgaria['rows'][0]['to_move']], 'one already in place');
-        self::assertSame([1, 1], [$bulgaria['rows'][1]['products'], $bulgaria['rows'][1]['to_move']]);
-        self::assertSame([3, 2], [$bulgaria['products'], $bulgaria['to_move']]);
-
-        self::assertSame(1, $page['tiles']['ready_countries']);
-        self::assertSame(1, $page['tiles']['ready_resorts']);
-        self::assertSame(3, $page['tiles']['new_resorts']);
-        self::assertSame(2, $page['tiles']['to_move'], 'Turkey is not sold: not counted');
-        self::assertSame(['new' => 2, 'warn' => 0, 'to_move' => 1], $page['filters'], 'countries per filter');
-
+        self::assertSame(
+            [['name' => 'Bulgaria', 'n' => 3]],
+            $page['to_move'],
+            'one Sunny Beach in place; Albena and the second spelling have no category yet; Turkey is not sold',
+        );
+        self::assertSame([], $page['problems']);
         self::assertSame([
             ['where' => 'SUNNY BEACH, BULGARIA', 'path' => 'Hotel › Bulgaria › Sunny Beach', 'category_id' => $sunnyBeach, 'kind' => 'ready'],
             ['where' => 'ALBENA, BULGARIA', 'path' => 'Hotel › Bulgaria › Albena', 'category_id' => 0, 'kind' => 'new_resort'],
@@ -206,60 +183,63 @@ final class CategoriesPageTest extends TestCase
         ], $page['examples']);
     }
 
-    public function testAHandMadeCategoryIsFoundAndAMovedOneShowsWhereItIs(): void
+    public function testAMoveInsideTheRootIsFineAndAHiddenFoundCategoryNeedsALook(): void
     {
         $this->tree->add(600, self::ROOT, ['ro' => 'Litoral', 'en' => 'Seaside']);
         $albena = $this->resolver()->categoryFor('BULGARIA', 'ALBENA');
         $this->tree->move($albena, 600);
-        $this->tree->add(700, self::ROOT, ['ro' => 'Egipt', 'en' => 'Egypt']);
+        $this->tree->add(700, self::ROOT, ['ro' => 'Egipt', 'en' => 'Egypt'], 'H');
 
         $page = $this->page(self::sold());
 
-        self::assertSame("ALBENA: remembered Hotel › Litoral › Albena #{$albena}", self::rows(self::country($page, 'BULGARIA'))[1], 'moved inside the root: still in use, shown where it is');
-        $egypt = self::country($page, 'EGYPT');
-        self::assertSame(['found', 700, 'Hotel › Egipt'], [$egypt['level']['state'], $egypt['level']['category_id'], $egypt['level']['path']]);
-        self::assertSame(['HURGHADA: new Hotel › Egipt › Hurghada #0'], self::rows($egypt));
+        self::assertSame(
+            ['where' => 'ALBENA, BULGARIA', 'path' => 'Hotel › Litoral › Albena', 'category_id' => $albena, 'kind' => 'ready'],
+            $page['examples'][0],
+            'moved inside the root: still in use, shown where it is',
+        );
+        self::assertSame([['EGYPT', 'found', 700, 'H', '', 0]], self::problems($page), 'the first hotel goes to the hidden Egipt');
+        self::assertSame('Hotel › Egipt', $page['problems'][0]['level']['path']);
     }
 
-    public function testDisabledDeletedAndMovedOutCategoriesAreWarnings(): void
+    public function testDisabledDeletedAndMovedOutCategoriesNeedALook(): void
     {
         $sunnyBeach = $this->resolver()->categoryFor('BULGARIA', 'SUNNY BEACH');
         $albena = $this->resolver()->categoryFor('BULGARIA', 'ALBENA');
+        $constantine = $this->resolver()->categoryFor('BULGARIA', 'ST.CONSTANTINE & ELENA');
         $hurghada = $this->resolver()->categoryFor('EGYPT', 'HURGHADA');
         $egypt = $this->tree->parentOf($hurghada);
         $this->tree->setStatus($sunnyBeach, 'D');
         $this->tree->delete($albena);
+        $this->tree->setStatus($constantine, 'H');
         $this->tree->move($egypt, 300);
 
         $page = $this->page(self::sold());
-        $bulgaria = self::country($page, 'BULGARIA');
 
-        $sunny = $bulgaria['rows'][0]['level'];
-        self::assertSame(['remembered', 'D', true], [$sunny['state'], $sunny['status'], $sunny['warn']], 'disabled: still used, but warned about');
-        $alb = $bulgaria['rows'][1]['level'];
-        self::assertSame(['new', 'deleted', $albena, true], [$alb['state'], $alb['lost'], $alb['lost_id'], $alb['warn']]);
+        self::assertSame([
+            ['SUNNY BEACH, BULGARIA', 'remembered', $sunnyBeach, 'D', '', 0],
+            ['ALBENA, BULGARIA', 'new', 0, '', 'deleted', $albena],
+            ['ST.CONSTANTINE & ELENA, BULGARIA', 'remembered', $constantine, 'H', '', 0],
+            ['EGYPT', 'new', 0, '', 'moved_out', $egypt],
+            ['HURGHADA, EGYPT', 'new', 0, '', 'moved_out', $hurghada],
+        ], self::problems($page), 'by country, then biggest resort first; a resort spelt two ways once, by its main spelling');
 
-        $egyptRow = self::country($page, 'EGYPT');
-        self::assertSame(['new', 'moved_out', $egypt, 'Oferte speciale › Egipt'], [$egyptRow['level']['state'], $egyptRow['level']['lost'], $egyptRow['level']['lost_id'], $egyptRow['level']['lost_path']]);
-        self::assertSame(['moved_out', $hurghada], [$egyptRow['rows'][0]['level']['lost'], $egyptRow['rows'][0]['level']['lost_id']], 'its resort went with it');
-
-        self::assertSame([2, 2], [$bulgaria['warn'], $egyptRow['warn']]);
-        self::assertSame(4, $page['warnings']);
-        self::assertSame(['new' => 2, 'warn' => 2, 'to_move' => 0], $page['filters']);
+        self::assertSame('Hotel › Bulgaria › Albena', $page['problems'][1]['level']['path'], 'where the next hotel goes');
+        self::assertSame('Oferte speciale › Egipt', $page['problems'][3]['level']['lost_path']);
+        self::assertSame('Oferte speciale › Egipt › Hurghada', $page['problems'][4]['level']['lost_path'], 'its resort went with it');
+        self::assertSame([], $page['to_move']);
     }
 
-    public function testWithNoRootNothingIsAddedAndNothingCanMove(): void
+    public function testWithNoRootNothingNeedsALookAndNothingCanMove(): void
     {
+        $sunnyBeach = $this->resolver()->categoryFor('BULGARIA', 'SUNNY BEACH');
+        $this->tree->setStatus($sunnyBeach, 'D');
         $page = $this->page(self::sold(), [['product_id' => 1, 'country' => 'BULGARIA', 'resort' => 'SUNNY BEACH', 'category_id' => 90]], 0);
 
         self::assertSame(HotelCategoryResolver::ROOT_NOT_CHOSEN, $page['root_problem']);
         self::assertSame('', $page['root_label']);
-        $bulgaria = self::country($page, 'BULGARIA');
-        self::assertSame('none', $bulgaria['level']['state']);
-        self::assertSame(['none'], array_values(array_unique(array_map(static fn (array $r): string => $r['level']['state'], $bulgaria['rows']))));
-        self::assertSame([1, 0], [$bulgaria['products'], $bulgaria['to_move']]);
         self::assertSame(['none', 'none', 'none'], array_column($page['examples'], 'kind'));
-        self::assertSame(0, $page['tiles']['new_resorts']);
+        self::assertSame([], $page['problems'], 'no hotel is added: the page says so once, above');
+        self::assertSame([], $page['to_move']);
     }
 
     public function testTestAHotelShowsEachLevelAndWhereItsProductIsNow(): void
@@ -284,13 +264,12 @@ final class CategoriesPageTest extends TestCase
         self::assertSame(['new', 'Hotel › Bulgaria › Obzor', ''], [$new['target']['state'], $new['target']['path'], $new['product_path']]);
     }
 
-    public function testTheRootListAndTheCountriesNotSold(): void
+    public function testTheRootList(): void
     {
         self::assertSame(
             [['value' => 0, 'label' => 'None', 'selected' => false], ['value' => 500, 'label' => 'Catalog / Hotel', 'selected' => true]],
             CategoriesPage::rootOptions([0 => 'None', 500 => 'Catalog / Hotel'], 500),
         );
-        self::assertSame(['Albania', 'Cipru', 'Grecia'], CategoriesPage::notSold(['ALBANIA', 'BULGARIA', 'CYPRUS', 'GREECE'], ['BULGARIA' => []], 'ro'));
     }
 
     /**

@@ -3409,8 +3409,8 @@ msgid "Category mapping"
 msgstr "Category mapping"
 
 msgctxt "Languages::novoton_holidays.cat_intro"
-msgid "You create one root category in CS-Cart, for example Hotel, and choose it here. Below it, each country and each resort gets its own category with its first hotel; later hotels reuse it. These categories are remembered by ID, so you can rename them or rearrange them inside the root without creating duplicates. Saving never moves existing products."
-msgstr "You create one root category in CS-Cart, for example Hotel, and choose it here. Below it, each country and each resort gets its own category with its first hotel; later hotels reuse it. These categories are remembered by ID, so you can rename them or rearrange them inside the root without creating duplicates. Saving never moves existing products."
+msgid "You create one root category in CS-Cart, for example Hotel, and choose it here. Below it, each country and each resort gets its own category with its first hotel; later hotels reuse it. These categories are remembered by ID, so you can rename them or rearrange them inside the root without creating duplicates. Saving never moves existing products. Anything that needs a look, such as a disabled category, is listed at the top of this page."
+msgstr "You create one root category in CS-Cart, for example Hotel, and choose it here. Below it, each country and each resort gets its own category with its first hotel; later hotels reuse it. These categories are remembered by ID, so you can rename them or rearrange them inside the root without creating duplicates. Saving never moves existing products. Anything that needs a look, such as a disabled category, is listed at the top of this page."
 
 msgctxt "Languages::novoton_holidays.cat_alert_no_root"
 msgid "<b>Novoton is not adding hotels as products.</b> No root category is chosen. Priced hotels waiting: [n]. Existing products still get their prices and offers."
@@ -3424,73 +3424,13 @@ msgctxt "Languages::novoton_holidays.cat_choose_root"
 msgid "Choose a root category"
 msgstr "Choose a root category"
 
-msgctxt "Languages::novoton_holidays.cat_alert_warnings"
-msgid "[n] category needs a look: see the rows marked below.|[n] categories need a look: see the rows marked below."
-msgstr "[n] category needs a look: see the rows marked below.|[n] categories need a look: see the rows marked below."
+msgctxt "Languages::novoton_holidays.cat_look_title"
+msgid "Needs a look"
+msgstr "Needs a look"
 
-msgctxt "Languages::novoton_holidays.cat_show_them"
-msgid "Show them"
-msgstr "Show them"
-
-msgctxt "Languages::novoton_holidays.cat_tile_sold"
-msgid "Sold destinations"
-msgstr "Sold destinations"
-
-msgctxt "Languages::novoton_holidays.cat_n_countries"
-msgid "[n] country|[n] countries"
-msgstr "[n] country|[n] countries"
-
-msgctxt "Languages::novoton_holidays.cat_n_resorts"
-msgid "[n] resort|[n] resorts"
-msgstr "[n] resort|[n] resorts"
-
-msgctxt "Languages::novoton_holidays.cat_n_hotels"
-msgid "[n] hotel|[n] hotels"
-msgstr "[n] hotel|[n] hotels"
-
-msgctxt "Languages::novoton_holidays.cat_tile_sold_note"
-msgid "What Destinations sells"
-msgstr "What Destinations sells"
-
-msgctxt "Languages::novoton_holidays.cat_tile_ready"
-msgid "Categories in place"
-msgstr "Categories in place"
-
-msgctxt "Languages::novoton_holidays.cat_tile_ready_note"
-msgid "Remembered by ID, or found by name"
-msgstr "Remembered by ID, or found by name"
-
-msgctxt "Languages::novoton_holidays.cat_tile_new"
-msgid "Not created yet"
-msgstr "Not created yet"
-
-msgctxt "Languages::novoton_holidays.cat_tile_new_note"
-msgid "Created with their first hotel"
-msgstr "Created with their first hotel"
-
-msgctxt "Languages::novoton_holidays.cat_tile_to_move"
-msgid "Products to move"
-msgstr "Products to move"
-
-msgctxt "Languages::novoton_holidays.cat_tile_to_move_note"
-msgid "Of [n] Novoton product: not yet in its category|Of [n] Novoton products: not yet in their category"
-msgstr "Of [n] Novoton product: not yet in its category|Of [n] Novoton products: not yet in their category"
-
-msgctxt "Languages::novoton_holidays.cat_tile_waiting"
-msgid "Hotels waiting"
-msgstr "Hotels waiting"
-
-msgctxt "Languages::novoton_holidays.cat_tile_waiting_note"
-msgid "Priced hotels, not added as products until a root category is chosen"
-msgstr "Priced hotels, not added as products until a root category is chosen"
-
-msgctxt "Languages::novoton_holidays.cat_tile_products"
-msgid "Novoton products"
-msgstr "Novoton products"
-
-msgctxt "Languages::novoton_holidays.cat_tile_products_note"
-msgid "Hotels already added as products"
-msgstr "Hotels already added as products"
+msgctxt "Languages::novoton_holidays.cat_look_to_move"
+msgid "[n] Novoton product is not in the category its destination gets, for example after a change of root. Saving does not move it: move it by hand in Products › Products.|[n] Novoton products are not in the category their destination gets, for example after a change of root. Saving does not move them: move them by hand in Products › Products."
+msgstr "[n] Novoton product is not in the category its destination gets, for example after a change of root. Saving does not move it: move it by hand in Products › Products.|[n] Novoton products are not in the category their destination gets, for example after a change of root. Saving does not move them: move them by hand in Products › Products."
 
 msgctxt "Languages::novoton_holidays.cat_where_title"
 msgid "Where hotels go"
@@ -3580,109 +3520,17 @@ msgctxt "Languages::novoton_holidays.cat_ex_new_country"
 msgid "country and resort both created"
 msgstr "country and resort both created"
 
+msgctxt "Languages::novoton_holidays.cat_ex_no_hotels"
+msgid "No hotels are synced yet for the countries sold: the examples show once they are."
+msgstr "No hotels are synced yet for the countries sold: the examples show once they are."
+
 msgctxt "Languages::novoton_holidays.cat_stale"
-msgid "The examples and the list below are for the saved root category. Save to see the change."
-msgstr "The examples and the list below are for the saved root category. Save to see the change."
-
-msgctxt "Languages::novoton_holidays.cat_search"
-msgid "Search a country or resort…"
-msgstr "Search a country or resort…"
-
-msgctxt "Languages::novoton_holidays.cat_filter_label"
-msgid "Show"
-msgstr "Show"
-
-msgctxt "Languages::novoton_holidays.cat_filter_all"
-msgid "All"
-msgstr "All"
-
-msgctxt "Languages::novoton_holidays.cat_filter_new"
-msgid "Not created yet"
-msgstr "Not created yet"
-
-msgctxt "Languages::novoton_holidays.cat_filter_warn"
-msgid "Needs a look"
-msgstr "Needs a look"
-
-msgctxt "Languages::novoton_holidays.cat_filter_to_move"
-msgid "To move"
-msgstr "To move"
-
-msgctxt "Languages::novoton_holidays.cat_col_destination"
-msgid "Destination"
-msgstr "Destination"
-
-msgctxt "Languages::novoton_holidays.cat_col_products"
-msgid "Products"
-msgstr "Products"
-
-msgctxt "Languages::novoton_holidays.cat_col_category"
-msgid "Category"
-msgstr "Category"
-
-msgctxt "Languages::novoton_holidays.cat_n_to_move"
-msgid "[n] to move"
-msgstr "[n] to move"
-
-msgctxt "Languages::novoton_holidays.cat_n_warn"
-msgid "[n] to check"
-msgstr "[n] to check"
-
-msgctxt "Languages::novoton_holidays.cat_no_resorts"
-msgid "No hotels synced for this country yet: its category is created with its first hotel."
-msgstr "No hotels synced for this country yet: its category is created with its first hotel."
+msgid "The examples and the list of what needs a look are for the saved root category. Save to see the change."
+msgstr "The examples and the list of what needs a look are for the saved root category. Save to see the change."
 
 msgctxt "Languages::novoton_holidays.cat_none_sold"
 msgid "Nothing is sold yet: choose the countries on <a href=\"[link]\">Destinations</a>."
 msgstr "Nothing is sold yet: choose the countries on <a href=\"[link]\">Destinations</a>."
-
-msgctxt "Languages::novoton_holidays.cat_no_match"
-msgid "No country or resort matches."
-msgstr "No country or resort matches."
-
-msgctxt "Languages::novoton_holidays.cat_not_sold"
-msgid "Not sold: [countries]. They get no categories until <a href=\"[link]\">Destinations</a> sells them."
-msgstr "Not sold: [countries]. They get no categories until <a href=\"[link]\">Destinations</a> sells them."
-
-msgctxt "Languages::novoton_holidays.cat_badge_auto"
-msgid "AUTO"
-msgstr "AUTO"
-
-msgctxt "Languages::novoton_holidays.cat_badge_found"
-msgid "FOUND"
-msgstr "FOUND"
-
-msgctxt "Languages::novoton_holidays.cat_badge_new"
-msgid "NOT YET"
-msgstr "NOT YET"
-
-msgctxt "Languages::novoton_holidays.cat_badge_same"
-msgid "SAME PLACE"
-msgstr "SAME PLACE"
-
-msgctxt "Languages::novoton_holidays.cat_badge_none"
-msgid "NOT ADDED"
-msgstr "NOT ADDED"
-
-msgctxt "Languages::novoton_holidays.cat_note_none"
-msgid "waits for a root category"
-msgstr "waits for a root category"
-
-msgctxt "Languages::novoton_holidays.cat_note_found"
-msgid "already there by this name; used from the first hotel"
-msgstr "already there by this name; used from the first hotel"
-
-msgctxt "Languages::novoton_holidays.cat_note_new"
-msgid "created with its first hotel"
-msgstr "created with its first hotel"
-
-msgctxt "Languages::novoton_holidays.cat_note_same"
-msgid "other spelling of [name], joined automatically"
-msgstr "other spelling of [name], joined automatically"
-
-msgctxt "Languages::novoton_holidays.cat_note_country"
-msgid "no resort name: goes to its country"
-msgstr "no resort name: goes to its country"
 
 msgctxt "Languages::novoton_holidays.cat_warn_disabled"
 msgid "Disabled in Categories: its hotels do not show in the store."
@@ -3719,18 +3567,6 @@ msgstr "Save mapping"
 msgctxt "Languages::novoton_holidays.cat_save_note"
 msgid "Saving never moves a product. It sets where the products created from now on go."
 msgstr "Saving never moves a product. It sets where the products created from now on go."
-
-msgctxt "Languages::novoton_holidays.cat_existing_title"
-msgid "Existing products"
-msgstr "Existing products"
-
-msgctxt "Languages::novoton_holidays.cat_existing_note"
-msgid "Saving does not move them: they stay where they are."
-msgstr "Saving does not move them: they stay where they are."
-
-msgctxt "Languages::novoton_holidays.cat_existing_note_no_root"
-msgid "They keep their prices and offers while no root category is chosen."
-msgstr "They keep their prices and offers while no root category is chosen."
 
 msgctxt "Languages::novoton_holidays.cat_test_title"
 msgid "Test a hotel"
