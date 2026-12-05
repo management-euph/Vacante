@@ -1,13 +1,15 @@
 # Novoton hotel categories under one root — plan
 
-**Status:** Agreed 2026-12-04. Phases 1 and 2 done; phase 3 to do.
+**Status:** Agreed 2026-12-04. Phases 1 and 2 done. That is the whole
+plan: the step that would have moved existing products (phase 3) was
+dropped on 2026-12-05, because the store starts with new products only.
 **Scope:** Novoton only. Sphinx and Eurosite already put hotels under a root
 category of their own (`hotels_category_id`); they can move onto the shared
 parts later (§4, Later).
 **Mockups:** the design canvas "Novoton — Dynamic Category Mapping"
 (<https://claude.ai/artifact/XyBPbivLKZ4evJuifiAYDG>). Screen 1 is the
-Categories page (phase 2), screen 2 moves existing products (phase 3), and
-screen 3 shows how a hotel finds its category (phase 1).
+Categories page (phase 2) and screen 3 shows how a hotel finds its category
+(phase 1). Screen 2, moving existing products, is not built.
 
 Paths are relative to `addon-novoton-holidays/app/addons/novoton_holidays/`
 unless they start with another add-on's folder.
@@ -39,7 +41,7 @@ category tree (`Constants::PRODUCT_CATEGORY_TEMPLATE`).
 | Country and resort categories | Created automatically below the root, by the first hotel that needs them. |
 | Checks | Only one: is a root category chosen? |
 | No root chosen | No hotels are added as products. A warning shows on every Novoton admin page and on the add-on's settings page, and each product run prints one warning line. Prices and offers of existing products keep updating, and a hotel whose product already exists (same product code) is still linked to it. |
-| Existing products | Moved by a separate step you confirm (phase 3). The new category replaces the old one; you are starting from scratch. Old categories left empty are deleted afterwards. |
+| Existing products | Not moved: the store starts with new products only, so there is no step that moves them (dropped 2026-12-05). Choose the root before the first product run and keep it: a product stays in the category it was created in, so changing the root later leaves the products already made under the old one, to move by hand. |
 | Country names | In each store language by default (RO Grecia, EN Greece). An option turns this off; then every language gets Novoton's name. |
 | "Also list in" extra categories | Not now. |
 | Other suppliers | Novoton only for now. |
@@ -140,8 +142,9 @@ add-on's menu and in the tabs of its pages.
   - NOT ADDED: no root category.
 
   "To move" counts the products whose main category is not the one the rule
-  gives them; phase 3 moves them. Search by country or resort; filters for
-  Not created yet, Needs a look and To move.
+  gives them: none while every product is created under the chosen root;
+  after a change of root, the ones to move by hand. Search by country or
+  resort; filters for Not created yet, Needs a look and To move.
 - **Needs a look**: a disabled or hidden category, and a remembered one that
   was deleted or moved out of the root (shown with where it is now).
 - **Test a hotel**: a code (NVT10482) or part of a name; shows each level,
@@ -149,20 +152,6 @@ add-on's menu and in the tabs of its pages.
 - Saving never moves a product.
 - The "no root category" warning on the other Novoton pages and the settings
   page now links to this page.
-
-### Phase 3 — move existing products (screen 2)
-
-- By country, with counts. Products someone placed by hand stay where they
-  are unless that box is ticked.
-- Replace the category (the default), or add the new one and keep the old
-  one as an extra category.
-- Runs in batches of 50, writes each move to the sync log, then deletes the
-  old categories left empty.
-  - Products always move first, and only empty categories are deleted:
-    deleting a category takes its products with it. CS-Cart sends a product
-    whose only category is deleted to the Trash, and Multi-Vendor deletes it.
-- If the SEO settings put the category in product URLs, moved products get
-  new URLs. Check that the SEO add-on redirects the old ones before moving.
 
 ### Later
 
