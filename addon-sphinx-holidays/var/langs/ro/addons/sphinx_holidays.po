@@ -2123,3 +2123,32 @@ msgstr "Nicio sincronizare înregistrată încă."
 msgctxt "Languages::sphinx_holidays.dash_activity_no_problems"
 msgid "No problems in the log."
 msgstr "Nicio problemă în jurnal."
+
+msgctxt "Languages::sphinx_dashboard"
+msgid "Sphinx Dashboard"
+msgstr "Panou Sphinx"
+
+msgctxt "Languages::sphinx_destinations"
+msgid "Destinations"
+msgstr "Destinații"
+
+msgctxt "Languages::sphinx_hotels"
+msgid "Hotels"
+msgstr "Hoteluri"
+
+msgctxt "Languages::sphinx_circuits"
+msgid "Circuits"
+msgstr "Circuite"
+
+msgctxt "Languages::sphinx_package_routes"
+msgid "Package routes"
+msgstr "Rute pachete"
+
+msgctxt "Languages::sphinx_whitelist"
+msgid "Destination Whitelist"
+msgstr "Listă Albă Destinații"
+
+msgctxt "Languages::sphinx_seo_templates"
+msgid "SEO Templates"
+msgstr "Șabloane SEO"
+

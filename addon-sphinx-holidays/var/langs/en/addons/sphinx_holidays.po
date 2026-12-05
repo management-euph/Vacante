@@ -2123,3 +2123,32 @@ msgstr "No sync runs logged yet."
 msgctxt "Languages::sphinx_holidays.dash_activity_no_problems"
 msgid "No problems in the log."
 msgstr "No problems in the log."
+
+msgctxt "Languages::sphinx_dashboard"
+msgid "Sphinx Dashboard"
+msgstr "Sphinx Dashboard"
+
+msgctxt "Languages::sphinx_destinations"
+msgid "Destinations"
+msgstr "Destinations"
+
+msgctxt "Languages::sphinx_hotels"
+msgid "Hotels"
+msgstr "Hotels"
+
+msgctxt "Languages::sphinx_circuits"
+msgid "Circuits"
+msgstr "Circuits"
+
+msgctxt "Languages::sphinx_package_routes"
+msgid "Package routes"
+msgstr "Package routes"
+
+msgctxt "Languages::sphinx_whitelist"
+msgid "Destination Whitelist"
+msgstr "Destination Whitelist"
+
+msgctxt "Languages::sphinx_seo_templates"
+msgid "SEO Templates"
+msgstr "SEO Templates"
+

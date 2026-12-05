@@ -1755,3 +1755,32 @@ msgstr "Bonuri valorice"
 msgctxt "Languages::eurosite.meal_plan_room_only"
 msgid "Room only"
 msgstr "Fără masă"
+
+msgctxt "Languages::eurosite"
+msgid "Eurosite Touring"
+msgstr "Eurosite Touring"
+
+msgctxt "Languages::eurosite_dashboard"
+msgid "Dashboard"
+msgstr "Panou de control"
+
+msgctxt "Languages::eurosite_hotels"
+msgid "Hotels"
+msgstr "Hoteluri"
+
+msgctxt "Languages::eurosite_package_routes"
+msgid "Package routes"
+msgstr "Rutele pachetelor"
+
+msgctxt "Languages::eurosite_whitelist"
+msgid "Destination whitelist"
+msgstr "Listă destinații active"
+
+msgctxt "Languages::eurosite_seo_templates"
+msgid "SEO Templates"
+msgstr "Șabloane SEO"
+
+msgctxt "Languages::eurosite_bookings"
+msgid "Bookings"
+msgstr "Rezervări"
+

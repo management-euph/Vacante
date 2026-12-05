@@ -28,20 +28,8 @@ if (!defined('TRAVEL_CACHE_VER')) {
     define('TRAVEL_CACHE_VER', '16');
 }
 
-// Register PSR-4 autoloader for travel_core namespace.
-spl_autoload_register(function ($class): void {
-    $prefix = 'Tygh\\Addons\\TravelCore\\';
-    if (strncmp($prefix, $class, strlen($prefix)) !== 0) {
-        return;
-    }
-
-    $relative = str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-    $file = __DIR__ . '/src/' . $relative;
-
-    if (file_exists($file)) {
-        require $file;
-    }
-});
+// PSR-4 autoloader for the travel_core namespace (shared with func.php).
+require_once __DIR__ . '/autoload.php';
 
 // Load shared function libraries
 require_once __DIR__ . '/functions/cart_card.php';

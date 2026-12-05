@@ -227,11 +227,28 @@ provision() {
     write_install_config
 
     log "Running the CS-Cart console installer (this can take a few minutes)..."
-    # Non-fatal: a single addon's install fataling must not crash-loop the
-    # whole provision. The core schema + the three travel addons install
-    # cleanly; install-addons.php below reconciles anything the console
-    # installer missed.
-    ( cd "$DOCROOT/install" && php index.php ) || log "console installer reported errors; continuing (install-addons.php will reconcile)."
+    # Judged by its result, not its exit status: the installer writes the real
+    # database settings into config.local.php only once everything, the add-ons
+    # in install/config.php included, is installed. A PHP fatal in an add-on's
+    # install (the installer itself prints nothing about it) left the kit's
+    # %DB_HOST% placeholders there, a store saying "CS-Cart is not installed",
+    # and this script reporting "store is live". Now it stops with the PHP
+    # error; the restart policy retries, so a fixed add-on (read live from
+    # /repo) installs on the next start.
+    local install_errors=/tmp/cscart-install-errors.log
+    rm -f "$install_errors"
+    ( cd "$DOCROOT/install" && php -d log_errors=1 -d error_log="$install_errors" index.php ) \
+        || log "console installer exited with status $?."
+    if grep -q '%DB_HOST%' "$DOCROOT/config.local.php" 2>/dev/null; then
+        log "FATAL: the CS-Cart console installer did not finish: the store is NOT installed." >&2
+        if [ -s "$install_errors" ]; then
+            log "PHP errors during the install (last 30 lines):" >&2
+            tail -n 30 "$install_errors" | sed 's/^/    /' >&2
+        else
+            log "No PHP error was logged: read the installer's own output above." >&2
+        fi
+        exit 1
+    fi
 
     log "Verifying addon install order (reconciling any the installer missed)..."
     php /usr/local/bin/install-addons.php || log "install-addons.php reported an issue (non-fatal); check the admin Add-ons page."

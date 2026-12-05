@@ -34,17 +34,7 @@ if (!defined('EUROSITE_VERSION')) {
 }
 
 // PSR-4 autoloader for the Tygh\Addons\Eurosite namespace -> src/.
-spl_autoload_register(static function (string $class): void {
-    $prefix = 'Tygh\\Addons\\Eurosite\\';
-    if (strncmp($prefix, $class, strlen($prefix)) !== 0) {
-        return;
-    }
-    $relative = str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-    $file = __DIR__ . '/src/' . $relative;
-    if (file_exists($file)) {
-        require $file;
-    }
-});
+require_once __DIR__ . '/autoload.php';
 
 // Schema self-heal for installed stores (admin area only; stamp-gated so the
 // catalog reads + conditional DDL run once per deployed SchemaMigrator.php,

@@ -47,12 +47,14 @@ parameters:
         - addon-novoton-holidays/app/addons/novoton_holidays/hooks
         - addon-novoton-holidays/app/addons/novoton_holidays/func.php
         - addon-novoton-holidays/app/addons/novoton_holidays/init.php
+        - addon-novoton-holidays/app/addons/novoton_holidays/autoload.php
         - addon-travel-core/app/addons/travel_core/src
         - addon-travel-core/app/addons/travel_core/controllers
         - addon-travel-core/app/addons/travel_core/functions
         - addon-travel-core/app/addons/travel_core/hooks
         - addon-travel-core/app/addons/travel_core/func.php
         - addon-travel-core/app/addons/travel_core/init.php
+        - addon-travel-core/app/addons/travel_core/autoload.php
         - addon-sphinx-holidays/app/addons/sphinx_holidays/src
         - addon-sphinx-holidays/app/addons/sphinx_holidays/controllers
         - addon-sphinx-holidays/app/addons/sphinx_holidays/func.php
@@ -63,11 +65,13 @@ parameters:
         - addon-fgo-invoicing/app/addons/fgo_invoicing/hooks
         - addon-fgo-invoicing/app/addons/fgo_invoicing/func.php
         - addon-fgo-invoicing/app/addons/fgo_invoicing/init.php
+        - addon-fgo-invoicing/app/addons/fgo_invoicing/autoload.php
         - addon-eurosite/app/addons/eurosite/src
         - addon-eurosite/app/addons/eurosite/controllers
         - addon-eurosite/app/addons/eurosite/functions
         - addon-eurosite/app/addons/eurosite/func.php
         - addon-eurosite/app/addons/eurosite/init.php
+        - addon-eurosite/app/addons/eurosite/autoload.php
         - Addon-euph-profile_types/app/addons/euph_profile_types/src
         - Addon-euph-profile_types/app/addons/euph_profile_types/controllers
         - Addon-euph-profile_types/app/addons/euph_profile_types/functions

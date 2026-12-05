@@ -3859,3 +3859,27 @@ msgstr "Country names per language: off"
 msgctxt "Languages::novoton_holidays.cat_w_none"
 msgid "none"
 msgstr "none"
+
+msgctxt "Languages::novoton_holidays"
+msgid "Novoton Holidays"
+msgstr "Novoton Holidays"
+
+msgctxt "Languages::novoton_dashboard"
+msgid "Novoton Dashboard"
+msgstr "Novoton Dashboard"
+
+msgctxt "Languages::novoton_hotels"
+msgid "Hotels"
+msgstr "Hotels"
+
+msgctxt "Languages::novoton_destinations"
+msgid "Destinations"
+msgstr "Destinations"
+
+msgctxt "Languages::novoton_list_facilities"
+msgid "Import All Facilities from API"
+msgstr "Import All Facilities from API"
+
+msgctxt "Languages::novoton_seo_templates"
+msgid "SEO Templates"
+msgstr "SEO Templates"

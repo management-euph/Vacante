@@ -15,22 +15,7 @@ if (!defined('FGO_INVOICING_VERSION')) {
     unset($__fgo_v, $__fgo_v_raw);
 }
 
-spl_autoload_register(static function (string $class): void {
-    $prefix = 'Tygh\\Addons\\FgoInvoicing\\';
-    if (strncmp($prefix, $class, strlen($prefix)) !== 0) {
-        return;
-    }
-    $relative = str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-    $file = __DIR__ . '/src/' . $relative;
-    if (file_exists($file)) {
-        require $file;
-        return;
-    }
-    $file = __DIR__ . '/' . $relative;
-    if (file_exists($file)) {
-        require $file;
-    }
-});
+require_once __DIR__ . '/autoload.php';
 
 require_once __DIR__ . '/hooks.php';
 
