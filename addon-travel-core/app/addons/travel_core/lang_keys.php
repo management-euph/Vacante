@@ -4782,4 +4782,31 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Some mapped features were not written',
         'ro' => 'Unele caracteristici mapate nu au fost scrise',
     ],
+
+    // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"
+    // from schemas/menu/menu.post.php, so each key needs a label of its own.
+    'travel_bookings' => [
+        'en' => 'Travel Bookings',
+        'ro' => 'Rezervări Turism',
+    ],
+    'travel_alternatives' => [
+        'en' => 'Availability Requests',
+        'ro' => 'Cereri de Disponibilitate',
+    ],
+    'travel_hotel_availability' => [
+        'en' => 'Hotel availability',
+        'ro' => 'Disponibilitate hoteluri',
+    ],
+    'travel_feature_mappings' => [
+        'en' => 'Feature Mappings',
+        'ro' => 'Mapare Caracteristici',
+    ],
+    'travel_booking_styles' => [
+        'en' => 'Booking Form Appearance',
+        'ro' => 'Aspect formular rezervare',
+    ],
+    'travel_tools' => [
+        'en' => 'Tools & Cron',
+        'ro' => 'Instrumente & Cron',
+    ],
 ];

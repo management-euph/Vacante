@@ -1061,3 +1061,7 @@ msgctxt "Languages::fgo_invoicing.diag_payload"
 msgid "fgo_invoicing.diag_payload"
 msgstr "Request sent (CNP masked)"
 
+msgctxt "Languages::fgo_invoices"
+msgid "FGO Invoices"
+msgstr "FGO Invoices"
+

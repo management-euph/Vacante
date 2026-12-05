@@ -23,10 +23,12 @@ function fn_fgo_invoicing_post_install(): void
     ];
 
     foreach ($columns as $name => $definition) {
+        // The table name is a quoted string ('?:user_profiles': CS-Cart puts
+        // the store's prefix in, quotes and all). It was passed through ?p,
+        // unquoted, so MariaDB read it as a column and the install failed.
         $rawCount = db_get_field(
-            'SELECT COUNT(*) FROM information_schema.COLUMNS
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?p AND COLUMN_NAME = ?s',
-            'cscart_user_profiles',
+            'SELECT COUNT(*) FROM information_schema.COLUMNS'
+            . " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '?:user_profiles' AND COLUMN_NAME = ?s",
             $name,
         );
         $exists = \Tygh\Addons\FgoInvoicing\Helpers\TypeCoerce::toInt($rawCount);

@@ -5541,3 +5541,28 @@ msgstr "None"
 msgctxt "Languages::travel_core.circuit_admin_no_program"
 msgid "The supplier sent no day-by-day program for this circuit."
 msgstr "The supplier sent no day-by-day program for this circuit."
+
+msgctxt "Languages::travel_bookings"
+msgid "Travel Bookings"
+msgstr "Travel Bookings"
+
+msgctxt "Languages::travel_alternatives"
+msgid "Availability Requests"
+msgstr "Availability Requests"
+
+msgctxt "Languages::travel_hotel_availability"
+msgid "Hotel availability"
+msgstr "Hotel availability"
+
+msgctxt "Languages::travel_feature_mappings"
+msgid "Feature Mappings"
+msgstr "Feature Mappings"
+
+msgctxt "Languages::travel_booking_styles"
+msgid "Booking Form Appearance"
+msgstr "Booking Form Appearance"
+
+msgctxt "Languages::travel_tools"
+msgid "Tools & Cron"
+msgstr "Tools & Cron"
+

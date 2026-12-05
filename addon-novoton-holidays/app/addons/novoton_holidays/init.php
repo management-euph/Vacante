@@ -35,26 +35,7 @@ if (!defined('NOVOTON_CACHE_VER')) {
 
 // Register PSR-4 autoloader for ALL addon namespaces.
 // All classes live under src/ — single PSR-4 root.
-spl_autoload_register(function ($class) {
-    $prefix = 'Tygh\\Addons\\NovotonHolidays\\';
-    if (strncmp($prefix, $class, strlen($prefix)) !== 0) {
-        return;
-    }
-
-    $relative = str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-    $file = __DIR__ . '/src/' . $relative;
-
-    if (file_exists($file)) {
-        require $file;
-        return;
-    }
-
-    // Fallback: addon root for Constants.php (lives next to addon.xml)
-    $file = __DIR__ . '/' . $relative;
-    if (file_exists($file)) {
-        require $file;
-    }
-});
+require_once __DIR__ . '/autoload.php';
 
 // ── Schema migrations ──
 // setup_db() runs at install. Columns shipped later are added by

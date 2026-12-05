@@ -14,13 +14,13 @@ if (!defined('BOOTSTRAP')) {
 }
 
 // SELF-SUFFICIENCY GUARD: during travel_core's OWN installation the addon is
-// not yet active, so CS-Cart never runs init.php — and init.php is the only
-// thing that registers the Tygh\Addons\TravelCore\* autoloader. CS-Cart DOES
-// load this file and calls the fn_settings_variants_addons_travel_core_*
-// callbacks to build the selectbox settings, so any class referenced from
-// here must be loaded explicitly or the install dies with a silent fatal
-// ("click Install, nothing happens"). Guarded by FuncSelfSufficiencyTest.
-require_once __DIR__ . '/src/Helpers/TypeCoerce.php';
+// not yet active, so CS-Cart never runs init.php. CS-Cart DOES load this file
+// and calls the fn_settings_variants_addons_travel_core_* callbacks to build
+// the selectbox settings, so this file registers the Tygh\Addons\TravelCore\*
+// autoloader itself: a class it could not find was a silent fatal ("click
+// Install, nothing happens"; on CS-Cart 4.22.1 the console installer stopped
+// at the availability-mode variants). Guarded by FuncSelfSufficiencyTest.
+require_once __DIR__ . '/autoload.php';
 
 /**
  * Addon uninstall function.
