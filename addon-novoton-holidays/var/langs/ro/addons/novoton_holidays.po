@@ -3876,6 +3876,10 @@ msgctxt "Languages::novoton_destinations"
 msgid "Destinations"
 msgstr "Destinații"
 
+msgctxt "Languages::novoton_categories"
+msgid "Categories"
+msgstr "Categorii"
+
 msgctxt "Languages::novoton_list_facilities"
 msgid "Import All Facilities from API"
 msgstr "Importă Toate Facilitățile din API"
