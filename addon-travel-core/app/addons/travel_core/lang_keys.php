@@ -4062,6 +4062,138 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'No departure saved: run the circuits sync.',
         'ro' => 'Nicio plecare salvată: rulează sincronizarea circuitelor.',
     ],
+    'travel_core.package_admin_tab' => [
+        'en' => 'Packages',
+        'ro' => 'Pachete',
+    ],
+    'travel_core.package_admin_readonly_text' => [
+        'en' => 'Every [provider] package routes sync replaces it, so it cannot be edited here. Nothing in it is saved on the product.',
+        'ro' => 'Fiecare sincronizare a rutelor de pachete [provider] îl înlocuiește, deci nu se poate edita aici. Nimic de aici nu se salvează pe produs.',
+    ],
+    'travel_core.package_admin_id' => [
+        'en' => 'Supplier, hotel ID',
+        'ro' => 'Furnizor, ID hotel',
+    ],
+    'travel_core.package_admin_sold' => [
+        'en' => 'Sold as a package',
+        'ro' => 'Se vinde ca pachet',
+    ],
+    'travel_core.package_admin_reason_none' => [
+        'en' => 'No saved package route reaches this hotel.',
+        'ro' => 'Nicio rută de pachet salvată nu ajunge la acest hotel.',
+    ],
+    'travel_core.package_admin_reason_ended' => [
+        'en' => 'Its package routes have no departure ahead.',
+        'ro' => 'Rutele sale de pachet nu mai au plecări viitoare.',
+    ],
+    'travel_core.package_admin_on_page' => [
+        'en' => 'On the hotel\'s page',
+        'ro' => 'Pe pagina hotelului',
+    ],
+    'travel_core.package_admin_nights' => [
+        'en' => 'Nights',
+        'ro' => 'Nopți',
+    ],
+    'travel_core.package_admin_places' => [
+        'en' => 'Places checked',
+        'ro' => 'Locuri verificate',
+    ],
+    'travel_core.package_admin_place_routes' => [
+        'en' => 'routes: [n]',
+        'ro' => 'rute: [n]',
+    ],
+    'travel_core.package_admin_place_city' => [
+        'en' => 'city',
+        'ro' => 'oraș',
+    ],
+    'travel_core.package_admin_place_region' => [
+        'en' => 'region',
+        'ro' => 'regiune',
+    ],
+    'travel_core.package_admin_place_country' => [
+        'en' => 'country',
+        'ro' => 'țară',
+    ],
+    'travel_core.package_admin_place_continent' => [
+        'en' => 'continent',
+        'ro' => 'continent',
+    ],
+    'travel_core.package_admin_place_destination' => [
+        'en' => 'destination',
+        'ro' => 'destinație',
+    ],
+    'travel_core.package_admin_no_place' => [
+        'en' => 'Not known: the supplier has no active record of this hotel with its place.',
+        'ro' => 'Necunoscut: furnizorul nu are o înregistrare activă a acestui hotel, cu locul lui.',
+    ],
+    'travel_core.package_admin_season' => [
+        'en' => 'Season',
+        'ro' => 'Sezon',
+    ],
+    'travel_core.package_admin_next' => [
+        'en' => 'Next departure',
+        'ro' => 'Următoarea plecare',
+    ],
+    'travel_core.package_admin_prices' => [
+        'en' => 'Prices',
+        'ro' => 'Prețuri',
+    ],
+    'travel_core.package_admin_prices_live' => [
+        'en' => 'Asked live on the hotel\'s page; none are stored.',
+        'ro' => 'Se cer pe loc, pe pagina hotelului; nu se salvează.',
+    ],
+    'travel_core.package_admin_synced' => [
+        'en' => 'Routes synced',
+        'ro' => 'Rute sincronizate',
+    ],
+    'travel_core.package_admin_never' => [
+        'en' => 'Never',
+        'ro' => 'Niciodată',
+    ],
+    'travel_core.package_admin_explain' => [
+        'en' => 'Package routes go only where the supplier flies or drives. When one reaches a place checked, the next routes sync adds “By coach” or “By plane” to the hotel\'s page and fills in this tab.',
+        'ro' => 'Rutele de pachete merg doar unde zboară sau circulă furnizorul. Când una ajunge într-un loc verificat, următoarea sincronizare a rutelor adaugă „Cu autocarul” sau „Cu avionul” pe pagina hotelului și completează această filă.',
+    ],
+    'travel_core.package_admin_routes' => [
+        'en' => 'Routes · [n]',
+        'ro' => 'Rute · [n]',
+    ],
+    'travel_core.package_admin_from' => [
+        'en' => 'From',
+        'ro' => 'Din',
+    ],
+    'travel_core.package_admin_to' => [
+        'en' => 'To',
+        'ro' => 'Spre',
+    ],
+    'travel_core.package_admin_departures' => [
+        'en' => 'Departures ahead',
+        'ro' => 'Plecări viitoare',
+    ],
+    'travel_core.package_admin_first_last' => [
+        'en' => 'First → last',
+        'ro' => 'Prima → ultima',
+    ],
+    'travel_core.package_admin_none_ahead' => [
+        'en' => 'none ahead',
+        'ro' => 'niciuna viitoare',
+    ],
+    'travel_core.package_admin_by_month' => [
+        'en' => 'Departures by month · [n]',
+        'ro' => 'Plecări pe luni · [n]',
+    ],
+    'travel_core.package_admin_route' => [
+        'en' => 'Route',
+        'ro' => 'Rută',
+    ],
+    'travel_core.package_admin_total' => [
+        'en' => 'Total',
+        'ro' => 'Total',
+    ],
+    'travel_core.package_admin_all' => [
+        'en' => 'All',
+        'ro' => 'Toate',
+    ],
     'travel_core.circuit_route' => [
         'en' => 'Route',
         'ro' => 'Traseu',

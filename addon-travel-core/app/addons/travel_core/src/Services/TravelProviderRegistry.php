@@ -11,10 +11,12 @@ use Tygh\Addons\TravelCore\Contracts\HotelAvailabilitySourceInterface;
 use Tygh\Addons\TravelCore\Contracts\HotelProductProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\IndicativePriceSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageModesProviderInterface;
+use Tygh\Addons\TravelCore\Contracts\PackageRoutesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\ProviderNormalizerInterface;
 use Tygh\Addons\TravelCore\Dto\Circuit\CircuitDetails;
 use Tygh\Addons\TravelCore\Dto\Circuit\CircuitPage;
 use Tygh\Addons\TravelCore\Dto\Hotel\HotelSeoData;
+use Tygh\Addons\TravelCore\Dto\Package\PackageRouteSet;
 
 /**
  * Registry of active travel providers.
@@ -278,6 +280,27 @@ class TravelProviderRegistry
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /**
+     * The saved package routes that reach a hotel, for the admin product
+     * page's Packages tab (docs/packages-features-seo-plan.md §5); null when
+     * its provider sells no packages or does not list its routes (the
+     * product then gets no tab). Whatever the provider throws is the
+     * caller's to catch.
+     *
+     * @param string $providerName the hotel's provider (HotelSeoData::$providerName)
+     * @param string $hotelId the provider's hotel id
+     * @param string $today Y-m-d: earlier departure dates are gone
+     */
+    public static function packageRoutes(string $providerName, string $hotelId, string $today): ?PackageRouteSet
+    {
+        $provider = isset(self::$providers[$providerName]) ? (self::$packageModes[$providerName] ?? null) : null;
+        if (!$provider instanceof PackageRoutesProviderInterface || $hotelId === '') {
+            return null;
+        }
+
+        return $provider->packageRoutes($hotelId, $today);
     }
 
     /**

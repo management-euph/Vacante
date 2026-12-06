@@ -5566,3 +5566,135 @@ msgctxt "Languages::travel_tools"
 msgid "Tools & Cron"
 msgstr "Instrumente & Cron"
 
+
+msgctxt "Languages::travel_core.package_admin_tab"
+msgid "Packages"
+msgstr "Pachete"
+
+msgctxt "Languages::travel_core.package_admin_readonly_text"
+msgid "Every [provider] package routes sync replaces it, so it cannot be edited here. Nothing in it is saved on the product."
+msgstr "Fiecare sincronizare a rutelor de pachete [provider] îl înlocuiește, deci nu se poate edita aici. Nimic de aici nu se salvează pe produs."
+
+msgctxt "Languages::travel_core.package_admin_id"
+msgid "Supplier, hotel ID"
+msgstr "Furnizor, ID hotel"
+
+msgctxt "Languages::travel_core.package_admin_sold"
+msgid "Sold as a package"
+msgstr "Se vinde ca pachet"
+
+msgctxt "Languages::travel_core.package_admin_reason_none"
+msgid "No saved package route reaches this hotel."
+msgstr "Nicio rută de pachet salvată nu ajunge la acest hotel."
+
+msgctxt "Languages::travel_core.package_admin_reason_ended"
+msgid "Its package routes have no departure ahead."
+msgstr "Rutele sale de pachet nu mai au plecări viitoare."
+
+msgctxt "Languages::travel_core.package_admin_on_page"
+msgid "On the hotel's page"
+msgstr "Pe pagina hotelului"
+
+msgctxt "Languages::travel_core.package_admin_nights"
+msgid "Nights"
+msgstr "Nopți"
+
+msgctxt "Languages::travel_core.package_admin_places"
+msgid "Places checked"
+msgstr "Locuri verificate"
+
+msgctxt "Languages::travel_core.package_admin_place_routes"
+msgid "routes: [n]"
+msgstr "rute: [n]"
+
+msgctxt "Languages::travel_core.package_admin_place_city"
+msgid "city"
+msgstr "oraș"
+
+msgctxt "Languages::travel_core.package_admin_place_region"
+msgid "region"
+msgstr "regiune"
+
+msgctxt "Languages::travel_core.package_admin_place_country"
+msgid "country"
+msgstr "țară"
+
+msgctxt "Languages::travel_core.package_admin_place_continent"
+msgid "continent"
+msgstr "continent"
+
+msgctxt "Languages::travel_core.package_admin_place_destination"
+msgid "destination"
+msgstr "destinație"
+
+msgctxt "Languages::travel_core.package_admin_no_place"
+msgid "Not known: the supplier has no active record of this hotel with its place."
+msgstr "Necunoscut: furnizorul nu are o înregistrare activă a acestui hotel, cu locul lui."
+
+msgctxt "Languages::travel_core.package_admin_season"
+msgid "Season"
+msgstr "Sezon"
+
+msgctxt "Languages::travel_core.package_admin_next"
+msgid "Next departure"
+msgstr "Următoarea plecare"
+
+msgctxt "Languages::travel_core.package_admin_prices"
+msgid "Prices"
+msgstr "Prețuri"
+
+msgctxt "Languages::travel_core.package_admin_prices_live"
+msgid "Asked live on the hotel's page; none are stored."
+msgstr "Se cer pe loc, pe pagina hotelului; nu se salvează."
+
+msgctxt "Languages::travel_core.package_admin_synced"
+msgid "Routes synced"
+msgstr "Rute sincronizate"
+
+msgctxt "Languages::travel_core.package_admin_never"
+msgid "Never"
+msgstr "Niciodată"
+
+msgctxt "Languages::travel_core.package_admin_explain"
+msgid "Package routes go only where the supplier flies or drives. When one reaches a place checked, the next routes sync adds “By coach” or “By plane” to the hotel's page and fills in this tab."
+msgstr "Rutele de pachete merg doar unde zboară sau circulă furnizorul. Când una ajunge într-un loc verificat, următoarea sincronizare a rutelor adaugă „Cu autocarul” sau „Cu avionul” pe pagina hotelului și completează această filă."
+
+msgctxt "Languages::travel_core.package_admin_routes"
+msgid "Routes · [n]"
+msgstr "Rute · [n]"
+
+msgctxt "Languages::travel_core.package_admin_from"
+msgid "From"
+msgstr "Din"
+
+msgctxt "Languages::travel_core.package_admin_to"
+msgid "To"
+msgstr "Spre"
+
+msgctxt "Languages::travel_core.package_admin_departures"
+msgid "Departures ahead"
+msgstr "Plecări viitoare"
+
+msgctxt "Languages::travel_core.package_admin_first_last"
+msgid "First → last"
+msgstr "Prima → ultima"
+
+msgctxt "Languages::travel_core.package_admin_none_ahead"
+msgid "none ahead"
+msgstr "niciuna viitoare"
+
+msgctxt "Languages::travel_core.package_admin_by_month"
+msgid "Departures by month · [n]"
+msgstr "Plecări pe luni · [n]"
+
+msgctxt "Languages::travel_core.package_admin_route"
+msgid "Route"
+msgstr "Rută"
+
+msgctxt "Languages::travel_core.package_admin_total"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "Languages::travel_core.package_admin_all"
+msgid "All"
+msgstr "Toate"

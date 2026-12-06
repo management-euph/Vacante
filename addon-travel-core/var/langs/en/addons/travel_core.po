@@ -5566,3 +5566,135 @@ msgctxt "Languages::travel_tools"
 msgid "Tools & Cron"
 msgstr "Tools & Cron"
 
+
+msgctxt "Languages::travel_core.package_admin_tab"
+msgid "Packages"
+msgstr "Packages"
+
+msgctxt "Languages::travel_core.package_admin_readonly_text"
+msgid "Every [provider] package routes sync replaces it, so it cannot be edited here. Nothing in it is saved on the product."
+msgstr "Every [provider] package routes sync replaces it, so it cannot be edited here. Nothing in it is saved on the product."
+
+msgctxt "Languages::travel_core.package_admin_id"
+msgid "Supplier, hotel ID"
+msgstr "Supplier, hotel ID"
+
+msgctxt "Languages::travel_core.package_admin_sold"
+msgid "Sold as a package"
+msgstr "Sold as a package"
+
+msgctxt "Languages::travel_core.package_admin_reason_none"
+msgid "No saved package route reaches this hotel."
+msgstr "No saved package route reaches this hotel."
+
+msgctxt "Languages::travel_core.package_admin_reason_ended"
+msgid "Its package routes have no departure ahead."
+msgstr "Its package routes have no departure ahead."
+
+msgctxt "Languages::travel_core.package_admin_on_page"
+msgid "On the hotel's page"
+msgstr "On the hotel's page"
+
+msgctxt "Languages::travel_core.package_admin_nights"
+msgid "Nights"
+msgstr "Nights"
+
+msgctxt "Languages::travel_core.package_admin_places"
+msgid "Places checked"
+msgstr "Places checked"
+
+msgctxt "Languages::travel_core.package_admin_place_routes"
+msgid "routes: [n]"
+msgstr "routes: [n]"
+
+msgctxt "Languages::travel_core.package_admin_place_city"
+msgid "city"
+msgstr "city"
+
+msgctxt "Languages::travel_core.package_admin_place_region"
+msgid "region"
+msgstr "region"
+
+msgctxt "Languages::travel_core.package_admin_place_country"
+msgid "country"
+msgstr "country"
+
+msgctxt "Languages::travel_core.package_admin_place_continent"
+msgid "continent"
+msgstr "continent"
+
+msgctxt "Languages::travel_core.package_admin_place_destination"
+msgid "destination"
+msgstr "destination"
+
+msgctxt "Languages::travel_core.package_admin_no_place"
+msgid "Not known: the supplier has no active record of this hotel with its place."
+msgstr "Not known: the supplier has no active record of this hotel with its place."
+
+msgctxt "Languages::travel_core.package_admin_season"
+msgid "Season"
+msgstr "Season"
+
+msgctxt "Languages::travel_core.package_admin_next"
+msgid "Next departure"
+msgstr "Next departure"
+
+msgctxt "Languages::travel_core.package_admin_prices"
+msgid "Prices"
+msgstr "Prices"
+
+msgctxt "Languages::travel_core.package_admin_prices_live"
+msgid "Asked live on the hotel's page; none are stored."
+msgstr "Asked live on the hotel's page; none are stored."
+
+msgctxt "Languages::travel_core.package_admin_synced"
+msgid "Routes synced"
+msgstr "Routes synced"
+
+msgctxt "Languages::travel_core.package_admin_never"
+msgid "Never"
+msgstr "Never"
+
+msgctxt "Languages::travel_core.package_admin_explain"
+msgid "Package routes go only where the supplier flies or drives. When one reaches a place checked, the next routes sync adds “By coach” or “By plane” to the hotel's page and fills in this tab."
+msgstr "Package routes go only where the supplier flies or drives. When one reaches a place checked, the next routes sync adds “By coach” or “By plane” to the hotel's page and fills in this tab."
+
+msgctxt "Languages::travel_core.package_admin_routes"
+msgid "Routes · [n]"
+msgstr "Routes · [n]"
+
+msgctxt "Languages::travel_core.package_admin_from"
+msgid "From"
+msgstr "From"
+
+msgctxt "Languages::travel_core.package_admin_to"
+msgid "To"
+msgstr "To"
+
+msgctxt "Languages::travel_core.package_admin_departures"
+msgid "Departures ahead"
+msgstr "Departures ahead"
+
+msgctxt "Languages::travel_core.package_admin_first_last"
+msgid "First → last"
+msgstr "First → last"
+
+msgctxt "Languages::travel_core.package_admin_none_ahead"
+msgid "none ahead"
+msgstr "none ahead"
+
+msgctxt "Languages::travel_core.package_admin_by_month"
+msgid "Departures by month · [n]"
+msgstr "Departures by month · [n]"
+
+msgctxt "Languages::travel_core.package_admin_route"
+msgid "Route"
+msgstr "Route"
+
+msgctxt "Languages::travel_core.package_admin_total"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "Languages::travel_core.package_admin_all"
+msgid "All"
+msgstr "All"
