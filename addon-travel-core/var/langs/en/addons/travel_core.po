@@ -1254,6 +1254,122 @@ msgctxt "Languages::travel_core.seo_ph_year"
 msgid "Current year"
 msgstr "Current year"
 
+msgctxt "Languages::travel_core.seo_type_hotels"
+msgid "Hotels"
+msgstr "Hotels"
+
+msgctxt "Languages::travel_core.seo_type_circuits"
+msgid "Circuits"
+msgstr "Circuits"
+
+msgctxt "Languages::travel_core.seo_templates_hint_circuits"
+msgid "Build each circuit product's name, page title, description and URL from the circuit's data. Click in a field, then click a placeholder on the right to insert it."
+msgstr "Build each circuit product's name, page title, description and URL from the circuit's data. Click in a field, then click a placeholder on the right to insert it."
+
+msgctxt "Languages::travel_core.seo_counter_title_circuits"
+msgid "Length for the sample circuit. Aim for [value] characters or fewer."
+msgstr "Length for the sample circuit. Aim for [value] characters or fewer."
+
+msgctxt "Languages::travel_core.seo_preview_sample_circuits"
+msgid "Sample circuit: [name]"
+msgstr "Sample circuit: [name]"
+
+msgctxt "Languages::travel_core.seo_preview_none_circuits"
+msgid "The preview appears once a circuit has a product."
+msgstr "The preview appears once a circuit has a product."
+
+msgctxt "Languages::travel_core.seo_tip_1_circuits"
+msgid "Lists (route, countries, departure cities, months, tags) show their first 3 items, separated by commas."
+msgstr "Lists (route, countries, departure cities, months, tags) show their first 3 items, separated by commas."
+
+msgctxt "Languages::travel_core.seo_group_circuit"
+msgid "Circuit"
+msgstr "Circuit"
+
+msgctxt "Languages::travel_core.seo_group_route"
+msgid "Route"
+msgstr "Route"
+
+msgctxt "Languages::travel_core.seo_group_departures"
+msgid "Departures"
+msgstr "Departures"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_name"
+msgid "Circuit name"
+msgstr "Circuit name"
+
+msgctxt "Languages::travel_core.seo_ph_duration"
+msgid "Days and nights, e.g. 8 days, 7 nights"
+msgstr "Days and nights, e.g. 8 days, 7 nights"
+
+msgctxt "Languages::travel_core.seo_ph_days"
+msgid "Days"
+msgstr "Days"
+
+msgctxt "Languages::travel_core.seo_ph_nights"
+msgid "Nights"
+msgstr "Nights"
+
+msgctxt "Languages::travel_core.seo_ph_transport"
+msgid "By plane / by coach"
+msgstr "By plane / by coach"
+
+msgctxt "Languages::travel_core.seo_ph_difficulty_label"
+msgid "Difficulty: easy … challenging"
+msgstr "Difficulty: easy … challenging"
+
+msgctxt "Languages::travel_core.seo_ph_group_size"
+msgid "Most travellers in the group"
+msgstr "Most travellers in the group"
+
+msgctxt "Languages::travel_core.seo_ph_stars"
+msgid "Hotel stars, e.g. 3-4"
+msgstr "Hotel stars, e.g. 3-4"
+
+msgctxt "Languages::travel_core.seo_ph_tags"
+msgid "The supplier's tags"
+msgstr "The supplier's tags"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_id"
+msgid "The supplier's circuit ID"
+msgstr "The supplier's circuit ID"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_description"
+msgid "The supplier's summary and description"
+msgstr "The supplier's summary and description"
+
+msgctxt "Languages::travel_core.seo_ph_route"
+msgid "Places on the route, in order"
+msgstr "Places on the route, in order"
+
+msgctxt "Languages::travel_core.seo_ph_countries"
+msgid "Countries visited"
+msgstr "Countries visited"
+
+msgctxt "Languages::travel_core.seo_ph_departure_cities"
+msgid "Cities it leaves from"
+msgstr "Cities it leaves from"
+
+msgctxt "Languages::travel_core.seo_ph_next_departure"
+msgid "Next departure date"
+msgstr "Next departure date"
+
+msgctxt "Languages::travel_core.seo_ph_months"
+msgid "Months with a departure, a year ahead"
+msgstr "Months with a departure, a year ahead"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_min_price"
+msgid "Lowest price, total for 2 adults"
+msgstr "Lowest price, total for 2 adults"
+
+msgctxt "Languages::travel_core.seo_transport_flight"
+msgid "by plane"
+msgstr "by plane"
+
+msgctxt "Languages::travel_core.seo_transport_bus"
+msgid "by coach"
+msgstr "by coach"
+
 msgctxt "Languages::travel_core.location_show_map"
 msgid "Location - show map"
 msgstr "Location - show map"

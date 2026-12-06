@@ -346,6 +346,122 @@ return [
         'en' => 'Current year',
         'ro' => 'Anul curent',
     ],
+    'travel_core.seo_type_hotels' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'travel_core.seo_type_circuits' => [
+        'en' => 'Circuits',
+        'ro' => 'Circuite',
+    ],
+    'travel_core.seo_templates_hint_circuits' => [
+        'en' => 'Build each circuit product\'s name, page title, description and URL from the circuit\'s data. Click in a field, then click a placeholder on the right to insert it.',
+        'ro' => 'Construiți numele, titlul paginii, descrierea și URL-ul fiecărui produs de circuit din datele circuitului. Dați clic într-un câmp, apoi pe un placeholder din dreapta pentru a-l insera.',
+    ],
+    'travel_core.seo_counter_title_circuits' => [
+        'en' => 'Length for the sample circuit. Aim for [value] characters or fewer.',
+        'ro' => 'Lungimea pentru circuitul exemplu. Țintiți [value] caractere sau mai puțin.',
+    ],
+    'travel_core.seo_preview_sample_circuits' => [
+        'en' => 'Sample circuit: [name]',
+        'ro' => 'Circuit exemplu: [name]',
+    ],
+    'travel_core.seo_preview_none_circuits' => [
+        'en' => 'The preview appears once a circuit has a product.',
+        'ro' => 'Previzualizarea apare când un circuit are produs.',
+    ],
+    'travel_core.seo_tip_1_circuits' => [
+        'en' => 'Lists (route, countries, departure cities, months, tags) show their first 3 items, separated by commas.',
+        'ro' => 'Listele (traseu, țări, orașe de plecare, luni, etichete) arată primele 3 elemente, separate prin virgulă.',
+    ],
+    'travel_core.seo_group_circuit' => [
+        'en' => 'Circuit',
+        'ro' => 'Circuit',
+    ],
+    'travel_core.seo_group_route' => [
+        'en' => 'Route',
+        'ro' => 'Traseu',
+    ],
+    'travel_core.seo_group_departures' => [
+        'en' => 'Departures',
+        'ro' => 'Plecări',
+    ],
+    'travel_core.seo_ph_circuit_name' => [
+        'en' => 'Circuit name',
+        'ro' => 'Numele circuitului',
+    ],
+    'travel_core.seo_ph_duration' => [
+        'en' => 'Days and nights, e.g. 8 days, 7 nights',
+        'ro' => 'Zile și nopți, ex. 8 zile, 7 nopți',
+    ],
+    'travel_core.seo_ph_days' => [
+        'en' => 'Days',
+        'ro' => 'Zile',
+    ],
+    'travel_core.seo_ph_nights' => [
+        'en' => 'Nights',
+        'ro' => 'Nopți',
+    ],
+    'travel_core.seo_ph_transport' => [
+        'en' => 'By plane / by coach',
+        'ro' => 'Cu avionul / cu autocarul',
+    ],
+    'travel_core.seo_ph_difficulty_label' => [
+        'en' => 'Difficulty: easy … challenging',
+        'ro' => 'Dificultate: ușor … dificil',
+    ],
+    'travel_core.seo_ph_group_size' => [
+        'en' => 'Most travellers in the group',
+        'ro' => 'Numărul maxim de turiști din grup',
+    ],
+    'travel_core.seo_ph_stars' => [
+        'en' => 'Hotel stars, e.g. 3-4',
+        'ro' => 'Stelele hotelurilor, ex. 3-4',
+    ],
+    'travel_core.seo_ph_tags' => [
+        'en' => 'The supplier\'s tags',
+        'ro' => 'Etichetele furnizorului',
+    ],
+    'travel_core.seo_ph_circuit_id' => [
+        'en' => 'The supplier\'s circuit ID',
+        'ro' => 'ID-ul circuitului la furnizor',
+    ],
+    'travel_core.seo_ph_circuit_description' => [
+        'en' => 'The supplier\'s summary and description',
+        'ro' => 'Rezumatul și descrierea furnizorului',
+    ],
+    'travel_core.seo_ph_route' => [
+        'en' => 'Places on the route, in order',
+        'ro' => 'Locurile de pe traseu, în ordine',
+    ],
+    'travel_core.seo_ph_countries' => [
+        'en' => 'Countries visited',
+        'ro' => 'Țările vizitate',
+    ],
+    'travel_core.seo_ph_departure_cities' => [
+        'en' => 'Cities it leaves from',
+        'ro' => 'Orașele de plecare',
+    ],
+    'travel_core.seo_ph_next_departure' => [
+        'en' => 'Next departure date',
+        'ro' => 'Data următoarei plecări',
+    ],
+    'travel_core.seo_ph_months' => [
+        'en' => 'Months with a departure, a year ahead',
+        'ro' => 'Lunile cu plecări, pe un an',
+    ],
+    'travel_core.seo_ph_circuit_min_price' => [
+        'en' => 'Lowest price, total for 2 adults',
+        'ro' => 'Cel mai mic preț, total pentru 2 adulți',
+    ],
+    'travel_core.seo_transport_flight' => [
+        'en' => 'by plane',
+        'ro' => 'cu avionul',
+    ],
+    'travel_core.seo_transport_bus' => [
+        'en' => 'by coach',
+        'ro' => 'cu autocarul',
+    ],
 
     // Shared hotel-identity header (components/hotel_header.tpl) — one key
     // pair for all four consuming surfaces instead of per-provider copies.

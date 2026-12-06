@@ -12,7 +12,9 @@
  *   - Language tabs (nav-tabs), the per-field "Apply" ticks (one named
  *     checkbox per field; the copies in the other tabs mirror it),
  *     "Restore default", the length counters, the checks for unknown
- *     placeholders and the live preview for a sample hotel.
+ *     placeholders and the live preview for a sample hotel (or circuit),
+ *     as each language reads it (config.samples: a month's name, the
+ *     transport, differ by language).
  *
  * The preview renders with the same rules as fn_travel_core_render_seo_template
  * (functions/seo.php); tests/js/travel-core-seo-templates.test.mjs pins both.
@@ -144,6 +146,7 @@
         var modifiers = config.modifiers || [];
         var labels = config.labels || {};
         var sample = config.sample || null;
+        var samples = config.samples || {};
         var target = document.querySelector('[data-seo-target]');
         var active = null;
 
@@ -179,6 +182,13 @@
             say(fill(labels.target_into, fieldLabel(active)) + (pane ? ' · ' + pane.getAttribute('data-seo-lang-name') : ''));
         }
 
+        /** The sample as the language of el's tab reads it. */
+        function sampleFor(el) {
+            var pane = el.closest('[data-seo-lang-pane]');
+            var lc = pane ? pane.getAttribute('data-seo-lang-pane') : '';
+            return (lc && samples[lc]) || sample;
+        }
+
         function toggleFor(key) {
             return form.querySelector('input[name="seo[' + key + ']"]');
         }
@@ -201,8 +211,9 @@
             var ideal = parseInt(field.getAttribute('data-seo-ideal') || '0', 10);
             var max = parseInt(field.getAttribute('data-seo-max') || '0', 10);
             if (counter) {
-                if (sample && ideal > 0 && isOn(field)) {
-                    var length = render(field.value, sample).length;
+                var data = sampleFor(field);
+                if (data && ideal > 0 && isOn(field)) {
+                    var length = render(field.value, data).length;
                     counter.className = 'label ' + (length <= ideal ? 'label-success' : (max && length > max ? 'label-important' : 'label-warning'));
                     counter.textContent = length + ' / ' + ideal;
                     counter.title = fill(labels.counter_title, String(ideal));
@@ -232,7 +243,8 @@
 
         function refreshPreview(pane) {
             var preview = pane.querySelector('[data-seo-preview]');
-            if (!preview || !sample) {
+            var data = sampleFor(pane);
+            if (!preview || !data) {
                 return;
             }
             var keep = labels.preview_kept || '';
@@ -246,12 +258,12 @@
                     el.textContent = text;
                 }
             };
-            var titleText = title === null ? keep : render(title, sample);
-            var metaText = meta === null ? keep : render(meta, sample);
-            set('[data-seo-preview-url]', (config.store_url || '') + ' › ' + (slug === null ? keep : slugify(render(slug, sample)) + '.html'));
+            var titleText = title === null ? keep : render(title, data);
+            var metaText = meta === null ? keep : render(meta, data);
+            set('[data-seo-preview-url]', (config.store_url || '') + ' › ' + (slug === null ? keep : slugify(render(slug, data)) + '.html'));
             set('[data-seo-preview-title]', titleText.length > 70 ? titleText.slice(0, 67) + '…' : titleText);
             set('[data-seo-preview-desc]', metaText.length > 200 ? metaText.slice(0, 197) + '…' : metaText);
-            set('[data-seo-preview-name]', name === null ? keep : render(name, sample));
+            set('[data-seo-preview-name]', name === null ? keep : render(name, data));
         }
 
         function refreshAll() {

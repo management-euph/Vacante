@@ -4,8 +4,9 @@ Three proposals that make hotels, circuits and packages equals in the admin:
 one CS-Cart feature group per product type, SEO templates per product type,
 and a read-only "Packages" tab on a hotel's product page like the circuits'
 "Circuit" tab. Status: **decided** on 2026-12-06 (§6). Steps 1 (the Packages
-tab), 2 (feature groups) and 3 (package features) are built (§7). Whether
-packages become CS-Cart product variations is an open question (§8).
+tab), 2 (feature groups), 3 (package features) and 4 (SEO template sets and
+the circuits templates) are built (§7). Whether packages become CS-Cart
+product variations is an open question (§8).
 
 Mockup (the owner's canvas, private until shared):
 https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
@@ -18,7 +19,7 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
 | Circuit features | Feature Mappings › Circuits (`travel_circuit_features.manage`): `CircuitFeatureConfig`, one JSON document in `?:storage_data` (`travel_core_circuit_features`), with a "Feature group for circuits" filter, 11 facts, transport and month values linked by hand, and "Apply to all circuits" (`CircuitFeatureAssigner`). |
 | Package features | Feature Mappings › Packages (`travel_circuit_features.packages`): "Nothing to map for packages yet." Step 3 built it (§3). |
 | Packages | **No product of their own.** Hotels and circuits become CS-Cart products because the suppliers list them (Sphinx `static/hotels`, `static/circuits`), each with its own id. There is no such list of packages: Sphinx lists package routes (`static/package-routes`: a transport, a departure city, a destination, dates and nights), and a package with its price exists only as the answer to a search for a date (`packages/search`). So a package is a way to buy a hotel: a Sphinx or Eurosite hotel product is sold accommodation only, by coach or by plane, "Doar cazare / Cu autocarul / Cu avionul" (board 16.2, `PackageModesProviderInterface`). The data is the saved routes: `?:sphinx_package_routes` (transport, departure id, name, IATA, arrival id, name, IATA, dates, nights), matched to the hotel's destination or a place above it (`PackageDepartures::chain()`), and `?:eurosite_package_routes` (transport, departure city, destination city, zone and country, dates; nights from the add-on's package-nights setting). Offers (price, flights, transfers, services) are asked live when a guest searches and are not saved in the database. Sphinx's `packages_category_id` setting exists, but no package product is ever created. |
-| SEO templates | One page per supplier add-on (Eurosite, Novoton, Sphinx), each under its own admin menu, all drawn by Travel Core (`components/seo_templates_page.tpl`, `functions/seo.php`), with a row of links to the other suppliers' pages at the top. Each is stored in `travel_core_seo_<addon>`. Six fields per language. **Hotels only.** A circuit product gets its name and the supplier's summary and description (`CircuitProductFactory`), with no page title, meta description or keywords. Only Sphinx sells circuits; Sphinx and Eurosite sell packages. |
+| SEO templates | One page per supplier add-on (Eurosite, Novoton, Sphinx), each under its own admin menu, all drawn by Travel Core (`components/seo_templates_page.tpl`, `functions/seo.php`), with a row of links to the other suppliers' pages at the top. Each is stored in `travel_core_seo_<addon>`. Six fields per language. **Hotels only.** A circuit product gets its name and the supplier's summary and description (`CircuitProductFactory`), with no page title, meta description or keywords. Only Sphinx sells circuits; Sphinx and Eurosite sell packages. Step 4 made them sets per supplier and type: Sphinx's page has a Hotels and a Circuits tab (§4). |
 | Circuit tab | `controllers/backend/products.post.php` + `CircuitAdminView` + `hooks/products/tabs_extra.post.tpl`, shown when `TravelProviderRegistry::resolveCircuit()` claims the product. |
 
 ## 2. Feature groups (canvas row 1) — built
@@ -139,7 +140,7 @@ As built:
   feature, and the values the product holds now
   (`PackageFeaturesWrittenView`).
 
-## 4. SEO templates (canvas row 2) — decided
+## 4. SEO templates (canvas row 2) — decided; sets and circuits built
 
 Today the settings are per supplier, for hotels only: three sets. Decided
 (§6, decision 3): **A, one set per supplier and type** (six sets), **on each
@@ -178,6 +179,55 @@ Whatever is chosen:
   to the hotels with a departure ahead. A hotel whose last departure has
   passed gets its Hotels text back. **Name, address and description are never
   touched**: a hotel's link must not change when its routes do.
+
+**As built (step 4).**
+
+- **Template sets.** A supplier's hotels are the set named after the add-on,
+  as before (`sphinx_holidays`); another type is `<addon>:<type>`
+  (`sphinx_holidays:circuits`). Each set has its own templates, ticks and
+  overwrite mode: `travel_core_seo_<addon>` for the hotels (which still read
+  and mirror the add-on's old Settings rows), `travel_core_seo_<addon>_<type>`
+  for another type. `fn_travel_core_apply_seo_fields()`,
+  `fn_travel_core_seo_localize()`, `fn_travel_core_seo_bulk_apply()` and the
+  page functions take the set.
+- **What a supplier declares.** `fn_<addon>_seo_page()` names its `types`
+  (Sphinx: hotels, circuits); `fn_<addon>_seo_defaults($type)` and
+  `fn_<addon>_seo_placeholders($type)` are given the type. A type the add-on
+  does not name gets nothing, never its hotels' templates. Eurosite and
+  Novoton name none: one page, unchanged.
+- **The page.** A row of type tabs under the supplier links
+  (`sphinx_seo_templates.manage?type=circuits`); each tab is its own form,
+  with its own preview sample (the first circuit with a product), texts
+  ("Sample circuit: …") and "Apply templates now".
+- **Words by language.** A placeholder value can be a closure the engine
+  calls with each language (`fn_travel_core_seo_placeholders_in()`); the
+  preview gets each language's sample (`samples` in the page's script
+  config). The duration, transport, difficulty, next date and months use it.
+- **Circuits placeholders** (`Seo\CircuitSeoPlaceholders`, from the stored
+  circuit as `CircuitFeatures::facts()` reads it, and its departures from
+  today on): name, duration ("8 zile, 7 nopți" / "8 days, 7 nights"), days,
+  nights, transport ("cu avionul" / "by plane", "cu autocarul" / "by coach"),
+  difficulty_label, group_size, stars ("4", "3-4"), tags, circuit_id,
+  description (Sphinx's summary and description), route, countries,
+  departure_cities, next_departure ("29 aprilie 2027"), months (a year
+  ahead), min_price (the lowest departure, total for 2 adults, as the store
+  sells it, rounded), currency, year.
+- **Built-in circuit templates.** Name and address `{{name}}`; page title
+  `{{name}} - {{duration}}`; meta description "Circuit {{duration}}
+  {{transport}}: {{route}}. Departures from {{departure_cities}}." ("Plecări
+  din …" in Romanian); keywords `{{name}}, {{countries}}, {{route}}, circuit
+  {{transport}}`; Full description empty. The price and the next date are
+  offered but left out of the defaults: they change between two applies.
+- **When they are applied.** `CircuitProductFactory` renders them for a new
+  product (its first language, then each other language), and "Apply
+  templates now" writes every circuit with a product, its departures read
+  once per page of 200.
+- **The Full description and the circuits sync.** The sync keeps a circuit
+  product's short and full descriptions in step with Sphinx
+  (`CircuitProductFactory::refreshDescriptions()`). In a language where the
+  circuits' Full description template is not empty (and ticked), only the
+  short description follows Sphinx: the template's text stays until the next
+  "Apply templates now".
 
 ## 5. The Packages tab (canvas row 3) — built
 
@@ -232,8 +282,8 @@ The order of the steps below is agreed.
 | 1 | Packages tab (read-only): `PackageRoutesProviderInterface` (Sphinx, Eurosite), `PackageRouteSet`, `PackageAdminView`, the tab and its empty state. It comes first because it shows each hotel's real route data before anything is written from it. | built |
 | 2 | Feature groups: the group selector on the Hotels and Circuits tabs, other groups as optgroups, a link to a feature outside its tab's group, the hotel selectboxes moved out of Settings. | built |
 | 3 | Package features: `PackageFeatureFacts`, the Packages tab's group selector, the writer (single checkbox included), the Packages tab's "Features written" table, Apply, and the run after each routes sync. | built |
-| 4 | SEO: template sets in the engine (`sphinx:circuits`…), type tabs on each supplier's SEO Templates page, the circuits templates. | next |
-| 5 | SEO: the packages templates (three fields, the hotel's text as fallback, reverted when routes end), unless §8 changes where they are written. | agreed |
+| 4 | SEO: template sets in the engine (`sphinx_holidays:circuits`…), type tabs on each supplier's SEO Templates page, the circuits templates. | built |
+| 5 | SEO: the packages templates (three fields, the hotel's text as fallback, reverted when routes end), unless §8 changes where they are written. | next |
 | 6 | Stored Sphinx package offers (nightly), then the price, airline and transfer features and placeholders. | agreed |
 
 ## 8. Packages as CS-Cart product variations — open

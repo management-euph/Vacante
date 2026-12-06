@@ -17,8 +17,13 @@ if (!defined('BOOTSTRAP')) {
 
 /**
  * SEO template subsystem — placeholder rendering, per-language template
- * resolution, and the per-product / bulk write paths. Shared by both
- * provider addons; extracted from functions/hotels.php (god-file ratchet).
+ * resolution, and the per-product / bulk write paths. Shared by every
+ * provider add-on; extracted from functions/hotels.php (god-file ratchet).
+ *
+ * Everything works by template set: what one tab of a supplier's SEO
+ * Templates page edits. "sphinx_holidays" is Sphinx's hotels (a set is
+ * named after its add-on, as before types came), "sphinx_holidays:circuits"
+ * its circuits. See "Template sets" below.
  */
 
 /**
@@ -214,20 +219,128 @@ function fn_travel_core_slugify(string $value, ?callable $generate = null, strin
 }
 
 // ============================================================================
-// SEO settings store — one per provider add-on
+// Template sets
+// ============================================================================
+//
+// A template set is a supplier's product type: its hotels, named after the
+// add-on ("sphinx_holidays", as before types came), or another type,
+// "<addon>:<type>" ("sphinx_holidays:circuits"). Each set has its own
+// templates, ticks and overwrite mode, stored on their own (below), and its
+// own built-in templates and placeholders: the add-on's
+// fn_<addon>_seo_defaults() and fn_<addon>_seo_placeholders(), called with
+// the type for a type's set ("circuits"). The types are those the add-on's
+// fn_<addon>_seo_page() names ('types'); the hotels alone when it names none.
+
+/**
+ * A set's add-on and type: "sphinx_holidays" → [sphinx_holidays, hotels],
+ * "sphinx_holidays:circuits" → [sphinx_holidays, circuits].
+ *
+ * @return array{0: string, 1: string}
+ */
+function fn_travel_core_seo_set_parts(string $set): array
+{
+    $parts = explode(':', $set, 2);
+    $type = strtolower(trim($parts[1] ?? ''));
+
+    return [trim($parts[0]), $type === '' ? 'hotels' : $type];
+}
+
+/** The set of an add-on's type: the add-on's own name for its hotels. */
+function fn_travel_core_seo_set(string $addon, string $type): string
+{
+    return $type === '' || $type === 'hotels' ? $addon : $addon . ':' . $type;
+}
+
+/**
+ * The types an add-on's SEO Templates page has a tab for, in its order
+ * (fn_<addon>_seo_page()['types']); the hotels alone when it names none.
+ *
+ * @return non-empty-list<string>
+ */
+function fn_travel_core_seo_types(string $addon): array
+{
+    $types = [];
+    foreach (TypeCoerce::toStringList(_travel_core_seo_page_of($addon)['types'] ?? []) as $type) {
+        if (preg_match('/^[a-z][a-z_]*$/', $type) === 1 && !in_array($type, $types, true)) {
+            $types[] = $type;
+        }
+    }
+
+    return $types === [] ? ['hotels'] : $types;
+}
+
+/**
+ * The type a provider's page shows: the one asked for ($_REQUEST['type'])
+ * when the add-on has it, else its first.
+ *
+ * @param array<mixed> $request
+ */
+function fn_travel_core_seo_page_type(string $addon, array $request): string
+{
+    $types = fn_travel_core_seo_types($addon);
+    $asked = strtolower(TypeCoerce::toString($request['type'] ?? ''));
+
+    return in_array($asked, $types, true) ? $asked : $types[0];
+}
+
+/**
+ * What a set's provider function gives: fn_<addon>_seo_<what>(), with the
+ * type for a type's set. null when the add-on has no such function, or no
+ * such type: a type the add-on does not name never gets its hotels' answer.
+ */
+function _travel_core_seo_call(string $set, string $what): mixed
+{
+    [$addon, $type] = fn_travel_core_seo_set_parts($set);
+    $fn = 'fn_' . $addon . '_seo_' . $what;
+    if ($addon === '' || !function_exists($fn)) {
+        return null;
+    }
+    if ($type === 'hotels') {
+        return $fn();
+    }
+
+    return in_array($type, fn_travel_core_seo_types($addon), true) ? $fn($type) : null;
+}
+
+/**
+ * The placeholders as one language reads them. A value given as a closure,
+ * fn (string $langCode): mixed, is that language's own ("iunie" for a
+ * Romanian page, "June" for an English one); every other value is the same
+ * in every language.
+ *
+ * @param array<string, mixed> $placeholders
+ * @return array<string, mixed>
+ */
+function fn_travel_core_seo_placeholders_in(array $placeholders, string $langCode): array
+{
+    foreach ($placeholders as $key => $value) {
+        if ($value instanceof \Closure) {
+            $placeholders[$key] = $value($langCode);
+        }
+    }
+
+    return $placeholders;
+}
+
+// ============================================================================
+// SEO settings store — one per template set
 // ============================================================================
 //
 // The overwrite mode, the six "Apply" ticks and every "<key>__<lang>" template
-// live in CS-Cart's ?:storage_data (key travel_core_seo_<addon>), as JSON.
-// They used to be written only through Settings::updateValue(), but these rows
-// are declared in no addon.xml, and on live stores such writes land in the
-// registry cache at best: a reload showed the built-in defaults again (the
-// same failure the booking colors had, see fn_travel_core_save_appearance_colors).
-// Old Settings rows are still read; a stored value wins over them.
+// live in CS-Cart's ?:storage_data as JSON: key travel_core_seo_<addon> for a
+// supplier's hotels, travel_core_seo_<addon>_<type> for another type.
+// The hotels' used to be written only through Settings::updateValue(), but
+// these rows are declared in no addon.xml, and on live stores such writes land
+// in the registry cache at best: a reload showed the built-in defaults again
+// (the same failure the booking colors had, see
+// fn_travel_core_save_appearance_colors). Those old Settings rows are still
+// read for the hotels; a stored value wins over them.
 
-function _travel_core_seo_storage_key(string $addonName): string
+function _travel_core_seo_storage_key(string $set): string
 {
-    return 'travel_core_seo_' . $addonName;
+    [$addon, $type] = fn_travel_core_seo_set_parts($set);
+
+    return 'travel_core_seo_' . $addon . ($type === 'hotels' ? '' : '_' . $type);
 }
 
 /**
@@ -235,11 +348,11 @@ function _travel_core_seo_storage_key(string $addonName): string
  *
  * @return array<string, string>
  */
-function _travel_core_seo_stored(string $addonName): array
+function _travel_core_seo_stored(string $set): array
 {
     $stored = [];
     if (function_exists('fn_get_storage_data')) {
-        $raw = fn_get_storage_data(_travel_core_seo_storage_key($addonName));
+        $raw = fn_get_storage_data(_travel_core_seo_storage_key($set));
         $decoded = is_string($raw) && $raw !== '' ? json_decode($raw, true) : null;
         foreach (is_array($decoded) ? $decoded : [] as $key => $value) {
             if (is_string($key) && is_scalar($value)) {
@@ -252,48 +365,56 @@ function _travel_core_seo_stored(string $addonName): array
 }
 
 /**
- * A provider's saved SEO settings: its add-on settings (old Settings rows)
- * overlaid with the SEO store, which wins.
+ * A set's saved SEO settings: the SEO store, over the add-on's old Settings
+ * rows for its hotels (a type's set never had any: the add-on's settings
+ * hold its hotels' templates).
  *
  * @return array<string, mixed>
  */
-function fn_travel_core_seo_settings(string $addonName): array
+function fn_travel_core_seo_settings(string $set): array
 {
+    [$addon, $type] = fn_travel_core_seo_set_parts($set);
+
     return array_merge(
-        TypeCoerce::toStringMap(\Tygh\Registry::get('addons.' . $addonName)),
-        _travel_core_seo_stored($addonName),
+        $type === 'hotels' ? TypeCoerce::toStringMap(\Tygh\Registry::get('addons.' . $addon)) : [],
+        _travel_core_seo_stored($set),
     );
 }
 
 /**
- * Merge values into the provider's SEO store. Also mirrors them into the
- * Registry (this request) and, best effort, into Settings.
+ * Merge values into the set's SEO store. A supplier's hotels' values are
+ * also mirrored into the Registry (this request) and, best effort, into
+ * the add-on's Settings, where they used to live.
  *
  * @param array<string, string> $values
  */
-function _travel_core_seo_store(string $addonName, array $values): void
+function _travel_core_seo_store(string $set, array $values): void
 {
     if ($values === []) {
         return;
     }
 
     if (function_exists('fn_set_storage_data')) {
-        $merged = array_merge(_travel_core_seo_stored($addonName), $values);
+        $merged = array_merge(_travel_core_seo_stored($set), $values);
         fn_set_storage_data(
-            _travel_core_seo_storage_key($addonName),
+            _travel_core_seo_storage_key($set),
             (string) json_encode($merged, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         );
     }
 
+    [$addon, $type] = fn_travel_core_seo_set_parts($set);
+    if ($type !== 'hotels') {
+        return;
+    }
     $settings = class_exists(\Tygh\Settings::class) ? \Tygh\Settings::instance() : null;
     if (is_object($settings) && method_exists($settings, 'updateValue')) {
         foreach ($values as $key => $value) {
             // auto_create: these settings aren't declared in addon.xml.
-            $settings->updateValue($key, $value, $addonName, true);
+            $settings->updateValue($key, $value, $addon, true);
         }
     }
-    $existing = \Tygh\Registry::get('addons.' . $addonName);
-    \Tygh\Registry::set('addons.' . $addonName, array_merge(is_array($existing) ? $existing : [], $values));
+    $existing = \Tygh\Registry::get('addons.' . $addon);
+    \Tygh\Registry::set('addons.' . $addon, array_merge(is_array($existing) ? $existing : [], $values));
 }
 
 // ============================================================================
@@ -320,7 +441,7 @@ function _travel_core_seo_field_map(): array
  * Resolve the template pattern for one field in one language.
  *
  * Templates are per-language ONLY: the admin-saved language value
- * (seo_page_title__ro) wins, then the addon's built-in per-language default
+ * (seo_page_title__ro) wins, then the set's built-in per-language default
  * (seo_page_title__ro in fn_<addon>_seo_defaults()), then the built-in base
  * default. Language-less STORED settings are deliberately not consulted —
  * the per-language keys are the single source of admin truth.
@@ -346,40 +467,61 @@ function _travel_core_seo_template_for(array $settings, array $defaults, string 
 }
 
 /**
+ * The template a set writes one product field with in one language (the
+ * field as fn_travel_core_apply_seo_fields() returns it: 'full_description',
+ * 'page_title'…). '' when its tick is off or its template is empty: the
+ * field is then left to whoever else writes it (the Sphinx circuits sync
+ * keeps an empty Full description in step with Sphinx's text).
+ */
+function fn_travel_core_seo_field_template(string $set, string $field, string $langCode): string
+{
+    $settings = fn_travel_core_seo_settings($set);
+    $defaults = _travel_core_seo_defaults_of($set);
+    foreach (_travel_core_seo_field_map() as $toggleKey => [$templateKey, $productKey]) {
+        if ($productKey !== $field) {
+            continue;
+        }
+        // As fn_travel_core_apply_seo_fields() reads the tick: saved, else built in, else on.
+        $tick = TypeCoerce::toString($settings[$toggleKey] ?? '');
+        if ($tick === '') {
+            $tick = $defaults[$toggleKey] ?? '';
+        }
+
+        return $tick === '' || $tick === 'Y' ? _travel_core_seo_template_for($settings, $defaults, $templateKey, $langCode) : '';
+    }
+
+    return '';
+}
+
+/**
  * Apply SEO template fields to a product, respecting overwrite mode and field toggles.
  *
  * Returns only the product_data keys that should be written — callers merge
  * this into their own product data array before calling fn_update_product()
  * FOR THE SAME LANGUAGE they rendered for.
  *
- * @param string $addonName 'novoton_holidays' or 'sphinx_holidays'
- * @param array<string, mixed> $placeholders Key => value map for template rendering
+ * @param string $set The template set: 'sphinx_holidays' (its hotels), 'sphinx_holidays:circuits'
+ * @param array<string, mixed> $placeholders Key => value map for template rendering (a closure: per language, fn_travel_core_seo_placeholders_in)
  * @param int $productId 0 = new product (all enabled fields applied), >0 = existing
- * @param string|null $hotelId For unique slug generation (SphinxProductFactory pattern)
+ * @param string|null $itemId The supplier's id of the hotel or circuit: appended to an address another product holds
  * @param string $langCode Storefront language to render for ('' = CART_LANGUAGE)
  * @return array<string, mixed> Product data keys to merge into fn_update_product()
  */
-function fn_travel_core_apply_seo_fields(string $addonName, array $placeholders, int $productId = 0, ?string $hotelId = null, string $langCode = ''): array
+function fn_travel_core_apply_seo_fields(string $set, array $placeholders, int $productId = 0, ?string $itemId = null, string $langCode = ''): array
 {
     if ($langCode === '') {
         $langCode = defined('CART_LANGUAGE') ? TypeCoerce::toString(CART_LANGUAGE) : 'en';
     }
-    $settings = fn_travel_core_seo_settings($addonName);
+    $settings = fn_travel_core_seo_settings($set);
+    $placeholders = fn_travel_core_seo_placeholders_in($placeholders, $langCode);
 
     // Built-in template defaults exposed by the provider addon's func.php
-    // (fn_<addon>_seo_defaults). func.php is loaded in every AREA — including
-    // the storefront cron context that creates products — so these defaults are
-    // available even when the seo_* settings were never persisted to the DB.
-    // Used only as a fallback for blank/absent settings; an admin-saved
-    // template always takes precedence.
-    $defaults = [];
-    $defaultsFn = 'fn_' . $addonName . '_seo_defaults';
-    if (function_exists($defaultsFn)) {
-        $resolved = $defaultsFn();
-        if (is_array($resolved)) {
-            $defaults = $resolved;
-        }
-    }
+    // (fn_<addon>_seo_defaults, given the type for a type's set). func.php is
+    // loaded in every AREA — including the storefront cron context that
+    // creates products — so these defaults are available even when the
+    // templates were never saved. Used only as a fallback for blank/absent
+    // settings; an admin-saved template always takes precedence.
+    $defaults = _travel_core_seo_defaults_of($set);
 
     $overwriteMode = \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::tryFrom(
         TypeCoerce::toString(($settings['seo_overwrite_mode'] ?? '') ?: (($defaults['seo_overwrite_mode'] ?? '') ?: 'override_all')),
@@ -431,17 +573,18 @@ function fn_travel_core_apply_seo_fields(string $addonName, array $placeholders,
         if ($productKey === 'seo_name') {
             $rendered = fn_travel_core_render_seo_slug($template, $placeholders, $langCode);
             // Another product holding this address (two hotels of the same
-            // name in one city) gets the hotel id appended. This check used to
-            // need fn_generate_seo_name(), which CS-Cart does not define: it
-            // never ran, and CS-Cart appended "-en" with a notice instead.
-            if ($hotelId !== null && $rendered !== '') {
+            // name in one city) gets the hotel's (or circuit's) id appended.
+            // This check used to need fn_generate_seo_name(), which CS-Cart
+            // does not define: it never ran, and CS-Cart appended "-en" with
+            // a notice instead.
+            if ($itemId !== null && $rendered !== '') {
                 $existing = db_get_field(
                     "SELECT object_id FROM ?:seo_names WHERE name = ?s AND type = 'p' AND object_id != ?i LIMIT 1",
                     $rendered,
                     $productId,
                 );
                 if ($existing) {
-                    $rendered .= '-' . preg_replace('/[^a-z0-9]/', '', strtolower($hotelId));
+                    $rendered .= '-' . preg_replace('/[^a-z0-9]/', '', strtolower($itemId));
                 }
             }
             $result[$productKey] = $rendered;
@@ -484,15 +627,15 @@ function _travel_core_seo_template_keys(): array
 }
 
 /**
- * Per-language form data for a provider's SEO Templates admin page:
- * the installed storefront languages plus each language's EFFECTIVE template
- * per field (stored override → shared legacy value → built-in default), so
- * the admin edits exactly what would render.
+ * Per-language form data for one tab (template set) of a provider's SEO
+ * Templates admin page: the installed storefront languages plus each
+ * language's EFFECTIVE template per field (stored override → shared legacy
+ * value → built-in default), so the admin edits exactly what would render.
  *
- * @param array<string, mixed> $defaults The addon's fn_*_seo_defaults() map
+ * @param array<string, mixed> $defaults The set's built-in templates (_travel_core_seo_defaults_of)
  * @return array{languages: array<string, string>, values: array<string, array<string, string>>}
  */
-function fn_travel_core_seo_lang_form_data(string $addonName, array $defaults): array
+function fn_travel_core_seo_lang_form_data(string $set, array $defaults): array
 {
     $languages = [];
     if (function_exists('fn_get_translation_languages')) {
@@ -507,7 +650,7 @@ function fn_travel_core_seo_lang_form_data(string $addonName, array $defaults): 
         $languages = [$lc => strtoupper($lc)];
     }
 
-    $settings = fn_travel_core_seo_settings($addonName);
+    $settings = fn_travel_core_seo_settings($set);
     $values = [];
     foreach (array_keys($languages) as $langKey) {
         foreach (_travel_core_seo_template_keys() as $key) {
@@ -521,14 +664,14 @@ function fn_travel_core_seo_lang_form_data(string $addonName, array $defaults): 
 /**
  * Persist the per-language template fields posted as seo_lang[<lang>][<key>].
  *
- * Writes each value as "<key>__<lang>" into the provider's SEO store
- * (_travel_core_seo_store: ?:storage_data, mirrored into the Registry so the
- * same request renders the fresh values). Unknown languages and keys are
- * ignored.
+ * Writes each value as "<key>__<lang>" into the set's SEO store
+ * (_travel_core_seo_store: ?:storage_data; a supplier's hotels' also
+ * mirrored into the Registry so the same request renders the fresh values).
+ * Unknown languages and keys are ignored.
  *
  * @param array<mixed, mixed> $seoLang
  */
-function fn_travel_core_seo_save_lang_templates(string $addonName, array $seoLang): void
+function fn_travel_core_seo_save_lang_templates(string $set, array $seoLang): void
 {
     $validLangs = [];
     if (function_exists('fn_get_translation_languages')) {
@@ -550,24 +693,26 @@ function fn_travel_core_seo_save_lang_templates(string $addonName, array $seoLan
     }
 
     if ($merged !== []) {
-        _travel_core_seo_store($addonName, $merged);
+        _travel_core_seo_store($set, $merged);
     }
 }
 
 /**
  * Render + write the per-language SEO fields for ONE existing product.
  *
- * Each language resolves its own template set (see
+ * Each language resolves its own templates (see
  * _travel_core_seo_template_for) and fill-if-empty inspects that language's
  * own current values. $extraFields (e.g. a provider's language-less
  * short_description) are merged into every language's write.
  *
+ * @param string $set The template set ('sphinx_holidays', 'sphinx_holidays:circuits')
  * @param array<string, mixed> $placeholders
+ * @param string|null $itemId The supplier's id of the hotel or circuit (fn_travel_core_apply_seo_fields)
  * @param list<string>|null $languages null = every storefront language
  * @param array<string, mixed> $extraFields
  * @return bool Whether any language produced fields and was written
  */
-function fn_travel_core_seo_localize(string $addonName, array $placeholders, int $productId, ?string $hotelId, ?array $languages = null, array $extraFields = []): bool
+function fn_travel_core_seo_localize(string $set, array $placeholders, int $productId, ?string $itemId, ?array $languages = null, array $extraFields = []): bool
 {
     if ($languages === null) {
         $languages = [defined('CART_LANGUAGE') ? TypeCoerce::toString(CART_LANGUAGE) : 'en'];
@@ -582,7 +727,7 @@ function fn_travel_core_seo_localize(string $addonName, array $placeholders, int
     $wroteAny = false;
     foreach ($languages as $lang) {
         $lang = TypeCoerce::toString($lang);
-        $seoFields = fn_travel_core_apply_seo_fields($addonName, $placeholders, $productId, $hotelId, $lang);
+        $seoFields = fn_travel_core_apply_seo_fields($set, $placeholders, $productId, $itemId, $lang);
         if ($seoFields === []) {
             continue;
         }
@@ -594,20 +739,23 @@ function fn_travel_core_seo_localize(string $addonName, array $placeholders, int
 }
 
 /**
- * Bulk-apply SEO templates to all existing hotel products for an addon.
+ * Bulk-apply a template set to all its existing products (a supplier's
+ * linked hotels, or its circuits).
  *
  * Respects overwrite mode and field toggles. Uses fn_set_progress() (fn_travel_core_progress) for
  * CS-Cart's native progress bar in the admin panel.
  *
  * Provider addons supply their own data-fetching and placeholder-building
  * callables, keeping travel_core free of addon-specific SQL and class refs.
+ * A row has the product_id, the supplier's id (hotel_id, or circuit_id) and
+ * a name for the progress bar (hotel_name or name).
  *
- * @param string $addonName 'novoton_holidays' or 'sphinx_holidays'
- * @param callable $hotelFetcher fn(int $offset, int $batchSize): array — returns hotel rows
- * @param callable $placeholderBuilder fn(array $hotel): array — returns placeholder map
+ * @param string $set The template set ('sphinx_holidays', 'sphinx_holidays:circuits')
+ * @param callable $fetcher fn(int $offset, int $batchSize): array — returns the rows
+ * @param callable $placeholderBuilder fn(array $row): array — returns placeholder map
  * @return array{updated: int, skipped: int, total: int}
  */
-function fn_travel_core_seo_bulk_apply(string $addonName, callable $hotelFetcher, callable $placeholderBuilder): array
+function fn_travel_core_seo_bulk_apply(string $set, callable $fetcher, callable $placeholderBuilder): array
 {
     $updated = 0;
     $skipped = 0;
@@ -627,25 +775,26 @@ function fn_travel_core_seo_bulk_apply(string $addonName, callable $hotelFetcher
     }
 
     while (true) {
-        $hotels = TypeCoerce::toRowList($hotelFetcher($offset, $batchSize));
+        $rows = TypeCoerce::toRowList($fetcher($offset, $batchSize));
 
-        if (empty($hotels)) {
+        if (empty($rows)) {
             break;
         }
 
-        foreach ($hotels as $hotel) {
+        foreach ($rows as $row) {
             $total++;
-            $productId = TypeCoerce::toInt($hotel['product_id'] ?? 0);
-            $placeholders = TypeCoerce::toStringMap($placeholderBuilder($hotel));
-            $hotelId = isset($hotel['hotel_id']) ? TypeCoerce::toString($hotel['hotel_id']) : null;
+            $productId = TypeCoerce::toInt($row['product_id'] ?? 0);
+            $placeholders = TypeCoerce::toStringMap($placeholderBuilder($row));
+            $idValue = $row['hotel_id'] ?? $row['circuit_id'] ?? null;
+            $itemId = $idValue !== null ? TypeCoerce::toString($idValue) : null;
 
             // Render PER LANGUAGE: each storefront language resolves its own
-            // template set (and fill-if-empty checks ITS OWN current values),
+            // templates (and fill-if-empty checks ITS OWN current values),
             // so RO and EN get their own copy instead of one shared render.
-            $wroteAny = fn_travel_core_seo_localize($addonName, $placeholders, $productId, $hotelId, $languages);
+            $wroteAny = fn_travel_core_seo_localize($set, $placeholders, $productId, $itemId, $languages);
             $wroteAny ? $updated++ : $skipped++;
 
-            fn_travel_core_progress('echo', TypeCoerce::toString($hotel['hotel_name'] ?? $hotel['name'] ?? $hotel['hotel_id'] ?? '') . ' — ' . ($wroteAny ? 'updated' : 'skipped'));
+            fn_travel_core_progress('echo', TypeCoerce::toString($row['hotel_name'] ?? $row['name'] ?? $itemId ?? '') . ' — ' . ($wroteAny ? 'updated' : 'skipped'));
         }
 
         $offset += $batchSize;
@@ -658,13 +807,16 @@ function fn_travel_core_seo_bulk_apply(string $addonName, callable $hotelFetcher
 // SEO Templates admin page — shared by every provider add-on
 // ============================================================================
 //
-// Each provider keeps its own page (and its own stored templates); this is
-// the code they share. A provider supplies, in its func.php:
+// Each provider keeps its own page (and its own stored templates), with a
+// tab per type of product it sells; this is the code they share. A provider
+// supplies, in its func.php:
 //   fn_<addon>_seo_defaults()      built-in templates (already required above)
 //   fn_<addon>_seo_placeholders()  group => [placeholder, …] (or [placeholder => label key])
-//   fn_<addon>_seo_page()          ['name' => 'Sphinx', 'dispatch' => '...']
-// and a thin controller calling fn_travel_core_seo_page_save(),
-// fn_travel_core_seo_page_bulk_apply() and fn_travel_core_seo_page_assign().
+//   fn_<addon>_seo_page()          ['name' => 'Sphinx', 'dispatch' => '...', 'types' => ['hotels', 'circuits']]
+// (the first two take the type for a type's tab: fn_sphinx_holidays_seo_defaults('circuits'))
+// and a thin controller calling fn_travel_core_seo_page_type(),
+// fn_travel_core_seo_page_save(), fn_travel_core_seo_page_bulk_apply() and
+// fn_travel_core_seo_page_assign() with the tab's template set.
 // The page itself is components/seo_templates_page.tpl + seo-templates.js.
 
 /**
@@ -679,19 +831,19 @@ function fn_travel_core_seo_modifiers(): array
 }
 
 /**
- * A provider's placeholders, grouped: group => [placeholder => label lang key].
+ * A set's placeholders, grouped: group => [placeholder => label lang key].
  * Providers list bare keys (labelled travel_core.seo_ph_<key>) or key => label.
  *
  * @return array<string, array<string, string>>
  */
-function fn_travel_core_seo_placeholder_groups(string $addonName): array
+function fn_travel_core_seo_placeholder_groups(string $set): array
 {
-    $fn = 'fn_' . $addonName . '_seo_placeholders';
-    if (!function_exists($fn)) {
+    $listed = _travel_core_seo_call($set, 'placeholders');
+    if (!is_array($listed)) {
         return [];
     }
     $groups = [];
-    foreach ((array) $fn() as $group => $items) {
+    foreach ($listed as $group => $items) {
         if (!is_array($items)) {
             continue;
         }
@@ -709,14 +861,14 @@ function fn_travel_core_seo_placeholder_groups(string $addonName): array
 }
 
 /**
- * Every placeholder key a provider offers.
+ * Every placeholder key a set offers.
  *
  * @return list<string>
  */
-function fn_travel_core_seo_placeholder_keys(string $addonName): array
+function fn_travel_core_seo_placeholder_keys(string $set): array
 {
     $keys = [];
-    foreach (fn_travel_core_seo_placeholder_groups($addonName) as $items) {
+    foreach (fn_travel_core_seo_placeholder_groups($set) as $items) {
         foreach (array_keys($items) as $key) {
             $keys[] = $key;
         }
@@ -758,6 +910,19 @@ function fn_travel_core_seo_template_problems(string $template, array $keys): ar
 }
 
 /**
+ * An add-on's entry for the SEO Templates pages (fn_<addon>_seo_page():
+ * name, dispatch, types); [] when it has none.
+ *
+ * @return array<string, mixed>
+ */
+function _travel_core_seo_page_of(string $addon): array
+{
+    $fn = 'fn_' . $addon . '_seo_page';
+
+    return $addon !== '' && function_exists($fn) ? TypeCoerce::toStringMap($fn()) : [];
+}
+
+/**
  * The add-ons that have an SEO Templates page, for the tab row at the top of
  * each page. Only active add-ons load their func.php, so an add-on that is
  * off simply has no fn_<addon>_seo_page() and no tab.
@@ -770,11 +935,7 @@ function fn_travel_core_seo_page_providers(string $currentAddon): array
     $providers = [];
     foreach (array_keys(is_array($addons) ? $addons : []) as $id) {
         $id = TypeCoerce::toString($id);
-        $fn = 'fn_' . $id . '_seo_page';
-        if ($id === '' || !function_exists($fn)) {
-            continue;
-        }
-        $page = TypeCoerce::toStringMap($fn());
+        $page = _travel_core_seo_page_of($id);
         $dispatch = TypeCoerce::toString($page['dispatch'] ?? '');
         if ($dispatch === '') {
             continue;
@@ -792,16 +953,38 @@ function fn_travel_core_seo_page_providers(string $currentAddon): array
 }
 
 /**
- * The provider's built-in templates (fn_<addon>_seo_defaults()).
+ * The type tabs of an add-on's page: one per type it sells (hotels,
+ * circuits), each opening its page on that type.
+ *
+ * @return list<array{type: string, label: string, url: string, current: bool}>
+ */
+function fn_travel_core_seo_page_types(string $addon, string $currentType): array
+{
+    $dispatch = TypeCoerce::toString(_travel_core_seo_page_of($addon)['dispatch'] ?? '');
+    $tabs = [];
+    foreach (fn_travel_core_seo_types($addon) as $type) {
+        $href = $dispatch . (str_contains($dispatch, '?') ? '&' : '?') . 'type=' . $type;
+        $tabs[] = [
+            'type'    => $type,
+            'label'   => TypeCoerce::toString(__('travel_core.seo_type_' . $type)),
+            'url'     => function_exists('fn_url') ? TypeCoerce::toString(fn_url($href)) : $href,
+            'current' => $type === $currentType,
+        ];
+    }
+
+    return $tabs;
+}
+
+/**
+ * The set's built-in templates (fn_<addon>_seo_defaults(), given the type
+ * for a type's set).
  *
  * @return array<string, string>
  */
-function _travel_core_seo_defaults_of(string $addonName): array
+function _travel_core_seo_defaults_of(string $set): array
 {
-    $fn = 'fn_' . $addonName . '_seo_defaults';
-
     $defaults = [];
-    foreach (function_exists($fn) ? TypeCoerce::toStringMap($fn()) : [] as $key => $value) {
+    foreach (TypeCoerce::toStringMap(_travel_core_seo_call($set, 'defaults')) as $key => $value) {
         $defaults[$key] = TypeCoerce::toString($value);
     }
 
@@ -809,13 +992,13 @@ function _travel_core_seo_defaults_of(string $addonName): array
 }
 
 /**
- * Save the page: the overwrite mode, the six "Apply" ticks and every
- * language's templates. Warns (without refusing) about placeholders the
- * engine would drop.
+ * Save the page (one template set): the overwrite mode, the six "Apply"
+ * ticks and every language's templates. Warns (without refusing) about
+ * placeholders the engine would drop.
  *
  * @param array<mixed> $request $_REQUEST
  */
-function fn_travel_core_seo_page_save(string $addonName, array $request, bool $notify = true): void
+function fn_travel_core_seo_page_save(string $set, array $request, bool $notify = true): void
 {
     $submitted = TypeCoerce::toStringMap($request['seo'] ?? []);
     $toSave = [];
@@ -827,17 +1010,17 @@ function fn_travel_core_seo_page_save(string $addonName, array $request, bool $n
         $toSave[$toggleKey] = !empty($submitted[$toggleKey]) ? 'Y' : 'N';
     }
 
-    _travel_core_seo_store($addonName, $toSave);
+    _travel_core_seo_store($set, $toSave);
 
     $seoLang = is_array($request['seo_lang'] ?? null) ? $request['seo_lang'] : [];
-    fn_travel_core_seo_save_lang_templates($addonName, $seoLang);
+    fn_travel_core_seo_save_lang_templates($set, $seoLang);
 
     if (!$notify || !function_exists('fn_set_notification')) {
         return;
     }
     fn_set_notification('N', __('notice'), __('travel_core.seo_templates_saved'));
 
-    $keys = fn_travel_core_seo_placeholder_keys($addonName);
+    $keys = fn_travel_core_seo_placeholder_keys($set);
     if ($keys === []) {
         return;
     }
@@ -857,21 +1040,21 @@ function fn_travel_core_seo_page_save(string $addonName, array $request, bool $n
 
 /**
  * "Apply templates now": saves what is on the page first (so what the admin
- * sees is what gets applied), then re-renders every linked product in every
- * language, with CS-Cart's progress bar.
+ * sees is what gets applied), then re-renders every product of the set in
+ * every language, with CS-Cart's progress bar.
  *
  * @param array<mixed> $request $_REQUEST
  * @param callable(int, int): array<mixed> $fetcher
  * @param callable(array<mixed>): array<mixed> $builder
  * @return array<mixed> the controller's return value
  */
-function fn_travel_core_seo_page_bulk_apply(string $addonName, array $request, callable $fetcher, callable $builder, string $redirect): array
+function fn_travel_core_seo_page_bulk_apply(string $set, array $request, callable $fetcher, callable $builder, string $redirect): array
 {
-    fn_travel_core_seo_page_save($addonName, $request, false);
+    fn_travel_core_seo_page_save($set, $request, false);
 
     return fn_travel_core_run_long_task(
         TypeCoerce::toString(__('travel_core.seo_bulk_apply_progress')),
-        static fn (): array => fn_travel_core_seo_bulk_apply($addonName, $fetcher, $builder),
+        static fn (): array => fn_travel_core_seo_bulk_apply($set, $fetcher, $builder),
         $redirect,
         static function (array $result): void {
             fn_set_notification('N', __('notice'), str_replace(
@@ -884,16 +1067,19 @@ function fn_travel_core_seo_page_bulk_apply(string $addonName, array $request, c
 }
 
 /**
- * Everything components/seo_templates_page.tpl shows, as one array.
+ * Everything components/seo_templates_page.tpl shows for one tab (template
+ * set), as one array.
  *
- * @param array<string, mixed>|null $sample Placeholders of one real hotel, for the preview
+ * @param string $set The tab's template set ('sphinx_holidays', 'sphinx_holidays:circuits')
+ * @param array<string, mixed>|null $sample Placeholders of one real hotel (or circuit), for the preview
  * @param array{save: string, apply: string, title?: string} $dispatch
  * @return array<string, mixed>
  */
-function fn_travel_core_seo_page_data(string $addonName, ?array $sample, array $dispatch): array
+function fn_travel_core_seo_page_data(string $set, ?array $sample, array $dispatch): array
 {
-    $defaults = _travel_core_seo_defaults_of($addonName);
-    $current = fn_travel_core_seo_settings($addonName);
+    [$addon, $type] = fn_travel_core_seo_set_parts($set);
+    $defaults = _travel_core_seo_defaults_of($set);
+    $current = fn_travel_core_seo_settings($set);
 
     $mode = \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::tryFrom(
         TypeCoerce::toString(($current['seo_overwrite_mode'] ?? '') ?: ($defaults['seo_overwrite_mode'] ?? '')),
@@ -903,7 +1089,7 @@ function fn_travel_core_seo_page_data(string $addonName, ?array $sample, array $
         $values[$toggleKey] = (($current[$toggleKey] ?? '') ?: (($defaults[$toggleKey] ?? '') ?: 'Y')) === 'N' ? 'N' : 'Y';
     }
 
-    $langData = fn_travel_core_seo_lang_form_data($addonName, $defaults);
+    $langData = fn_travel_core_seo_lang_form_data($set, $defaults);
     $builtIn = [];
     foreach (array_keys($langData['languages']) as $lc) {
         foreach (_travel_core_seo_template_keys() as $key) {
@@ -912,7 +1098,7 @@ function fn_travel_core_seo_page_data(string $addonName, ?array $sample, array $
     }
 
     $groups = [];
-    foreach (fn_travel_core_seo_placeholder_groups($addonName) as $group => $items) {
+    foreach (fn_travel_core_seo_placeholder_groups($set) as $group => $items) {
         $rows = [];
         foreach ($items as $key => $labelKey) {
             $rows[] = ['key' => $key, 'label' => TypeCoerce::toString(__($labelKey))];
@@ -920,12 +1106,25 @@ function fn_travel_core_seo_page_data(string $addonName, ?array $sample, array $
         $groups[] = ['label' => TypeCoerce::toString(__('travel_core.seo_group_' . $group)), 'items' => $rows];
     }
 
+    // The sample as each language reads it: a closure value (a month's
+    // name, the transport) is per language.
+    $samples = [];
+    foreach ($sample === null || $sample === [] ? [] : array_keys($langData['languages']) as $lc) {
+        $samples[$lc] = fn_travel_core_seo_placeholders_in($sample, $lc);
+    }
+    $firstSample = $samples === [] ? null : array_values($samples)[0];
+    $sampleName = $firstSample === null ? '' : TypeCoerce::toString($firstSample['name'] ?? '');
+
     $label = static fn (string $key): string => TypeCoerce::toString(__('travel_core.' . $key));
+    // The words that name what the tab writes: the hotels' own keys,
+    // "<key>_<type>" for another type ("Sample circuit: …").
+    $typed = static fn (string $key): string => $label($key . ($type === 'hotels' ? '' : '_' . $type));
     $storeUrl = TypeCoerce::toString(\Tygh\Registry::get('config.http_host'));
     $config = [
-        'keys'      => fn_travel_core_seo_placeholder_keys($addonName),
+        'keys'      => fn_travel_core_seo_placeholder_keys($set),
         'modifiers' => fn_travel_core_seo_modifiers(),
-        'sample'    => $sample === null || $sample === [] ? null : $sample,
+        'sample'    => $firstSample,
+        'samples'   => $samples === [] ? null : $samples,
         'store_url' => $storeUrl,
         'labels'    => [
             'target_none'          => $label('seo_target_none'),
@@ -935,7 +1134,7 @@ function fn_travel_core_seo_page_data(string $addonName, ?array $sample, array $
             'modifier_needs_token' => $label('seo_modifier_needs_token'),
             'modifier_replaced'    => $label('seo_modifier_replaced'),
             'restored'             => $label('seo_restored'),
-            'counter_title'        => $label('seo_counter_title'),
+            'counter_title'        => $typed('seo_counter_title'),
             'preview_kept'         => $label('seo_preview_kept'),
             'unknown_placeholder'  => $label('seo_problem_unknown_placeholder'),
             'unknown_modifier'     => $label('seo_problem_unknown_modifier'),
@@ -944,20 +1143,31 @@ function fn_travel_core_seo_page_data(string $addonName, ?array $sample, array $
         ],
     ];
 
-    $providers = fn_travel_core_seo_page_providers($addonName);
+    $providers = fn_travel_core_seo_page_providers($addon);
+    $types = fn_travel_core_seo_page_types($addon, $type);
 
     return [
-        'addon'          => $addonName,
+        'addon'          => $addon,
+        'set'            => $set,
+        'type'           => $type,
         'save_dispatch'  => $dispatch['save'],
         'save_url'       => function_exists('fn_url') ? TypeCoerce::toString(fn_url($dispatch['save'])) : $dispatch['save'],
         'apply_url'      => function_exists('fn_url') ? TypeCoerce::toString(fn_url($dispatch['apply'])) : $dispatch['apply'],
         'title'          => $dispatch['title'] ?? '',
         'providers'      => $providers,
         'show_providers' => count($providers) > 1,
+        'types'          => $types,
+        'show_types'     => count($types) > 1,
+        'text'           => [
+            'hint'           => $typed('seo_templates_hint'),
+            'tip_1'          => $typed('seo_tip_1'),
+            'preview_sample' => str_replace('[name]', $sampleName, $typed('seo_preview_sample')),
+            'preview_none'   => $typed('seo_preview_none'),
+        ],
         'groups'         => $groups,
         'modifiers'      => fn_travel_core_seo_modifiers(),
         'defaults'       => $builtIn,
-        'sample_name'    => $sample === null ? '' : TypeCoerce::toString($sample['name'] ?? ''),
+        'sample_name'    => $sampleName,
         'config_json'    => (string) json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         'values'         => $values,
         'languages'      => $langData['languages'],
@@ -968,12 +1178,13 @@ function fn_travel_core_seo_page_data(string $addonName, ?array $sample, array $
 /**
  * Assign the page data to the view (manage mode of a provider's controller).
  *
+ * @param string $set The tab's template set (fn_travel_core_seo_set(), with fn_travel_core_seo_page_type())
  * @param array<string, mixed>|null $sample
  * @param array{save: string, apply: string, title?: string} $dispatch
  */
-function fn_travel_core_seo_page_assign(string $addonName, ?array $sample, array $dispatch): void
+function fn_travel_core_seo_page_assign(string $set, ?array $sample, array $dispatch): void
 {
-    $data = fn_travel_core_seo_page_data($addonName, $sample, $dispatch);
+    $data = fn_travel_core_seo_page_data($set, $sample, $dispatch);
     $view = \Tygh\Tygh::$app['view'] ?? null;
     if (is_object($view) && method_exists($view, 'assign')) {
         $view->assign('seo_page', $data);

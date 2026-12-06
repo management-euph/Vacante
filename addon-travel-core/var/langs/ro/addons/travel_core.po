@@ -1254,6 +1254,122 @@ msgctxt "Languages::travel_core.seo_ph_year"
 msgid "Current year"
 msgstr "Anul curent"
 
+msgctxt "Languages::travel_core.seo_type_hotels"
+msgid "Hotels"
+msgstr "Hoteluri"
+
+msgctxt "Languages::travel_core.seo_type_circuits"
+msgid "Circuits"
+msgstr "Circuite"
+
+msgctxt "Languages::travel_core.seo_templates_hint_circuits"
+msgid "Build each circuit product's name, page title, description and URL from the circuit's data. Click in a field, then click a placeholder on the right to insert it."
+msgstr "Construiți numele, titlul paginii, descrierea și URL-ul fiecărui produs de circuit din datele circuitului. Dați clic într-un câmp, apoi pe un placeholder din dreapta pentru a-l insera."
+
+msgctxt "Languages::travel_core.seo_counter_title_circuits"
+msgid "Length for the sample circuit. Aim for [value] characters or fewer."
+msgstr "Lungimea pentru circuitul exemplu. Țintiți [value] caractere sau mai puțin."
+
+msgctxt "Languages::travel_core.seo_preview_sample_circuits"
+msgid "Sample circuit: [name]"
+msgstr "Circuit exemplu: [name]"
+
+msgctxt "Languages::travel_core.seo_preview_none_circuits"
+msgid "The preview appears once a circuit has a product."
+msgstr "Previzualizarea apare când un circuit are produs."
+
+msgctxt "Languages::travel_core.seo_tip_1_circuits"
+msgid "Lists (route, countries, departure cities, months, tags) show their first 3 items, separated by commas."
+msgstr "Listele (traseu, țări, orașe de plecare, luni, etichete) arată primele 3 elemente, separate prin virgulă."
+
+msgctxt "Languages::travel_core.seo_group_circuit"
+msgid "Circuit"
+msgstr "Circuit"
+
+msgctxt "Languages::travel_core.seo_group_route"
+msgid "Route"
+msgstr "Traseu"
+
+msgctxt "Languages::travel_core.seo_group_departures"
+msgid "Departures"
+msgstr "Plecări"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_name"
+msgid "Circuit name"
+msgstr "Numele circuitului"
+
+msgctxt "Languages::travel_core.seo_ph_duration"
+msgid "Days and nights, e.g. 8 days, 7 nights"
+msgstr "Zile și nopți, ex. 8 zile, 7 nopți"
+
+msgctxt "Languages::travel_core.seo_ph_days"
+msgid "Days"
+msgstr "Zile"
+
+msgctxt "Languages::travel_core.seo_ph_nights"
+msgid "Nights"
+msgstr "Nopți"
+
+msgctxt "Languages::travel_core.seo_ph_transport"
+msgid "By plane / by coach"
+msgstr "Cu avionul / cu autocarul"
+
+msgctxt "Languages::travel_core.seo_ph_difficulty_label"
+msgid "Difficulty: easy … challenging"
+msgstr "Dificultate: ușor … dificil"
+
+msgctxt "Languages::travel_core.seo_ph_group_size"
+msgid "Most travellers in the group"
+msgstr "Numărul maxim de turiști din grup"
+
+msgctxt "Languages::travel_core.seo_ph_stars"
+msgid "Hotel stars, e.g. 3-4"
+msgstr "Stelele hotelurilor, ex. 3-4"
+
+msgctxt "Languages::travel_core.seo_ph_tags"
+msgid "The supplier's tags"
+msgstr "Etichetele furnizorului"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_id"
+msgid "The supplier's circuit ID"
+msgstr "ID-ul circuitului la furnizor"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_description"
+msgid "The supplier's summary and description"
+msgstr "Rezumatul și descrierea furnizorului"
+
+msgctxt "Languages::travel_core.seo_ph_route"
+msgid "Places on the route, in order"
+msgstr "Locurile de pe traseu, în ordine"
+
+msgctxt "Languages::travel_core.seo_ph_countries"
+msgid "Countries visited"
+msgstr "Țările vizitate"
+
+msgctxt "Languages::travel_core.seo_ph_departure_cities"
+msgid "Cities it leaves from"
+msgstr "Orașele de plecare"
+
+msgctxt "Languages::travel_core.seo_ph_next_departure"
+msgid "Next departure date"
+msgstr "Data următoarei plecări"
+
+msgctxt "Languages::travel_core.seo_ph_months"
+msgid "Months with a departure, a year ahead"
+msgstr "Lunile cu plecări, pe un an"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_min_price"
+msgid "Lowest price, total for 2 adults"
+msgstr "Cel mai mic preț, total pentru 2 adulți"
+
+msgctxt "Languages::travel_core.seo_transport_flight"
+msgid "by plane"
+msgstr "cu avionul"
+
+msgctxt "Languages::travel_core.seo_transport_bus"
+msgid "by coach"
+msgstr "cu autocarul"
+
 msgctxt "Languages::travel_core.location_show_map"
 msgid "Location - show map"
 msgstr "Locație - arată pe hartă"
