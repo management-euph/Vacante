@@ -29,7 +29,7 @@ final class PackageFeatures
      * @param PackageFeatureAssigner|null $assigner null: one for the saved mapping
      * @param (\Closure(string): void)|null $progress told each supplier's progress (CS-Cart's progress bar on "Apply")
      */
-    public function __construct(private ?PackageFeatureAssigner $assigner = null, private ?\Closure $progress = null)
+    public function __construct(private ?PackageFeatureAssigner $assigner = null, private readonly ?\Closure $progress = null)
     {
     }
 
