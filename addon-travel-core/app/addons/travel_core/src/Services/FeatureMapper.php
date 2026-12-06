@@ -55,20 +55,6 @@ class FeatureMapper implements FeatureMapperInterface
         'hotel_facility', 'room_facility', 'resort', 'region', 'city', 'beach_access',
     ];
 
-    /** Feature type → travel_core addon setting key */
-    private const array FEATURE_SETTING_KEYS = [
-        'stars' => 'feature_id_property_rating',
-        'property_type' => 'feature_id_property_type',
-        'resort' => 'feature_id_location',
-        'board' => 'feature_id_meals',
-        'region' => 'feature_id_region',
-        'city' => 'feature_id_city',
-        'travel_group' => 'feature_id_travel_group',
-        'hotel_facility' => 'feature_id_hotel_facility',
-        'room_facility' => 'feature_id_room_facility',
-        'beach_access' => 'feature_id_beach_access',
-    ];
-
     // ── Repository access ──
 
     /**
@@ -434,7 +420,9 @@ class FeatureMapper implements FeatureMapperInterface
             return self::$featureIdCache[$featureType];
         }
 
-        $settingKey = self::FEATURE_SETTING_KEYS[$featureType]
+        // Feature type → its travel_core setting, as Feature Mappings ›
+        // Hotels edits it (HotelFeatureSettings).
+        $settingKey = HotelFeatureSettings::FIELDS[$featureType]
                       ?? ('feature_id_' . $featureType);
         $value = TravelCoreConfig::getSetting($settingKey);
         $featureId = is_numeric($value) ? (int) $value : 0;

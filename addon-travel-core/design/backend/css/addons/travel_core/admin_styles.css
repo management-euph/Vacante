@@ -1007,6 +1007,34 @@
     color: #4b5563;
 }
 
+/* "CS-Cart features for hotel details" (Hotels tab) */
+.travel-fm-card {
+    margin-bottom: 18px;
+    padding: 12px 14px 4px;
+    border: 1px solid #e6e9ee;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.travel-fm-card__title {
+    margin: 0 0 4px;
+}
+
+.travel-fm-grid--features .travel-fm-grid__row {
+    grid-template-columns: minmax(130px, 1fr) minmax(220px, 2fr) minmax(120px, 1fr) minmax(140px, 1.2fr);
+    align-items: start;
+}
+
+.travel-fm-grid--features select {
+    max-width: 100%;
+}
+
+/* A chosen feature outside the tab's group, or one that no longer exists */
+.travel-fm-flag {
+    margin-top: 4px;
+    font-size: 12px;
+}
+
 .travel-fm-tiles {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

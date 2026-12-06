@@ -4666,10 +4666,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Any group (all features)',
         'ro' => 'Orice grup (toate caracteristicile)',
     ],
-    'travel_core.fmc_group_hint' => [
-        'en' => 'Only the features of this group are offered below. Save after changing it.',
-        'ro' => 'Mai jos apar doar caracteristicile acestui grup. Salvați după ce îl schimbați.',
-    ],
     'travel_core.fmc_col_fact' => [
         'en' => 'Circuit detail',
         'ro' => 'Detaliu circuit',
@@ -4913,6 +4909,129 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fmc_not_written' => [
         'en' => 'Some mapped features were not written',
         'ro' => 'Unele caracteristici mapate nu au fost scrise',
+    ],
+
+    // Feature groups (Feature Mappings): the Hotels card, the shared
+    // feature list and the settings page's pointer to it
+    'travel_core.fmh_title' => [
+        'en' => 'CS-Cart features for hotel details',
+        'ro' => 'Caracteristici CS-Cart pentru detaliile hotelurilor',
+    ],
+    'travel_core.fmh_intro' => [
+        'en' => 'Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are.',
+        'ro' => 'Mutate aici din Setări › Travel Core. Fiecare detaliu al hotelului se scrie în caracteristica CS-Cart aleasă aici. Valorile, aliasurile și valorile brute de mai jos rămân neschimbate.',
+    ],
+    'travel_core.fmh_group' => [
+        'en' => 'Feature group for hotels',
+        'ro' => 'Grupul de caracteristici pentru hoteluri',
+    ],
+    'travel_core.fm_group_hint' => [
+        'en' => 'Its features come first in every list, then the other groups. A feature chosen from another group is flagged, with a link to change its group in Products › Features. Save after changing it.',
+        'ro' => 'Caracteristicile lui apar primele în fiecare listă, apoi celelalte grupuri. O caracteristică aleasă din alt grup este semnalată, cu un link pentru a-i schimba grupul în Produse › Caracteristici. Salvați după ce îl schimbați.',
+    ],
+    'travel_core.fmh_col_detail' => [
+        'en' => 'Hotel detail',
+        'ro' => 'Detaliu hotel',
+    ],
+    'travel_core.fmh_col_values' => [
+        'en' => 'Values',
+        'ro' => 'Valori',
+    ],
+    'travel_core.fmh_field_stars' => [
+        'en' => 'Stars / classification',
+        'ro' => 'Stele / clasificare',
+    ],
+    'travel_core.fmh_field_board' => [
+        'en' => 'Meal plan',
+        'ro' => 'Masă',
+    ],
+    'travel_core.fmh_field_room_type' => [
+        'en' => 'Room type',
+        'ro' => 'Tip cameră',
+    ],
+    'travel_core.fmh_field_property_type' => [
+        'en' => 'Property type',
+        'ro' => 'Tip proprietate',
+    ],
+    'travel_core.fmh_field_resort' => [
+        'en' => 'Location',
+        'ro' => 'Locație',
+    ],
+    'travel_core.fmh_field_region' => [
+        'en' => 'Region',
+        'ro' => 'Regiune',
+    ],
+    'travel_core.fmh_field_city' => [
+        'en' => 'City',
+        'ro' => 'Oraș',
+    ],
+    'travel_core.fmh_field_travel_group' => [
+        'en' => 'Travel group',
+        'ro' => 'Grup de călătorie',
+    ],
+    'travel_core.fmh_field_hotel_facility' => [
+        'en' => 'Hotel facilities',
+        'ro' => 'Facilități hotel',
+    ],
+    'travel_core.fmh_field_room_facility' => [
+        'en' => 'Room facilities',
+        'ro' => 'Facilități cameră',
+    ],
+    'travel_core.fmh_field_beach_access' => [
+        'en' => 'Beach access',
+        'ro' => 'Acces plajă',
+    ],
+    'travel_core.fmh_values' => [
+        'en' => '[count] values',
+        'ro' => '[count] valori',
+    ],
+    'travel_core.fmh_note_derived' => [
+        'en' => 'Worked out from the hotel\'s facilities',
+        'ro' => 'Dedus din facilitățile hotelului',
+    ],
+    'travel_core.fmh_note_by_name' => [
+        'en' => 'Written by name; a missing value is created',
+        'ro' => 'Scris după nume; o valoare care lipsește este creată',
+    ],
+    'travel_core.fmh_saved' => [
+        'en' => 'The CS-Cart features for hotel details were saved.',
+        'ro' => 'Caracteristicile CS-Cart pentru detaliile hotelurilor au fost salvate.',
+    ],
+    'travel_core.fmh_attention_outside' => [
+        'en' => '[count] hotel details are written to a feature outside the [group] group.',
+        'ro' => '[count] detalii ale hotelului se scriu într-o caracteristică din afara grupului [group].',
+    ],
+    'travel_core.fm_optgroup_chosen' => [
+        'en' => '[group] (this tab\'s group)',
+        'ro' => '[group] (grupul acestei file)',
+    ],
+    'travel_core.fm_outside_group' => [
+        'en' => 'Not in the [group] group: it is in [current].',
+        'ro' => 'Nu este în grupul [group]: este în [current].',
+    ],
+    'travel_core.fm_outside_group_none' => [
+        'en' => 'Not in the [group] group: it is in no group.',
+        'ro' => 'Nu este în grupul [group]: nu este în niciun grup.',
+    ],
+    'travel_core.fm_change_group' => [
+        'en' => 'Change its group in Products › Features',
+        'ro' => 'Schimbați-i grupul în Produse › Caracteristici',
+    ],
+    'travel_core.fm_feature_missing' => [
+        'en' => 'Feature #[id] no longer exists. Choose another one.',
+        'ro' => 'Caracteristica #[id] nu mai există. Alegeți alta.',
+    ],
+    'travel_core.fm_settings_header' => [
+        'en' => 'Feature Mapping',
+        'ro' => 'Mapare Caracteristici',
+    ],
+    'travel_core.fm_settings_moved' => [
+        'en' => 'The CS-Cart feature each hotel detail is written to is now chosen on Feature Mappings › Hotels.',
+        'ro' => 'Caracteristica CS-Cart în care se scrie fiecare detaliu al hotelului se alege acum în Mapare Caracteristici › Hoteluri.',
+    ],
+    'travel_core.fm_settings_open' => [
+        'en' => 'Open Feature Mappings',
+        'ro' => 'Deschideți Mapare Caracteristici',
     ],
 
     // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"

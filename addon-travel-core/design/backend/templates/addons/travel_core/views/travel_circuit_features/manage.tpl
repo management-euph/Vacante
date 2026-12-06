@@ -3,7 +3,8 @@
  * written to. The feature keeps its own style (number, text, list), so the
  * storefront filters stay CS-Cart's. Transport and month are linked to the
  * values the admin created; countries, departure cities and tags get a
- * value created when it is missing.
+ * value created when it is missing. Every feature is offered, the tab's
+ * group first (components/feature_select.tpl).
  *}
 {capture name="mainbox"}
 
@@ -23,7 +24,7 @@
                     <option value="{$group_id}"{if $circuit_config.group_id == $group_id} selected="selected"{/if}>{$group_name}</option>
                 {/foreach}
             </select>
-            <p class="muted description">{__("travel_core.fmc_group_hint")}</p>
+            <p class="muted description">{__("travel_core.fm_group_hint")}</p>
         </div>
     </div>
 
@@ -43,12 +44,15 @@
             <tr>
                 <td data-th="{__("travel_core.fmc_col_fact")}"><strong>{__("travel_core.fmc_field_`$field`")}</strong></td>
                 <td data-th="{__("travel_core.fmc_col_feature")}">
-                    <select name="circuit_features[features][{$field}]" aria-label="{__("travel_core.fmc_field_`$field`")}">
-                        <option value="0">{__("travel_core.fmc_not_mapped")}</option>
-                        {foreach $circuit_feature_list as $feature_id => $feature}
-                            <option value="{$feature_id}"{if $selected == $feature_id} selected="selected"{/if}>{$feature.name} {if $feature.group}– {$feature.group}{else}({__("travel_core.fmc_ungrouped")}){/if}</option>
-                        {/foreach}
-                    </select>
+                    {include file="addons/travel_core/components/feature_select.tpl"
+                        name="circuit_features[features][`$field`]"
+                        selected=$selected
+                        optgroups=$circuit_optgroups
+                        placement=$circuit_placement.$field
+                        label=__("travel_core.fmc_field_`$field`")
+                        group_name=$circuit_group_name
+                        feature_group=$circuit_feature_groups.$field
+                    }
                 </td>
                 <td data-th="{__("travel_core.fmc_col_type")}">
                     {if $selected && $circuit_feature_list.$selected}{$feature_style = $circuit_feature_list.$selected.style}{__("travel_core.fmc_type_`$feature_style`")}{else}<span class="muted">—</span>{/if}

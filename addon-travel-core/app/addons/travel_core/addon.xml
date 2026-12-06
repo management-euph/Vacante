@@ -46,62 +46,70 @@
         <sections>
             <section id="general">
                 <items>
+                    <!-- The CS-Cart feature each hotel detail is written to is
+                         chosen on Feature Mappings › Hotels ("CS-Cart features for
+                         hotel details"). This row, once the section's header,
+                         shows a link there; the eleven feature_id_* settings
+                         below keep their values and their readers, hidden here.
+                         SettingsMigrator::repairType() gives an installed store
+                         both new types, keeping every value. -->
                     <item id="feature_mapping_header">
-                        <type>header</type>
+                        <type>template</type>
+                        <default_value>feature_mapping_link.tpl</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_property_rating">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_meals">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_room_type">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_property_type">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_location">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_region">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_city">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_travel_group">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_hotel_facility">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_room_facility">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_beach_access">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>

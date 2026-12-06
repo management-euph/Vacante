@@ -234,6 +234,13 @@ function fn_travel_core_ensure_schema(): void
  * Build a dropdown list of all CS-Cart product features for addon settings.
  * Used by fn_settings_variants_addons_travel_core_feature_id_*() functions.
  *
+ * The feature_id_* settings are hidden now: Feature Mappings › Hotels edits
+ * them ("CS-Cart features for hotel details", HotelFeatureSettings). These
+ * callbacks stay for one page view: the settings heal retypes an installed
+ * store's rows on dispatch_before_display, after the settings page has read
+ * them, so that first view still draws them as dropdowns and must not show
+ * them empty.
+ *
  * @return array<int, string> feature_id => "Description #id (Type)"
  */
 function fn_travel_core_get_feature_variants(): array
@@ -266,7 +273,8 @@ function fn_travel_core_get_feature_variants(): array
     return $result;
 }
 
-// CS-Cart auto-discovers these by naming convention for <type>selectbox</type> settings
+// CS-Cart auto-discovers these by naming convention for a selectbox setting
+// (the feature_id_* ones were, and stay so until the settings heal retypes them).
 
 /** @return array<int, string> */
 function fn_settings_variants_addons_travel_core_feature_id_property_rating(): array

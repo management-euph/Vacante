@@ -5206,10 +5206,6 @@ msgctxt "Languages::travel_core.fmc_group_any"
 msgid "Any group (all features)"
 msgstr "Any group (all features)"
 
-msgctxt "Languages::travel_core.fmc_group_hint"
-msgid "Only the features of this group are offered below. Save after changing it."
-msgstr "Only the features of this group are offered below. Save after changing it."
-
 msgctxt "Languages::travel_core.fmc_col_fact"
 msgid "Circuit detail"
 msgstr "Circuit detail"
@@ -5698,3 +5694,123 @@ msgstr "Total"
 msgctxt "Languages::travel_core.package_admin_all"
 msgid "All"
 msgstr "All"
+
+msgctxt "Languages::travel_core.fmh_title"
+msgid "CS-Cart features for hotel details"
+msgstr "CS-Cart features for hotel details"
+
+msgctxt "Languages::travel_core.fmh_intro"
+msgid "Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are."
+msgstr "Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are."
+
+msgctxt "Languages::travel_core.fmh_group"
+msgid "Feature group for hotels"
+msgstr "Feature group for hotels"
+
+msgctxt "Languages::travel_core.fm_group_hint"
+msgid "Its features come first in every list, then the other groups. A feature chosen from another group is flagged, with a link to change its group in Products › Features. Save after changing it."
+msgstr "Its features come first in every list, then the other groups. A feature chosen from another group is flagged, with a link to change its group in Products › Features. Save after changing it."
+
+msgctxt "Languages::travel_core.fmh_col_detail"
+msgid "Hotel detail"
+msgstr "Hotel detail"
+
+msgctxt "Languages::travel_core.fmh_col_values"
+msgid "Values"
+msgstr "Values"
+
+msgctxt "Languages::travel_core.fmh_field_stars"
+msgid "Stars / classification"
+msgstr "Stars / classification"
+
+msgctxt "Languages::travel_core.fmh_field_board"
+msgid "Meal plan"
+msgstr "Meal plan"
+
+msgctxt "Languages::travel_core.fmh_field_room_type"
+msgid "Room type"
+msgstr "Room type"
+
+msgctxt "Languages::travel_core.fmh_field_property_type"
+msgid "Property type"
+msgstr "Property type"
+
+msgctxt "Languages::travel_core.fmh_field_resort"
+msgid "Location"
+msgstr "Location"
+
+msgctxt "Languages::travel_core.fmh_field_region"
+msgid "Region"
+msgstr "Region"
+
+msgctxt "Languages::travel_core.fmh_field_city"
+msgid "City"
+msgstr "City"
+
+msgctxt "Languages::travel_core.fmh_field_travel_group"
+msgid "Travel group"
+msgstr "Travel group"
+
+msgctxt "Languages::travel_core.fmh_field_hotel_facility"
+msgid "Hotel facilities"
+msgstr "Hotel facilities"
+
+msgctxt "Languages::travel_core.fmh_field_room_facility"
+msgid "Room facilities"
+msgstr "Room facilities"
+
+msgctxt "Languages::travel_core.fmh_field_beach_access"
+msgid "Beach access"
+msgstr "Beach access"
+
+msgctxt "Languages::travel_core.fmh_values"
+msgid "[count] values"
+msgstr "[count] values"
+
+msgctxt "Languages::travel_core.fmh_note_derived"
+msgid "Worked out from the hotel's facilities"
+msgstr "Worked out from the hotel's facilities"
+
+msgctxt "Languages::travel_core.fmh_note_by_name"
+msgid "Written by name; a missing value is created"
+msgstr "Written by name; a missing value is created"
+
+msgctxt "Languages::travel_core.fmh_saved"
+msgid "The CS-Cart features for hotel details were saved."
+msgstr "The CS-Cart features for hotel details were saved."
+
+msgctxt "Languages::travel_core.fmh_attention_outside"
+msgid "[count] hotel details are written to a feature outside the [group] group."
+msgstr "[count] hotel details are written to a feature outside the [group] group."
+
+msgctxt "Languages::travel_core.fm_optgroup_chosen"
+msgid "[group] (this tab's group)"
+msgstr "[group] (this tab's group)"
+
+msgctxt "Languages::travel_core.fm_outside_group"
+msgid "Not in the [group] group: it is in [current]."
+msgstr "Not in the [group] group: it is in [current]."
+
+msgctxt "Languages::travel_core.fm_outside_group_none"
+msgid "Not in the [group] group: it is in no group."
+msgstr "Not in the [group] group: it is in no group."
+
+msgctxt "Languages::travel_core.fm_change_group"
+msgid "Change its group in Products › Features"
+msgstr "Change its group in Products › Features"
+
+msgctxt "Languages::travel_core.fm_feature_missing"
+msgid "Feature #[id] no longer exists. Choose another one."
+msgstr "Feature #[id] no longer exists. Choose another one."
+
+msgctxt "Languages::travel_core.fm_settings_header"
+msgid "Feature Mapping"
+msgstr "Feature Mapping"
+
+msgctxt "Languages::travel_core.fm_settings_moved"
+msgid "The CS-Cart feature each hotel detail is written to is now chosen on Feature Mappings › Hotels."
+msgstr "The CS-Cart feature each hotel detail is written to is now chosen on Feature Mappings › Hotels."
+
+msgctxt "Languages::travel_core.fm_settings_open"
+msgid "Open Feature Mappings"
+msgstr "Open Feature Mappings"
