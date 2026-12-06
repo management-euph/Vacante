@@ -10,6 +10,7 @@ use Tygh\Addons\TravelCore\Contracts\CronDispatcherInterface;
 use Tygh\Addons\TravelCore\Contracts\HotelAvailabilitySourceInterface;
 use Tygh\Addons\TravelCore\Contracts\HotelProductProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\IndicativePriceSourceInterface;
+use Tygh\Addons\TravelCore\Contracts\PackageFeatureSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageModesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageRoutesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\ProviderNormalizerInterface;
@@ -301,6 +302,43 @@ class TravelProviderRegistry
         }
 
         return $provider->packageRoutes($hotelId, $today);
+    }
+
+    /**
+     * The providers whose hotels get package features (Feature Mappings ›
+     * Packages): their package modes provider also lists its hotel products'
+     * routes. Each with its label and the facts its routes give.
+     *
+     * @return array<string, array{label: string, fields: list<string>}> provider name => what it gives
+     */
+    public static function packageFeatureProviders(): array
+    {
+        $providers = [];
+        foreach (self::$packageModes as $name => $provider) {
+            if (isset(self::$providers[$name]) && $provider instanceof PackageFeatureSourceInterface) {
+                $providers[$name] = ['label' => self::$providers[$name]['label'], 'fields' => $provider->packageFeatureFields()];
+            }
+        }
+
+        return $providers;
+    }
+
+    /**
+     * A provider's hotel products, grouped by the routes that reach them,
+     * for their package features; none when it sells no packages or does
+     * not list them. Whatever the provider throws is the caller's to catch.
+     *
+     * @param string $providerName a provider of packageFeatureProviders()
+     * @param string $today Y-m-d: earlier departure dates are gone
+     * @param list<int>|null $productIds only these products; null: all its hotel products
+     *
+     * @return iterable<array{product_ids: list<int>, routes: PackageRouteSet}>
+     */
+    public static function packageProductRoutes(string $providerName, string $today, ?array $productIds = null): iterable
+    {
+        $provider = isset(self::$providers[$providerName]) ? (self::$packageModes[$providerName] ?? null) : null;
+
+        return $provider instanceof PackageFeatureSourceInterface ? $provider->productRoutes($today, $productIds) : [];
     }
 
     /**

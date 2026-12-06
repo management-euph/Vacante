@@ -142,6 +142,54 @@ final class PackageDepartures
     }
 
     /**
+     * chain() for many destinations at once (the package features of every
+     * hotel product): one query a level of the tree, not one a destination
+     * and level.
+     *
+     * @param list<int> $destinationIds
+     *
+     * @return array<int, list<int>> destination => its chain, as chain() makes it
+     */
+    public static function chains(array $destinationIds): array
+    {
+        /** @var array<int, int> $parents destination => its parent (0 at the top or when unknown) */
+        $parents = [];
+        $wanted = array_values(array_unique(array_filter($destinationIds, static fn (int $id): bool => $id > 0)));
+        for ($level = 0; $wanted !== [] && $level < self::MAX_DEPTH; $level++) {
+            $found = [];
+            foreach (TypeCoerce::toRowList(db_get_array(
+                'SELECT destination_id, parent_id FROM ?:sphinx_destinations WHERE destination_id IN (?n)',
+                $wanted,
+            )) as $row) {
+                $found[TypeCoerce::toInt($row['destination_id'] ?? 0)] = TypeCoerce::toInt($row['parent_id'] ?? 0);
+            }
+            foreach ($wanted as $id) {
+                $parents[$id] = $found[$id] ?? 0;
+            }
+            $next = [];
+            foreach ($wanted as $id) {
+                if ($parents[$id] > 0 && !isset($parents[$parents[$id]])) {
+                    $next[$parents[$id]] = true;
+                }
+            }
+            $wanted = array_keys($next);
+        }
+
+        $chains = [];
+        foreach ($destinationIds as $destinationId) {
+            $chain = [];
+            $id = $destinationId;
+            while ($id > 0 && !in_array($id, $chain, true) && count($chain) < self::MAX_DEPTH) {
+                $chain[] = $id;
+                $id = $parents[$id] ?? 0;
+            }
+            $chains[$destinationId] = $chain;
+        }
+
+        return $chains;
+    }
+
+    /**
      * The routes, by transport and departure city: each city's dates from
      * $today on, sorted, each with its lengths; a city without a date ahead
      * is left out, and a transport without a city.

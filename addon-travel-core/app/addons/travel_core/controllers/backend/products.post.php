@@ -19,6 +19,7 @@ use Tygh\Addons\TravelCore\Repository\CircuitDepartureRepository;
 use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
 use Tygh\Addons\TravelCore\ViewModels\CircuitAdminView;
 use Tygh\Addons\TravelCore\ViewModels\PackageAdminView;
+use Tygh\Addons\TravelCore\ViewModels\PackageFeaturesWrittenView;
 use Tygh\Registry;
 use Tygh\Tygh;
 
@@ -67,6 +68,9 @@ if ($mode === 'update' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
                     /** @var \Smarty $view */
                     $view = Tygh::$app['view'];
                     $view->assign('travel_packages_admin', $packagesAdmin);
+                    // "Features written": what the package routes sync wrote
+                    // to this product (Feature Mappings › Packages).
+                    $view->assign('travel_packages_features', PackageFeaturesWrittenView::load($productId, TypeCoerce::toString(DESCR_SL)));
                 }
             } catch (\Throwable $e) {
                 // As the Circuit tab: the product page shows without it.

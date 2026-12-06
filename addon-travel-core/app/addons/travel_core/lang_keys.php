@@ -4650,10 +4650,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Packages',
         'ro' => 'Pachete',
     ],
-    'travel_core.fmc_packages_soon' => [
-        'en' => 'Nothing to map for packages yet.',
-        'ro' => 'Nimic de mapat pentru pachete deocamdată.',
-    ],
     'travel_core.fmc_intro' => [
         'en' => 'Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart.',
         'ro' => 'Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al circuitului. Caracteristica își păstrează stilul (număr, text sau listă de valori), deci filtrele din magazin rămân cele configurate în CS-Cart.',
@@ -5032,6 +5028,142 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fm_settings_open' => [
         'en' => 'Open Feature Mappings',
         'ro' => 'Deschideți Mapare Caracteristici',
+    ],
+    'travel_core.fmp_intro' => [
+        'en' => 'A package is a hotel sold with transport, so its details are written to the hotel\'s own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart.',
+        'ro' => 'Un pachet este un hotel vândut cu transport, deci detaliile lui se scriu în produsul hotelului. Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al pachetului. Caracteristica își păstrează stilul, deci filtrele din magazin rămân cele configurate în CS-Cart.',
+    ],
+    'travel_core.fmp_group' => [
+        'en' => 'Feature group for packages',
+        'ro' => 'Grupul de caracteristici pentru pachete',
+    ],
+    'travel_core.fmp_col_fact' => [
+        'en' => 'Package detail',
+        'ro' => 'Detaliu pachet',
+    ],
+    'travel_core.fmp_col_suppliers' => [
+        'en' => 'Suppliers',
+        'ro' => 'Furnizori',
+    ],
+    'travel_core.fmp_field_transport' => [
+        'en' => 'Transport',
+        'ro' => 'Transport',
+    ],
+    'travel_core.fmp_field_departure_city' => [
+        'en' => 'Departure city',
+        'ro' => 'Oraș de plecare',
+    ],
+    'travel_core.fmp_field_nights' => [
+        'en' => 'Nights',
+        'ro' => 'Nopți',
+    ],
+    'travel_core.fmp_field_month' => [
+        'en' => 'Departure month',
+        'ro' => 'Luna plecării',
+    ],
+    'travel_core.fmp_field_available' => [
+        'en' => 'Package available',
+        'ro' => 'Pachet disponibil',
+    ],
+    'travel_core.fmp_field_departure_airport' => [
+        'en' => 'Departure airport',
+        'ro' => 'Aeroport de plecare',
+    ],
+    'travel_core.fmp_field_arrival_airport' => [
+        'en' => 'Arrival airport',
+        'ro' => 'Aeroport de sosire',
+    ],
+    'travel_core.fmp_rule_transport' => [
+        'en' => 'Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out.',
+        'ro' => 'Fiecare mod în care se ajunge la hotel (bus, flight), ca valoarea pe care o legați mai jos. Una nelegată este lăsată deoparte.',
+    ],
+    'travel_core.fmp_rule_departure_city' => [
+        'en' => 'Every city a package leaves from (București, Cluj-Napoca). A missing value is created.',
+        'ro' => 'Fiecare oraș din care pleacă un pachet (București, Cluj-Napoca). O valoare lipsă este creată.',
+    ],
+    'travel_core.fmp_rule_nights' => [
+        'en' => 'The stays on sale, in the feature\'s own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest.',
+        'ro' => 'Sejururile de vânzare, în stilul caracteristicii: o caracteristică Număr primește cel mai scurt, una Text le enumeră, căsuțele primesc fiecare sejur („7 nopți”, create dacă lipsesc), o listă cu o valoare pe cel mai scurt.',
+    ],
+    'travel_core.fmp_rule_month' => [
+        'en' => 'The months with a departure still ahead, as the values you link below.',
+        'ro' => 'Lunile care mai au plecări, ca valorile pe care le legați mai jos.',
+    ],
+    'travel_core.fmp_rule_available' => [
+        'en' => 'Ticked while the hotel has a departure ahead: a “with transport” filter.',
+        'ro' => 'Bifată cât timp hotelul are o plecare viitoare: un filtru „cu transport”.',
+    ],
+    'travel_core.fmp_rule_departure_airport' => [
+        'en' => 'Flights only: the airport\'s code and city (OTP – București). A missing value is created.',
+        'ro' => 'Doar zboruri: codul și orașul aeroportului (OTP – București). O valoare lipsă este creată.',
+    ],
+    'travel_core.fmp_rule_arrival_airport' => [
+        'en' => 'Flights only: where the flight lands (AYT – Antalya). A missing value is created.',
+        'ro' => 'Doar zboruri: unde aterizează zborul (AYT – Antalya). O valoare lipsă este creată.',
+    ],
+    'travel_core.fmp_style_checkbox' => [
+        'en' => 'Single checkbox (yes/no)',
+        'ro' => 'O singură căsuță (da/nu)',
+    ],
+    'travel_core.fmp_needs_checkbox' => [
+        'en' => 'Cannot hold this detail: choose a single checkbox feature.',
+        'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică cu o singură căsuță.',
+    ],
+    'travel_core.fmp_needs_number' => [
+        'en' => 'Cannot hold this detail: choose a Number, Text or list feature.',
+        'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică Număr, Text sau listă.',
+    ],
+    'travel_core.fmp_needs_list' => [
+        'en' => 'Cannot hold this detail: choose a list feature (one value or checkboxes).',
+        'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică listă (o valoare sau căsuțe).',
+    ],
+    'travel_core.fmp_hotel_detail' => [
+        'en' => 'Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature.',
+        'ro' => 'Păstrează deja un detaliu al hotelului ([detail], Mapare Caracteristici › Hoteluri), deci nu se scrie aici. Alegeți altă caracteristică.',
+    ],
+    'travel_core.fmp_later' => [
+        'en' => 'Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now.',
+        'ro' => 'Salvarea nu modifică niciun produs: următoarea sincronizare a rutelor de pachete scrie caracteristicile, sau „Aplică la toate hotelurile cu pachete” de mai jos o face acum.',
+    ],
+    'travel_core.fmp_saved' => [
+        'en' => 'The package feature mapping was saved.',
+        'ro' => 'Maparea caracteristicilor de pachet a fost salvată.',
+    ],
+    'travel_core.fmp_apply' => [
+        'en' => 'Apply to all hotels with packages',
+        'ro' => 'Aplică la toate hotelurile cu pachete',
+    ],
+    'travel_core.fmp_apply_hint' => [
+        'en' => 'Writes the mapped features to every hotel product a package route reaches now, and clears them from the hotels with no departure ahead. The package routes sync does it too.',
+        'ro' => 'Scrie acum caracteristicile mapate la fiecare produs hotel la care ajunge o rută de pachet și le șterge de la hotelurile fără plecări viitoare. O face și sincronizarea rutelor de pachete.',
+    ],
+    'travel_core.fmp_apply_confirm' => [
+        'en' => 'Write the package features to every hotel product now?',
+        'ro' => 'Scrieți acum caracteristicile de pachet la fiecare produs hotel?',
+    ],
+    'travel_core.fmp_applying' => [
+        'en' => 'Writing the package features',
+        'ro' => 'Se scriu caracteristicile de pachet',
+    ],
+    'travel_core.fmp_applied' => [
+        'en' => 'Package features written for [count] hotel products; cleared for [cleared] with no departure ahead.',
+        'ro' => 'Caracteristici de pachet scrise pentru [count] produse hotel; șterse pentru [cleared] fără plecări viitoare.',
+    ],
+    'travel_core.package_admin_features' => [
+        'en' => 'Features written',
+        'ro' => 'Caracteristici scrise',
+    ],
+    'travel_core.package_admin_values' => [
+        'en' => 'Value on the product',
+        'ro' => 'Valoare pe produs',
+    ],
+    'travel_core.package_admin_no_value' => [
+        'en' => 'None written',
+        'ro' => 'Nimic scris',
+    ],
+    'travel_core.package_admin_features_note' => [
+        'en' => 'Written by the package routes sync, as mapped on Feature Mappings › Packages.',
+        'ro' => 'Scrise de sincronizarea rutelor de pachete, după maparea din Mapare Caracteristici › Pachete.',
     ],
 
     // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"

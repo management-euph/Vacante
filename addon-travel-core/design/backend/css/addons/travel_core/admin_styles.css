@@ -1035,6 +1035,11 @@
     font-size: 12px;
 }
 
+/* "Apply to all hotels with packages" (Packages tab), under the Save button */
+.travel-fm-apply {
+    margin-top: 15px;
+}
+
 .travel-fm-tiles {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

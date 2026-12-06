@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\SphinxHolidays\Services;
 
+use Tygh\Addons\SphinxHolidays\Providers\SphinxPackageModesProvider;
 use Tygh\Addons\SphinxHolidays\Repository\PackageRouteRepository;
 use Tygh\Addons\SphinxHolidays\SphinxApi;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\PackageFeatures;
 
 /**
  * Fetches package routes from the Sphinx static API and syncs them into the local DB.
@@ -120,6 +122,11 @@ class PackageRouteSyncService extends AbstractSyncService
             }
         }
 
+        // The hotels' package features (Feature Mappings › Packages) follow
+        // the saved routes and the calendar: a hotel whose last departure has
+        // passed loses them, even on a night the API failed.
+        $this->writePackageFeatures();
+
         $stats['success'] = empty($stats['error']);
         $syncedRoutes = TypeCoerce::toInt($stats['synced'] ?? 0);
         $failedRoutes = TypeCoerce::toInt($stats['failed'] ?? 0);
@@ -127,6 +134,29 @@ class PackageRouteSyncService extends AbstractSyncService
         $this->output("Package route sync complete: {$syncedRoutes}/{$totalRoutes} synced, {$failedRoutes} failed{$filterMsg}.");
 
         return $stats;
+    }
+
+    /**
+     * Every Sphinx hotel product's package features, from the saved routes
+     * (Travel Core's PackageFeatures). A failure is reported, never the
+     * sync's undoing.
+     */
+    private function writePackageFeatures(): void
+    {
+        try {
+            $result = (new PackageFeatures())->applyProvider(SphinxPackageModesProvider::PROVIDER, date('Y-m-d'));
+        } catch (\Throwable $e) {
+            $this->output('Package features not written: ' . $e->getMessage());
+            fn_log_event('general', 'runtime', ['message' => 'Sphinx: package features failed: ' . $e->getMessage()]);
+
+            return;
+        }
+        if ($result['written'] > 0 || $result['cleared'] > 0) {
+            $this->output("Package features written for {$result['written']} hotel products, cleared for {$result['cleared']}.");
+        }
+        foreach ($result['notes'] as $line) {
+            $this->output('Package features not written: ' . $line);
+        }
     }
 
     /**

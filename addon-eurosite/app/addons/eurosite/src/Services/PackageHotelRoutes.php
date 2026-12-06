@@ -11,7 +11,9 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 /**
  * Everything the package routes (?:eurosite_package_routes) say about one
  * Eurosite hotel, for the admin product page's Packages tab (Travel Core's
- * PackageRoutesProviderInterface; docs/packages-features-seo-plan.md §5).
+ * PackageRoutesProviderInterface; docs/packages-features-seo-plan.md §5),
+ * and about every hotel product at once, for the hotels' package features
+ * (PackageFeatureSourceInterface, §3).
  *
  * As on the hotel's page (PackageDepartures::forHotel()), a route goes to a
  * city, so the one place looked at is the hotel's city; each date offers
@@ -53,6 +55,87 @@ final class PackageHotelRoutes
             $nights,
             $syncedAt,
         );
+    }
+
+    /**
+     * Every Eurosite hotel product with the routes to its city, for its
+     * package features. A product made from several hotels takes the first.
+     * The hotels of one city share one set of routes, built once, and the
+     * sets are made one at a time. A product whose hotel is no longer synced,
+     * or has no city, gets an empty set: its package features are cleared.
+     *
+     * @param string $today Y-m-d: earlier departure dates are gone
+     * @param list<int> $nights the stays offered on each date (ConfigProvider::getPackageNights())
+     * @param list<int>|null $productIds null: every hotel product
+     *
+     * @return iterable<array{product_ids: list<int>, routes: PackageRouteSet}>
+     */
+    public static function forProducts(string $today, array $nights, ?array $productIds = null): iterable
+    {
+        if ($productIds === []) {
+            return;
+        }
+        // A list, not a map by city code: a numeric code would turn into an
+        // int key.
+        /** @var list<array{city: string, name: string}> $groups */
+        $groups = [];
+        /** @var array<int, list<int>> $products group => its hotel products */
+        $products = [];
+        /** @var array<string, int> $at city code (upper case) => its group */
+        $at = [];
+        $seen = [];
+        foreach (TypeCoerce::toRowList(db_get_array(
+            "SELECT h.product_id, h.city_code, h.sync_status, COALESCE(ci.name, '') AS city_name
+             FROM ?:eurosite_hotels h
+             LEFT JOIN ?:eurosite_cities ci ON ci.city_code = h.city_code
+             WHERE h.product_id > 0 ?p
+             ORDER BY h.product_id, h.product_code",
+            $productIds !== null ? db_quote(' AND h.product_id IN (?n)', $productIds) : '',
+        )) as $hotel) {
+            $productId = TypeCoerce::toInt($hotel['product_id'] ?? 0);
+            if ($productId <= 0 || isset($seen[$productId])) {
+                continue;
+            }
+            $seen[$productId] = true;
+            $city = TypeCoerce::toString($hotel['sync_status'] ?? '') === 'active' ? TypeCoerce::toString($hotel['city_code'] ?? '') : '';
+            $key = strtoupper($city);
+            if (!isset($at[$key])) {
+                $at[$key] = count($groups);
+                $groups[] = ['city' => $city, 'name' => TypeCoerce::toString($hotel['city_name'] ?? '')];
+            }
+            $products[$at[$key]][] = $productId;
+        }
+        if ($groups === []) {
+            return;
+        }
+
+        $syncedAt = TypeCoerce::toString(db_get_field('SELECT MAX(last_synced_at) FROM ?:eurosite_package_routes'));
+        $cities = [];
+        foreach ($groups as $group) {
+            if ($group['city'] !== '') {
+                $cities[] = $group['city'];
+            }
+        }
+        /** @var array<string, list<array<string, mixed>>> $routesTo city code (upper case) => its routes */
+        $routesTo = [];
+        if ($cities !== []) {
+            foreach (TypeCoerce::toRowList(db_get_array(
+                'SELECT transport, dep_city_code, dep_city_name, city_code, city_name, dates_json
+                 FROM ?:eurosite_package_routes WHERE city_code IN (?a)',
+                $cities,
+            )) as $route) {
+                $routesTo[strtoupper(TypeCoerce::toString($route['city_code'] ?? ''))][] = $route;
+            }
+        }
+
+        foreach ($groups as $i => $group) {
+            yield [
+                'product_ids' => $products[$i] ?? [],
+                'routes' => $group['city'] === ''
+                    ? new PackageRouteSet([], [], $syncedAt)
+                    : self::build($group['city'], $group['name'], $routesTo[strtoupper($group['city'])] ?? [], $today, $nights, $syncedAt),
+            ];
+        }
     }
 
     /**

@@ -6,9 +6,11 @@ namespace Tygh\Addons\SphinxHolidays\Providers;
 
 use Tygh\Addons\SphinxHolidays\Services\PackageDepartures;
 use Tygh\Addons\SphinxHolidays\Services\PackageHotelRoutes;
+use Tygh\Addons\TravelCore\Contracts\PackageFeatureSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageModesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageRoutesProviderInterface;
 use Tygh\Addons\TravelCore\Dto\Package\PackageRouteSet;
+use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 
 /**
  * A Sphinx hotel's package modes (board 16.2), from the saved routes
@@ -17,10 +19,14 @@ use Tygh\Addons\TravelCore\Dto\Package\PackageRouteSet;
  * sphinx_booking.package_quote.
  *
  * Its routes also fill the hotel product's Packages tab in the admin
- * (PackageHotelRoutes).
+ * (PackageHotelRoutes), and give the hotels' package features: every fact,
+ * a flight's airports included.
  */
-final class SphinxPackageModesProvider implements PackageModesProviderInterface, PackageRoutesProviderInterface
+final class SphinxPackageModesProvider implements PackageModesProviderInterface, PackageRoutesProviderInterface, PackageFeatureSourceInterface
 {
+    /** The name Sphinx registers with Travel Core (init.php). */
+    public const string PROVIDER = 'sphinx';
+
     #[\Override]
     public function packageModes(string $hotelId): array
     {
@@ -31,5 +37,17 @@ final class SphinxPackageModesProvider implements PackageModesProviderInterface,
     public function packageRoutes(string $hotelId, string $today): PackageRouteSet
     {
         return PackageHotelRoutes::find($hotelId, $today);
+    }
+
+    #[\Override]
+    public function productRoutes(string $today, ?array $productIds = null): iterable
+    {
+        return PackageHotelRoutes::forProducts($today, $productIds);
+    }
+
+    #[\Override]
+    public function packageFeatureFields(): array
+    {
+        return PackageFeatureConfig::FIELDS;
     }
 }

@@ -5190,10 +5190,6 @@ msgctxt "Languages::travel_core.fmc_tab_packages"
 msgid "Packages"
 msgstr "Packages"
 
-msgctxt "Languages::travel_core.fmc_packages_soon"
-msgid "Nothing to map for packages yet."
-msgstr "Nothing to map for packages yet."
-
 msgctxt "Languages::travel_core.fmc_intro"
 msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
@@ -5814,3 +5810,139 @@ msgstr "The CS-Cart feature each hotel detail is written to is now chosen on Fea
 msgctxt "Languages::travel_core.fm_settings_open"
 msgid "Open Feature Mappings"
 msgstr "Open Feature Mappings"
+
+msgctxt "Languages::travel_core.fmp_intro"
+msgid "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
+msgstr "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
+
+msgctxt "Languages::travel_core.fmp_group"
+msgid "Feature group for packages"
+msgstr "Feature group for packages"
+
+msgctxt "Languages::travel_core.fmp_col_fact"
+msgid "Package detail"
+msgstr "Package detail"
+
+msgctxt "Languages::travel_core.fmp_col_suppliers"
+msgid "Suppliers"
+msgstr "Suppliers"
+
+msgctxt "Languages::travel_core.fmp_field_transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::travel_core.fmp_field_departure_city"
+msgid "Departure city"
+msgstr "Departure city"
+
+msgctxt "Languages::travel_core.fmp_field_nights"
+msgid "Nights"
+msgstr "Nights"
+
+msgctxt "Languages::travel_core.fmp_field_month"
+msgid "Departure month"
+msgstr "Departure month"
+
+msgctxt "Languages::travel_core.fmp_field_available"
+msgid "Package available"
+msgstr "Package available"
+
+msgctxt "Languages::travel_core.fmp_field_departure_airport"
+msgid "Departure airport"
+msgstr "Departure airport"
+
+msgctxt "Languages::travel_core.fmp_field_arrival_airport"
+msgid "Arrival airport"
+msgstr "Arrival airport"
+
+msgctxt "Languages::travel_core.fmp_rule_transport"
+msgid "Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out."
+msgstr "Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out."
+
+msgctxt "Languages::travel_core.fmp_rule_departure_city"
+msgid "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
+msgstr "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
+
+msgctxt "Languages::travel_core.fmp_rule_nights"
+msgid "The stays on sale, in the feature's own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest."
+msgstr "The stays on sale, in the feature's own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest."
+
+msgctxt "Languages::travel_core.fmp_rule_month"
+msgid "The months with a departure still ahead, as the values you link below."
+msgstr "The months with a departure still ahead, as the values you link below."
+
+msgctxt "Languages::travel_core.fmp_rule_available"
+msgid "Ticked while the hotel has a departure ahead: a “with transport” filter."
+msgstr "Ticked while the hotel has a departure ahead: a “with transport” filter."
+
+msgctxt "Languages::travel_core.fmp_rule_departure_airport"
+msgid "Flights only: the airport's code and city (OTP – București). A missing value is created."
+msgstr "Flights only: the airport's code and city (OTP – București). A missing value is created."
+
+msgctxt "Languages::travel_core.fmp_rule_arrival_airport"
+msgid "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
+msgstr "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
+
+msgctxt "Languages::travel_core.fmp_style_checkbox"
+msgid "Single checkbox (yes/no)"
+msgstr "Single checkbox (yes/no)"
+
+msgctxt "Languages::travel_core.fmp_needs_checkbox"
+msgid "Cannot hold this detail: choose a single checkbox feature."
+msgstr "Cannot hold this detail: choose a single checkbox feature."
+
+msgctxt "Languages::travel_core.fmp_needs_number"
+msgid "Cannot hold this detail: choose a Number, Text or list feature."
+msgstr "Cannot hold this detail: choose a Number, Text or list feature."
+
+msgctxt "Languages::travel_core.fmp_needs_list"
+msgid "Cannot hold this detail: choose a list feature (one value or checkboxes)."
+msgstr "Cannot hold this detail: choose a list feature (one value or checkboxes)."
+
+msgctxt "Languages::travel_core.fmp_hotel_detail"
+msgid "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
+msgstr "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
+
+msgctxt "Languages::travel_core.fmp_later"
+msgid "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."
+msgstr "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."
+
+msgctxt "Languages::travel_core.fmp_saved"
+msgid "The package feature mapping was saved."
+msgstr "The package feature mapping was saved."
+
+msgctxt "Languages::travel_core.fmp_apply"
+msgid "Apply to all hotels with packages"
+msgstr "Apply to all hotels with packages"
+
+msgctxt "Languages::travel_core.fmp_apply_hint"
+msgid "Writes the mapped features to every hotel product a package route reaches now, and clears them from the hotels with no departure ahead. The package routes sync does it too."
+msgstr "Writes the mapped features to every hotel product a package route reaches now, and clears them from the hotels with no departure ahead. The package routes sync does it too."
+
+msgctxt "Languages::travel_core.fmp_apply_confirm"
+msgid "Write the package features to every hotel product now?"
+msgstr "Write the package features to every hotel product now?"
+
+msgctxt "Languages::travel_core.fmp_applying"
+msgid "Writing the package features"
+msgstr "Writing the package features"
+
+msgctxt "Languages::travel_core.fmp_applied"
+msgid "Package features written for [count] hotel products; cleared for [cleared] with no departure ahead."
+msgstr "Package features written for [count] hotel products; cleared for [cleared] with no departure ahead."
+
+msgctxt "Languages::travel_core.package_admin_features"
+msgid "Features written"
+msgstr "Features written"
+
+msgctxt "Languages::travel_core.package_admin_values"
+msgid "Value on the product"
+msgstr "Value on the product"
+
+msgctxt "Languages::travel_core.package_admin_no_value"
+msgid "None written"
+msgstr "None written"
+
+msgctxt "Languages::travel_core.package_admin_features_note"
+msgid "Written by the package routes sync, as mapped on Feature Mappings › Packages."
+msgstr "Written by the package routes sync, as mapped on Feature Mappings › Packages."

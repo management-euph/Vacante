@@ -52,4 +52,26 @@ final class PackagesAdminTabWiringTest extends TestCase
             self::assertStringContainsString('__("travel_core.' . $key . '"', $template, $key);
         }
     }
+
+    /**
+     * "Features written" (§3): the package facts as the routes sync wrote
+     * them to the product, with a way to the mapping.
+     */
+    public function testTheTabShowsTheFeaturesWritten(): void
+    {
+        $controller = self::addon('controllers/backend/products.post.php');
+        $tab = (int) strpos($controller, "\$view->assign('travel_packages_admin', \$packagesAdmin);");
+        $features = (int) strpos($controller, "\$view->assign('travel_packages_features', PackageFeaturesWrittenView::load(\$productId, TypeCoerce::toString(DESCR_SL)));");
+        self::assertGreaterThan(0, $tab);
+        self::assertGreaterThan($tab, $features, 'only with the tab');
+
+        $template = self::repo('design/backend/templates/addons/travel_core/hooks/products/tabs_extra.post.tpl');
+        $section = (int) strpos($template, '{foreach $travel_packages_features as $tpf}');
+        self::assertGreaterThan((int) strpos($template, '<div id="content_travel_packages"'), $section);
+        self::assertLessThan((int) strpos($template, '<!--content_travel_packages--></div>'), $section, 'inside the Packages tab');
+        self::assertStringContainsString('{"travel_circuit_features.packages"|fn_url}', $template);
+        foreach (['package_admin_features', 'package_admin_values', 'package_admin_no_value', 'package_admin_features_note', 'fmp_col_fact', 'fm_feature_missing'] as $key) {
+            self::assertStringContainsString('__("travel_core.' . $key . '"', $template, $key);
+        }
+    }
 }

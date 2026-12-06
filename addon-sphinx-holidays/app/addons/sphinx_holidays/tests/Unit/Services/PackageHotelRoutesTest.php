@@ -8,8 +8,10 @@ use PHPUnit\Framework\TestCase;
 use Tygh\Addons\SphinxHolidays\Providers\SphinxPackageModesProvider;
 use Tygh\Addons\SphinxHolidays\Services\PackageHotelRoutes;
 use Tygh\Addons\SphinxHolidays\Tests\Support\DbStub;
+use Tygh\Addons\TravelCore\Contracts\PackageFeatureSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageRoutesProviderInterface;
 use Tygh\Addons\TravelCore\Dto\Package\PackageRoute;
+use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 
 /**
  * The hotel product's Packages tab in the admin
@@ -17,7 +19,8 @@ use Tygh\Addons\TravelCore\Dto\Package\PackageRoute;
  * a Sphinx hotel: the places looked at are the ones its page looks routes up
  * for (the hotel's destination, then each one above it), and a route whose
  * dates have passed stays listed. Antalya City's hotels are reached through
- * routes to the Antalya region.
+ * routes to the Antalya region. The same routes, read for every hotel
+ * product at once, give the hotels' package features (§3).
  */
 final class PackageHotelRoutesTest extends TestCase
 {
@@ -62,11 +65,11 @@ final class PackageHotelRoutesTest extends TestCase
 
         self::assertEquals(
             [
-                new PackageRoute('flight', 'Bucuresti', 'OTP', 'Antalya', 'AYT', [7], ['2027-05-01', '2027-05-08']),
+                new PackageRoute('flight', 'Bucuresti', 'OTP', 'Antalya', 'AYT', [7], ['2027-05-01', '2027-05-08'], 'OTP', 'AYT'),
                 new PackageRoute('bus', 'Iasi', '', 'Antalya', '', [5], []),
             ],
             $set->routes,
-            'its dates from today on, in order; a route whose dates have passed stays',
+            'its dates from today on, in order; a route whose dates have passed stays; a flight names its airports',
         );
         self::assertSame(
             [
@@ -138,5 +141,85 @@ final class PackageHotelRoutesTest extends TestCase
     public function testTheProviderListsItsRoutes(): void
     {
         self::assertInstanceOf(PackageRoutesProviderInterface::class, new SphinxPackageModesProvider());
+    }
+
+    /**
+     * Every hotel product at once: one hotel a product (the first, as its
+     * page takes), the hotels of one destination sharing one set of routes,
+     * and the tree read a level at a time.
+     */
+    public function testEveryHotelProductWithTheRoutesThatReachIt(): void
+    {
+        $arrays = [];
+        DbStub::$getField = static fn (string $query): string => str_contains($query, 'MAX(last_synced_at)') ? '2026-11-08 03:10:00' : '';
+        DbStub::$getArray = static function (string $query, mixed ...$params) use (&$arrays): array {
+            $arrays[] = [$query, $params];
+
+            return match (true) {
+                str_contains($query, 'FROM ?:sphinx_hotels') => [
+                    ['hotel_id' => '10', 'product_id' => 501, 'destination_id' => 168566, 'sync_status' => 'active'],
+                    ['hotel_id' => '11', 'product_id' => 501, 'destination_id' => 999, 'sync_status' => 'active'],     // a second hotel of 501
+                    ['hotel_id' => '12', 'product_id' => 502, 'destination_id' => 168566, 'sync_status' => 'active'],
+                    ['hotel_id' => '13', 'product_id' => 503, 'destination_id' => 3713, 'sync_status' => 'active'],
+                    ['hotel_id' => '14', 'product_id' => 504, 'destination_id' => 3713, 'sync_status' => 'inactive'],
+                ],
+                str_contains($query, 'SELECT destination_id, parent_id') => array_values(array_filter([
+                    ['destination_id' => 168566, 'parent_id' => 3713],
+                    ['destination_id' => 3713, 'parent_id' => 233],
+                    ['destination_id' => 233, 'parent_id' => 0],
+                ], static fn (array $row): bool => in_array($row['destination_id'], $params[0], true))),
+                str_contains($query, 'FROM ?:sphinx_destinations') => [
+                    ['destination_id' => 168566, 'name' => 'Antalya City', 'type' => 'city'],
+                    ['destination_id' => 3713, 'name' => 'Antalya', 'type' => 'region'],
+                    ['destination_id' => 233, 'name' => 'Turkey', 'type' => 'country'],
+                ],
+                default => [
+                    self::route('flight', 'Bucuresti', 'OTP', 3713, 'Antalya', ['2027-05-01'], 7),
+                    self::route('bus', 'Iasi', null, 168566, 'Antalya City', ['2027-06-01'], 5),
+                ],
+            };
+        };
+
+        $groups = iterator_to_array(PackageHotelRoutes::forProducts('2026-11-08'), false);
+
+        self::assertSame([[501, 502], [503], [504]], array_column($groups, 'product_ids'), 'one group a destination; an unsynced hotel apart');
+        self::assertSame(['Antalya City', 'Antalya', 'Turkey'], array_column($groups[0]['routes']->places, 'name'));
+        self::assertSame(['bus', 'flight'], array_map(static fn (PackageRoute $r): string => $r->transport, $groups[0]['routes']->routes), 'the routes to the city, then to the region above it');
+        self::assertSame(['flight'], array_map(static fn (PackageRoute $r): string => $r->transport, $groups[1]['routes']->routes), 'the region\'s hotels do not get the city\'s routes');
+        self::assertSame([[], []], [$groups[2]['routes']->places, $groups[2]['routes']->routes], 'its package features are cleared');
+        self::assertSame('2026-11-08 03:10:00', $groups[2]['routes']->syncedAt);
+
+        self::assertStringContainsString('ORDER BY product_id, hotel_id', $arrays[0][0]);
+        self::assertSame([''], $arrays[0][1], 'every hotel product');
+        $tree = array_values(array_filter($arrays, static fn (array $a): bool => str_contains($a[0], 'parent_id')));
+        self::assertSame([[[168566, 3713]], [[233]]], array_column($tree, 1), 'a query a level of the tree');
+        $routes = array_values(array_filter($arrays, static fn (array $a): bool => str_contains($a[0], 'FROM ?:sphinx_package_routes')));
+        self::assertCount(1, $routes, 'the routes read once');
+        self::assertSame([[168566, 3713, 233]], $routes[0][1]);
+    }
+
+    public function testOnlyTheProductsAsked(): void
+    {
+        $arrays = [];
+        DbStub::$getArray = static function (string $query, mixed ...$params) use (&$arrays): array {
+            $arrays[] = [$query, $params];
+
+            return [];
+        };
+
+        self::assertSame([], iterator_to_array(PackageHotelRoutes::forProducts('2026-11-08', [501]), false), 'a product no hotel claims');
+        self::assertSame([' AND product_id IN (501)'], $arrays[0][1]);
+        self::assertSame([], iterator_to_array(PackageHotelRoutes::forProducts('2026-11-08', []), false));
+        self::assertCount(1, $arrays, 'no product asked, nothing read');
+    }
+
+    /** Sphinx gives every package fact, its flights' airports included. */
+    public function testTheProviderGivesEveryPackageFact(): void
+    {
+        $provider = new SphinxPackageModesProvider();
+
+        self::assertInstanceOf(PackageFeatureSourceInterface::class, $provider);
+        self::assertSame(PackageFeatureConfig::FIELDS, $provider->packageFeatureFields());
+        self::assertSame('sphinx', SphinxPackageModesProvider::PROVIDER);
     }
 }

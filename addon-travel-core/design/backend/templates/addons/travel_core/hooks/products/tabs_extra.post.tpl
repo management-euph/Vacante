@@ -269,5 +269,53 @@
         </div>
     </div>
     {/if}
+
+    {* The package facts as features (Feature Mappings › Packages): what the
+       package routes sync wrote to this product. A filter on the storefront
+       reads these, so a value missing here is missing from the filter. *}
+    {include file="common/subheader.tpl" title=__("travel_core.package_admin_features") target="#travel_packages_features"}
+    <div id="travel_packages_features" class="in collapse">
+        <div class="table-responsive-wrapper">
+        <table class="table table-middle table--relative table-responsive">
+            <thead><tr>
+                <th width="20%">{__("travel_core.fmp_col_fact")}</th>
+                <th width="30%">{__("travel_core.fmc_col_feature")}</th>
+                <th>{__("travel_core.package_admin_values")}</th>
+            </tr></thead>
+            <tbody>
+                {foreach $travel_packages_features as $tpf}
+                    {$tpf_field = $tpf.field}
+                    <tr>
+                        <td data-th="{__("travel_core.fmp_col_fact")}">{__("travel_core.fmp_field_`$tpf_field`")}</td>
+                        <td data-th="{__("travel_core.fmc_col_feature")}">
+                            {if !$tpf.feature_id}
+                                <span class="muted">{__("travel_core.fmc_not_mapped")}</span>
+                            {elseif $tpf.missing}
+                                <span class="travel-fm-bad">{__("travel_core.fm_feature_missing", ["[id]" => $tpf.feature_id])}</span>
+                            {else}
+                                {$tpf.feature|default:"#`$tpf.feature_id`"|escape:html}
+                            {/if}
+                        </td>
+                        <td data-th="{__("travel_core.package_admin_values")}">
+                            {if !$tpf.feature_id || $tpf.missing}
+                                —
+                            {elseif $tpf.checked}
+                                {__("yes")}
+                            {elseif $tpf.values}
+                                {", "|implode:$tpf.values|escape:html}
+                            {else}
+                                <span class="muted">{__("travel_core.package_admin_no_value")}</span>
+                            {/if}
+                        </td>
+                    </tr>
+                {/foreach}
+            </tbody>
+        </table>
+        </div>
+        <p class="muted">
+            {__("travel_core.package_admin_features_note")}
+            <a href="{"travel_circuit_features.packages"|fn_url}">{__("travel_core.fm_settings_open")} &rarr;</a>
+        </p>
+    </div>
 <!--content_travel_packages--></div>
 {/if}

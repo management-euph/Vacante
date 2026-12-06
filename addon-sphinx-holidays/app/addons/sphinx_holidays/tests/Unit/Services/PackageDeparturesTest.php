@@ -137,4 +137,34 @@ final class PackageDeparturesTest extends TestCase
 
         self::assertSame([1, 2], PackageDepartures::chain(1));
     }
+
+    /**
+     * The package features read the chains of every hotel's destination at
+     * once: the same chains as chain(), from one query a level of the tree.
+     */
+    public function testManyChainsAtOnce(): void
+    {
+        $parents = [168566 => 3713, 3713 => 233, 233 => 0, 5 => 6, 6 => 5, 7 => 404];
+        $asked = [];
+        DbStub::$getArray = static function (string $query, mixed ...$params) use ($parents, &$asked): array {
+            $asked[] = $params[0];
+            $rows = [];
+            foreach ($params[0] as $id) {
+                if (isset($parents[$id])) {
+                    $rows[] = ['destination_id' => $id, 'parent_id' => $parents[$id]];
+                }
+            }
+
+            return $rows;
+        };
+        DbStub::$getField = static fn (string $query, mixed ...$params): int => $parents[$params[0]] ?? 0;
+
+        $chains = PackageDepartures::chains([168566, 3713, 5, 7, 0]);
+
+        self::assertSame([168566 => [168566, 3713, 233], 3713 => [3713, 233], 5 => [5, 6], 7 => [7, 404], 0 => []], $chains, 'a loop stops; an unknown parent ends the chain');
+        foreach ([168566, 3713, 5, 7] as $id) {
+            self::assertSame(PackageDepartures::chain($id), $chains[$id], 'as chain() makes it');
+        }
+        self::assertSame([[168566, 3713, 5, 7], [233, 6, 404]], $asked, 'one query a level');
+    }
 }

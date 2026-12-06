@@ -1,12 +1,14 @@
 <?php
 declare(strict_types=1);
 /**
- * Travel Core - Feature Mappings › Circuits (and the Packages placeholder)
+ * Travel Core - Feature Mappings › Circuits and › Packages
  *
  * The Circuits tab of the Feature Mappings page: which CS-Cart feature each
  * circuit fact is written to (CircuitFeatureConfig), and "Apply to all
- * circuits". Its own controller so each tab has its own URL; the Hotels tab
- * is travel_feature_mappings.
+ * circuits". The Packages tab: the same for a hotel's package facts
+ * (PackageFeatureConfig, docs/packages-features-seo-plan.md §3), and "Apply
+ * to all hotels with packages". Its own controller so each tab has its own
+ * URL; the Hotels tab is travel_feature_mappings.
  *
  * @package TravelCore
  */
@@ -16,7 +18,10 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\CircuitFeatureConfig;
 use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 use Tygh\Addons\TravelCore\Services\FeatureGroupChoice;
+use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
+use Tygh\Addons\TravelCore\Services\PackageFeatures;
 use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
+use Tygh\Addons\TravelCore\ViewModels\PackageFeaturesPageView;
 
 if (!defined('BOOTSTRAP')) { exit('Access denied'); }
 
@@ -49,7 +54,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    return [CONTROLLER_STATUS_REDIRECT, 'travel_circuit_features.manage'];
+    // Save which feature each package fact goes to
+    if ($mode === 'update_packages') {
+        PackageFeatureConfig::save(is_array($_REQUEST['package_features'] ?? null) ? $_REQUEST['package_features'] : []);
+        fn_set_notification('N', __('notice'), __('travel_core.fmp_saved'));
+    }
+
+    // Write the mapped package features to every hotel product now, with
+    // CS-Cart's progress bar: every supplier's hotel products are read.
+    if ($mode === 'apply_packages') {
+        if (PackageFeatureConfig::isEmpty(PackageFeatureConfig::load())) {
+            fn_set_notification('W', __('warning'), __('travel_core.fmc_nothing_mapped'));
+        } else {
+            return fn_travel_core_run_long_task(
+                TypeCoerce::toString(__('travel_core.fmp_applying')),
+                static fn (): array => (new PackageFeatures(null, static function (string $line): void {
+                    fn_travel_core_progress('echo', $line);
+                }))->applyAll(date('Y-m-d')),
+                'travel_circuit_features.packages',
+                static function (array $result): void {
+                    fn_set_notification('N', __('notice'), __('travel_core.fmp_applied', [
+                        '[count]' => TypeCoerce::toInt($result['written'] ?? 0),
+                        '[cleared]' => TypeCoerce::toInt($result['cleared'] ?? 0),
+                    ]));
+                    $notes = TypeCoerce::toStringList($result['notes'] ?? []);
+                    if ($notes !== []) {
+                        // Why some mapped features were not written: one line each, never silent.
+                        fn_set_notification('W', __('warning'), TypeCoerce::toString(__('travel_core.fmc_not_written')) . ': ' . implode('; ', $notes));
+                    }
+                },
+            );
+        }
+    }
+
+    return [CONTROLLER_STATUS_REDIRECT, in_array($mode, ['update_packages', 'apply_packages'], true) ? 'travel_circuit_features.packages' : 'travel_circuit_features.manage'];
 }
 
 // ── GET: Circuits tab — one feature per circuit fact ──
@@ -82,7 +120,10 @@ if ($mode === 'manage') {
     $view->assign('month_variants', FeatureCatalog::variants($config['features']['month'], $lang));
 }
 
-// ── GET: Packages tab — nothing to map yet ──
+// ── GET: Packages tab — one feature per package fact ──
+// The same choice as on the Circuits tab, plus the hotel detail a feature
+// already holds (PackageFeaturesPageView).
 if ($mode === 'packages') {
     $view->assign('fm_tab', 'packages');
+    $view->assign('package_page', PackageFeaturesPageView::load(TypeCoerce::toString(DESCR_SL)));
 }
