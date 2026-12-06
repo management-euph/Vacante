@@ -1109,8 +1109,10 @@ function fn_travel_core_seo_page_data(string $set, ?array $sample, array $dispat
     // The sample as each language reads it: a closure value (a month's
     // name, the transport) is per language.
     $samples = [];
-    foreach ($sample === null || $sample === [] ? [] : array_keys($langData['languages']) as $lc) {
-        $samples[$lc] = fn_travel_core_seo_placeholders_in($sample, $lc);
+    if ($sample !== null && $sample !== []) {
+        foreach (array_keys($langData['languages']) as $lc) {
+            $samples[$lc] = fn_travel_core_seo_placeholders_in($sample, $lc);
+        }
     }
     $firstSample = $samples === [] ? null : array_values($samples)[0];
     $sampleName = $firstSample === null ? '' : TypeCoerce::toString($firstSample['name'] ?? '');
