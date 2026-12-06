@@ -3,9 +3,9 @@
 Three proposals that make hotels, circuits and packages equals in the admin:
 one CS-Cart feature group per product type, SEO templates per product type,
 and a read-only "Packages" tab on a hotel's product page like the circuits'
-"Circuit" tab. Status: **decided** on 2026-12-06 (§6), except where the SEO
-templates live and how they are scoped (§4, open). Step 1, the Packages tab,
-is built (§7).
+"Circuit" tab. Status: **decided** on 2026-12-06 (§6). Steps 1 (the Packages
+tab) and 2 (feature groups) are built (§7). Whether packages become CS-Cart
+product variations is an open question (§8).
 
 Mockup (the owner's canvas, private until shared):
 https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
@@ -14,14 +14,14 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
 
 | Area | Today |
 |---|---|
-| Hotel features | Settings › Travel Core › "Feature Mapping": 11 selectboxes (`feature_id_*` in `addon.xml`), each listing every CS-Cart feature (`fn_travel_core_get_feature_variants()`), with no grouping. The values, aliases and raw values are on Travel › Feature Mappings › Hotels (`travel_feature_mappings`). |
+| Hotel features | Settings › Travel Core › "Feature Mapping": 11 selectboxes (`feature_id_*` in `addon.xml`), each listing every CS-Cart feature (`fn_travel_core_get_feature_variants()`), with no grouping. The values, aliases and raw values are on Travel › Feature Mappings › Hotels (`travel_feature_mappings`). Step 2 moved the selectboxes to that page (§2). |
 | Circuit features | Feature Mappings › Circuits (`travel_circuit_features.manage`): `CircuitFeatureConfig`, one JSON document in `?:storage_data` (`travel_core_circuit_features`), with a "Feature group for circuits" filter, 11 facts, transport and month values linked by hand, and "Apply to all circuits" (`CircuitFeatureAssigner`). |
 | Package features | Feature Mappings › Packages (`travel_circuit_features.packages`): "Nothing to map for packages yet." |
 | Packages | **No product of their own.** Hotels and circuits become CS-Cart products because the suppliers list them (Sphinx `static/hotels`, `static/circuits`), each with its own id. There is no such list of packages: Sphinx lists package routes (`static/package-routes`: a transport, a departure city, a destination, dates and nights), and a package with its price exists only as the answer to a search for a date (`packages/search`). So a package is a way to buy a hotel: a Sphinx or Eurosite hotel product is sold accommodation only, by coach or by plane, "Doar cazare / Cu autocarul / Cu avionul" (board 16.2, `PackageModesProviderInterface`). The data is the saved routes: `?:sphinx_package_routes` (transport, departure id, name, IATA, arrival id, name, IATA, dates, nights), matched to the hotel's destination or a place above it (`PackageDepartures::chain()`), and `?:eurosite_package_routes` (transport, departure city, destination city, zone and country, dates; nights from the add-on's package-nights setting). Offers (price, flights, transfers, services) are asked live when a guest searches and are not saved in the database. Sphinx's `packages_category_id` setting exists, but no package product is ever created. |
 | SEO templates | One page per supplier add-on (Eurosite, Novoton, Sphinx), each under its own admin menu, all drawn by Travel Core (`components/seo_templates_page.tpl`, `functions/seo.php`), with a row of links to the other suppliers' pages at the top. Each is stored in `travel_core_seo_<addon>`. Six fields per language. **Hotels only.** A circuit product gets its name and the supplier's summary and description (`CircuitProductFactory`), with no page title, meta description or keywords. Only Sphinx sells circuits; Sphinx and Eurosite sell packages. |
 | Circuit tab | `controllers/backend/products.post.php` + `CircuitAdminView` + `hooks/products/tabs_extra.post.tpl`, shown when `TravelProviderRegistry::resolveCircuit()` claims the product. |
 
-## 2. Feature groups (canvas row 1)
+## 2. Feature groups (canvas row 1) — built
 
 - Each Feature Mappings tab gets a **"Feature group for …"** selector. The
   Circuits tab already has one, and the Hotels and Packages tabs get the same.
@@ -41,6 +41,30 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
   nothing to migrate. The settings section becomes a link to the page, and
   the "Choose feature" link under Needs attention, which opens the add-on's
   settings today, points to the card.
+
+As built:
+
+- `FeatureCatalog` (was `CircuitFeatureMappingsPage`) lists every feature
+  with its group; `FeatureGroupChoice` orders them (the tab's group, the
+  other groups by name, then the features in no group) and says where a
+  chosen one stands: none, missing (deleted in CS-Cart), outside the group,
+  or fine. A group deleted in CS-Cart counts as none chosen. The dropdown is
+  one component, `components/feature_select.tpl`, on both tabs.
+- Hotels: `HotelFeatureSettings` (the 11 settings, and the tab's group in
+  `?:storage_data`, `travel_core_hotel_features`) and
+  `HotelFeaturesCardView`. The card is a grid, not a table, because the
+  page's only table is the paginated list. Its Values column links to each
+  detail's mapped values, and says when values are worked out from the
+  facilities (travel group) or written by name (city, region). Needs
+  attention also counts the details whose feature is outside the group.
+- Settings: in `addon.xml` the 11 items are `hidden` and the old header is
+  a `template` row (`settings/feature_mapping_link.tpl`) linking to the
+  card. `SettingsMigrator::repairType()` applies both types to an installed
+  store, values kept. The 11 dropdown callbacks in `func.php` stay for the
+  one settings page drawn before that heal runs.
+- Circuits: every feature is listed now, by group, where the tab showed only
+  its group's.
+- Packages: its group selector comes with step 3, with the facts it orders.
 
 ## 3. Package features (canvas: Feature Mappings › Packages)
 
@@ -68,10 +92,12 @@ routes that reach the hotel (the `PackageRouteSet` the Packages tab reads).
   `cache/packages`): price from, airline, transfer included, special deal,
   included services.
 
-## 4. SEO templates (canvas row 2) — open
+## 4. SEO templates (canvas row 2) — decided
 
-Today the settings are per supplier, for hotels only: three sets. Two
-questions are open (§6, question 3).
+Today the settings are per supplier, for hotels only: three sets. Decided
+(§6, decision 3): **A, one set per supplier and type** (six sets), **on each
+supplier's page with type tabs (1)**; the menu is unchanged. The options
+that were weighed:
 
 **How many template sets.**
 
@@ -141,8 +167,10 @@ Whatever is chosen:
    Hotels. **Yes.**
 2. The three feature groups are created by hand in Products › Features. The
    page creates none, and links to a feature to change its group (§2).
-3. SEO templates: **open.** How many sets and where they live, §4.
-   Recommended: one set per supplier and type, on each supplier's page.
+3. SEO templates: **one set per supplier and type** (Sphinx hotels,
+   circuits, packages; Eurosite hotels, packages; Novoton hotels), **each on
+   its supplier's SEO Templates page, with a tab per type**; the menu is
+   unchanged (§4, A and 1).
 4. Packages stay part of the hotel product. **Yes.**
 5. Store Sphinx's package offers every night. **Yes** (step 6).
 
@@ -153,8 +181,74 @@ The order of the steps below is agreed.
 | # | Step | Status |
 |---|---|---|
 | 1 | Packages tab (read-only): `PackageRoutesProviderInterface` (Sphinx, Eurosite), `PackageRouteSet`, `PackageAdminView`, the tab and its empty state. It comes first because it shows each hotel's real route data before anything is written from it. | built |
-| 2 | Feature groups: the group selector on every tab, other groups as optgroups, a link to a feature outside its tab's group, the hotel selectboxes moved out of Settings. | next |
-| 3 | Package features: `PackageFeatureFacts`, the writer (single checkbox included), the Packages tab's "Features written" table, Apply, and the run after each routes sync. | agreed |
-| 4 | SEO: template sets in the engine, the chosen page layout, the circuits templates. | waits for §4 |
-| 5 | SEO: the packages templates (three fields, the hotel's text as fallback, reverted when routes end). | waits for §4 |
+| 2 | Feature groups: the group selector on the Hotels and Circuits tabs, other groups as optgroups, a link to a feature outside its tab's group, the hotel selectboxes moved out of Settings. | built |
+| 3 | Package features: `PackageFeatureFacts`, the Packages tab's group selector, the writer (single checkbox included), the Packages tab's "Features written" table, Apply, and the run after each routes sync. | next |
+| 4 | SEO: template sets in the engine (`sphinx:circuits`…), type tabs on each supplier's SEO Templates page, the circuits templates. | agreed |
+| 5 | SEO: the packages templates (three fields, the hotel's text as fallback, reverted when routes end), unless §8 changes where they are written. | agreed |
 | 6 | Stored Sphinx package offers (nightly), then the price, airline and transfer features and placeholders. | agreed |
+
+## 8. Packages as CS-Cart product variations — open
+
+The question (2026-12-06): make each transport a CS-Cart variation of the
+hotel product (Doar cazare, Cu autocarul, Cu avionul), so each has a page and
+SEO of its own.
+
+What CS-Cart documents (4.22 user guide: Product variations, Feature
+attributes, the Product Variations add-on; developer guide: the
+`product_variations` and `product_variation_groups` API entities):
+
+- Every variation is a product of its own. Products are grouped by a
+  feature whose purpose is "Variations as separate products" (each one its
+  own position in the catalog; CS-Cart's help text says such products
+  "differ visibly by a feature, and have different names") or "Variations
+  as one product" (one position, the choice made on the product page).
+- The other variations "inherit many of their properties" from the default
+  one. The docs do not say which: name, page title, meta description, SEO
+  name and description are not listed, nor is a canonical link for a
+  variation. The add-on's own settings cover only images, feature values,
+  the default variation and quantity discounts.
+- Groups and variations can be created through the REST API
+  (`product_variations_groups`, `generate_product_variations`).
+
+What it would take here:
+
+1. **A variation page finds no hotel today.** The hotel page, the catalog
+   price and the cart look the hotel up by the product: Sphinx by
+   `?:sphinx_hotels.product_id`, then by the product code (`<ISO-2><id>`);
+   Eurosite by `?:eurosite_hotels.product_id`; Novoton by the code
+   (`NVT<id>`). A variation has its own product id, so its page has no
+   booking form and no price: always for Eurosite, and for Sphinx and
+   Novoton unless CS-Cart kept the hotel's product code.
+   `resolveProductOwner()` would follow the variation group to the hotel and
+   read the variation's transport value, and the booking form would open on
+   that mode.
+2. **No price in the catalog** for a package until its offers are stored
+   (decision 5 stores Sphinx's; Eurosite's are asked live only).
+3. **Seasonal routes**: a mode with no departure ahead keeps its page
+   ("no departures this season"), so its link never breaks.
+4. **SEO**: step 5 would write the package templates to the variation's own
+   name, page title, meta description and SEO name, instead of the hotel's
+   meta. That works only if CS-Cart does not copy those fields from the
+   default variation, which is the first thing to test.
+5. **Content**: the pages share the hotel's description, photos and
+   facilities; what sets a package page apart is its routes (departure
+   cities, nights, season), which the package placeholders supply.
+
+Recommendation: keep the plan (packages stay on the hotel page) through steps
+3 and 4. Both are needed either way: the transport feature and its values,
+the Packages feature group, the package placeholders. Before step 5, test on
+one hotel on a local store:
+
+- one feature for every hotel, named for example "Transport" (not one per
+  hotel), purpose "Variations as separate products", variants Doar cazare,
+  Cu autocarul, Cu avionul, no category limit (a feature limited to one
+  category can group only that category's hotels), in the Packages group;
+- give the hotel product "Doar cazare" and generate the other two;
+- check: does a variation keep its own name, page title, meta description
+  and SEO name after the default variation is saved? What canonical link
+  does a variation page print? (Expected today: no booking form on it.)
+
+If the first answer is yes, step 5 writes the package templates to the
+variations and a step is added to resolve a variation to its hotel and mode.
+Not on the live store before that: each variation would go live without a
+booking form or a price.
