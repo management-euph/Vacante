@@ -45,12 +45,14 @@ final class FeatureGroupChoice
     }
 
     /**
+     * One entry per group that has features; group_id 0 is the features in
+     * no group, always last.
+     *
      * @param array<int, Feature> $features FeatureCatalog::features(), by name
      * @param array<int, string> $groups FeatureCatalog::groups(), by name
      * @param int $groupId the tab's group (0: none chosen)
      *
      * @return list<array{group_id: int, name: string, chosen: bool, features: array<int, Feature>}>
-     *         group_id 0 is the features in no group, always last
      */
     public static function optgroups(array $features, array $groups, int $groupId): array
     {
