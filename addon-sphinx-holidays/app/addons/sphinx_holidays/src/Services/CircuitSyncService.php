@@ -8,6 +8,7 @@ use Tygh\Addons\SphinxHolidays\Contracts\CircuitSyncServiceInterface;
 use Tygh\Addons\SphinxHolidays\Helpers\CircuitProductFactory;
 use Tygh\Addons\SphinxHolidays\Providers\SphinxCircuitProductProvider;
 use Tygh\Addons\SphinxHolidays\Repository\CircuitRepository;
+use Tygh\Addons\SphinxHolidays\Seo\CircuitSeoPlaceholders;
 use Tygh\Addons\SphinxHolidays\SphinxApi;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Repository\CircuitDepartureRepository;
@@ -155,7 +156,8 @@ class CircuitSyncService extends AbstractSyncService implements CircuitSyncServi
         // incremental run reads only the changed circuits, a full one all.
         if (!empty($allCircuits)) {
             $languages = TypeCoerce::toStringList(ConfigProvider::getProductLanguages());
-            $refreshed = (new CircuitProductFactory(new CircuitRepository()))->refreshDescriptions($allCircuits, $languages !== [] ? $languages : [TypeCoerce::toString(CART_LANGUAGE)]);
+            $languages = $languages !== [] ? $languages : [TypeCoerce::toString(CART_LANGUAGE)];
+            $refreshed = (new CircuitProductFactory(new CircuitRepository()))->refreshDescriptions($allCircuits, $languages, CircuitSeoPlaceholders::templatedFullDescription($languages));
             if ($refreshed > 0) {
                 $this->output("Descriptions updated on {$refreshed} circuit products.");
             }

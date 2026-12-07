@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Helpers;
 
 use Tygh\Addons\SphinxHolidays\Repository\CircuitRepository;
+use Tygh\Addons\SphinxHolidays\Seo\CircuitSeoPlaceholders;
 use Tygh\Addons\SphinxHolidays\Services\CircuitFeatures;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
@@ -15,10 +16,11 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * circuit_add_to_cart dead-ends on "product not found".
  *
  * Deliberately leaner than SphinxProductFactory (hotels): circuits need no
- * country validation, no dedup tiers and no feature assignment. Product
- * codes use the dedicated SPXC prefix so they can never collide with the
- * hotels' `<country-code><hotel_id>` scheme and stay recognizable in the
- * catalog.
+ * country validation and no dedup tiers. Product codes use the dedicated
+ * SPXC prefix so they can never collide with the hotels' `<country-code>
+ * <hotel_id>` scheme and stay recognizable in the catalog. A new product
+ * gets its features (Feature Mappings › Circuits) and its SEO templates
+ * (SEO Templates › Circuits), each language its own render.
  */
 class CircuitProductFactory
 {
@@ -55,17 +57,22 @@ class CircuitProductFactory
      * category and images are not touched. A circuit whose summary and
      * description are both empty keeps its product's text (a bad answer must
      * not blank a page), and a product already up to date is not written.
+     * In a language whose Full description the circuits' SEO template writes,
+     * only the short description follows Sphinx: the template's text stays.
      *
      * @param list<array<string, mixed>> $circuits normalized rows (circuit_id, summary, description)
      * @param list<string> $languages the languages the products have descriptions in
+     * @param list<string> $templated those whose Full description the template writes (CircuitSeoPlaceholders::templatedFullDescription())
      *
      * @return int how many products' descriptions changed
      */
-    public function refreshDescriptions(array $circuits, array $languages): int
+    public function refreshDescriptions(array $circuits, array $languages, array $templated = []): int
     {
         if ($circuits === [] || $languages === []) {
             return 0;
         }
+        $bothFields = array_values(array_diff($languages, $templated));
+        $shortOnly = array_values(array_intersect($languages, $templated));
         $productIds = $this->circuitRepo->productIds(array_map(
             static fn (array $circuit): int => TypeCoerce::toInt($circuit['circuit_id'] ?? 0),
             $circuits,
@@ -79,17 +86,30 @@ class CircuitProductFactory
                 continue;
             }
             $full = self::fullDescription($summary, $description);
-            $affected = TypeCoerce::toInt(db_query(
-                'UPDATE ?:product_descriptions SET short_description = ?s, full_description = ?s'
-                . ' WHERE product_id = ?i AND lang_code IN (?a)'
-                . ' AND NOT (short_description <=> ?s AND full_description <=> ?s)',
-                $summary,
-                $full,
-                $productId,
-                $languages,
-                $summary,
-                $full,
-            ));
+            $affected = 0;
+            if ($bothFields !== []) {
+                $affected += TypeCoerce::toInt(db_query(
+                    'UPDATE ?:product_descriptions SET short_description = ?s, full_description = ?s'
+                    . ' WHERE product_id = ?i AND lang_code IN (?a)'
+                    . ' AND NOT (short_description <=> ?s AND full_description <=> ?s)',
+                    $summary,
+                    $full,
+                    $productId,
+                    $bothFields,
+                    $summary,
+                    $full,
+                ));
+            }
+            if ($shortOnly !== []) {
+                $affected += TypeCoerce::toInt(db_query(
+                    'UPDATE ?:product_descriptions SET short_description = ?s'
+                    . ' WHERE product_id = ?i AND lang_code IN (?a) AND NOT (short_description <=> ?s)',
+                    $summary,
+                    $productId,
+                    $shortOnly,
+                    $summary,
+                ));
+            }
             if ($affected > 0) {
                 $changed++;
             }
@@ -132,6 +152,16 @@ class CircuitProductFactory
             return ['status' => 'skipped', 'product_id' => 0, 'reason' => 'unnamed circuit'];
         }
 
+        $configuredLanguages = ConfigProvider::getProductLanguages();
+        $primaryLang = TypeCoerce::toString(!empty($configuredLanguages) ? reset($configuredLanguages) : CART_LANGUAGE);
+
+        // SEO Templates › Circuits, rendered for the language the product is
+        // made in: the name, page title, meta tags, address and description.
+        $placeholders = (new CircuitSeoPlaceholders($this->circuitRepo))->forCircuit($circuitId);
+        $seoFields = $placeholders === []
+            ? []
+            : fn_travel_core_apply_seo_fields(CircuitSeoPlaceholders::SET, $placeholders, 0, (string) $circuitId, $primaryLang);
+
         $productData = [
             'product' => $name,
             'product_code' => $productCode,
@@ -149,9 +179,13 @@ class CircuitProductFactory
                 TypeCoerce::toString($circuit['description'] ?? ''),
             ),
         ];
-
-        $configuredLanguages = ConfigProvider::getProductLanguages();
-        $primaryLang = TypeCoerce::toString(!empty($configuredLanguages) ? reset($configuredLanguages) : CART_LANGUAGE);
+        $productData = array_merge($productData, $seoFields);
+        // A template that renders no name must not leave the product unnamed.
+        if (TypeCoerce::toString($productData['product'] ?? '') === '') {
+            $productData['product'] = $name;
+        }
+        $fullDescription = TypeCoerce::toString($productData['full_description'] ?? '');
+        $shortDescription = TypeCoerce::toString($productData['short_description'] ?? '');
 
         $productId = TypeCoerce::toInt(fn_update_product($productData, 0, $primaryLang));
         if ($productId === 0) {
@@ -165,8 +199,9 @@ class CircuitProductFactory
         }
 
         // Replicate the description to the other configured storefront
-        // languages (same approach as the hotel factory).
-        foreach (array_diff($configuredLanguages, [$primaryLang]) as $lc) {
+        // languages (same approach as the hotel factory)…
+        $otherLanguages = TypeCoerce::toStringList(array_values(array_diff($configuredLanguages, [$primaryLang])));
+        foreach ($otherLanguages as $lc) {
             db_query(
                 'INSERT INTO ?:product_descriptions (product_id, lang_code, product, full_description, short_description)
                  VALUES (?i, ?s, ?s, ?s, ?s)
@@ -174,12 +209,17 @@ class CircuitProductFactory
                 $productId,
                 $lc,
                 $name,
-                $productData['full_description'],
-                $productData['short_description'],
+                $fullDescription,
+                $shortDescription,
                 $name,
-                $productData['full_description'],
-                $productData['short_description'],
+                $fullDescription,
+                $shortDescription,
             );
+        }
+
+        // …then give each its own render of the templates.
+        if ($placeholders !== [] && $otherLanguages !== []) {
+            fn_travel_core_seo_localize(CircuitSeoPlaceholders::SET, $placeholders, $productId, (string) $circuitId, $otherLanguages);
         }
 
         $this->circuitRepo->linkToProduct($circuitId, $productId);

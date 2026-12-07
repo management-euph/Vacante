@@ -138,6 +138,38 @@ final class CircuitDepartureRepositoryTest extends TestCase
         self::assertSame([], (new CircuitDepartureRepository())->forCircuit('sphinx', '', '2026-11-16'), 'no circuit asked');
     }
 
+    /** The SEO Templates' bulk apply reads a page of circuits' departures in one query. */
+    public function testManyCircuitsDeparturesComeInOneReadByCircuit(): void
+    {
+        $asked = [];
+        DbStub::$getArray = static function (string $query, mixed ...$params) use (&$asked): array {
+            $asked = [$query, array_values($params)];
+
+            return [
+                ['circuit_id' => '1', 'departure_code' => '202405', 'departure_name' => 'Bucuresti', 'departure_date' => '2027-05-04', 'price' => '1090.50', 'currency' => 'EUR', 'availability' => '', 'seats' => null],
+                ['circuit_id' => '1', 'departure_code' => '202405', 'departure_name' => 'Bucuresti', 'departure_date' => '2027-06-01', 'price' => '1198', 'currency' => 'EUR', 'availability' => '', 'seats' => '12'],
+                ['circuit_id' => '196|EU', 'departure_code' => 'ROBCH1', 'departure_name' => 'Bucuresti', 'departure_date' => '2027-06-01', 'price' => '1071.00', 'currency' => 'EUR', 'availability' => 'on_request', 'seats' => '25'],
+            ];
+        };
+
+        $departures = (new CircuitDepartureRepository())->forCircuits('sphinx', ['1', '196|EU', '7'], '2026-11-16');
+
+        self::assertSame(['1', '196|EU'], array_map(strval(...), array_keys($departures)), 'a circuit without departures has no entry');
+        self::assertSame(['2027-05-04', '2027-06-01'], array_column($departures['1'], 'departure_date'));
+        self::assertSame(
+            ['departure_code' => 'ROBCH1', 'departure_name' => 'Bucuresti', 'departure_date' => '2027-06-01', 'price' => 1071.0, 'currency' => 'EUR', 'availability' => 'on_request', 'seats' => 25],
+            $departures['196|EU'][0],
+            'each departure as forCircuit() gives it',
+        );
+        self::assertStringContainsString('WHERE provider = ?s AND circuit_id IN (?a) AND departure_date >= ?s', $asked[0]);
+        self::assertStringContainsString('ORDER BY circuit_id, departure_date, departure_name, departure_code', $asked[0]);
+        self::assertSame(['sphinx', ['1', '196|EU', '7'], '2026-11-16'], $asked[1]);
+
+        $repository = new CircuitDepartureRepository();
+        self::assertSame([], $repository->forCircuits('sphinx', [], '2026-11-16'), 'no circuit asked');
+        self::assertSame([], $repository->forCircuits('', ['1'], '2026-11-16'), 'no supplier');
+    }
+
     public function testEachCircuitsCitiesAndMonthsFromItsDepartures(): void
     {
         $asked = [];

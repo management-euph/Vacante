@@ -14,7 +14,8 @@
  *   $seo_values       – overwrite mode + seo_field_* ticks
  *   $seo_languages    – lang_code => language name
  *   $seo_lang_values  – lang_code => [template_key => effective value]
- *   $seo_page         – defaults (built-in templates per language), sample_name
+ *   $seo_page         – defaults (built-in templates per language), sample_name,
+ *                       text (preview_sample, preview_none: the words of the type open)
  *}
 
 {$seo_tpl_fields = [
@@ -81,13 +82,13 @@
         <div class="seo-preview" data-seo-preview>
             <h4>{__("travel_core.seo_preview_label")} <small class="muted">· {$seo_lang_name}</small></h4>
             {if $seo_page.sample_name}
-                <p class="muted">{__("travel_core.seo_preview_sample", ["[name]" => $seo_page.sample_name])}</p>
+                <p class="muted">{$seo_page.text.preview_sample|escape:html}</p>
                 <div class="seo-preview-url" data-seo-preview-url></div>
                 <div class="seo-preview-title" data-seo-preview-title></div>
                 <div class="seo-preview-desc" data-seo-preview-desc></div>
                 <p class="muted seo-preview-name">{__("travel_core.seo_product_name")}: <span data-seo-preview-name></span></p>
             {else}
-                <p class="muted">{__("travel_core.seo_preview_none")}</p>
+                <p class="muted">{$seo_page.text.preview_none|escape:html}</p>
             {/if}
         </div>
     </div>

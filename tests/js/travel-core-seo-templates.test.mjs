@@ -69,8 +69,8 @@ function pane(lc, name, first) {
         </div>`;
 }
 
-function page() {
-    const config = JSON.stringify(CONFIG).replace(/"/g, '&quot;');
+function page(settings = CONFIG) {
+    const config = JSON.stringify(settings).replace(/"/g, '&quot;');
     document.body.innerHTML = `
         <aside>
             <p data-seo-target></p>
@@ -227,6 +227,28 @@ describe('counters, checks and preview', () => {
         expect($('#seo_lang_en [data-seo-preview-desc]').textContent).toBe('Book Parc CM in Mamaia.');
         expect($('#seo_lang_en [data-seo-preview-url]').textContent).toBe('shop.example › parc-cm-mamaia.html');
         expect($('#seo_lang_en [data-seo-preview-name]').textContent).toBe('Parc CM');
+    });
+
+    it('reads each language tab with its own sample: a month or a transport is a word of that language', () => {
+        page({
+            ...CONFIG,
+            samples: {
+                en: { ...CONFIG.sample, city: 'in May' },
+                ro: { ...CONFIG.sample, city: 'în mai' },
+            },
+        });
+        commoninit();
+
+        expect($('#seo_lang_en [data-seo-preview-title]').textContent).toBe('Parc CM - in May');
+        expect($('#seo_lang_ro [data-seo-preview-title]').textContent).toBe('Parc CM - în mai');
+        expect($('#seo_lang_ro [data-seo-field="seo_page_title"] [data-seo-counter]').textContent).toBe('16 / 60');
+    });
+
+    it('falls back to the one sample for a language it has none for', () => {
+        page({ ...CONFIG, samples: { en: { ...CONFIG.sample, city: 'in May' } } });
+        commoninit();
+
+        expect($('#seo_lang_ro [data-seo-preview-title]').textContent).toBe('Parc CM - Mamaia');
     });
 });
 
