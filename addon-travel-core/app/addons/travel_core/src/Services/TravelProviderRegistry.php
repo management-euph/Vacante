@@ -13,6 +13,7 @@ use Tygh\Addons\TravelCore\Contracts\IndicativePriceSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageFeatureSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageModesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageRoutesProviderInterface;
+use Tygh\Addons\TravelCore\Contracts\PackageSeoSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\ProviderNormalizerInterface;
 use Tygh\Addons\TravelCore\Dto\Circuit\CircuitDetails;
 use Tygh\Addons\TravelCore\Dto\Circuit\CircuitPage;
@@ -339,6 +340,20 @@ class TravelProviderRegistry
         $provider = isset(self::$providers[$providerName]) ? (self::$packageModes[$providerName] ?? null) : null;
 
         return $provider instanceof PackageFeatureSourceInterface ? $provider->productRoutes($today, $productIds) : [];
+    }
+
+    /**
+     * A provider's hotel products for the Packages templates (SEO Templates ›
+     * Packages; PackageSeo): its package modes provider, when it also gives
+     * its hotels' SEO placeholders; null otherwise.
+     *
+     * @param string $providerName the supplier (sphinx, eurosite)
+     */
+    public static function packageSeoSource(string $providerName): ?PackageSeoSourceInterface
+    {
+        $provider = isset(self::$providers[$providerName]) ? (self::$packageModes[$providerName] ?? null) : null;
+
+        return $provider instanceof PackageSeoSourceInterface ? $provider : null;
     }
 
     /**

@@ -284,7 +284,11 @@ namespace Tygh\Addons\TravelCore\Tests\Unit\Functions {
                 'tip_1'          => 'travel_core.seo_tip_1_circuits',
                 'preview_sample' => 'travel_core.seo_preview_sample_circuits',
                 'preview_none'   => 'travel_core.seo_preview_none_circuits',
+                'apply_desc'     => 'travel_core.seo_bulk_apply_desc_circuits',
+                'apply_confirm'  => 'travel_core.seo_bulk_apply_confirm_circuits',
             ], $data['text']);
+            self::assertTrue($data['show_mode']);
+            self::assertCount(6, $data['fields'], 'a circuit writes every field');
             self::assertSame('Turcia', $data['sample_name']);
             self::assertSame('Circuit {{name}}', $data['defaults']['en']['seo_product_name']);
             self::assertSame('N', $data['values']['seo_field_meta_keywords']);

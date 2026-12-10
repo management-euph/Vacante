@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\Eurosite\Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\Eurosite\Seo\SeoTemplateDefinitions;
 use Tygh\Addons\Eurosite\Services\EurositeProductFactory as F;
 
 /**
@@ -134,12 +135,12 @@ final class EurositeProductFactoryTest extends TestCase
         self::assertSame('', $none['currency']);
         self::assertSame('', $none['latitude']);
 
-        // Every placeholder the SEO Templates page offers is one this fills.
-        $src = (string) file_get_contents(dirname(__DIR__, 3) . '/func.php');
-        preg_match('/function fn_eurosite_seo_placeholders\(\): array\s*\{(.*?)\n}/s', $src, $m);
-        preg_match_all("/'([a-z_]+)'(?!\s*=>)/", $m[1] ?? '', $keys);
-        self::assertNotEmpty($keys[1]);
-        foreach ($keys[1] as $key) {
+        // Every placeholder the SEO Templates page offers for the hotels is
+        // one this fills (the Packages tab's own: Travel Core's
+        // PackageSeoPlaceholders).
+        $keys = array_merge(...array_values(SeoTemplateDefinitions::HOTEL_PLACEHOLDERS));
+        self::assertNotEmpty($keys);
+        foreach ($keys as $key) {
             self::assertArrayHasKey($key, $p, $key);
         }
     }

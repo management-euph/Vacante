@@ -11,6 +11,7 @@ use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\SphinxFeatureAssigner;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\PackageFeatures;
+use Tygh\Addons\TravelCore\Services\PackageSeo;
 
 /**
  * Creates CS-Cart products from Sphinx hotel data.
@@ -292,13 +293,21 @@ class SphinxProductFactory implements SphinxProductFactoryInterface
             ]);
         }
 
-        // Its package features (Feature Mappings › Packages), from the routes
-        // already saved, without waiting for the next package routes sync.
+        // Its package features (Feature Mappings › Packages) and its Packages
+        // SEO texts, from the routes already saved, without waiting for the
+        // next package routes sync.
         try {
             (new PackageFeatures())->applyProvider(SphinxPackageModesProvider::PROVIDER, date('Y-m-d'), [$productId]);
         } catch (\Throwable $e) {
             fn_log_event('general', 'runtime', [
                 'message' => "Sphinx: package features failed for hotel {$hotelId}: " . $e->getMessage(),
+            ]);
+        }
+        try {
+            (new PackageSeo())->applyProvider(SphinxPackageModesProvider::PROVIDER, date('Y-m-d'), [$productId]);
+        } catch (\Throwable $e) {
+            fn_log_event('general', 'runtime', [
+                'message' => "Sphinx: package SEO texts failed for hotel {$hotelId}: " . $e->getMessage(),
             ]);
         }
 

@@ -145,10 +145,11 @@ final class SeoTemplatesPerLanguageTest extends TestCase
             }
         }
 
-        // The shared save writes the mode and the ticks globally and the six
-        // templates per language only — never '' into the language-less keys.
+        // The shared save writes the mode and the ticks globally (those of
+        // the fields the set writes) and the templates per language only —
+        // never '' into the language-less keys.
         $seo = (string) file_get_contents(self::addonRoot() . '/functions/seo.php');
-        self::assertStringContainsString('foreach (array_keys(_travel_core_seo_field_map()) as $toggleKey) {
+        self::assertStringContainsString('foreach (fn_travel_core_seo_set_fields($set) as $toggleKey) {
         $toSave[$toggleKey] = !empty($submitted[$toggleKey]) ? \'Y\' : \'N\';', $seo);
         self::assertStringContainsString('fn_travel_core_seo_save_lang_templates($set, $seoLang);', $seo);
         // …persisted in ?:storage_data: Settings rows no addon.xml declares

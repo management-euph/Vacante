@@ -230,6 +230,8 @@ function fn_travel_core_slugify(string $value, ?callable $generate = null, strin
 // fn_<addon>_seo_defaults() and fn_<addon>_seo_placeholders(), called with
 // the type for a type's set ("circuits"). The types are those the add-on's
 // fn_<addon>_seo_page() names ('types'); the hotels alone when it names none.
+// A supplier's "packages" set is its hotels' with a departure ahead: it
+// writes only their page title, meta description and keywords (PackageSeo).
 
 /**
  * A set's add-on and type: "sphinx_holidays" → [sphinx_holidays, hotels],
@@ -438,6 +440,56 @@ function _travel_core_seo_field_map(): array
 }
 
 /**
+ * The "Apply" ticks of the fields a set writes (seo_field_page_title…): all
+ * six, but a supplier's packages only their page title, meta description
+ * and keywords (PackageSeo: a hotel's name, address and description stay
+ * its Hotels templates').
+ *
+ * @return list<string>
+ */
+function fn_travel_core_seo_set_fields(string $set): array
+{
+    $map = _travel_core_seo_field_map();
+    if (fn_travel_core_seo_set_parts($set)[1] !== 'packages') {
+        return array_keys($map);
+    }
+
+    return array_keys(array_filter(
+        $map,
+        static fn (array $pair): bool => in_array($pair[1], \Tygh\Addons\TravelCore\Repository\PackageSeoRepository::FIELDS, true),
+    ));
+}
+
+/**
+ * Whether a set has an overwrite mode: a supplier's packages have none, they
+ * write while a hotel has a departure ahead and give the Hotels texts back
+ * after (PackageSeo).
+ */
+function fn_travel_core_seo_set_has_mode(string $set): bool
+{
+    return fn_travel_core_seo_set_parts($set)[1] !== 'packages';
+}
+
+/**
+ * A set's overwrite mode: saved, else built in, else "override all".
+ *
+ * @param array<mixed> $settings fn_travel_core_seo_settings()
+ * @param array<mixed> $defaults _travel_core_seo_defaults_of()
+ */
+function _travel_core_seo_mode_of(array $settings, array $defaults): \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode
+{
+    return \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::tryFrom(
+        TypeCoerce::toString(($settings['seo_overwrite_mode'] ?? '') ?: (($defaults['seo_overwrite_mode'] ?? '') ?: 'override_all')),
+    ) ?? \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::OverrideAll;
+}
+
+/** A set's overwrite mode (the Hotels tab's "fill only empty fields"…). */
+function fn_travel_core_seo_overwrite_mode(string $set): \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode
+{
+    return _travel_core_seo_mode_of(fn_travel_core_seo_settings($set), _travel_core_seo_defaults_of($set));
+}
+
+/**
  * Resolve the template pattern for one field in one language.
  *
  * Templates are per-language ONLY: the admin-saved language value
@@ -477,8 +529,9 @@ function fn_travel_core_seo_field_template(string $set, string $field, string $l
 {
     $settings = fn_travel_core_seo_settings($set);
     $defaults = _travel_core_seo_defaults_of($set);
+    $written = fn_travel_core_seo_set_fields($set);
     foreach (_travel_core_seo_field_map() as $toggleKey => [$templateKey, $productKey]) {
-        if ($productKey !== $field) {
+        if ($productKey !== $field || !in_array($toggleKey, $written, true)) {
             continue;
         }
         // As fn_travel_core_apply_seo_fields() reads the tick: saved, else built in, else on.
@@ -499,6 +552,11 @@ function fn_travel_core_seo_field_template(string $set, string $field, string $l
  * Returns only the product_data keys that should be written — callers merge
  * this into their own product data array before calling fn_update_product()
  * FOR THE SAME LANGUAGE they rendered for.
+ *
+ * Only the fields the set writes (fn_travel_core_seo_set_fields()). A hotel
+ * product the Packages templates hold (PackageSeoRepository::holds(): it
+ * has a departure ahead) keeps its page title, meta description and
+ * keywords: its Hotels set leaves them out.
  *
  * @param string $set The template set: 'sphinx_holidays' (its hotels), 'sphinx_holidays:circuits'
  * @param array<string, mixed> $placeholders Key => value map for template rendering (a closure: per language, fn_travel_core_seo_placeholders_in)
@@ -523,10 +581,16 @@ function fn_travel_core_apply_seo_fields(string $set, array $placeholders, int $
     // settings; an admin-saved template always takes precedence.
     $defaults = _travel_core_seo_defaults_of($set);
 
-    $overwriteMode = \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::tryFrom(
-        TypeCoerce::toString(($settings['seo_overwrite_mode'] ?? '') ?: (($defaults['seo_overwrite_mode'] ?? '') ?: 'override_all')),
-    ) ?? \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::OverrideAll;
-    $fillIfEmpty = ($overwriteMode === \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::FillIfEmpty) && ($productId > 0);
+    $fillIfEmpty = fn_travel_core_seo_set_has_mode($set) && $productId > 0
+        && _travel_core_seo_mode_of($settings, $defaults) === \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::FillIfEmpty;
+    $written = fn_travel_core_seo_set_fields($set);
+    // A hotel with a departure ahead has its page title, meta description
+    // and keywords from its Packages templates (PackageSeo): its Hotels
+    // templates leave them alone until its departures end.
+    $packageFields = fn_travel_core_seo_set_parts($set)[1] === 'hotels' && $productId > 0
+        && (new \Tygh\Addons\TravelCore\Repository\PackageSeoRepository())->holds($productId)
+        ? \Tygh\Addons\TravelCore\Repository\PackageSeoRepository::FIELDS
+        : [];
 
     // Load current product values once (only when needed for fill_if_empty)
     $current = [];
@@ -549,6 +613,9 @@ function fn_travel_core_apply_seo_fields(string $set, array $placeholders, int $
     $fieldMap = _travel_core_seo_field_map();
 
     foreach ($fieldMap as $toggleKey => [$templateKey, $productKey]) {
+        if (!in_array($toggleKey, $written, true) || in_array($productKey, $packageFields, true)) {
+            continue;
+        }
         // Check field toggle (default Y for backward compat)
         $enabled = ($settings[$toggleKey] ?? '') ?: (($defaults[$toggleKey] ?? '') ?: 'Y');
         if ($enabled !== 'Y') {
@@ -817,6 +884,9 @@ function fn_travel_core_seo_bulk_apply(string $set, callable $fetcher, callable 
 // and a thin controller calling fn_travel_core_seo_page_type(),
 // fn_travel_core_seo_page_save(), fn_travel_core_seo_page_bulk_apply() and
 // fn_travel_core_seo_page_assign() with the tab's template set.
+// A "packages" tab writes a hotel's page title, meta description and keywords
+// while it has a departure ahead, and has no overwrite mode: its "Apply
+// templates now" is fn_travel_core_seo_page_package_apply() (PackageSeo).
 // The page itself is components/seo_templates_page.tpl + seo-templates.js.
 
 /**
@@ -1002,11 +1072,14 @@ function fn_travel_core_seo_page_save(string $set, array $request, bool $notify 
 {
     $submitted = TypeCoerce::toStringMap($request['seo'] ?? []);
     $toSave = [];
-    $mode = \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::tryFrom(TypeCoerce::toString($submitted['seo_overwrite_mode'] ?? ''));
-    $toSave['seo_overwrite_mode'] = ($mode ?? \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::OverrideAll)->value;
-    // The six templates are per language (seo_lang below); only the ticks are
-    // global. A tick missing from the POST is an unticked box.
-    foreach (array_keys(_travel_core_seo_field_map()) as $toggleKey) {
+    if (fn_travel_core_seo_set_has_mode($set)) {
+        $mode = \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::tryFrom(TypeCoerce::toString($submitted['seo_overwrite_mode'] ?? ''));
+        $toSave['seo_overwrite_mode'] = ($mode ?? \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::OverrideAll)->value;
+    }
+    // The templates are per language (seo_lang below); only the ticks are
+    // global. A tick missing from the POST is an unticked box: the page shows
+    // those of the fields the set writes.
+    foreach (fn_travel_core_seo_set_fields($set) as $toggleKey) {
         $toSave[$toggleKey] = !empty($submitted[$toggleKey]) ? 'Y' : 'N';
     }
 
@@ -1067,6 +1140,41 @@ function fn_travel_core_seo_page_bulk_apply(string $set, array $request, callabl
 }
 
 /**
+ * The Packages tab's "Apply templates now": saves what is on the page first,
+ * then writes the Packages templates to every hotel product of the supplier
+ * with a departure ahead and gives the others their Hotels texts back
+ * (PackageSeo), with CS-Cart's progress bar.
+ *
+ * @param string $set the supplier's Packages set ('sphinx_holidays:packages')
+ * @param string $provider the supplier's registry name ('sphinx')
+ * @param array<mixed> $request $_REQUEST
+ * @return array<mixed> the controller's return value
+ */
+function fn_travel_core_seo_page_package_apply(string $set, string $provider, array $request, string $redirect): array
+{
+    fn_travel_core_seo_page_save($set, $request, false);
+
+    return fn_travel_core_run_long_task(
+        TypeCoerce::toString(__('travel_core.seo_bulk_apply_progress')),
+        static fn (): array => (new \Tygh\Addons\TravelCore\Services\PackageSeo(
+            progress: static fn (string $line) => fn_travel_core_progress('echo', $line),
+        ))->applyProvider($provider, date('Y-m-d')),
+        $redirect,
+        static function (array $result): void {
+            fn_set_notification('N', __('notice'), str_replace(
+                ['[held]', '[written]', '[reverted]'],
+                [
+                    TypeCoerce::toString($result['held'] ?? 0),
+                    TypeCoerce::toString($result['written'] ?? 0),
+                    TypeCoerce::toString($result['reverted'] ?? 0),
+                ],
+                TypeCoerce::toString(__('travel_core.seo_package_apply_done')),
+            ));
+        },
+    );
+}
+
+/**
  * Everything components/seo_templates_page.tpl shows for one tab (template
  * set), as one array.
  *
@@ -1081,12 +1189,15 @@ function fn_travel_core_seo_page_data(string $set, ?array $sample, array $dispat
     $defaults = _travel_core_seo_defaults_of($set);
     $current = fn_travel_core_seo_settings($set);
 
-    $mode = \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::tryFrom(
-        TypeCoerce::toString(($current['seo_overwrite_mode'] ?? '') ?: ($defaults['seo_overwrite_mode'] ?? '')),
-    ) ?? \Tygh\Addons\TravelCore\Enums\SeoOverwriteMode::OverrideAll;
-    $values = ['seo_overwrite_mode' => $mode->value];
+    $values = ['seo_overwrite_mode' => _travel_core_seo_mode_of($current, $defaults)->value];
     foreach (array_keys(_travel_core_seo_field_map()) as $toggleKey) {
         $values[$toggleKey] = (($current[$toggleKey] ?? '') ?: (($defaults[$toggleKey] ?? '') ?: 'Y')) === 'N' ? 'N' : 'Y';
+    }
+    // The fields the tab shows: those the set writes (template key => true).
+    $fieldMap = _travel_core_seo_field_map();
+    $shown = [];
+    foreach (fn_travel_core_seo_set_fields($set) as $toggleKey) {
+        $shown[$fieldMap[$toggleKey][0]] = true;
     }
 
     $langData = fn_travel_core_seo_lang_form_data($set, $defaults);
@@ -1160,11 +1271,15 @@ function fn_travel_core_seo_page_data(string $set, ?array $sample, array $dispat
         'show_providers' => count($providers) > 1,
         'types'          => $types,
         'show_types'     => count($types) > 1,
+        'fields'         => $shown,
+        'show_mode'      => fn_travel_core_seo_set_has_mode($set),
         'text'           => [
             'hint'           => $typed('seo_templates_hint'),
             'tip_1'          => $typed('seo_tip_1'),
             'preview_sample' => str_replace('[name]', $sampleName, $typed('seo_preview_sample')),
             'preview_none'   => $typed('seo_preview_none'),
+            'apply_desc'     => $typed('seo_bulk_apply_desc'),
+            'apply_confirm'  => $typed('seo_bulk_apply_confirm'),
         ],
         'groups'         => $groups,
         'modifiers'      => fn_travel_core_seo_modifiers(),

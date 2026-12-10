@@ -8,6 +8,7 @@ use Tygh\Addons\Eurosite\Providers\EurositePackageModesProvider;
 use Tygh\Addons\Eurosite\Repository\HotelRepository;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\PackageFeatures;
+use Tygh\Addons\TravelCore\Services\PackageSeo;
 
 /**
  * Makes CS-Cart products from Eurosite hotels, and keeps them current.
@@ -287,12 +288,19 @@ final class EurositeProductFactory
 
         $this->hotels->linkProduct($tourop, $code, $productId);
         $this->assignFeatures($productId, $hotel, $productCode);
-        // Its package features (Feature Mappings › Packages), from the routes
+        // Its package features (Feature Mappings › Packages) and, while it
+        // has a departure ahead, its Packages SEO texts, from the routes
         // already saved, without waiting for the next package routes sync.
+        // Each on its own: a failure leaves the product made.
         try {
             (new PackageFeatures())->applyProvider(EurositePackageModesProvider::PROVIDER, date('Y-m-d'), [$productId]);
         } catch (\Throwable $e) {
             fn_log_event('general', 'runtime', ['message' => "Eurosite: package features for {$productCode}: " . $e->getMessage()]);
+        }
+        try {
+            (new PackageSeo())->applyProvider(EurositePackageModesProvider::PROVIDER, date('Y-m-d'), [$productId]);
+        } catch (\Throwable $e) {
+            fn_log_event('general', 'runtime', ['message' => "Eurosite: package SEO texts for {$productCode}: " . $e->getMessage()]);
         }
 
         $pictures = self::pictures($hotel);
