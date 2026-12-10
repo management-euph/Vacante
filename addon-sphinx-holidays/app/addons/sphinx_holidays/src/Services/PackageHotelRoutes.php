@@ -17,9 +17,9 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  *
  * The places are the ones the hotel's page looks routes up for
  * (PackageDepartures::forHotel()): the hotel's destination, then each one
- * above it. Every route to one of them is listed, even one whose dates have
- * all passed, so the tab can say why a hotel is accommodation only. No API
- * call.
+ * above it. The routes listed are the ones that reach the hotel, as its page
+ * takes them (PackageDepartures::reaching()), even one whose dates have all
+ * passed, so the tab can say why a hotel is accommodation only. No API call.
  */
 final class PackageHotelRoutes
 {
@@ -37,18 +37,21 @@ final class PackageHotelRoutes
         if ($chain === []) {
             return new PackageRouteSet([], [], $syncedAt);
         }
+        $destinations = TypeCoerce::toRowList(db_get_array(
+            'SELECT destination_id, name, type FROM ?:sphinx_destinations WHERE destination_id IN (?n)',
+            $chain,
+        ));
+        $routes = TypeCoerce::toRowList(db_get_array(
+            'SELECT transport_type, departure_name, departure_iata, arrival_id, arrival_name, arrival_iata, available_dates, duration
+             FROM ?:sphinx_package_routes WHERE arrival_id IN (?n)',
+            $chain,
+        ));
 
         return self::build(
             $chain,
-            TypeCoerce::toRowList(db_get_array(
-                'SELECT destination_id, name, type FROM ?:sphinx_destinations WHERE destination_id IN (?n)',
-                $chain,
-            )),
-            TypeCoerce::toRowList(db_get_array(
-                'SELECT transport_type, departure_name, departure_iata, arrival_id, arrival_name, arrival_iata, available_dates, duration
-                 FROM ?:sphinx_package_routes WHERE arrival_id IN (?n)',
-                $chain,
-            )),
+            $destinations,
+            $routes,
+            $routes !== [] ? PackageDepartures::sums(array_slice($chain, 1)) : [],
             $today,
             $syncedAt,
         );
@@ -97,6 +100,7 @@ final class PackageHotelRoutes
         $places = array_values(array_unique(array_merge(...array_values($chains))));
         $named = [];
         $routesTo = [];
+        $sums = [];
         if ($places !== []) {
             foreach (TypeCoerce::toRowList(db_get_array(
                 'SELECT destination_id, name, type FROM ?:sphinx_destinations WHERE destination_id IN (?n)',
@@ -110,6 +114,9 @@ final class PackageHotelRoutes
                 $places,
             )) as $route) {
                 $routesTo[TypeCoerce::toInt($route['arrival_id'] ?? 0)][] = $route;
+            }
+            if ($routesTo !== []) {
+                $sums = PackageDepartures::sums($places);
             }
         }
 
@@ -127,24 +134,25 @@ final class PackageHotelRoutes
                 'product_ids' => $products,
                 'routes' => $chain === []
                     ? new PackageRouteSet([], [], $syncedAt)
-                    : self::build($chain, $destinations, $routes, $today, $syncedAt),
+                    : self::build($chain, $destinations, $routes, $sums, $today, $syncedAt),
             ];
         }
     }
 
     /**
-     * The routes as the tab lists them: one per saved route (a transport, a
-     * departure city, a destination and a length), with its dates from
-     * $today on, and a flight's airports. A route the hotel's page could not
-     * offer (another transport, no length) is left out, as
-     * PackageDepartures::group() does.
+     * The routes as the tab lists them: one per saved route that reaches the
+     * hotel (PackageDepartures::reaching(): a transport, a departure city, a
+     * destination and a length), with its dates from $today on, and a
+     * flight's airports. A route the hotel's page could not offer (another
+     * transport, no length) is left out, as PackageDepartures::group() does.
      *
      * @param list<int> $chain the hotel's destination, then each one above it (PackageDepartures::chain())
      * @param list<array<string, mixed>> $destinations rows of ?:sphinx_destinations for $chain
      * @param list<array<string, mixed>> $routes rows of ?:sphinx_package_routes going to one of $chain
+     * @param array<int, array<string, true>> $sums the places whose routes are a sum, per transport (PackageDepartures::sums())
      * @param string $syncedAt when the routes were last synced ('' before the first sync)
      */
-    public static function build(array $chain, array $destinations, array $routes, string $today, string $syncedAt): PackageRouteSet
+    public static function build(array $chain, array $destinations, array $routes, array $sums, string $today, string $syncedAt): PackageRouteSet
     {
         /** @var array<int, array<string, mixed>> $named */
         $named = [];
@@ -155,7 +163,7 @@ final class PackageHotelRoutes
         $list = [];
         /** @var array<int, int> $perPlace */
         $perPlace = [];
-        foreach ($routes as $route) {
+        foreach (PackageDepartures::reaching($chain, $routes, $sums) as $route) {
             $transport = TypeCoerce::toString($route['transport_type'] ?? '');
             $nights = TypeCoerce::toInt($route['duration'] ?? 0);
             if (!in_array($transport, PackageDepartures::TRANSPORTS, true) || $nights <= 0) {

@@ -26,6 +26,9 @@ class PackageRouteSyncService extends AbstractSyncService
     /** @var array<int, string> In-memory cache: destination_id → country_code */
     private array $countryCodeCache = [];
 
+    /** @var array<int, bool> In-memory cache: destination_id → whether it is an area */
+    private array $areaCache = [];
+
     public function __construct(SphinxApi $api)
     {
         parent::__construct($api);
@@ -73,6 +76,7 @@ class PackageRouteSyncService extends AbstractSyncService
 
         $allRoutes = [];
         $filtered = 0;
+        $fromAreas = 0;
         $page = 1;
 
         while (true) {
@@ -103,14 +107,27 @@ class PackageRouteSyncService extends AbstractSyncService
                     continue;
                 }
 
+                // A route from a county or a country is its cities' routes
+                // put together: only a city is a place to leave from.
+                if ($this->isArea(TypeCoerce::toInt($normalized['departure_id']))) {
+                    $fromAreas++;
+                    continue;
+                }
+
                 $allRoutes[] = $normalized;
                 $stats['total'] = TypeCoerce::toInt($stats['total'] ?? 0) + 1;
             }
 
-            if (!$this->hasMorePages($response, $page, self::PER_PAGE, TypeCoerce::toInt($stats['total'] ?? 0) + TypeCoerce::toInt($stats['failed'] ?? 0) + $filtered)) {
+            if (!$this->hasMorePages($response, $page, self::PER_PAGE, TypeCoerce::toInt($stats['total'] ?? 0) + TypeCoerce::toInt($stats['failed'] ?? 0) + $filtered + $fromAreas)) {
                 break;
             }
             $page++;
+        }
+
+        // The routes from an area saved by earlier syncs go too.
+        $removed = (new PackageRouteRepository())->deleteFromAreas();
+        if ($removed > 0) {
+            $this->output("Removed {$removed} saved routes that leave from a county or a country.");
         }
 
         $totalRoutes = TypeCoerce::toInt($stats['total'] ?? 0);
@@ -131,7 +148,8 @@ class PackageRouteSyncService extends AbstractSyncService
         $syncedRoutes = TypeCoerce::toInt($stats['synced'] ?? 0);
         $failedRoutes = TypeCoerce::toInt($stats['failed'] ?? 0);
         $filterMsg = $filtered > 0 ? ", {$filtered} filtered (outside sync targets)" : '';
-        $this->output("Package route sync complete: {$syncedRoutes}/{$totalRoutes} synced, {$failedRoutes} failed{$filterMsg}.");
+        $areaMsg = $fromAreas > 0 ? ", {$fromAreas} left out (from a county or a country)" : '';
+        $this->output("Package route sync complete: {$syncedRoutes}/{$totalRoutes} synced, {$failedRoutes} failed{$filterMsg}{$areaMsg}.");
 
         return $stats;
     }
@@ -210,6 +228,15 @@ class PackageRouteSyncService extends AbstractSyncService
             $this->countryCodeCache[$destinationId] = $repo->getCountryCodeForDestination($destinationId);
         }
         return $this->countryCodeCache[$destinationId];
+    }
+
+    /**
+     * Whether a route's departure is an area (a county, a country), not a
+     * city. Cached in memory: the routes leave from a few dozen places.
+     */
+    private function isArea(int $destinationId): bool
+    {
+        return $this->areaCache[$destinationId] ??= (new PackageRouteRepository())->isArea($destinationId);
     }
 
     /**
