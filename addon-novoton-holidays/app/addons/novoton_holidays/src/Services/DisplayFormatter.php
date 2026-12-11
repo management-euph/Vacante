@@ -80,6 +80,8 @@ final class DisplayFormatter
             'ROOMONLY' => 'Doar Cameră',
             'SC' => 'Self Catering',
             'SELFCATERING' => 'Self Catering',
+            'BO' => 'Doar cazare - fără mese',
+            'ACCOMMODATIONONLY' => 'Doar cazare',
         ];
 
         $key = strtoupper(str_replace(' ', '', $raw));
