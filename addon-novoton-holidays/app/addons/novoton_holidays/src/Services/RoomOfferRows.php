@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\NovotonHolidays\Services;
 
+use Tygh\Addons\NovotonHolidays\Helpers\NoteText;
+
 /**
  * The priced offers of a room_price answer, one row per offer.
  *
@@ -73,7 +75,7 @@ final class RoomOfferRows
                     'terms_of_payment' => $xmlParts['TermsOfPayment'] ?? '',
                     'terms_of_cancellation' => $xmlParts['TermsOfCancellation'] ?? '',
                     'remark' => trim($fields['remark'] ?? ''),
-                    'important' => trim($fields['Important'] ?? ''),
+                    'important' => NoteText::withoutRepeats(trim($fields['Important'] ?? '')),
                 ];
             }
         }

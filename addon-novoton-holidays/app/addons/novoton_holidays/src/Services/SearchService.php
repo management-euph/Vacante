@@ -16,6 +16,7 @@ namespace Tygh\Addons\NovotonHolidays\Services;
 
 use Tygh\Addons\NovotonHolidays\Api\Contracts\PricingApiClientInterface;
 use Tygh\Addons\NovotonHolidays\Constants;
+use Tygh\Addons\NovotonHolidays\Helpers\NoteText;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\ValueObjects\BoardType;
 use Tygh\Addons\TravelCore\ValueObjects\RoomType;
@@ -235,7 +236,7 @@ class SearchService implements SearchServiceInterface
                     'rooms_available' => $quota['availability'],
                     'is_on_request' => $quota['is_on_request'],
                     'remark' => fn_novoton_holidays_format_remark(self::xpathValue($remarks, $i)),
-                    'important' => self::xpathValue($importants, $i),
+                    'important' => NoteText::withoutRepeats(self::xpathValue($importants, $i)),
                     'more_info' => fn_novoton_holidays_more_info_label(self::xpathValue($moreInfos, $i)),
                     'early_booking_discount' => (float) self::xpathValue($earlyBookings, $i, '0'),
                     'early_booking_until' => self::xpathValue($earlyBookingUntil, $i),
@@ -296,7 +297,7 @@ class SearchService implements SearchServiceInterface
                 'rooms_available' => $quota['availability'],
                 'is_on_request' => $quota['is_on_request'],
                 'remark' => fn_novoton_holidays_format_remark($remark),
-                'important' => isset($xml->Important) ? (string)$xml->Important : '',
+                'important' => NoteText::withoutRepeats(isset($xml->Important) ? (string) $xml->Important : ''),
                 'more_info' => fn_novoton_holidays_more_info_label(isset($xml->MoreInfo) ? (string)$xml->MoreInfo : ''),
                 'early_booking_discount' => isset($xml->early_booking) ? (float) (string) $xml->early_booking : 0,
                 'early_booking_until' => isset($xml->EBToDate) ? trim((string) $xml->EBToDate) : '',
