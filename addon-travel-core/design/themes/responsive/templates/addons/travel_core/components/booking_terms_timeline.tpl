@@ -16,8 +16,9 @@
                     (#travel-cancel-lines / -free / -free-date); off in the
                     modal so ids stay unique.
 
-    Colours: the step in force today is amber with a neutral "Today" tag —
-    policy terms, not an error. A free step is green.
+    Colours: the step in force today is amber — policy terms, not an
+    error. A free step is green. No "Today" tag on it: the reader is
+    looking at it today, the dates say the rest.
 
     One list: each period says when, what cancelling costs and how much
     (the amount on the right; "≈" only for N average nights, when the
@@ -39,7 +40,6 @@
                 {$_tt_rel = $tt_step.to_rel|default:""}
                 <span class="travel-timeline__when">
                     {if $tt_step.is_no_show}{__("travel_core.no_show")}{elseif $tt_step.is_last|default:false}{if $tt_step.is_current || !$tt_step.from_label}{__("travel_core.tl_last_today")}{elseif $tt_step.from_arrival|default:false}{__("travel_core.tl_last_arrival", ["[date]" => $tt_step.from_label])}{else}{__("travel_core.tl_last_from", ["[date]" => $tt_step.from_label])}{/if}{elseif $tt_step.from_label && $tt_step.to_label}{$tt_step.from_label|escape:html} &ndash; {$tt_step.to_label|escape:html}{elseif $tt_step.to_label && $_tt_time && $_tt_rel == "today"}{__("travel_core.tl_until_today", ["[time]" => $_tt_time])}{elseif $tt_step.to_label && $_tt_time && $_tt_rel == "tomorrow"}{__("travel_core.tl_until_tomorrow", ["[date]" => $tt_step.to_label, "[time]" => $_tt_time])}{elseif $tt_step.to_label && $_tt_time}{__("travel_core.tl_until_time", ["[date]" => $tt_step.to_label, "[time]" => $_tt_time])}{elseif $tt_step.to_label}{__("travel_core.until_date", ["[date]" => $tt_step.to_label])}{elseif $tt_step.from_label}{__("travel_core.from_date", ["[date]" => $tt_step.from_label])}{else}{__("travel_core.until_check_in")}{/if}
-                    {if $tt_step.is_current}<span class="travel-timeline__tag">{__("travel_core.today")}</span>{/if}
                 </span>
                 <span class="travel-timeline__what">{if $tt_step.kind == "free"}{__("travel_core.timeline_free")}{elseif $tt_step.nights > 0 && $tt_step.approx|default:false}{__("travel_core.tl_cost_nights_avg", [$tt_step.nights])}{elseif $tt_step.nights > 0}{__("travel_core.tl_cost_first_nights", [$tt_step.nights])}{elseif $tt_step.kind == "full"}{__("travel_core.tl_cost_all")}{elseif $tt_step.percent_label}{__("travel_core.tl_cost_percent", ["[percent]" => $tt_step.percent_label])}{else}{__("travel_core.tl_cost")}{/if}</span>
                 {if $tt_step.amount_label}<b class="travel-timeline__amt">{if $tt_step.approx|default:false}&asymp;&nbsp;{/if}{$tt_step.amount_label nofilter}</b>{/if}

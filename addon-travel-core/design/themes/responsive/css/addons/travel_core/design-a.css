@@ -1720,18 +1720,6 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
-.travel-pdpa .travel-timeline__tag {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 0 7px;
-    border-radius: 999px;
-    background: #e9eff8;
-    color: #003580;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 18px;
-    vertical-align: 1px;
-}
 .travel-pdpa .travel-timeline__note {
     margin: 0 0 8px;
     font-size: 12px;
