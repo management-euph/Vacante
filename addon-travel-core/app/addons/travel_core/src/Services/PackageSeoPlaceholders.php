@@ -20,6 +20,9 @@ use Tygh\Addons\TravelCore\Dto\Package\PackageRouteSet;
  * A value that reads differently by language (the transport, the months,
  * the season, the next date) is a closure the engine calls with the page's
  * language (fn_travel_core_seo_placeholders_in()).
+ *
+ * Its {{year}} is the departures' (the hotel's own is today's), so a
+ * December page reads "Side 2027" for the summer ahead.
  */
 final class PackageSeoPlaceholders
 {
@@ -35,6 +38,7 @@ final class PackageSeoPlaceholders
             'season' => 'travel_core.seo_ph_season',
             'months' => 'travel_core.seo_ph_months',
             'next_departure' => 'travel_core.seo_ph_next_departure',
+            'year' => 'travel_core.seo_ph_package_year',
         ],
     ];
 
@@ -58,9 +62,11 @@ final class PackageSeoPlaceholders
      *  - nights: the stays offered, "7", or "3-7"
      *  - months: the months with a departure, a year ahead, in order
      *    ("iunie, iulie, august" / "June, July, August")
-     *  - season: the first and the last of them, "iunie – septembrie"; one
-     *    month alone, "iunie"
+     *  - season: those months, each run of months in a row as a range:
+     *    "iunie – septembrie", "decembrie, aprilie – octombrie"; one month
+     *    alone, "iunie"
      *  - next_departure: the first date ("4 iunie 2027", "4 June 2027")
+     *  - year: the year most of those departures fall in ("2027")
      *
      * @param string $today Y-m-d: earlier departures are gone
      * @param \Closure(string, array<string, string>, string): string $translate lang key, its params ([a] => …), language => the text
@@ -78,6 +84,8 @@ final class PackageSeoPlaceholders
         $nights = [];
         /** @var array<string, true> $months Y-m */
         $months = [];
+        /** @var array<int, int> $years year => its departure dates in those months */
+        $years = [];
         $next = '';
         foreach ($set->routes as $route) {
             $dates = array_values(array_filter($route->dates, static fn (string $date): bool => $date >= $today));
@@ -98,6 +106,8 @@ final class PackageSeoPlaceholders
                 $next = $next === '' || $date < $next ? $date : $next;
                 if (substr($date, 0, 7) <= $lastMonth) {
                     $months[substr($date, 0, 7)] = true;
+                    $year = (int) substr($date, 0, 4);
+                    $years[$year] = ($years[$year] ?? 0) + 1;
                 }
             }
         }
@@ -120,7 +130,36 @@ final class PackageSeoPlaceholders
                 $monthList,
             ),
             'next_departure' => static fn (string $lang): string => self::date($next, $lang),
+            'year' => self::year($years, $next),
         ];
+    }
+
+    /**
+     * A supplier's Packages tab list: the package group, then its hotels'
+     * groups without what the package group fills in their place (the
+     * year: the departures', where the Hotels tab's is today's). A group
+     * left with nothing is left out.
+     *
+     * @param array<string, array<int|string, string>> $hotelGroups group => bare keys, or key => label
+     *
+     * @return array<string, array<int|string, string>>
+     */
+    public static function groups(array $hotelGroups): array
+    {
+        $own = self::GROUP['package'];
+        $groups = self::GROUP;
+        foreach ($hotelGroups as $group => $items) {
+            $left = array_filter(
+                $items,
+                static fn (string $label, int|string $key): bool => !isset($own[is_int($key) ? $label : $key]),
+                ARRAY_FILTER_USE_BOTH,
+            );
+            if ($left !== []) {
+                $groups[$group] = array_is_list($items) ? array_values($left) : $left;
+            }
+        }
+
+        return $groups;
     }
 
     /**
@@ -156,20 +195,74 @@ final class PackageSeoPlaceholders
     }
 
     /**
-     * "iunie – septembrie": the first month with a departure and the last;
-     * one month alone, its name; '' for none.
+     * The months with a departure, each run of months in a row as its first
+     * and last ("iunie – septembrie"; December to February across the new
+     * year too), the runs joined by commas: "decembrie, aprilie –
+     * octombrie", where a Christmas flight and a summer season would read
+     * "decembrie – octombrie" as if it flew all winter. '' for none.
      *
      * @param list<string> $months Y-m, in order
      */
     private static function season(array $months, string $lang): string
     {
-        if ($months === []) {
-            return '';
+        $runs = [];
+        $first = '';
+        $last = '';
+        $previous = 0;
+        foreach ($months as $month) {
+            $index = (int) substr($month, 0, 4) * 12 + (int) substr($month, 5, 2);
+            if ($first !== '' && $index === $previous + 1) {
+                $last = $month;
+            } else {
+                if ($first !== '') {
+                    $runs[] = self::run($first, $last, $lang);
+                }
+                $first = $month;
+                $last = $month;
+            }
+            $previous = $index;
         }
-        $first = DateHelper::monthName((int) substr($months[0], 5, 2), $lang);
-        $last = DateHelper::monthName((int) substr($months[count($months) - 1], 5, 2), $lang);
+        if ($first !== '') {
+            $runs[] = self::run($first, $last, $lang);
+        }
 
-        return count($months) === 1 ? $first : $first . ' – ' . $last;
+        return implode(', ', $runs);
+    }
+
+    /**
+     * One run of months in a row: "iunie – septembrie"; one month alone, its name.
+     *
+     * @param string $first Y-m
+     * @param string $last Y-m
+     */
+    private static function run(string $first, string $last, string $lang): string
+    {
+        $name = DateHelper::monthName((int) substr($first, 5, 2), $lang);
+
+        return $first === $last ? $name : $name . ' – ' . DateHelper::monthName((int) substr($last, 5, 2), $lang);
+    }
+
+    /**
+     * The year most departures in the months counted fall in, the later of
+     * two with as many: "2027" in December 2026, when one flight leaves on
+     * the 30th and the summer season comes after. The next departure's year
+     * when all of them are more than a year ahead.
+     *
+     * @param array<int, int> $years year => its departure dates
+     * @param string $next Y-m-d, the first departure
+     */
+    private static function year(array $years, string $next): string
+    {
+        $best = 0;
+        $most = 0;
+        foreach ($years as $year => $count) {
+            if ($count > $most || ($count === $most && $year > $best)) {
+                $best = $year;
+                $most = $count;
+            }
+        }
+
+        return $best > 0 ? (string) $best : substr($next, 0, 4);
     }
 
     /** A date as running text reads it: "4 iunie 2027", "4 June 2027"; '' for none. */

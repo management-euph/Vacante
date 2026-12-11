@@ -1203,8 +1203,12 @@ msgid "City / resort"
 msgstr "City / resort"
 
 msgctxt "Languages::travel_core.seo_ph_country"
-msgid "Country"
-msgstr "Country"
+msgid "Country, as the supplier names it"
+msgstr "Country, as the supplier names it"
+
+msgctxt "Languages::travel_core.seo_ph_country_translated"
+msgid "Country in the page's language, from the store's country list"
+msgstr "Country in the page's language, from the store's country list"
 
 msgctxt "Languages::travel_core.seo_ph_region"
 msgid "Region"
@@ -1435,8 +1439,12 @@ msgid "Nights offered, e.g. 7 or 3-7"
 msgstr "Nights offered, e.g. 7 or 3-7"
 
 msgctxt "Languages::travel_core.seo_ph_season"
-msgid "First and last month with a departure, e.g. June – September"
-msgstr "First and last month with a departure, e.g. June – September"
+msgid "Months with a departure, months in a row as a range, e.g. December, April – October"
+msgstr "Months with a departure, months in a row as a range, e.g. December, April – October"
+
+msgctxt "Languages::travel_core.seo_ph_package_year"
+msgid "Year most departures fall in, e.g. 2027"
+msgstr "Year most departures fall in, e.g. 2027"
 
 msgctxt "Languages::travel_core.location_show_map"
 msgid "Location - show map"

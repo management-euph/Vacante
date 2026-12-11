@@ -38,11 +38,15 @@ final class SeoTemplateDefinitionsTest extends TestCase
             'seo_page_title__ro', 'seo_meta_description__ro', 'seo_meta_keywords__ro',
             'seo_field_page_title', 'seo_field_meta_description', 'seo_field_meta_keywords',
         ], array_keys($defaults));
-        self::assertSame('{{name}} {{classification}}* - {{city}}, {{country}} - sejur {{transport}}', $defaults['seo_page_title__ro']);
+        self::assertSame('{{name}} {{classification}}* - {{city}}, {{country_translated}} - sejur {{transport}}', $defaults['seo_page_title__ro']);
         self::assertStringContainsString('{{transport}} din {{departure_cities}}', $defaults['seo_meta_description__ro']);
-        self::assertStringContainsString('Sau rezervă doar cazarea.', $defaults['seo_meta_description__ro'], 'the hotel is sold without transport too');
+        self::assertStringContainsString('Sau doar cazare.', $defaults['seo_meta_description__ro'], 'the hotel is sold without transport too');
         foreach ($defaults as $key => $template) {
             self::assertStringNotContainsString('{{next_departure', $template, $key . ': the next date changes every day');
+            self::assertStringNotContainsString('{{country}}', $template, $key . ': the country in the page\'s language');
+        }
+        foreach (['seo_meta_description', 'seo_meta_description__ro'] as $key) {
+            self::assertStringNotContainsString('{{country', $defaults[$key], $key . ': the title has it; the description keeps short');
         }
     }
 
@@ -50,15 +54,17 @@ final class SeoTemplateDefinitionsTest extends TestCase
     {
         $groups = SeoTemplateDefinitions::placeholders('packages');
 
-        self::assertSame(['package', 'hotel', 'location', 'contact', 'other'], array_keys($groups));
+        self::assertSame(['package', 'hotel', 'location', 'contact'], array_keys($groups), 'the year is the departures\', in the package group');
         self::assertSame(PackageSeoPlaceholders::GROUP['package'], $groups['package']);
         self::assertSame(SeoTemplateDefinitions::placeholders()['hotel'], $groups['hotel']);
+        self::assertContains('country_translated', $groups['location']);
     }
 
     public function testTheHotelsKeepTheirTemplates(): void
     {
         self::assertSame(SeoTemplateDefinitions::defaults(), SeoTemplateDefinitions::defaults('hotels'));
-        self::assertSame('{{name}}-{{city}}-{{country}}', SeoTemplateDefinitions::defaults()['seo_name_slug']);
+        self::assertSame('{{name}}-{{city}}-{{country}}', SeoTemplateDefinitions::defaults()['seo_name_slug'], 'the address keeps Sphinx\'s name: it does not change');
+        self::assertSame('{{name}} {{classification}}* - {{city}}, {{country_translated}}', SeoTemplateDefinitions::defaults()['seo_page_title'], 'the words in the page\'s language');
         self::assertSame(SeoTemplateDefinitions::placeholders(), SeoTemplateDefinitions::placeholders('hotels'));
     }
 

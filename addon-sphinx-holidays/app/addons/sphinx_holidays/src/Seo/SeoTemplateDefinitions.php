@@ -36,13 +36,13 @@ final class SeoTemplateDefinitions
         return $type === 'circuits' ? self::circuitDefaults() : [
             'seo_overwrite_mode' => 'override_all',
             'seo_product_name' => '{{name}}',
-            'seo_page_title' => '{{name}} {{classification}}* - {{city}}, {{country}}',
-            'seo_meta_description' => 'Book {{name}} in {{city}}, {{country}}. {{classification}}-star {{property_type}} with {{facilities}}.',
-            'seo_meta_keywords' => '{{name}}, {{city}}, {{country}}, {{property_type}}, {{classification}} star',
+            'seo_page_title' => '{{name}} {{classification}}* - {{city}}, {{country_translated}}',
+            'seo_meta_description' => 'Book {{name}} in {{city}}, {{country_translated}}. {{classification}}-star {{property_type}} with {{facilities}}.',
+            'seo_meta_keywords' => '{{name}}, {{city}}, {{country_translated}}, {{property_type}}, {{classification}} star',
             'seo_name_slug' => '{{name}}-{{city}}-{{country}}',
             'seo_full_description' => '',
-            'seo_meta_description__ro' => 'Rezervă {{name}} în {{city}}, {{country}}. {{property_type}} de {{classification}} stele cu {{facilities}}.',
-            'seo_meta_keywords__ro' => '{{name}}, {{city}}, {{country}}, {{property_type}}, {{classification}} stele',
+            'seo_meta_description__ro' => 'Rezervă {{name}} în {{city}}, {{country_translated}}. {{property_type}} de {{classification}} stele cu {{facilities}}.',
+            'seo_meta_keywords__ro' => '{{name}}, {{city}}, {{country_translated}}, {{property_type}}, {{classification}} stele',
             'seo_field_product_name' => 'Y',
             'seo_field_page_title' => 'Y',
             'seo_field_meta_description' => 'Y',
@@ -56,21 +56,23 @@ final class SeoTemplateDefinitions
      * The packages' built-in templates: the hotels' page title, meta
      * description and keywords while they have a departure ahead (the
      * Hotels templates write their name, address and description). The
-     * transport, the months and the season come in the page's language
-     * ("cu avionul", "mai – octombrie"); the words around them have a
-     * Romanian default. What changes every day (the next date) is left out.
+     * transport, the season and the country come in the page's language
+     * ("cu avionul", "decembrie, aprilie – octombrie", "Turcia"); the words
+     * around them have a Romanian default. What changes every day (the next
+     * date) is left out, and the description leaves the country to the
+     * title, to keep within the 150-odd characters Google shows.
      *
      * @return array<string, string>
      */
     private static function packageDefaults(): array
     {
         return [
-            'seo_page_title' => '{{name}} {{classification}}* - {{city}}, {{country}} - holiday {{transport}}',
-            'seo_meta_description' => 'Holiday at {{name}} {{classification}}* in {{city}}, {{country}}: {{transport}} from {{departure_cities}}, {{nights}} nights, departures {{season}}. Or book the stay only.',
-            'seo_meta_keywords' => '{{name}}, holiday {{city}}, holiday {{country}} {{transport}}, {{city}} {{year}}',
-            'seo_page_title__ro' => '{{name}} {{classification}}* - {{city}}, {{country}} - sejur {{transport}}',
-            'seo_meta_description__ro' => 'Sejur la {{name}} {{classification}}* în {{city}}, {{country}}: {{transport}} din {{departure_cities}}, {{nights}} nopți, plecări {{season}}. Sau rezervă doar cazarea.',
-            'seo_meta_keywords__ro' => '{{name}}, sejur {{city}}, sejur {{country}} {{transport}}, {{city}} {{year}}',
+            'seo_page_title' => '{{name}} {{classification}}* - {{city}}, {{country_translated}} - holiday {{transport}}',
+            'seo_meta_description' => 'Holiday at {{name}} {{classification}}* in {{city}}: {{transport}} from {{departure_cities}}, {{nights}} nights, departures {{season}}. Or the stay only.',
+            'seo_meta_keywords' => '{{name}}, holiday {{city}}, holiday {{country_translated}} {{transport}}, {{city}} {{year}}',
+            'seo_page_title__ro' => '{{name}} {{classification}}* - {{city}}, {{country_translated}} - sejur {{transport}}',
+            'seo_meta_description__ro' => 'Sejur la {{name}} {{classification}}* în {{city}}: {{transport}} din {{departure_cities}}, {{nights}} nopți, plecări {{season}}. Sau doar cazare.',
+            'seo_meta_keywords__ro' => '{{name}}, sejur {{city}}, sejur {{country_translated}} {{transport}}, {{city}} {{year}}',
             'seo_field_page_title' => 'Y',
             'seo_field_meta_description' => 'Y',
             'seo_field_meta_keywords' => 'Y',
@@ -109,9 +111,10 @@ final class SeoTemplateDefinitions
 
     /**
      * The placeholders of a type, as the page lists them: the ones
-     * SphinxProductFactory::buildPlaceholders() fills for the hotels, those
-     * and Travel Core's package ones (PackageSeoPlaceholders) for the
-     * packages, CircuitSeoPlaceholders for the circuits (Travel Core labels
+     * SphinxProductFactory::buildPlaceholders() fills for the hotels,
+     * Travel Core's package ones and those for the packages (with the
+     * departures' year in place of today's: PackageSeoPlaceholders::groups()),
+     * CircuitSeoPlaceholders for the circuits (Travel Core labels
      * each bare key travel_core.seo_ph_<key>; a circuit's own meaning gets
      * its label).
      *
@@ -136,12 +139,12 @@ final class SeoTemplateDefinitions
 
         $hotels = [
             'hotel' => ['name', 'classification', 'stars_emoji', 'property_type', 'rating', 'facilities', 'boards', 'description', 'image_url'],
-            'location' => ['city', 'country', 'region', 'address', 'latitude', 'longitude'],
+            'location' => ['city', 'country', 'country_translated', 'region', 'address', 'latitude', 'longitude'],
             'contact' => ['phone', 'email', 'website'],
             'other' => ['year'],
         ];
 
-        return $type === 'packages' ? PackageSeoPlaceholders::GROUP + $hotels : $hotels;
+        return $type === 'packages' ? PackageSeoPlaceholders::groups($hotels) : $hotels;
     }
 
     /**

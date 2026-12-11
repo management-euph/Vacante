@@ -244,16 +244,29 @@ Whatever is chosen:
   the routes that reach the hotel, the same the hotel's page and the package
   features use): transport ("cu avionul" / "by plane"; two transports joined
   by "sau" / "or"), departure_cities (the most dates first), nights ("7",
-  "3-14"), season ("mai – septembrie"), months, next_departure. Then the
+  "3-14"), season (the months with a departure, each run of months in a row
+  as a range: "mai – septembrie", "decembrie, aprilie – octombrie", so a
+  Christmas flight does not read as a winter season), months,
+  next_departure, and year (the year most departures fall in: "2027" in
+  December 2026, in place of the hotel's {{year}}, today's). Then the
   hotel's own placeholders, as its Hotels templates have them
   (`PackageSeoSourceInterface::hotelSeoPlaceholders()`).
+- **The country in the page's language.** {{country}} is the supplier's
+  name ("Turkey" from Sphinx), the one a hotel's address and category are
+  made from, so it does not change. {{country_translated}} is the store's
+  own name for the hotel's country code in the page's language (CS-Cart's
+  country list: "Turcia" in Romanian), the supplier's name where the store
+  has none (`CountryNames`). The built-in Hotels and Packages templates of
+  Sphinx and Eurosite use it in the page title, description and keywords;
+  the address still uses {{country}}.
 - **Built-in templates** (Romanian, with English as the other language's
-  default): page title "{{name}} … - sejur {{transport}}"; meta description
-  "Sejur la {{name}} în {{city}}, {{country}}: {{transport}} din
-  {{departure_cities}}, {{nights}} nopți, plecări {{season}}. Sau rezervă
-  doar cazarea."; keywords "{{name}}, sejur {{city}}, sejur {{country}}
-  {{transport}}, {{city}} {{year}}". The next date is offered but left out:
-  it changes every day.
+  default): page title "{{name}} … - {{city}}, {{country_translated}} -
+  sejur {{transport}}"; meta description "Sejur la {{name}} în {{city}}:
+  {{transport}} din {{departure_cities}}, {{nights}} nopți, plecări
+  {{season}}. Sau doar cazare." (the country is in the title; Serenis
+  Hotel's is 150 characters, about what Google shows); keywords "{{name}},
+  sejur {{city}}, sejur {{country_translated}} {{transport}}, {{city}}
+  {{year}}". The next date is offered but left out: it changes every day.
 - **Which hotels.** A hotel product with a departure ahead: a route that
   reaches it with a known transport, nights and a date from today on.
 - **The writer** (Travel Core's `PackageSeo`): for each such product and

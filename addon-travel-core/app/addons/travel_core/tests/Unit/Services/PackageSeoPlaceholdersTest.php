@@ -129,10 +129,35 @@ final class PackageSeoPlaceholdersTest extends TestCase
         self::assertNotNull($placeholders);
         self::assertSame(['mai', 'iunie', 'iulie', 'septembrie'], self::in($placeholders, 'months', 'ro'));
         self::assertSame(['May', 'June', 'July', 'September'], self::in($placeholders, 'months', 'en'));
-        self::assertSame('mai – septembrie', self::in($placeholders, 'season', 'ro'));
-        self::assertSame('May – September', self::in($placeholders, 'season', 'en'));
+        self::assertSame('mai – iulie, septembrie', self::in($placeholders, 'season', 'ro'));
+        self::assertSame('May – July, September', self::in($placeholders, 'season', 'en'));
         self::assertSame('28 mai 2027', self::in($placeholders, 'next_departure', 'ro'));
         self::assertSame('28 May 2027', self::in($placeholders, 'next_departure', 'en'));
+        self::assertSame('2027', $placeholders['year']);
+    }
+
+    public function testASeasonListsEachRunOfMonthsSoAChristmasFlightDoesNotReadAsAWinterSeason(): void
+    {
+        // Serenis Hotel, Side, on 10 Dec 2026: a flight on 30 Dec, then April to October.
+        $summer = ['2027-04-03', '2027-05-01', '2027-06-05', '2027-07-03', '2027-08-07', '2027-09-04', '2027-10-23'];
+        $placeholders = self::placeholders([self::route('flight', 'Bucuresti', [3, 7], ['2026-12-30', ...$summer])]);
+
+        self::assertNotNull($placeholders);
+        self::assertSame('decembrie, aprilie – octombrie', self::in($placeholders, 'season', 'ro'));
+        self::assertSame('December, April – October', self::in($placeholders, 'season', 'en'));
+        self::assertSame('30 decembrie 2026', self::in($placeholders, 'next_departure', 'ro'));
+        self::assertSame('2027', $placeholders['year'], 'the summer\'s year, not the Christmas flight\'s');
+    }
+
+    public function testTheYearMostDeparturesFallInTheLaterOfTwoWithAsMany(): void
+    {
+        $even = self::placeholders([self::route('bus', 'București', [5], ['2026-12-27', '2027-01-03'])]);
+        $winter = self::placeholders([self::route('bus', 'București', [5], ['2026-12-20', '2026-12-27', '2027-01-03'])]);
+
+        self::assertNotNull($even);
+        self::assertNotNull($winter);
+        self::assertSame('2027', $even['year']);
+        self::assertSame('2026', $winter['year']);
     }
 
     public function testASeasonOfOneMonthAndOneAcrossTheNewYear(): void
@@ -155,16 +180,32 @@ final class PackageSeoPlaceholdersTest extends TestCase
         self::assertSame([], self::in($placeholders, 'months', 'ro'));
         self::assertSame('', self::in($placeholders, 'season', 'ro'));
         self::assertSame('14 ianuarie 2028', self::in($placeholders, 'next_departure', 'ro'));
+        self::assertSame('2028', $placeholders['year'], 'the next departure\'s');
     }
 
     public function testThePackagesTabListsThemWithTheirLabels(): void
     {
         self::assertSame(
-            ['transport', 'departure_cities', 'nights', 'season', 'months', 'next_departure'],
+            ['transport', 'departure_cities', 'nights', 'season', 'months', 'next_departure', 'year'],
             array_keys(PackageSeoPlaceholders::GROUP['package']),
         );
         $placeholders = self::placeholders([self::route('flight', 'București', [7], ['2027-06-04'])]);
         self::assertNotNull($placeholders);
         self::assertSame(array_keys(PackageSeoPlaceholders::GROUP['package']), array_keys($placeholders), 'each one listed is filled');
+    }
+
+    public function testAPackagesTabListsTheHotelsGroupsWithoutTheYearItReplaces(): void
+    {
+        $groups = PackageSeoPlaceholders::groups([
+            'hotel' => ['name', 'classification'],
+            'location' => ['city', 'country', 'country_translated'],
+            'price' => ['min_price' => 'travel_core.seo_ph_min_price', 'year' => 'travel_core.seo_ph_year', 'currency'],
+            'other' => ['year'],
+        ]);
+
+        self::assertSame(['package', 'hotel', 'location', 'price'], array_keys($groups), 'a group left with nothing is left out');
+        self::assertSame(PackageSeoPlaceholders::GROUP['package'], $groups['package']);
+        self::assertSame(['city', 'country', 'country_translated'], $groups['location']);
+        self::assertSame(['min_price' => 'travel_core.seo_ph_min_price', 'currency'], $groups['price'], 'a labelled group keeps its keys');
     }
 }

@@ -1203,8 +1203,12 @@ msgid "City / resort"
 msgstr "Oraș / stațiune"
 
 msgctxt "Languages::travel_core.seo_ph_country"
-msgid "Country"
-msgstr "Țară"
+msgid "Country, as the supplier names it"
+msgstr "Țara, cum o numește furnizorul"
+
+msgctxt "Languages::travel_core.seo_ph_country_translated"
+msgid "Country in the page's language, from the store's country list"
+msgstr "Țara în limba paginii, din lista de țări a magazinului"
 
 msgctxt "Languages::travel_core.seo_ph_region"
 msgid "Region"
@@ -1435,8 +1439,12 @@ msgid "Nights offered, e.g. 7 or 3-7"
 msgstr "Nopțile oferite, ex. 7 sau 3-7"
 
 msgctxt "Languages::travel_core.seo_ph_season"
-msgid "First and last month with a departure, e.g. June – September"
-msgstr "Prima și ultima lună cu plecări, ex. iunie – septembrie"
+msgid "Months with a departure, months in a row as a range, e.g. December, April – October"
+msgstr "Lunile cu plecări, cele consecutive ca interval, ex. decembrie, aprilie – octombrie"
+
+msgctxt "Languages::travel_core.seo_ph_package_year"
+msgid "Year most departures fall in, e.g. 2027"
+msgstr "Anul cu cele mai multe plecări, ex. 2027"
 
 msgctxt "Languages::travel_core.location_show_map"
 msgid "Location - show map"

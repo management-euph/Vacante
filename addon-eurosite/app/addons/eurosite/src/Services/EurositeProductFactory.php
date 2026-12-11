@@ -7,6 +7,7 @@ namespace Tygh\Addons\Eurosite\Services;
 use Tygh\Addons\Eurosite\Providers\EurositePackageModesProvider;
 use Tygh\Addons\Eurosite\Repository\HotelRepository;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\CountryNames;
 use Tygh\Addons\TravelCore\Services\PackageFeatures;
 use Tygh\Addons\TravelCore\Services\PackageSeo;
 
@@ -169,10 +170,12 @@ final class EurositeProductFactory
     /**
      * SEO template placeholders ({{name}}, {{city}}, …); the SEO Templates
      * page lists the same keys (fn_eurosite_seo_placeholders()).
+     * {{country}} is Eurosite's name, the one the category is made from;
+     * {{country_translated}} the store's name in the page's language.
      *
      * @param array<string, mixed> $hotel a HotelRepository details row
      *
-     * @return array<string, string|list<string>>
+     * @return array<string, string|list<string>|(\Closure(string): string)> a closure is called with the page's language
      */
     public static function placeholders(array $hotel): array
     {
@@ -196,6 +199,10 @@ final class EurositeProductFactory
             'image_url' => self::pictures($hotel)[0] ?? '',
             'city' => TypeCoerce::toString($hotel['city_name'] ?? '') ?: TypeCoerce::toString($hotel['city_code'] ?? ''),
             'country' => TypeCoerce::toString($hotel['country_name'] ?? '') ?: TypeCoerce::toString($hotel['country_code'] ?? ''),
+            'country_translated' => CountryNames::placeholder(
+                TypeCoerce::toString($hotel['country_code'] ?? ''),
+                TypeCoerce::toString($hotel['country_name'] ?? '') ?: TypeCoerce::toString($hotel['country_code'] ?? ''),
+            ),
             'city_code' => TypeCoerce::toString($hotel['city_code'] ?? ''),
             'country_code' => TypeCoerce::toString($hotel['country_code'] ?? ''),
             'latitude' => TypeCoerce::toString($payload['latitude'] ?? ''),

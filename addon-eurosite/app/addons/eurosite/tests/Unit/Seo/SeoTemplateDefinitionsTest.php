@@ -22,19 +22,23 @@ final class SeoTemplateDefinitionsTest extends TestCase
         self::assertSame(['hotels', 'packages'], SeoTemplateDefinitions::page()['types']);
     }
 
-    /** What the hotels' products were made with stays what they are made with. */
-    public function testTheHotelsTemplatesAreUnchanged(): void
+    /**
+     * The hotels' words name the country in the page's language (the
+     * store's "România", "Grecia"); their address and name are what they
+     * were made with.
+     */
+    public function testTheHotelsTemplatesNameTheCountryInThePagesLanguage(): void
     {
         self::assertSame([
             'seo_overwrite_mode'         => 'override_all',
             'seo_product_name'           => '{{name}}',
-            'seo_page_title'             => '{{name}} {{stars_emoji}} - {{city}}, {{country}}',
-            'seo_meta_description'       => 'Book {{name}} in {{city}}, {{country}}.',
-            'seo_meta_keywords'          => '{{name}}, {{city}}, {{country}}, hotel',
+            'seo_page_title'             => '{{name}} {{stars_emoji}} - {{city}}, {{country_translated}}',
+            'seo_meta_description'       => 'Book {{name}} in {{city}}, {{country_translated}}.',
+            'seo_meta_keywords'          => '{{name}}, {{city}}, {{country_translated}}, hotel',
             'seo_name_slug'              => '{{name}}-{{city}}',
             'seo_full_description'       => '',
-            'seo_meta_description__ro'   => 'Rezervă {{name}} în {{city}}, {{country}}.',
-            'seo_meta_keywords__ro'      => '{{name}}, {{city}}, {{country}}, hotel',
+            'seo_meta_description__ro'   => 'Rezervă {{name}} în {{city}}, {{country_translated}}.',
+            'seo_meta_keywords__ro'      => '{{name}}, {{city}}, {{country_translated}}, hotel',
             'seo_field_product_name'     => 'Y',
             'seo_field_page_title'       => 'Y',
             'seo_field_meta_description' => 'Y',
@@ -59,11 +63,15 @@ final class SeoTemplateDefinitionsTest extends TestCase
             'seo_page_title__ro', 'seo_meta_description__ro', 'seo_meta_keywords__ro',
             'seo_field_page_title', 'seo_field_meta_description', 'seo_field_meta_keywords',
         ], array_keys($defaults));
-        self::assertSame('{{name}} {{stars_emoji}} - {{city}}, {{country}} - sejur {{transport}}', $defaults['seo_page_title__ro']);
+        self::assertSame('{{name}} {{stars_emoji}} - {{city}}, {{country_translated}} - sejur {{transport}}', $defaults['seo_page_title__ro']);
         self::assertStringContainsString('{{transport}} din {{departure_cities}}', $defaults['seo_meta_description__ro']);
-        self::assertStringContainsString('Sau rezervă doar cazarea.', $defaults['seo_meta_description__ro'], 'the hotel is sold without transport too');
+        self::assertStringContainsString('Sau doar cazare.', $defaults['seo_meta_description__ro'], 'the hotel is sold without transport too');
         foreach ($defaults as $key => $template) {
             self::assertStringNotContainsString('{{next_departure', $template, $key . ': the next date changes every day');
+            self::assertStringNotContainsString('{{country}}', $template, $key . ': the country in the page\'s language');
+        }
+        foreach (['seo_meta_description', 'seo_meta_description__ro'] as $key) {
+            self::assertStringNotContainsString('{{country', $defaults[$key], $key . ': the title has it; the description keeps short');
         }
     }
 
@@ -71,9 +79,10 @@ final class SeoTemplateDefinitionsTest extends TestCase
     {
         $groups = SeoTemplateDefinitions::placeholders('packages');
 
-        self::assertSame(['package', 'hotel', 'location', 'price', 'other'], array_keys($groups));
+        self::assertSame(['package', 'hotel', 'location', 'price'], array_keys($groups), 'the year is the departures\', in the package group');
         self::assertSame(PackageSeoPlaceholders::GROUP['package'], $groups['package']);
         self::assertSame(SeoTemplateDefinitions::HOTEL_PLACEHOLDERS['hotel'], $groups['hotel']);
+        self::assertContains('country_translated', $groups['location']);
     }
 
     /** A built-in template names only placeholders its own tab lists. */

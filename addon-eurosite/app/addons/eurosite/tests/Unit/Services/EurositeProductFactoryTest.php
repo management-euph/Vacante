@@ -104,6 +104,9 @@ final class EurositeProductFactoryTest extends TestCase
         self::assertSame('Mamaia', $p['city']);
         self::assertSame('Romania', $p['country']);
         self::assertSame('http://img/1.jpg', $p['image_url']);
+        $translated = $p['country_translated'];
+        self::assertInstanceOf(\Closure::class, $translated);
+        self::assertSame('Romania', $translated('ro'), 'outside CS-Cart, no country list: Eurosite\'s name');
 
         $bare = F::placeholders(self::hotel(['city_code' => 'RO0101', 'country_code' => 'RO']));
         self::assertSame('RO0101', $bare['city'], 'no synced name: the code');

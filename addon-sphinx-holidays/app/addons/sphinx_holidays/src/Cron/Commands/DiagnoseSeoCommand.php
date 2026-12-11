@@ -141,7 +141,14 @@ class DiagnoseSeoCommand extends AbstractSyncCommand
         $this->output('--- 3. Placeholder values ---');
 
         $placeholders = SphinxProductFactory::buildPlaceholders($hotel);
+        // A value that reads differently by language ({{country_translated}})
+        // is shown in the first product language.
+        $productLanguages = ConfigProvider::getProductLanguages();
+        $firstLanguage = $productLanguages !== [] ? TypeCoerce::toString(reset($productLanguages)) : (defined('CART_LANGUAGE') ? TypeCoerce::toString(CART_LANGUAGE) : 'en');
         foreach ($placeholders as $key => $val) {
+            if ($val instanceof \Closure) {
+                $val = $val($firstLanguage);
+            }
             if (is_array($val)) {
                 $display = implode(', ', array_slice($val, 0, 5));
                 if (count($val) > 5) {

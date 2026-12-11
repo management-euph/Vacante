@@ -295,8 +295,12 @@ return [
         'ro' => 'Oraș / stațiune',
     ],
     'travel_core.seo_ph_country' => [
-        'en' => 'Country',
-        'ro' => 'Țară',
+        'en' => 'Country, as the supplier names it',
+        'ro' => 'Țara, cum o numește furnizorul',
+    ],
+    'travel_core.seo_ph_country_translated' => [
+        'en' => 'Country in the page\'s language, from the store\'s country list',
+        'ro' => 'Țara în limba paginii, din lista de țări a magazinului',
     ],
     'travel_core.seo_ph_region' => [
         'en' => 'Region',
@@ -531,8 +535,12 @@ return [
         'ro' => 'Nopțile oferite, ex. 7 sau 3-7',
     ],
     'travel_core.seo_ph_season' => [
-        'en' => 'First and last month with a departure, e.g. June – September',
-        'ro' => 'Prima și ultima lună cu plecări, ex. iunie – septembrie',
+        'en' => 'Months with a departure, months in a row as a range, e.g. December, April – October',
+        'ro' => 'Lunile cu plecări, cele consecutive ca interval, ex. decembrie, aprilie – octombrie',
+    ],
+    'travel_core.seo_ph_package_year' => [
+        'en' => 'Year most departures fall in, e.g. 2027',
+        'ro' => 'Anul cu cele mai multe plecări, ex. 2027',
     ],
 
     // Shared hotel-identity header (components/hotel_header.tpl) — one key

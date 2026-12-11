@@ -30,7 +30,7 @@ class HotelLinkingRepository
     private const string SEO_COLUMNS = 'h.hotel_id, h.product_id, h.name, h.classification, h.property_type,
                     h.description, h.rating, h.facilities_json, h.boards_json,
                     h.latitude, h.longitude, h.image_url, h.address, h.phone, h.email, h.website,
-                    h.destination_name, h.country_name, h.region_name';
+                    h.destination_name, h.country_name, h.country_code, h.region_name';
 
     /**
      * Get hotels that have no images stored (images_json is null/empty/[]).

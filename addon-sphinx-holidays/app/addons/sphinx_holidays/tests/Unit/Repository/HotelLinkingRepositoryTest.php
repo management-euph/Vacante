@@ -105,7 +105,7 @@ class HotelLinkingRepositoryTest extends TestCase
         $this->assertStringContainsString('WHERE h.product_id IN (?n)', $captured[0]);
         $this->assertStringContainsString("ORDER BY h.product_id, h.sync_status = 'active' DESC, h.hotel_id", $captured[0]);
         $this->assertStringNotContainsString("AND h.sync_status = 'active'", $captured[0], 'a hotel no longer sold still gets its Hotels texts back');
-        $this->assertStringContainsString('h.destination_name, h.country_name, h.region_name', $captured[0]);
+        $this->assertStringContainsString('h.destination_name, h.country_name, h.country_code, h.region_name', $captured[0], 'the code gives {{country_translated}}');
         $this->assertSame([[501, 502]], $captured[1]);
 
         DbStub::$getArray = static fn (): array => self::fail('no product, no query');

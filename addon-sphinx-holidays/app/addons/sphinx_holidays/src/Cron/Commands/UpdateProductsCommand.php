@@ -175,7 +175,7 @@ class UpdateProductsCommand extends AbstractSyncCommand
         return TypeCoerce::toRowList(db_get_array(
             "SELECT h.hotel_id, h.product_id, h.name, h.classification, h.property_type,
                     h.description, h.short_description, h.destination_name,
-                    h.country_name, h.region_name, h.rating, h.latitude, h.longitude,
+                    h.country_name, h.country_code, h.region_name, h.rating, h.latitude, h.longitude,
                     h.facilities_json, h.boards_json
              FROM ?:sphinx_hotels h
              WHERE h.sync_status = 'active'
