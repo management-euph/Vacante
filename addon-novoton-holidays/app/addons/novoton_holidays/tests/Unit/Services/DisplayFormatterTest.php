@@ -23,7 +23,7 @@ final class DisplayFormatterTest extends TestCase
         self::assertSame('All Inclusive (ALL INCL)', DisplayFormatter::boardLabel('ALL INCL'));
         self::assertSame('Ultra All Inclusive (UAI)', DisplayFormatter::boardLabel('UAI'));
         self::assertSame('Mic Dejun Inclus (BB)', DisplayFormatter::boardLabel('BB'));
-        self::assertSame('Doar cazare - fără mese (BO)', DisplayFormatter::boardLabel('BO'));
+        self::assertSame('Doar cazare (BO)', DisplayFormatter::boardLabel('BO'));
         self::assertSame('Doar cazare (Accommodation only)', DisplayFormatter::boardLabel('Accommodation only'));
     }
 

@@ -80,7 +80,7 @@ final class DisplayFormatter
             'ROOMONLY' => 'Doar Cameră',
             'SC' => 'Self Catering',
             'SELFCATERING' => 'Self Catering',
-            'BO' => 'Doar cazare - fără mese',
+            'BO' => 'Doar cazare',
             'ACCOMMODATIONONLY' => 'Doar cazare',
         ];
 
