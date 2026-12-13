@@ -249,6 +249,10 @@
                                         {$board_display = {__('novoton_holidays.room_only')|default:'Room Only'}}
                                     {elseif $__bcode == 'SC'}
                                         {$board_display = {__('novoton_holidays.self_catering')|default:'Self Catering'}}
+                                    {elseif $__bcode == 'BO'}
+                                        {$board_display = {__('novoton_holidays.bed_only')|default:'Bed only - no meals'}}
+                                    {elseif $__bcode == 'ACCOMMODATIONONLY'}
+                                        {$board_display = {__('novoton_holidays.accommodation_only')|default:'Accommodation only'}}
                                     {else}
                                         {$board_display = $result.board_name|default:$result.board_id}
                                     {/if}
@@ -443,6 +447,10 @@
                     {$board_display = {__('novoton_holidays.room_only')|default:'Room Only'}}
                 {elseif $__bcode == 'SC'}
                     {$board_display = {__('novoton_holidays.self_catering')|default:'Self Catering'}}
+                {elseif $__bcode == 'BO'}
+                    {$board_display = {__('novoton_holidays.bed_only')|default:'Bed only - no meals'}}
+                {elseif $__bcode == 'ACCOMMODATIONONLY'}
+                    {$board_display = {__('novoton_holidays.accommodation_only')|default:'Accommodation only'}}
                 {else}
                     {$board_display = $result.board_name|default:$result.board_id}
                 {/if}

@@ -79,6 +79,15 @@ final class DisplayFormatterTest extends TestCase
             DisplayFormatter::formatRemark('Early Booking discount &amp; Extras are CUMULATIVE!', 'ro'),
         );
         self::assertSame(
+            'Nu se acceptă modificări de nume sau de perioadă. Valabil doar pentru rezervările cu Early Booking.',
+            DisplayFormatter::formatRemark('Changes of names and period are not accepted. This is valid only for reservations with EB', 'ro'),
+            'the Important note of an Early Booking rate',
+        );
+        self::assertSame(
+            'Changes of names and period are not accepted. This is valid only for reservations with EB',
+            DisplayFormatter::formatRemark('Changes of names and period are not accepted. This is valid only for reservations with EB', 'en'),
+        );
+        self::assertSame(
             'Payment at arrival; late stay in the room on request',
             DisplayFormatter::formatRemark('Payment at arrival; late stay in the room on request', 'ro'),
             'the phrases are translated only with their dates',
