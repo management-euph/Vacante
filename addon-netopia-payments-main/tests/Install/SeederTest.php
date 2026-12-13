@@ -18,12 +18,56 @@ final class SeederTest extends TestCase
 
         $seeder = $this->makeSeeder(
             queries:       $queries,
-            getFieldReply: static fn (): string|false => 'already-there',
+            getFieldReply: static fn (): string|false => self::labelCount(),
         );
 
         $seeder->ensureSeeded();
 
-        self::assertSame([], $queries, 'no writes when the marker label row exists');
+        self::assertSame([], $queries, 'no writes when every label is stored with its current value');
+    }
+
+    public function testEnsureSeededRewritesTheLabelsWhenOneHasOldWording(): void
+    {
+        // An installed store still holding "Sumă" for netopia_amount: one
+        // label short of the current set, so all are written again.
+        $queries = [];
+
+        $seeder = $this->makeSeeder(
+            queries:       $queries,
+            getFieldReply: static fn (): string|false => (string) ((int) self::labelCount() - 1),
+        );
+
+        $seeder->ensureSeeded();
+
+        self::assertCount(1, $queries);
+        self::assertStringContainsString('REPLACE INTO ?:language_values', $queries[0]['sql']);
+    }
+
+    public function testThePresenceCheckMatchesEveryLabelWithItsValue(): void
+    {
+        $seen = [];
+        $seeder = new Seeder(
+            dbQuery:    static fn (): mixed => null,
+            dbGetField: function (string $sql, mixed ...$params) use (&$seen): string|false {
+                $seen = ['sql' => $sql, 'params' => $params];
+
+                return self::labelCount();
+            },
+        );
+
+        $seeder->ensureSeeded();
+
+        self::assertStringContainsString('COUNT(*)', $seen['sql']);
+        $tuples = $seen['params'][2];
+        self::assertIsArray($tuples);
+        self::assertCount((int) self::labelCount(), $tuples);
+        self::assertContains("ro\x1Fnetopia_amount\x1FSumă încasată de NETOPIA", $tuples);
+        self::assertContains("en\x1Fnetopia_start_amount\x1FAmount paid (sent to NETOPIA)", $tuples);
+    }
+
+    private static function labelCount(): string
+    {
+        return (string) array_sum(array_map(count(...), Seeder::LABELS));
     }
 
     public function testEnsureSeededInsertsLabelsInASingleAtomicReplace(): void
@@ -45,12 +89,12 @@ final class SeederTest extends TestCase
 
         $params = $labelWrites[0]['params'];
         self::assertContains('Payment Link', $params);
-        self::assertContains('Amount', $params);
-        self::assertContains('Charged Amount', $params);
+        self::assertContains('Amount charged by NETOPIA', $params);
+        self::assertContains('Amount paid (sent to NETOPIA)', $params);
         self::assertContains('Payment link time', $params);
         self::assertContains('Link plată', $params);
-        self::assertContains('Sumă', $params);
-        self::assertContains('Sumă plătită', $params);
+        self::assertContains('Sumă încasată de NETOPIA', $params);
+        self::assertContains('Sumă plătită (trimisă la NETOPIA)', $params);
         self::assertContains('Oră link plată', $params);
 
         // Row names must match the payment_info field keys verbatim — CS-Cart
@@ -97,7 +141,7 @@ final class SeederTest extends TestCase
             queries: $queries,
             getFieldReply: function () use (&$getFieldCalls): string|false {
                 $getFieldCalls++;
-                return 'already-there';
+                return self::labelCount();
             },
         );
 

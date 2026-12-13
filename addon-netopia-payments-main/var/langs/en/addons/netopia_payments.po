@@ -65,8 +65,8 @@ msgid "Let customers pay in installments"
 msgstr "Let customers pay in installments"
 
 msgctxt "Languages::netopia_amount"
-msgid "Amount"
-msgstr "Amount"
+msgid "Amount charged by NETOPIA"
+msgstr "Amount charged by NETOPIA"
 
 msgctxt "Languages::netopia_api_key"
 msgid "API key"
@@ -833,8 +833,8 @@ msgid "Show"
 msgstr "Show"
 
 msgctxt "Languages::netopia_start_amount"
-msgid "Charged amount"
-msgstr "Charged amount"
+msgid "Amount paid (sent to NETOPIA)"
+msgstr "Amount paid (sent to NETOPIA)"
 
 msgctxt "Languages::netopia_status_changed_hint"
 msgid "Rows you changed from the default are marked on the left."
