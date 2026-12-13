@@ -164,7 +164,9 @@
                 {* The shared DOB JS (dob-validation.js / provider re-price
                    modules) rewrites this span by id when a DOB implies a
                    different age at check-in. *}
-                <span class="travel-guest-age-note" id="child_age_display_r{$_room_num}_c{$_i}"> ({$child_age} {if $child_age == 1}{__("`$_gp`.year_old")|default:"year old"}{else}{__("`$_gp`.years_old")|default:"years old"}{/if})</span>
+                {capture name="travel_child_age"}{$child_age} {if $child_age == 1}{__("`$_gp`.year_old")|default:"year old"}{else}{__("`$_gp`.years_old")|default:"years old"}{/if}{/capture}
+                {$_age_text = $smarty.capture.travel_child_age}
+                <span class="travel-guest-age-note" id="child_age_display_r{$_room_num}_c{$_i}"> ({$_age_text})</span>
             </div>
             {if $_dob_onblur && $_show_child_dob}
             {* Age info message area written by the onblur recheck function *}
@@ -222,6 +224,7 @@
                            class="ty-input-text dob-masked-input js-dob-basics" placeholder="{__("`$_gp`.dob_placeholder")|escape:html}" maxlength="10"
                            inputmode="numeric" autocomplete="off"
                            {if $_child_dob_required}required aria-required="true"{/if}
+                           {if $child_age > 0}aria-describedby="dob_hint_r{$_room_num}_c{$_i}"{/if}
                            {if $gb_guard_expected_ages|default:false}data-expected-age="{$child_age}"{/if}
                            onkeydown="TravelBooking.handleDobKeydown(event)"
                            oninput="TravelBooking.applyDobMask(this)"
@@ -229,6 +232,12 @@
                 </div>
                 {/if}
             </div>
+            {* The age searched, which the price is for: before a date is
+               typed the label's "(13 ani)" says only a number. Under the
+               row, not the narrow date field. *}
+            {if $_show_child_dob && $child_age > 0}
+            <p class="travel-guest-dob-hint" id="dob_hint_r{$_room_num}_c{$_i}">{if $_dob_onblur}{__("travel_core.child_dob_age_hint_reprice", ["[age]" => $_age_text])}{else}{__("travel_core.child_dob_age_hint", ["[age]" => $_age_text])}{/if}</p>
+            {/if}
             {if $_dob_onblur && $_show_child_dob}
             <div id="dob_error_r{$_room_num}_c{$_i}" class="dob-validation-error" style="display: none;"></div>
             {/if}

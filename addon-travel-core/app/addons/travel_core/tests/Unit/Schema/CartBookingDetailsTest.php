@@ -220,6 +220,35 @@ final class CartBookingDetailsTest extends TestCase
         // 112 + 150 + 150 + 164 and three 10px gaps: 606px, under the 724px grid.
     }
 
+    /**
+     * The "(13 ani)" beside a child is the age from the search, shown before
+     * a date of birth is typed: a hint under the date says that age is what
+     * the date must give at check-in, and (where a re-price runs on blur,
+     * Novoton) that a different one re-prices the room.
+     */
+    public function testAChildRowExplainsTheAgeItWasPricedFor(): void
+    {
+        $body = self::code(self::tpl('components/booking_guest_room_body.tpl'));
+
+        self::assertStringContainsString('aria-describedby="dob_hint_r{$_room_num}_c{$_i}"', $body);
+        self::assertStringContainsString('{if $_show_child_dob && $child_age > 0}', $body);
+        self::assertStringContainsString('<p class="travel-guest-dob-hint" id="dob_hint_r{$_room_num}_c{$_i}">', $body);
+        self::assertStringContainsString('{if $_dob_onblur}{__("travel_core.child_dob_age_hint_reprice", ["[age]" => $_age_text])}{else}{__("travel_core.child_dob_age_hint", ["[age]" => $_age_text])}{/if}', $body);
+
+        $vars = require dirname(__DIR__, 3) . '/lang_keys.php';
+        self::assertIsArray($vars);
+        foreach (['travel_core.child_dob_age_hint', 'travel_core.child_dob_age_hint_reprice'] as $key) {
+            self::assertArrayHasKey($key, $vars, $key);
+            self::assertStringContainsString('[age]', $vars[$key]['en'], $key);
+            self::assertStringContainsString('[age]', $vars[$key]['ro'], $key);
+        }
+
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $css = (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/' . $theme . '/css/addons/travel_core/booking-pages.css');
+            self::assertStringContainsString('.travel-booking-page .travel-guest-dob-hint {', $css, $theme);
+        }
+    }
+
     public function testCardLangKeysAreSeeded(): void
     {
         $vars = require dirname(__DIR__, 3) . '/lang_keys.php';
