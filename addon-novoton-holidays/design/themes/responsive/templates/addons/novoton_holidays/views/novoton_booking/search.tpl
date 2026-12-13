@@ -516,10 +516,14 @@
                         {* Translated meal plan first, raw provider code in parens when it
                            differs — e.g. "Demipensiune (HB +)" *}
                         {* The code after the name is the meal actually served (the extension's
-                           when there is one: "BO + BB" is breakfast, "(BB)"); BO
-                           (Bed Only) is spelled out as "Doar cazare" alone. *}
+                           when there is one: "BO + BB" is breakfast, "(BB)"). A plan
+                           the supplier spells out takes its usual code, so the Q-B2B
+                           "Accommodation only" reads "Doar cazare (BO)" like BO. *}
                         {$__bshow = $result.ext_board_id|default:$result.board_id|default:''|trim}
-                        <div class="travel-offer-board novoton-board">{$board_display}{if $__bshow && $__bshow != $board_display && $__bshow == $__bshow|upper && $__bcode != 'BO' && $__bcode != 'ACCOMMODATIONONLY'} ({$__bshow}){/if}</div>
+                        {if $__bshow != $__bshow|upper}
+                            {if $__bcode == 'ACCOMMODATIONONLY'}{$__bshow = 'BO'}{elseif $__bcode == 'ROOMONLY'}{$__bshow = 'RO'}{elseif $__bcode == 'ALLINCLUSIVE'}{$__bshow = 'AI'}{else}{$__bshow = ''}{/if}
+                        {/if}
+                        <div class="travel-offer-board novoton-board">{$board_display}{if $__bshow && $__bshow != $board_display} ({$__bshow}){/if}</div>
 
                         {* Free Cancellation Date *}
                         {if $result.free_cancellation_date}

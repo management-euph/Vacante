@@ -44,7 +44,7 @@ final class DisplayFormatter
      * card shows.
      *
      * A name the supplier spells out ("Accommodation only", lower-case
-     * letters) is not repeated: "Doar cazare".
+     * letters) takes the plan's usual code instead: "Doar cazare (BO)".
      *
      * Unknown codes return the RAW code BARE (no parens): booking_form.php
      * detects "formatter didn't change it" via strict equality to trigger its
@@ -52,6 +52,20 @@ final class DisplayFormatter
      *
      * @param string $boardId Board code as received (e.g. "HB +", "AI", "ALL INCL")
      */
+    /** Usual code of a meal plan a supplier spells out ("Accommodation only" → BO). */
+    private const SPELLED_OUT_CODES = [
+        'ALLINCLUSIVE' => 'AI',
+        'ALLINCLUSIVELIGHT' => 'AIL',
+        'ALLINCLUSIVESOFT' => 'AIL',
+        'ULTRAALLINCLUSIVE' => 'UAI',
+        'FULLBOARD' => 'FB',
+        'HALFBOARD' => 'HB',
+        'BEDANDBREAKFAST' => 'BB',
+        'ROOMONLY' => 'RO',
+        'SELFCATERING' => 'SC',
+        'ACCOMMODATIONONLY' => 'BO',
+    ];
+
     public static function boardLabel(string $boardId): string
     {
         $raw = trim($boardId);
@@ -94,11 +108,14 @@ final class DisplayFormatter
             return $raw;
         }
 
-        // A code ("HB +") follows the name; a name the supplier spells out
-        // ("Accommodation only") would only repeat it in English, and BO
-        // (Bed Only) is no code a guest knows: "Doar cazare" says it.
-        if ($name === $raw || $name === 'Doar cazare' || preg_match('/\p{Ll}/u', $raw) === 1) {
-            return $name;
+        // A code ("HB +") follows the name as sent. A name the supplier
+        // spells out ("Accommodation only") takes the plan's usual code, so
+        // the same plan reads the same whichever way it arrived:
+        // "Doar cazare (BO)".
+        if ($name === $raw || preg_match('/\p{Ll}/u', $raw) === 1) {
+            $code = self::SPELLED_OUT_CODES[$key] ?? null;
+
+            return $code === null ? $name : $name . ' (' . $code . ')';
         }
 
         return $name . ' (' . $raw . ')';

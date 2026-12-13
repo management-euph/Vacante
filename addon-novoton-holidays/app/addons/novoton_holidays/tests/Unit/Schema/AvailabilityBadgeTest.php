@@ -71,14 +71,16 @@ final class AvailabilityBadgeTest extends TestCase
         }
     }
 
-    public function testBedOnlyShowsNoCodeAndAnExtensionShowsTheMealServed(): void
+    public function testTheBoardCodeNamesTheMealServedAndSpelledOutPlansGetTheirCode(): void
     {
-        // "Doar cazare (BO)" → "Doar cazare"; "Mic Dejun Inclus (BO + BB)" →
-        // "Mic Dejun Inclus (BB)": the bracket names the meal served.
+        // "Mic Dejun Inclus (BO + BB)" → "Mic Dejun Inclus (BB)": the bracket
+        // names the meal served. The Q-B2B "Accommodation only" reads
+        // "Doar cazare (BO)", the same as a BO row.
         foreach (['responsive', 'nova_theme'] as $theme) {
             $tpl = self::themeTpl($theme);
             self::assertStringContainsString("{\$__bshow = \$result.ext_board_id|default:\$result.board_id|default:''|trim}", $tpl, $theme);
-            self::assertStringContainsString("&& \$__bcode != 'BO' && \$__bcode != 'ACCOMMODATIONONLY'} ({\$__bshow}){/if}</div>", $tpl, $theme);
+            self::assertStringContainsString("{if \$__bcode == 'ACCOMMODATIONONLY'}{\$__bshow = 'BO'}", $tpl, $theme);
+            self::assertStringContainsString('{$board_display}{if $__bshow && $__bshow != $board_display} ({$__bshow}){/if}</div>', $tpl, $theme);
             self::assertStringNotContainsString('{if $result.ext_board_id} + {$result.ext_board_id|trim}{/if}', $tpl, $theme);
         }
     }
