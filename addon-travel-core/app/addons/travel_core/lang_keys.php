@@ -791,14 +791,15 @@ return [
     ],
     // Under a child's row: the age the offer was priced for ([age] =
     // "13 ani"); "_reprice" where a different date of birth re-prices
-    // the room (Novoton), the plain one where it must match (Sphinx).
+    // the room (Novoton), the plain one where a different age means
+    // choosing the offer again (Sphinx, Eurosite: fixed prices).
     'travel_core.child_dob_age_hint' => [
-        'en' => 'The age at check-in must be [age].',
-        'ro' => 'Vârsta la check-in trebuie să fie [age].',
+        'en' => 'The age at check-in must be [age]; otherwise you will need to choose the offer again.',
+        'ro' => 'Vârsta la check-in trebuie să fie [age]; altfel va trebui să alegi din nou oferta.',
     ],
     'travel_core.child_dob_age_hint_reprice' => [
-        'en' => 'The age at check-in must be [age]; otherwise the price is recalculated.',
-        'ro' => 'Vârsta la check-in trebuie să fie [age]; altfel prețul se recalculează.',
+        'en' => 'Selected age at check-in: [age]; otherwise the price is recalculated.',
+        'ro' => 'Vârsta selectată la check-in: [age]; altfel prețul se recalculează.',
     ],
     // The title select that opens each guest row (booking_guest_room_body.tpl,
     // Services\GuestTitle): an adult's Apelativ, a child's Sex copil. Romanian

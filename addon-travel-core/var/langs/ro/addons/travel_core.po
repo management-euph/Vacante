@@ -1687,12 +1687,12 @@ msgid "DD/MM/YYYY"
 msgstr "ZZ/LL/AAAA"
 
 msgctxt "Languages::travel_core.child_dob_age_hint"
-msgid "The age at check-in must be [age]."
-msgstr "Vârsta la check-in trebuie să fie [age]."
+msgid "The age at check-in must be [age]; otherwise you will need to choose the offer again."
+msgstr "Vârsta la check-in trebuie să fie [age]; altfel va trebui să alegi din nou oferta."
 
 msgctxt "Languages::travel_core.child_dob_age_hint_reprice"
-msgid "The age at check-in must be [age]; otherwise the price is recalculated."
-msgstr "Vârsta la check-in trebuie să fie [age]; altfel prețul se recalculează."
+msgid "Selected age at check-in: [age]; otherwise the price is recalculated."
+msgstr "Vârsta selectată la check-in: [age]; altfel prețul se recalculează."
 
 msgctxt "Languages::travel_core.guest_title"
 msgid "Title"
