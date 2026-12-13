@@ -7,6 +7,7 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Repository;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\SphinxHolidays\Helpers\CircuitProductFactory;
 use Tygh\Addons\SphinxHolidays\Repository\CircuitRepository;
+use Tygh\Addons\SphinxHolidays\Seo\CircuitSeoPlaceholders;
 use Tygh\Addons\SphinxHolidays\Tests\Support\DbStub;
 
 /**
@@ -77,6 +78,34 @@ final class CircuitColumnsAndDescriptionsTest extends TestCase
         self::assertSame(['ro', 'en'], $writes[0][1][3]);
     }
 
+    /** SEO Templates › Circuits: a Full description template of its own is not undone by the next sync. */
+    public function testAFullDescriptionTheTemplateWritesIsLeftAlone(): void
+    {
+        $writes = [];
+        DbStub::$getHashSingleArray = static fn (string $q, array $fields, ...$p): array => [5 => 100];
+        DbStub::$query = static function (string $q, ...$p) use (&$writes): int {
+            $writes[] = [$q, $p];
+
+            return 1;
+        };
+        $factory = new CircuitProductFactory(new CircuitRepository());
+
+        $changed = $factory->refreshDescriptions([['circuit_id' => 5, 'summary' => 'Rezumat', 'description' => 'Descriere']], ['ro', 'en'], ['en']);
+
+        self::assertSame(1, $changed, 'one product, however many writes');
+        self::assertCount(2, $writes);
+        self::assertStringContainsString('SET short_description = ?s, full_description = ?s', $writes[0][0]);
+        self::assertSame(['ro'], $writes[0][1][3], 'Romanian follows Sphinx in both');
+        self::assertStringNotContainsString('full_description', $writes[1][0], 'English keeps the template\'s Full description');
+        self::assertSame(['Rezumat', 100, ['en'], 'Rezumat'], $writes[1][1]);
+
+        $writes = [];
+        $factory->refreshDescriptions([['circuit_id' => 5, 'summary' => 'Rezumat', 'description' => 'Descriere']], ['ro'], ['ro', 'en']);
+        self::assertCount(1, $writes, 'every language templated: the short description alone');
+        self::assertStringNotContainsString('full_description', $writes[0][0]);
+        self::assertSame(['ro'], $writes[0][1][2], 'only the languages the products have');
+    }
+
     public function testAProductAlreadyUpToDateIsNotCounted(): void
     {
         DbStub::$getHashSingleArray = static fn (string $q, array $fields, ...$p): array => [5 => 100];
@@ -97,5 +126,17 @@ final class CircuitColumnsAndDescriptionsTest extends TestCase
         self::assertNotFalse($upsert);
         self::assertNotFalse($refresh);
         self::assertGreaterThan($upsert, $refresh, 'the circuits are saved, then their products follow');
+        self::assertStringContainsString(
+            '->refreshDescriptions($allCircuits, $languages, CircuitSeoPlaceholders::templatedFullDescription($languages));',
+            $sync,
+            'told which languages\' Full description the circuits\' SEO template writes',
+        );
+    }
+
+    /** Outside a store (no Travel Core SEO engine), no language is templated. */
+    public function testNoTemplatedLanguageWithoutTheEngine(): void
+    {
+        self::assertFalse(function_exists('fn_travel_core_seo_field_template'));
+        self::assertSame([], CircuitSeoPlaceholders::templatedFullDescription(['ro', 'en']));
     }
 }

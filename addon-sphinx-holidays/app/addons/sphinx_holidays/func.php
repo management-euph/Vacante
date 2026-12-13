@@ -206,24 +206,24 @@ function fn_sphinx_holidays_language_seed_hash(): string
 }
 
 /**
- * The SEO Templates page's Sphinx pieces: built-in templates (also the
- * runtime fallback, so they must load in every AREA — func.php does), the
- * placeholder list and the tab entry. Data in Seo\SeoTemplateDefinitions.
+ * The SEO Templates page's Sphinx pieces, per type (hotels, packages, circuits): built-in
+ * templates (also the runtime fallback, so they must load in every AREA —
+ * func.php does), the placeholder list and the tab entry. Data in Seo\SeoTemplateDefinitions.
  *
  * @return array<string, string>
  */
-function fn_sphinx_holidays_seo_defaults(): array
+function fn_sphinx_holidays_seo_defaults(string $type = 'hotels'): array
 {
-    return \Tygh\Addons\SphinxHolidays\Seo\SeoTemplateDefinitions::defaults();
+    return \Tygh\Addons\SphinxHolidays\Seo\SeoTemplateDefinitions::defaults($type);
 }
 
-/** @return array<string, list<string>> */
-function fn_sphinx_holidays_seo_placeholders(): array
+/** @return array<string, array<int|string, string>> */
+function fn_sphinx_holidays_seo_placeholders(string $type = 'hotels'): array
 {
-    return \Tygh\Addons\SphinxHolidays\Seo\SeoTemplateDefinitions::placeholders();
+    return \Tygh\Addons\SphinxHolidays\Seo\SeoTemplateDefinitions::placeholders($type);
 }
 
-/** @return array{name: string, dispatch: string} */
+/** @return array{name: string, dispatch: string, types: list<string>} */
 function fn_sphinx_holidays_seo_page(): array
 {
     return \Tygh\Addons\SphinxHolidays\Seo\SeoTemplateDefinitions::page();

@@ -7,14 +7,15 @@ namespace Tygh\Addons\TravelCore\Services;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 
 /**
- * What the Feature Mappings › Circuits tab shows: the feature groups, the
- * features of the chosen group, and the values of the two features whose
- * values are linked by hand (transport, month).
+ * The CS-Cart features the Feature Mappings tabs offer: the feature groups,
+ * every feature with the group it sits in, and the values of one feature.
+ * Shared by the Hotels card and the Circuits tab; FeatureGroupChoice orders
+ * the features by the tab's group.
  */
-final class CircuitFeatureMappingsPage
+final class FeatureCatalog
 {
     /**
-     * The feature styles the page names (CS-Cart's feature_type). A circuit
+     * The feature styles the pages name (CS-Cart's feature_type). A circuit
      * detail is written only to S, N, E, M (a list of values) and O, T (a
      * number or a text); C (one yes/no checkbox) and D (a date) cannot hold
      * these values, but are still listed — a feature that vanished from the
@@ -23,35 +24,46 @@ final class CircuitFeatureMappingsPage
     private const array KNOWN_TYPES = ['S', 'N', 'E', 'M', 'O', 'T', 'C', 'D'];
 
     /**
-     * @return array<int, string> group feature_id => name
+     * @return array<int, string> group feature_id => name, by name
      */
     public static function groups(string $lang): array
     {
-        return self::names("f.feature_type = 'G'", $lang);
+        $names = [];
+        foreach (TypeCoerce::toRowList(db_get_array(
+            'SELECT f.feature_id, d.description FROM ?:product_features f'
+            . ' LEFT JOIN ?:product_features_descriptions d ON d.feature_id = f.feature_id AND d.lang_code = ?s'
+            . ' WHERE f.feature_type = ?s ORDER BY d.description',
+            $lang,
+            'G',
+        )) as $row) {
+            $names[TypeCoerce::toInt($row['feature_id'] ?? 0)] = TypeCoerce::toString($row['description'] ?? '');
+        }
+
+        return $names;
     }
 
     /**
-     * The features offered for a fact: those of the group when one is
-     * chosen, every feature otherwise (the groups themselves apart). Each
-     * carries 'style', a key of the Feature style labels: its type, or
-     * 'other' for a style this page does not name.
+     * Every feature (the groups themselves apart), by name. Each carries
+     * 'style', a key of the Feature style labels: its type, or 'other' for a
+     * style the pages do not name; and the group it sits in: 'group_id' (0
+     * when it is in none) and 'group', that group's name ('' when in none),
+     * which tells apart features of the same name in different groups.
      *
-     * Each carries its group's name ('' when ungrouped): features of the
-     * same name in different groups are told apart by it.
-     *
-     * @return array<int, array{name: string, type: string, style: string, group: string}>
+     * @return array<int, array{name: string, type: string, style: string, group_id: int, group: string}>
      */
-    public static function features(int $groupId, string $lang): array
+    public static function features(string $lang): array
     {
         $rows = TypeCoerce::toRowList(db_get_array(
-            'SELECT f.feature_id, f.feature_type, d.description, g.description AS group_name FROM ?:product_features f'
+            'SELECT f.feature_id, f.feature_type, d.description, gf.feature_id AS group_id, g.description AS group_name'
+            . ' FROM ?:product_features f'
             . ' LEFT JOIN ?:product_features_descriptions d ON d.feature_id = f.feature_id AND d.lang_code = ?s'
-            . ' LEFT JOIN ?:product_features_descriptions g ON g.feature_id = f.parent_id AND f.parent_id > 0 AND g.lang_code = ?s'
-            . ' WHERE f.feature_type <> ?s ?p ORDER BY d.description, g.description',
-            $lang,
+            . ' LEFT JOIN ?:product_features gf ON gf.feature_id = f.parent_id AND f.parent_id > 0 AND gf.feature_type = ?s'
+            . ' LEFT JOIN ?:product_features_descriptions g ON g.feature_id = gf.feature_id AND g.lang_code = ?s'
+            . ' WHERE f.feature_type <> ?s ORDER BY d.description, g.description',
             $lang,
             'G',
-            $groupId > 0 ? db_quote('AND f.parent_id = ?i', $groupId) : '',
+            $lang,
+            'G',
         ));
         $features = [];
         foreach ($rows as $row) {
@@ -60,6 +72,7 @@ final class CircuitFeatureMappingsPage
                 'name' => TypeCoerce::toString($row['description'] ?? ''),
                 'type' => $type,
                 'style' => in_array($type, self::KNOWN_TYPES, true) ? $type : 'other',
+                'group_id' => max(0, TypeCoerce::toInt($row['group_id'] ?? 0)),
                 'group' => TypeCoerce::toString($row['group_name'] ?? ''),
             ];
         }
@@ -87,24 +100,5 @@ final class CircuitFeatureMappingsPage
         }
 
         return $variants;
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private static function names(string $where, string $lang): array
-    {
-        $names = [];
-        foreach (TypeCoerce::toRowList(db_get_array(
-            'SELECT f.feature_id, d.description FROM ?:product_features f'
-            . ' LEFT JOIN ?:product_features_descriptions d ON d.feature_id = f.feature_id AND d.lang_code = ?s'
-            . ' WHERE ?p ORDER BY d.description',
-            $lang,
-            $where,
-        )) as $row) {
-            $names[TypeCoerce::toInt($row['feature_id'] ?? 0)] = TypeCoerce::toString($row['description'] ?? '');
-        }
-
-        return $names;
     }
 }

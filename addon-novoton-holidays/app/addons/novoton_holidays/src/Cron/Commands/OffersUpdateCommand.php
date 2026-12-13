@@ -8,6 +8,7 @@ use Tygh\Addons\NovotonHolidays\Constants;
 use Tygh\Addons\NovotonHolidays\Cron\AbstractCronCommand;
 use Tygh\Addons\NovotonHolidays\Exceptions\ApiException;
 use Tygh\Addons\NovotonHolidays\Helpers\OffersUpdateBaseline;
+use Tygh\Addons\NovotonHolidays\Services\Categories\HotelCategoryResolver;
 use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
 use Tygh\Addons\NovotonHolidays\Services\Container;
 use Tygh\Addons\NovotonHolidays\Services\DestinationScope;
@@ -43,6 +44,10 @@ class OffersUpdateCommand extends AbstractCronCommand
     public function execute(): array
     {
         $this->output('Checking for new/updated offers (offers_update API)...');
+        // New hotels become products under {root} › {country} › {resort};
+        // with no root they wait, while offers and prices still update.
+        $categories = HotelCategoryResolver::fromSettings();
+        $this->output($categories->summaryLine());
         $this->output('');
 
         $asked = strtoupper(trim(TypeCoerce::toString($this->getParam('country', ''))));
@@ -53,11 +58,11 @@ class OffersUpdateCommand extends AbstractCronCommand
             $countries = [Constants::DEFAULT_COUNTRY];
         }
 
-        $totals = ['new_hotels' => 0, 'added_to_cart' => 0, 'packages_marked' => 0, 'hotels_marked' => 0];
+        $totals = ['new_hotels' => 0, 'added_to_cart' => 0, 'packages_marked' => 0, 'hotels_marked' => 0, 'waiting' => 0];
         $failed = [];
         foreach ($countries as $country) {
             try {
-                $stats = $this->checkCountry($country);
+                $stats = $this->checkCountry($country, $categories);
             } catch (ApiException $e) {
                 // No answer, or a refusal: this country's baseline stays put.
                 $this->output("{$country}: Novoton did not answer ({$e->getMessage()}). The next run asks again.");
@@ -74,6 +79,9 @@ class OffersUpdateCommand extends AbstractCronCommand
         $this->output("Added to CS-Cart: {$totals['added_to_cart']}");
         $this->output("Packages to ask priceinfo for again: {$totals['packages_marked']}");
         $this->output("Hotels to ask hotelinfo for again (a package they do not list yet): {$totals['hotels_marked']}");
+        if ($totals['waiting'] > 0) {
+            $this->output("New hotels waiting for a root category: {$totals['waiting']}");
+        }
 
         $this->sendReport('offers_update', [
             'added' => $totals['added_to_cart'], 'updated' => $totals['new_hotels'], 'duration' => $this->getDuration() . 's',
@@ -87,13 +95,14 @@ class OffersUpdateCommand extends AbstractCronCommand
     }
 
     /**
-     * One country: ask, mark what changed, add new hotels as products.
+     * One country: ask, mark what changed, add new hotels as products
+     * (under $categories' root; with none they wait).
      *
-     * @return array{new_hotels: int, added_to_cart: int, packages_marked: int, hotels_marked: int}
+     * @return array{new_hotels: int, added_to_cart: int, packages_marked: int, hotels_marked: int, waiting: int}
      *
      * @throws ApiException when Novoton does not answer or refuses
      */
-    private function checkCountry(string $country): array
+    private function checkCountry(string $country, HotelCategoryResolver $categories): array
     {
         $syncRepo = Container::getInstance()->syncLogRepository();
         // A durable baseline per country (OffersUpdateBaseline): the
@@ -117,7 +126,7 @@ class OffersUpdateCommand extends AbstractCronCommand
             $country,
         );
 
-        $stats = ['new_hotels' => 0, 'added_to_cart' => 0, 'packages_marked' => 0, 'hotels_marked' => 0];
+        $stats = ['new_hotels' => 0, 'added_to_cart' => 0, 'packages_marked' => 0, 'hotels_marked' => 0, 'waiting' => 0];
         if (!isset($response->Offer)) {
             OffersUpdateBaseline::advance($country, $askedAt);
             $this->output('No new offers found.');
@@ -218,10 +227,16 @@ class OffersUpdateCommand extends AbstractCronCommand
                 continue;
             }
 
-            $category_id = \Tygh\Addons\NovotonHolidays\Services\ConfigProvider::getCategoryForCountry($country);
+            if ($categories->rootProblem() !== HotelCategoryResolver::ROOT_OK) {
+                $stats['waiting']++;
+                $this->output('waiting for a root category');
+                continue;
+            }
+            $hotelCountry = $existingDto->country ?? $country;
+            $category_id = $categories->categoryFor($hotelCountry, $existingDto->city);
             if ($category_id === 0) {
-                $category_path = str_replace('{country}', $country, \Tygh\Addons\NovotonHolidays\Constants::PRODUCT_CATEGORY_TEMPLATE);
-                $category_id = fn_novoton_holidays_get_or_create_category($category_path);
+                $this->output("FAILED (no category for {$hotelCountry} › {$existingDto->city}: see the event log)");
+                continue;
             }
             $raw_name = $existing['hotel_name'] ?? $hotel_name;
             $display_name = fn_novoton_holidays_format_hotel_display_name($raw_name);

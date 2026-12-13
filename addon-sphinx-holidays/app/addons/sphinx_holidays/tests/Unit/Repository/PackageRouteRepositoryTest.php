@@ -78,6 +78,45 @@ final class PackageRouteRepositoryTest extends TestCase
         self::assertStringContainsString('r.duration = 7', (string) $condition);
     }
 
+    /** Sphinx lists each departure again from its county and its country: those are areas, not cities. */
+    public function testAnAreaIsACountyACountryOrAContinent(): void
+    {
+        $asked = [];
+        DbStub::$getField = static function (string $q, mixed ...$p) use (&$asked): string {
+            $asked[] = [$q, $p];
+
+            return match ($p[0]) {
+                197 => 'country',        // Romania
+                2990 => 'region',        // Judetul Cluj
+                3 => 'continent',        // Europe
+                201779 => 'destination', // Cluj-Napoca
+                default => '',           // not stored
+            };
+        };
+
+        self::assertTrue($this->repo->isArea(197));
+        self::assertTrue($this->repo->isArea(2990));
+        self::assertTrue($this->repo->isArea(3));
+        self::assertFalse($this->repo->isArea(201779));
+        self::assertFalse($this->repo->isArea(404), 'a place not stored is kept');
+        self::assertStringContainsString('SELECT type FROM ?:sphinx_destinations WHERE destination_id = ?i', $asked[0][0]);
+    }
+
+    public function testTheRoutesFromAnAreaAreRemoved(): void
+    {
+        $asked = [];
+        DbStub::$query = static function (string $q, mixed ...$p) use (&$asked): int {
+            $asked[] = [$q, $p];
+
+            return 37;
+        };
+
+        self::assertSame(37, $this->repo->deleteFromAreas());
+        self::assertStringContainsString('DELETE FROM ?:sphinx_package_routes', $asked[0][0]);
+        self::assertStringContainsString('departure_id IN (SELECT destination_id FROM ?:sphinx_destinations WHERE type IN (?a))', $asked[0][0]);
+        self::assertSame([['continent', 'country', 'region']], $asked[0][1]);
+    }
+
     public function testGetLastSyncedAtAndCountAll(): void
     {
         DbStub::$getField = static fn (string $q, ...$p): string => '2026-07-02 04:00:00';

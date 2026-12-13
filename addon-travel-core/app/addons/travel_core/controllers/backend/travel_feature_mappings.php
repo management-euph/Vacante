@@ -15,9 +15,11 @@ use Tygh\Registry;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
 use Tygh\Addons\TravelCore\TravelConstants;
 use Tygh\Addons\TravelCore\ViewModels\FeatureMappingsView;
+use Tygh\Addons\TravelCore\ViewModels\HotelFeaturesCardView;
 use Tygh\Addons\TravelCore\ViewModels\UnmappedValuesView;
 
 /** @var \Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface $repo */
@@ -104,6 +106,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $redirectParams = !empty($_REQUEST['feature_type']) ? '&feature_type=' . urlencode(TypeCoerce::toString($_REQUEST['feature_type'])) : '';
         return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage' . $redirectParams];
+    }
+
+    // "CS-Cart features for hotel details": the addon's feature_id_* settings
+    if ($mode === 'update_features') {
+        HotelFeatureSettings::saveFromRequest($_REQUEST['hotel_features'] ?? null, TypeCoerce::toString(DESCR_SL));
+        fn_set_notification('N', __('notice'), __('travel_core.fmh_saved'));
+        return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage'];
     }
 
     // Re-seed canonical codes
@@ -311,15 +320,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Provider-specific: determine source table and JSON column
-        $scanConfig = _travel_fm_get_scan_config($provider);
-        if (empty($scanConfig)) {
+        $scanConfig = TravelProviderRegistry::getScanConfig($provider);
+        if ($scanConfig === null) {
             fn_set_notification('E', __('error'), "Provider '" . htmlspecialchars($provider, ENT_QUOTES, 'UTF-8') . "' does not support facility scanning.");
             return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage'];
         }
 
-        $scanTable = TypeCoerce::toString($scanConfig['table'] ?? '');
-        $scanIdCol = TypeCoerce::toString($scanConfig['id_col'] ?? '');
-        $scanJsonCol = TypeCoerce::toString($scanConfig['json_col'] ?? '');
+        $scanTable = $scanConfig['table'];
+        $scanIdCol = $scanConfig['id_col'];
+        $scanJsonCol = $scanConfig['json_col'];
 
         // Count total hotels (only on first batch)
         $totalHotels = $repo->countHotelsWithJsonFacilities($scanTable, $scanJsonCol);
@@ -391,16 +400,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-/**
- * Helper: provider-specific scan configuration (from TravelProviderRegistry)
- *
- * @return array<string, mixed>|null
- */
-function _travel_fm_get_scan_config(string $provider): ?array
-{
-    return TravelProviderRegistry::getScanConfig($provider);
-}
-
 // ── GET: Manage (dashboard or paginated list) ──
 if ($mode === 'manage') {
     $featureTypeFilter = RequestCoerce::string($_REQUEST, 'feature_type');
@@ -452,6 +451,7 @@ if ($mode === 'manage') {
         $view->assign('feature_types', $validFeatureTypes);
         $view->assign('scan_providers', $scanProviders);
         $view->assign('alias_gaps', \Tygh\Addons\TravelCore\Services\AliasCoverage::gaps($aliasCounts));
+        $view->assign('hotel_card', HotelFeaturesCardView::load(TypeCoerce::toString(DESCR_SL), $typeStats));
     } else {
         // ── List mode (feature_type selected, paginated) ──
 

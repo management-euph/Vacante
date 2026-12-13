@@ -14,7 +14,11 @@
  *   $seo_values       – overwrite mode + seo_field_* ticks
  *   $seo_languages    – lang_code => language name
  *   $seo_lang_values  – lang_code => [template_key => effective value]
- *   $seo_page         – defaults (built-in templates per language), sample_name
+ *   $seo_page         – defaults (built-in templates per language), sample_name,
+ *                       text (preview_sample, preview_none: the words of the type open),
+ *                       fields (template_key => true: the fields the type writes;
+ *                       a supplier's packages write only the page title, meta
+ *                       description and keywords)
  *}
 
 {$seo_tpl_fields = [
@@ -39,6 +43,7 @@
     <div id="seo_lang_{$seo_lc}" data-seo-lang-pane="{$seo_lc}" data-seo-lang-name="{$seo_lang_name}"{if !$seo_first_lang} hidden{/if}>
 
         {foreach $seo_tpl_fields as $f}
+            {if isset($seo_page.fields[$f.key])}
             {$toggle_key = "seo_field_"|cat:($f.key|replace:'seo_':'')}
             <div class="control-group{if $seo_values.$toggle_key == 'N'} seo-field-off{/if}" data-seo-field="{$f.key}" data-seo-toggle-key="{$toggle_key}">
                 <label class="control-label" for="{$seo_lc}_{$f.key}">{__($f.label)}</label>
@@ -76,18 +81,23 @@
                     <div class="seo-field-problems" data-seo-problems></div>
                 </div>
             </div>
+            {/if}
         {/foreach}
 
         <div class="seo-preview" data-seo-preview>
             <h4>{__("travel_core.seo_preview_label")} <small class="muted">· {$seo_lang_name}</small></h4>
             {if $seo_page.sample_name}
-                <p class="muted">{__("travel_core.seo_preview_sample", ["[name]" => $seo_page.sample_name])}</p>
-                <div class="seo-preview-url" data-seo-preview-url></div>
+                <p class="muted">{$seo_page.text.preview_sample|escape:html}</p>
+                {if isset($seo_page.fields.seo_name_slug)}
+                    <div class="seo-preview-url" data-seo-preview-url></div>
+                {/if}
                 <div class="seo-preview-title" data-seo-preview-title></div>
                 <div class="seo-preview-desc" data-seo-preview-desc></div>
-                <p class="muted seo-preview-name">{__("travel_core.seo_product_name")}: <span data-seo-preview-name></span></p>
+                {if isset($seo_page.fields.seo_product_name)}
+                    <p class="muted seo-preview-name">{__("travel_core.seo_product_name")}: <span data-seo-preview-name></span></p>
+                {/if}
             {else}
-                <p class="muted">{__("travel_core.seo_preview_none")}</p>
+                <p class="muted">{$seo_page.text.preview_none|escape:html}</p>
             {/if}
         </div>
     </div>

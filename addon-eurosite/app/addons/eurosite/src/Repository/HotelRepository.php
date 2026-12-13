@@ -460,6 +460,33 @@ class HotelRepository
     }
 
     /**
+     * The hotels of these products, for their SEO placeholders (the Packages
+     * templates, Travel Core's PackageSeo): what linkedBatchForSeo() reads,
+     * one hotel per product (an active one first), whatever its status: a
+     * hotel no longer listed still gets its Hotels texts back.
+     *
+     * @param list<int> $productIds
+     *
+     * @return array<int, array<string, mixed>> product id => its hotel
+     */
+    public function forSeoByProducts(array $productIds): array
+    {
+        if ($productIds === []) {
+            return [];
+        }
+        $hotels = [];
+        foreach (self::asRowList(db_get_array(
+            self::SEO_SELECT . " WHERE h.product_id IN (?n)
+              ORDER BY h.product_id, h.sync_status = 'active' DESC, h.tourop_code, h.product_code",
+            $productIds,
+        )) as $row) {
+            $hotels[TypeCoerce::toInt($row['product_id'] ?? 0)] ??= $row;
+        }
+
+        return $hotels;
+    }
+
+    /**
      * Selected hotels by "TOUROP:CODE" key (the hotel list's checkboxes).
      *
      * @param list<string> $keys

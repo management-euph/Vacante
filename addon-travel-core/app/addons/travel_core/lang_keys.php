@@ -295,8 +295,12 @@ return [
         'ro' => 'Oraș / stațiune',
     ],
     'travel_core.seo_ph_country' => [
-        'en' => 'Country',
-        'ro' => 'Țară',
+        'en' => 'Country, as the supplier names it',
+        'ro' => 'Țara, cum o numește furnizorul',
+    ],
+    'travel_core.seo_ph_country_translated' => [
+        'en' => 'Country in the page\'s language, from the store\'s country list',
+        'ro' => 'Țara în limba paginii, din lista de țări a magazinului',
     ],
     'travel_core.seo_ph_region' => [
         'en' => 'Region',
@@ -345,6 +349,198 @@ return [
     'travel_core.seo_ph_year' => [
         'en' => 'Current year',
         'ro' => 'Anul curent',
+    ],
+    'travel_core.seo_type_hotels' => [
+        'en' => 'Hotels',
+        'ro' => 'Hoteluri',
+    ],
+    'travel_core.seo_type_circuits' => [
+        'en' => 'Circuits',
+        'ro' => 'Circuite',
+    ],
+    'travel_core.seo_templates_hint_circuits' => [
+        'en' => 'Build each circuit product\'s name, page title, description and URL from the circuit\'s data. Click in a field, then click a placeholder on the right to insert it.',
+        'ro' => 'Construiți numele, titlul paginii, descrierea și URL-ul fiecărui produs de circuit din datele circuitului. Dați clic într-un câmp, apoi pe un placeholder din dreapta pentru a-l insera.',
+    ],
+    'travel_core.seo_counter_title_circuits' => [
+        'en' => 'Length for the sample circuit. Aim for [value] characters or fewer.',
+        'ro' => 'Lungimea pentru circuitul exemplu. Țintiți [value] caractere sau mai puțin.',
+    ],
+    'travel_core.seo_preview_sample_circuits' => [
+        'en' => 'Sample circuit: [name]',
+        'ro' => 'Circuit exemplu: [name]',
+    ],
+    'travel_core.seo_preview_none_circuits' => [
+        'en' => 'The preview appears once a circuit has a product.',
+        'ro' => 'Previzualizarea apare când un circuit are produs.',
+    ],
+    'travel_core.seo_tip_1_circuits' => [
+        'en' => 'Lists (route, countries, departure cities, months, tags) show their first 3 items, separated by commas.',
+        'ro' => 'Listele (traseu, țări, orașe de plecare, luni, etichete) arată primele 3 elemente, separate prin virgulă.',
+    ],
+    'travel_core.seo_group_circuit' => [
+        'en' => 'Circuit',
+        'ro' => 'Circuit',
+    ],
+    'travel_core.seo_group_route' => [
+        'en' => 'Route',
+        'ro' => 'Traseu',
+    ],
+    'travel_core.seo_group_departures' => [
+        'en' => 'Departures',
+        'ro' => 'Plecări',
+    ],
+    'travel_core.seo_ph_circuit_name' => [
+        'en' => 'Circuit name',
+        'ro' => 'Numele circuitului',
+    ],
+    'travel_core.seo_ph_duration' => [
+        'en' => 'Days and nights, e.g. 8 days, 7 nights',
+        'ro' => 'Zile și nopți, ex. 8 zile, 7 nopți',
+    ],
+    'travel_core.seo_ph_days' => [
+        'en' => 'Days',
+        'ro' => 'Zile',
+    ],
+    'travel_core.seo_ph_nights' => [
+        'en' => 'Nights',
+        'ro' => 'Nopți',
+    ],
+    'travel_core.seo_ph_transport' => [
+        'en' => 'By plane / by coach',
+        'ro' => 'Cu avionul / cu autocarul',
+    ],
+    'travel_core.seo_ph_difficulty_label' => [
+        'en' => 'Difficulty: easy … challenging',
+        'ro' => 'Dificultate: ușor … dificil',
+    ],
+    'travel_core.seo_ph_group_size' => [
+        'en' => 'Most travellers in the group',
+        'ro' => 'Numărul maxim de turiști din grup',
+    ],
+    'travel_core.seo_ph_stars' => [
+        'en' => 'Hotel stars, e.g. 3-4',
+        'ro' => 'Stelele hotelurilor, ex. 3-4',
+    ],
+    'travel_core.seo_ph_tags' => [
+        'en' => 'The supplier\'s tags',
+        'ro' => 'Etichetele furnizorului',
+    ],
+    'travel_core.seo_ph_circuit_id' => [
+        'en' => 'The supplier\'s circuit ID',
+        'ro' => 'ID-ul circuitului la furnizor',
+    ],
+    'travel_core.seo_ph_circuit_description' => [
+        'en' => 'The supplier\'s summary and description',
+        'ro' => 'Rezumatul și descrierea furnizorului',
+    ],
+    'travel_core.seo_ph_route' => [
+        'en' => 'Places on the route, in order',
+        'ro' => 'Locurile de pe traseu, în ordine',
+    ],
+    'travel_core.seo_ph_countries' => [
+        'en' => 'Countries visited',
+        'ro' => 'Țările vizitate',
+    ],
+    'travel_core.seo_ph_departure_cities' => [
+        'en' => 'Cities it leaves from',
+        'ro' => 'Orașele de plecare',
+    ],
+    'travel_core.seo_ph_next_departure' => [
+        'en' => 'Next departure date',
+        'ro' => 'Data următoarei plecări',
+    ],
+    'travel_core.seo_ph_months' => [
+        'en' => 'Months with a departure, a year ahead',
+        'ro' => 'Lunile cu plecări, pe un an',
+    ],
+    'travel_core.seo_ph_circuit_min_price' => [
+        'en' => 'Lowest price, total for 2 adults',
+        'ro' => 'Cel mai mic preț, total pentru 2 adulți',
+    ],
+    'travel_core.seo_transport_flight' => [
+        'en' => 'by plane',
+        'ro' => 'cu avionul',
+    ],
+    'travel_core.seo_transport_bus' => [
+        'en' => 'by coach',
+        'ro' => 'cu autocarul',
+    ],
+    // Both transports of a package, in the hotel page's order ({{transport}}).
+    'travel_core.seo_transport_or' => [
+        'en' => '[a] or [b]',
+        'ro' => '[a] sau [b]',
+    ],
+    // "Apply templates now" on the Circuits tab: the Hotels tab's words.
+    'travel_core.seo_bulk_apply_desc_circuits' => [
+        'en' => 'Saves this page, then re-applies the templates to every linked product, in every language. Only the ticked fields change.',
+        'ro' => 'Salvează pagina, apoi re-aplică șabloanele pe toate produsele legate, în toate limbile. Se schimbă doar câmpurile bifate.',
+    ],
+    'travel_core.seo_bulk_apply_confirm_circuits' => [
+        'en' => 'Save this page and re-apply the templates to every linked product, in all languages?',
+        'ro' => 'Salvați pagina și re-aplicați șabloanele pe toate produsele legate, în toate limbile?',
+    ],
+    // SEO Templates › Packages: a hotel's page title, meta description and
+    // keywords while it has upcoming departures (PackageSeo).
+    'travel_core.seo_type_packages' => [
+        'en' => 'Packages',
+        'ro' => 'Pachete',
+    ],
+    'travel_core.seo_templates_hint_packages' => [
+        'en' => 'While a hotel has upcoming departures (it is sold with transport too), these templates write its page title, meta description and keywords, in every language; its name, URL and description stay the Hotels templates\'. When its departures end, the Hotels templates write those three fields again. A field unticked here keeps its Hotels text.',
+        'ro' => 'Cât timp un hotel are plecări viitoare (se vinde și cu transport), aceste șabloane îi scriu titlul paginii, meta descrierea și cuvintele cheie, în toate limbile; numele, URL-ul și descrierea rămân cele din șabloanele Hoteluri. Când plecările se termină, șabloanele Hoteluri scriu din nou cele trei câmpuri. Un câmp debifat aici își păstrează textul din Hoteluri.',
+    ],
+    'travel_core.seo_counter_title_packages' => [
+        'en' => 'Length for the sample hotel with packages. Aim for [value] characters or fewer.',
+        'ro' => 'Lungimea pentru hotelul exemplu cu pachete. Țintiți [value] caractere sau mai puțin.',
+    ],
+    'travel_core.seo_preview_sample_packages' => [
+        'en' => 'Sample hotel with packages: [name]',
+        'ro' => 'Hotel exemplu cu pachete: [name]',
+    ],
+    'travel_core.seo_preview_none_packages' => [
+        'en' => 'The preview appears once a hotel product has upcoming departures.',
+        'ro' => 'Previzualizarea apare când un produs hotel are plecări viitoare.',
+    ],
+    'travel_core.seo_tip_1_packages' => [
+        'en' => 'Lists (departure cities, months) show their first 3 items, separated by commas.',
+        'ro' => 'Listele (orașe de plecare, luni) arată primele 3 elemente, separate prin virgulă.',
+    ],
+    'travel_core.seo_bulk_apply_desc_packages' => [
+        'en' => 'Saves this page, then writes these templates to every hotel product with upcoming departures, in every language, and gives the others their Hotels texts back. Each package routes sync does the same.',
+        'ro' => 'Salvează pagina, apoi scrie aceste șabloane pe toate produsele hotel cu plecări viitoare, în toate limbile, iar celorlalte le redă textele din Hoteluri. Fiecare sincronizare a rutelor de pachete face la fel.',
+    ],
+    'travel_core.seo_bulk_apply_confirm_packages' => [
+        'en' => 'Save this page and write these templates to every hotel product with upcoming departures, in all languages?',
+        'ro' => 'Salvați pagina și scrieți aceste șabloane pe toate produsele hotel cu plecări viitoare, în toate limbile?',
+    ],
+    'travel_core.seo_package_apply_done' => [
+        'en' => 'Package templates applied: [held] hotel products with upcoming departures ([written] changed), [reverted] given their Hotels texts back.',
+        'ro' => 'Șabloane de pachete aplicate: [held] produse hotel cu plecări viitoare ([written] modificate), [reverted] au primit înapoi textele din Hoteluri.',
+    ],
+    'travel_core.seo_group_package' => [
+        'en' => 'Package',
+        'ro' => 'Pachet',
+    ],
+    'travel_core.seo_ph_package_transport' => [
+        'en' => 'By coach / by plane, or both: by coach or by plane',
+        'ro' => 'Cu autocarul / cu avionul, sau ambele: cu autocarul sau cu avionul',
+    ],
+    'travel_core.seo_ph_package_cities' => [
+        'en' => 'Cities it leaves from, the one with the most departures first',
+        'ro' => 'Orașele de plecare, cel cu cele mai multe plecări întâi',
+    ],
+    'travel_core.seo_ph_package_nights' => [
+        'en' => 'Nights offered, e.g. 7 or 3-7',
+        'ro' => 'Nopțile oferite, ex. 7 sau 3-7',
+    ],
+    'travel_core.seo_ph_season' => [
+        'en' => 'Months with a departure, months in a row as a range, e.g. December, April – October',
+        'ro' => 'Lunile cu plecări, cele consecutive ca interval, ex. decembrie, aprilie – octombrie',
+    ],
+    'travel_core.seo_ph_package_year' => [
+        'en' => 'Year most departures fall in, e.g. 2027',
+        'ro' => 'Anul cu cele mai multe plecări, ex. 2027',
     ],
 
     // Shared hotel-identity header (components/hotel_header.tpl) — one key
@@ -4058,6 +4254,138 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'No departure saved: run the circuits sync.',
         'ro' => 'Nicio plecare salvată: rulează sincronizarea circuitelor.',
     ],
+    'travel_core.package_admin_tab' => [
+        'en' => 'Packages',
+        'ro' => 'Pachete',
+    ],
+    'travel_core.package_admin_readonly_text' => [
+        'en' => 'Every [provider] package routes sync replaces it, so it cannot be edited here. Nothing in it is saved on the product.',
+        'ro' => 'Fiecare sincronizare a rutelor de pachete [provider] îl înlocuiește, deci nu se poate edita aici. Nimic de aici nu se salvează pe produs.',
+    ],
+    'travel_core.package_admin_id' => [
+        'en' => 'Supplier, hotel ID',
+        'ro' => 'Furnizor, ID hotel',
+    ],
+    'travel_core.package_admin_sold' => [
+        'en' => 'Sold as a package',
+        'ro' => 'Se vinde ca pachet',
+    ],
+    'travel_core.package_admin_reason_none' => [
+        'en' => 'No saved package route reaches this hotel.',
+        'ro' => 'Nicio rută de pachet salvată nu ajunge la acest hotel.',
+    ],
+    'travel_core.package_admin_reason_ended' => [
+        'en' => 'Its package routes have no departure ahead.',
+        'ro' => 'Rutele sale de pachet nu mai au plecări viitoare.',
+    ],
+    'travel_core.package_admin_on_page' => [
+        'en' => 'On the hotel\'s page',
+        'ro' => 'Pe pagina hotelului',
+    ],
+    'travel_core.package_admin_nights' => [
+        'en' => 'Nights',
+        'ro' => 'Nopți',
+    ],
+    'travel_core.package_admin_places' => [
+        'en' => 'Places checked',
+        'ro' => 'Locuri verificate',
+    ],
+    'travel_core.package_admin_place_routes' => [
+        'en' => 'routes: [n]',
+        'ro' => 'rute: [n]',
+    ],
+    'travel_core.package_admin_place_city' => [
+        'en' => 'city',
+        'ro' => 'oraș',
+    ],
+    'travel_core.package_admin_place_region' => [
+        'en' => 'region',
+        'ro' => 'regiune',
+    ],
+    'travel_core.package_admin_place_country' => [
+        'en' => 'country',
+        'ro' => 'țară',
+    ],
+    'travel_core.package_admin_place_continent' => [
+        'en' => 'continent',
+        'ro' => 'continent',
+    ],
+    'travel_core.package_admin_place_destination' => [
+        'en' => 'destination',
+        'ro' => 'destinație',
+    ],
+    'travel_core.package_admin_no_place' => [
+        'en' => 'Not known: the supplier has no active record of this hotel with its place.',
+        'ro' => 'Necunoscut: furnizorul nu are o înregistrare activă a acestui hotel, cu locul lui.',
+    ],
+    'travel_core.package_admin_season' => [
+        'en' => 'Season',
+        'ro' => 'Sezon',
+    ],
+    'travel_core.package_admin_next' => [
+        'en' => 'Next departure',
+        'ro' => 'Următoarea plecare',
+    ],
+    'travel_core.package_admin_prices' => [
+        'en' => 'Prices',
+        'ro' => 'Prețuri',
+    ],
+    'travel_core.package_admin_prices_live' => [
+        'en' => 'Asked live on the hotel\'s page; none are stored.',
+        'ro' => 'Se cer pe loc, pe pagina hotelului; nu se salvează.',
+    ],
+    'travel_core.package_admin_synced' => [
+        'en' => 'Routes synced',
+        'ro' => 'Rute sincronizate',
+    ],
+    'travel_core.package_admin_never' => [
+        'en' => 'Never',
+        'ro' => 'Niciodată',
+    ],
+    'travel_core.package_admin_explain' => [
+        'en' => 'Package routes go only where the supplier flies or drives. When one reaches a place checked, the next routes sync adds “By coach” or “By plane” to the hotel\'s page and fills in this tab.',
+        'ro' => 'Rutele de pachete merg doar unde zboară sau circulă furnizorul. Când una ajunge într-un loc verificat, următoarea sincronizare a rutelor adaugă „Cu autocarul” sau „Cu avionul” pe pagina hotelului și completează această filă.',
+    ],
+    'travel_core.package_admin_routes' => [
+        'en' => 'Routes · [n]',
+        'ro' => 'Rute · [n]',
+    ],
+    'travel_core.package_admin_from' => [
+        'en' => 'From',
+        'ro' => 'Din',
+    ],
+    'travel_core.package_admin_to' => [
+        'en' => 'To',
+        'ro' => 'Spre',
+    ],
+    'travel_core.package_admin_departures' => [
+        'en' => 'Departures ahead',
+        'ro' => 'Plecări viitoare',
+    ],
+    'travel_core.package_admin_first_last' => [
+        'en' => 'First → last',
+        'ro' => 'Prima → ultima',
+    ],
+    'travel_core.package_admin_none_ahead' => [
+        'en' => 'none ahead',
+        'ro' => 'niciuna viitoare',
+    ],
+    'travel_core.package_admin_by_month' => [
+        'en' => 'Departures by month · [n]',
+        'ro' => 'Plecări pe luni · [n]',
+    ],
+    'travel_core.package_admin_route' => [
+        'en' => 'Route',
+        'ro' => 'Rută',
+    ],
+    'travel_core.package_admin_total' => [
+        'en' => 'Total',
+        'ro' => 'Total',
+    ],
+    'travel_core.package_admin_all' => [
+        'en' => 'All',
+        'ro' => 'Toate',
+    ],
     'travel_core.circuit_route' => [
         'en' => 'Route',
         'ro' => 'Traseu',
@@ -4514,10 +4842,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Packages',
         'ro' => 'Pachete',
     ],
-    'travel_core.fmc_packages_soon' => [
-        'en' => 'Nothing to map for packages yet.',
-        'ro' => 'Nimic de mapat pentru pachete deocamdată.',
-    ],
     'travel_core.fmc_intro' => [
         'en' => 'Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart.',
         'ro' => 'Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al circuitului. Caracteristica își păstrează stilul (număr, text sau listă de valori), deci filtrele din magazin rămân cele configurate în CS-Cart.',
@@ -4529,10 +4853,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fmc_group_any' => [
         'en' => 'Any group (all features)',
         'ro' => 'Orice grup (toate caracteristicile)',
-    ],
-    'travel_core.fmc_group_hint' => [
-        'en' => 'Only the features of this group are offered below. Save after changing it.',
-        'ro' => 'Mai jos apar doar caracteristicile acestui grup. Salvați după ce îl schimbați.',
     ],
     'travel_core.fmc_col_fact' => [
         'en' => 'Circuit detail',
@@ -4777,6 +5097,265 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fmc_not_written' => [
         'en' => 'Some mapped features were not written',
         'ro' => 'Unele caracteristici mapate nu au fost scrise',
+    ],
+
+    // Feature groups (Feature Mappings): the Hotels card, the shared
+    // feature list and the settings page's pointer to it
+    'travel_core.fmh_title' => [
+        'en' => 'CS-Cart features for hotel details',
+        'ro' => 'Caracteristici CS-Cart pentru detaliile hotelurilor',
+    ],
+    'travel_core.fmh_intro' => [
+        'en' => 'Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are.',
+        'ro' => 'Mutate aici din Setări › Travel Core. Fiecare detaliu al hotelului se scrie în caracteristica CS-Cart aleasă aici. Valorile, aliasurile și valorile brute de mai jos rămân neschimbate.',
+    ],
+    'travel_core.fmh_group' => [
+        'en' => 'Feature group for hotels',
+        'ro' => 'Grupul de caracteristici pentru hoteluri',
+    ],
+    'travel_core.fm_group_hint' => [
+        'en' => 'Its features come first in every list, then the other groups. A feature chosen from another group is flagged, with a link to change its group in Products › Features. Save after changing it.',
+        'ro' => 'Caracteristicile lui apar primele în fiecare listă, apoi celelalte grupuri. O caracteristică aleasă din alt grup este semnalată, cu un link pentru a-i schimba grupul în Produse › Caracteristici. Salvați după ce îl schimbați.',
+    ],
+    'travel_core.fmh_col_detail' => [
+        'en' => 'Hotel detail',
+        'ro' => 'Detaliu hotel',
+    ],
+    'travel_core.fmh_col_values' => [
+        'en' => 'Values',
+        'ro' => 'Valori',
+    ],
+    'travel_core.fmh_field_stars' => [
+        'en' => 'Stars / classification',
+        'ro' => 'Stele / clasificare',
+    ],
+    'travel_core.fmh_field_board' => [
+        'en' => 'Meal plan',
+        'ro' => 'Masă',
+    ],
+    'travel_core.fmh_field_room_type' => [
+        'en' => 'Room type',
+        'ro' => 'Tip cameră',
+    ],
+    'travel_core.fmh_field_property_type' => [
+        'en' => 'Property type',
+        'ro' => 'Tip proprietate',
+    ],
+    'travel_core.fmh_field_resort' => [
+        'en' => 'Location',
+        'ro' => 'Locație',
+    ],
+    'travel_core.fmh_field_region' => [
+        'en' => 'Region',
+        'ro' => 'Regiune',
+    ],
+    'travel_core.fmh_field_city' => [
+        'en' => 'City',
+        'ro' => 'Oraș',
+    ],
+    'travel_core.fmh_field_travel_group' => [
+        'en' => 'Travel group',
+        'ro' => 'Grup de călătorie',
+    ],
+    'travel_core.fmh_field_hotel_facility' => [
+        'en' => 'Hotel facilities',
+        'ro' => 'Facilități hotel',
+    ],
+    'travel_core.fmh_field_room_facility' => [
+        'en' => 'Room facilities',
+        'ro' => 'Facilități cameră',
+    ],
+    'travel_core.fmh_field_beach_access' => [
+        'en' => 'Beach access',
+        'ro' => 'Acces plajă',
+    ],
+    'travel_core.fmh_values' => [
+        'en' => '[count] values',
+        'ro' => '[count] valori',
+    ],
+    'travel_core.fmh_note_derived' => [
+        'en' => 'Worked out from the hotel\'s facilities',
+        'ro' => 'Dedus din facilitățile hotelului',
+    ],
+    'travel_core.fmh_note_by_name' => [
+        'en' => 'Written by name; a missing value is created',
+        'ro' => 'Scris după nume; o valoare care lipsește este creată',
+    ],
+    'travel_core.fmh_saved' => [
+        'en' => 'The CS-Cart features for hotel details were saved.',
+        'ro' => 'Caracteristicile CS-Cart pentru detaliile hotelurilor au fost salvate.',
+    ],
+    'travel_core.fmh_attention_outside' => [
+        'en' => '[count] hotel details are written to a feature outside the [group] group.',
+        'ro' => '[count] detalii ale hotelului se scriu într-o caracteristică din afara grupului [group].',
+    ],
+    'travel_core.fm_optgroup_chosen' => [
+        'en' => '[group] (this tab\'s group)',
+        'ro' => '[group] (grupul acestei file)',
+    ],
+    'travel_core.fm_outside_group' => [
+        'en' => 'Not in the [group] group: it is in [current].',
+        'ro' => 'Nu este în grupul [group]: este în [current].',
+    ],
+    'travel_core.fm_outside_group_none' => [
+        'en' => 'Not in the [group] group: it is in no group.',
+        'ro' => 'Nu este în grupul [group]: nu este în niciun grup.',
+    ],
+    'travel_core.fm_change_group' => [
+        'en' => 'Change its group in Products › Features',
+        'ro' => 'Schimbați-i grupul în Produse › Caracteristici',
+    ],
+    'travel_core.fm_feature_missing' => [
+        'en' => 'Feature #[id] no longer exists. Choose another one.',
+        'ro' => 'Caracteristica #[id] nu mai există. Alegeți alta.',
+    ],
+    'travel_core.fm_settings_header' => [
+        'en' => 'Feature Mapping',
+        'ro' => 'Mapare Caracteristici',
+    ],
+    'travel_core.fm_settings_moved' => [
+        'en' => 'The CS-Cart feature each hotel detail is written to is now chosen on Feature Mappings › Hotels.',
+        'ro' => 'Caracteristica CS-Cart în care se scrie fiecare detaliu al hotelului se alege acum în Mapare Caracteristici › Hoteluri.',
+    ],
+    'travel_core.fm_settings_open' => [
+        'en' => 'Open Feature Mappings',
+        'ro' => 'Deschideți Mapare Caracteristici',
+    ],
+    'travel_core.fmp_intro' => [
+        'en' => 'A package is a hotel sold with transport, so its details are written to the hotel\'s own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart.',
+        'ro' => 'Un pachet este un hotel vândut cu transport, deci detaliile lui se scriu în produsul hotelului. Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al pachetului. Caracteristica își păstrează stilul, deci filtrele din magazin rămân cele configurate în CS-Cart.',
+    ],
+    'travel_core.fmp_group' => [
+        'en' => 'Feature group for packages',
+        'ro' => 'Grupul de caracteristici pentru pachete',
+    ],
+    'travel_core.fmp_col_fact' => [
+        'en' => 'Package detail',
+        'ro' => 'Detaliu pachet',
+    ],
+    'travel_core.fmp_col_suppliers' => [
+        'en' => 'Suppliers',
+        'ro' => 'Furnizori',
+    ],
+    'travel_core.fmp_field_transport' => [
+        'en' => 'Transport',
+        'ro' => 'Transport',
+    ],
+    'travel_core.fmp_field_departure_city' => [
+        'en' => 'Departure city',
+        'ro' => 'Oraș de plecare',
+    ],
+    'travel_core.fmp_field_nights' => [
+        'en' => 'Nights',
+        'ro' => 'Nopți',
+    ],
+    'travel_core.fmp_field_month' => [
+        'en' => 'Departure month',
+        'ro' => 'Luna plecării',
+    ],
+    'travel_core.fmp_field_available' => [
+        'en' => 'Package available',
+        'ro' => 'Pachet disponibil',
+    ],
+    'travel_core.fmp_field_departure_airport' => [
+        'en' => 'Departure airport',
+        'ro' => 'Aeroport de plecare',
+    ],
+    'travel_core.fmp_field_arrival_airport' => [
+        'en' => 'Arrival airport',
+        'ro' => 'Aeroport de sosire',
+    ],
+    'travel_core.fmp_rule_transport' => [
+        'en' => 'Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out.',
+        'ro' => 'Fiecare mod în care se ajunge la hotel (bus, flight), ca valoarea pe care o legați mai jos. Una nelegată este lăsată deoparte.',
+    ],
+    'travel_core.fmp_rule_departure_city' => [
+        'en' => 'Every city a package leaves from (București, Cluj-Napoca). A missing value is created.',
+        'ro' => 'Fiecare oraș din care pleacă un pachet (București, Cluj-Napoca). O valoare lipsă este creată.',
+    ],
+    'travel_core.fmp_rule_nights' => [
+        'en' => 'The stays on sale, in the feature\'s own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest.',
+        'ro' => 'Sejururile de vânzare, în stilul caracteristicii: o caracteristică Număr primește cel mai scurt, una Text le enumeră, căsuțele primesc fiecare sejur („7 nopți”, create dacă lipsesc), o listă cu o valoare pe cel mai scurt.',
+    ],
+    'travel_core.fmp_rule_month' => [
+        'en' => 'The months with a departure still ahead, as the values you link below.',
+        'ro' => 'Lunile care mai au plecări, ca valorile pe care le legați mai jos.',
+    ],
+    'travel_core.fmp_rule_available' => [
+        'en' => 'Ticked while the hotel has a departure ahead: a “with transport” filter.',
+        'ro' => 'Bifată cât timp hotelul are o plecare viitoare: un filtru „cu transport”.',
+    ],
+    'travel_core.fmp_rule_departure_airport' => [
+        'en' => 'Flights only: the airport\'s code and city (OTP – București). A missing value is created.',
+        'ro' => 'Doar zboruri: codul și orașul aeroportului (OTP – București). O valoare lipsă este creată.',
+    ],
+    'travel_core.fmp_rule_arrival_airport' => [
+        'en' => 'Flights only: where the flight lands (AYT – Antalya). A missing value is created.',
+        'ro' => 'Doar zboruri: unde aterizează zborul (AYT – Antalya). O valoare lipsă este creată.',
+    ],
+    'travel_core.fmp_style_checkbox' => [
+        'en' => 'Single checkbox (yes/no)',
+        'ro' => 'O singură căsuță (da/nu)',
+    ],
+    'travel_core.fmp_needs_checkbox' => [
+        'en' => 'Cannot hold this detail: choose a single checkbox feature.',
+        'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică cu o singură căsuță.',
+    ],
+    'travel_core.fmp_needs_number' => [
+        'en' => 'Cannot hold this detail: choose a Number, Text or list feature.',
+        'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică Număr, Text sau listă.',
+    ],
+    'travel_core.fmp_needs_list' => [
+        'en' => 'Cannot hold this detail: choose a list feature (one value or checkboxes).',
+        'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică listă (o valoare sau căsuțe).',
+    ],
+    'travel_core.fmp_hotel_detail' => [
+        'en' => 'Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature.',
+        'ro' => 'Păstrează deja un detaliu al hotelului ([detail], Mapare Caracteristici › Hoteluri), deci nu se scrie aici. Alegeți altă caracteristică.',
+    ],
+    'travel_core.fmp_later' => [
+        'en' => 'Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now.',
+        'ro' => 'Salvarea nu modifică niciun produs: următoarea sincronizare a rutelor de pachete scrie caracteristicile, sau „Aplică la toate hotelurile cu pachete” de mai jos o face acum.',
+    ],
+    'travel_core.fmp_saved' => [
+        'en' => 'The package feature mapping was saved.',
+        'ro' => 'Maparea caracteristicilor de pachet a fost salvată.',
+    ],
+    'travel_core.fmp_apply' => [
+        'en' => 'Apply to all hotels with packages',
+        'ro' => 'Aplică la toate hotelurile cu pachete',
+    ],
+    'travel_core.fmp_apply_hint' => [
+        'en' => 'Writes the mapped features to every hotel product a package route reaches now, and clears them from the hotels with no departure ahead. The package routes sync does it too.',
+        'ro' => 'Scrie acum caracteristicile mapate la fiecare produs hotel la care ajunge o rută de pachet și le șterge de la hotelurile fără plecări viitoare. O face și sincronizarea rutelor de pachete.',
+    ],
+    'travel_core.fmp_apply_confirm' => [
+        'en' => 'Write the package features to every hotel product now?',
+        'ro' => 'Scrieți acum caracteristicile de pachet la fiecare produs hotel?',
+    ],
+    'travel_core.fmp_applying' => [
+        'en' => 'Writing the package features',
+        'ro' => 'Se scriu caracteristicile de pachet',
+    ],
+    'travel_core.fmp_applied' => [
+        'en' => 'Package features written for [count] hotel products; cleared for [cleared] with no departure ahead.',
+        'ro' => 'Caracteristici de pachet scrise pentru [count] produse hotel; șterse pentru [cleared] fără plecări viitoare.',
+    ],
+    'travel_core.package_admin_features' => [
+        'en' => 'Features written',
+        'ro' => 'Caracteristici scrise',
+    ],
+    'travel_core.package_admin_values' => [
+        'en' => 'Value on the product',
+        'ro' => 'Valoare pe produs',
+    ],
+    'travel_core.package_admin_no_value' => [
+        'en' => 'None written',
+        'ro' => 'Nimic scris',
+    ],
+    'travel_core.package_admin_features_note' => [
+        'en' => 'Written by the package routes sync, as mapped on Feature Mappings › Packages.',
+        'ro' => 'Scrise de sincronizarea rutelor de pachete, după maparea din Mapare Caracteristici › Pachete.',
     ],
 
     // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"

@@ -153,8 +153,7 @@ final class CircuitDepartureRepository
         }
         self::ensureTable();
 
-        $departures = [];
-        foreach (TypeCoerce::toRowList(db_get_array(
+        return array_map(self::departure(...), TypeCoerce::toRowList(db_get_array(
             'SELECT departure_code, departure_name, departure_date, price, currency, availability, seats
              FROM ?:travel_circuit_departures
              WHERE provider = ?s AND circuit_id = ?s AND departure_date >= ?s
@@ -162,19 +161,59 @@ final class CircuitDepartureRepository
             $provider,
             $circuitId,
             $from,
+        )));
+    }
+
+    /**
+     * These circuits' departures from $from on (Y-m-d), in one read: each
+     * circuit's by date, then by city (as forCircuit()). A circuit with none
+     * is left out.
+     *
+     * @param list<string> $circuitIds
+     *
+     * @return array<string, list<array{departure_code: string, departure_name: string, departure_date: string, price: float, currency: string, availability: string, seats: int|null}>> by circuit id
+     */
+    public function forCircuits(string $provider, array $circuitIds, string $from): array
+    {
+        if ($provider === '' || $circuitIds === []) {
+            return [];
+        }
+        self::ensureTable();
+
+        $departures = [];
+        foreach (TypeCoerce::toRowList(db_get_array(
+            'SELECT circuit_id, departure_code, departure_name, departure_date, price, currency, availability, seats
+             FROM ?:travel_circuit_departures
+             WHERE provider = ?s AND circuit_id IN (?a) AND departure_date >= ?s
+             ORDER BY circuit_id, departure_date, departure_name, departure_code',
+            $provider,
+            $circuitIds,
+            $from,
         )) as $row) {
-            $departures[] = [
-                'departure_code' => TypeCoerce::toString($row['departure_code'] ?? ''),
-                'departure_name' => TypeCoerce::toString($row['departure_name'] ?? ''),
-                'departure_date' => TypeCoerce::toString($row['departure_date'] ?? ''),
-                'price' => TypeCoerce::toFloat($row['price'] ?? 0),
-                'currency' => TypeCoerce::toString($row['currency'] ?? ''),
-                'availability' => TypeCoerce::toString($row['availability'] ?? ''),
-                'seats' => isset($row['seats']) ? TypeCoerce::toInt($row['seats']) : null,
-            ];
+            $departures[TypeCoerce::toString($row['circuit_id'] ?? '')][] = self::departure($row);
         }
 
         return $departures;
+    }
+
+    /**
+     * One stored departure, typed.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return array{departure_code: string, departure_name: string, departure_date: string, price: float, currency: string, availability: string, seats: int|null}
+     */
+    private static function departure(array $row): array
+    {
+        return [
+            'departure_code' => TypeCoerce::toString($row['departure_code'] ?? ''),
+            'departure_name' => TypeCoerce::toString($row['departure_name'] ?? ''),
+            'departure_date' => TypeCoerce::toString($row['departure_date'] ?? ''),
+            'price' => TypeCoerce::toFloat($row['price'] ?? 0),
+            'currency' => TypeCoerce::toString($row['currency'] ?? ''),
+            'availability' => TypeCoerce::toString($row['availability'] ?? ''),
+            'seats' => isset($row['seats']) ? TypeCoerce::toInt($row['seats']) : null,
+        ];
     }
 
     /**

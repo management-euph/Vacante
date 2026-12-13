@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\Eurosite\Cron\Commands;
 
+use Tygh\Addons\Eurosite\Providers\EurositePackageModesProvider;
 use Tygh\Addons\Eurosite\Services\Container;
+use Tygh\Addons\TravelCore\Services\PackageFeatures;
+use Tygh\Addons\TravelCore\Services\PackageSeo;
 
 /**
  * mode `package_routes` — where Eurosite's packages go, the cities they leave
@@ -56,11 +59,62 @@ final class PackageRoutesSyncCommand extends AbstractSyncCommand
                     $this->output(sprintf('  %s: FAILED, its routes from the last run are kept: %s', $transport, $e->getMessage()));
                 }
             }
+            // The hotels' package features (Feature Mappings › Packages) and
+            // their Packages SEO texts follow the saved routes and the
+            // calendar: a hotel whose last departure has passed loses them,
+            // even on a night both calls failed (the routes of the last run
+            // are kept).
+            $this->writePackageFeatures();
+            $this->writePackageSeo();
             if ($stats['failed'] === count(self::TRANSPORTS)) {
                 throw new \RuntimeException(implode('; ', $errors));
             }
 
             return $errors === [] ? $stats : $stats + ['error' => implode('; ', $errors)];
         });
+    }
+
+    /**
+     * Every Eurosite hotel product's package features, from the saved routes
+     * (Travel Core's PackageFeatures). A failure is reported, never the
+     * job's undoing.
+     */
+    private function writePackageFeatures(): void
+    {
+        try {
+            $result = (new PackageFeatures())->applyProvider(EurositePackageModesProvider::PROVIDER, date('Y-m-d'));
+        } catch (\Throwable $e) {
+            $this->output('  package features not written: ' . $e->getMessage());
+            fn_log_event('general', 'runtime', ['message' => 'Eurosite: package features failed: ' . $e->getMessage()]);
+
+            return;
+        }
+        if ($result['written'] > 0 || $result['cleared'] > 0) {
+            $this->output(sprintf('  package features written for %d hotel products, cleared for %d', $result['written'], $result['cleared']));
+        }
+        foreach ($result['notes'] as $line) {
+            $this->output('  package features not written: ' . $line);
+        }
+    }
+
+    /**
+     * Every Eurosite hotel product's page title, meta description and
+     * keywords from the Packages templates while it has a departure ahead,
+     * its Hotels texts back once it has none (Travel Core's PackageSeo). A
+     * failure is reported, never the job's undoing.
+     */
+    private function writePackageSeo(): void
+    {
+        try {
+            $result = (new PackageSeo())->applyProvider(EurositePackageModesProvider::PROVIDER, date('Y-m-d'));
+        } catch (\Throwable $e) {
+            $this->output('  package SEO texts not written: ' . $e->getMessage());
+            fn_log_event('general', 'runtime', ['message' => 'Eurosite: package SEO texts failed: ' . $e->getMessage()]);
+
+            return;
+        }
+        if ($result['written'] > 0 || $result['reverted'] > 0) {
+            $this->output(sprintf('  package SEO texts written for %d hotel products, given back to %d', $result['written'], $result['reverted']));
+        }
     }
 }

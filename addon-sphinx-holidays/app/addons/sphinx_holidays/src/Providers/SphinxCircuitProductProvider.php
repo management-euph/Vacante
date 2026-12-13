@@ -56,14 +56,26 @@ final class SphinxCircuitProductProvider implements CircuitProductProviderInterf
             ->summaries(self::PROVIDER, date('Y-m-d'), [$circuitId])[$circuitId]['cities'] ?? [];
         $this->fromPrice = $fromPrice ?? static function (string $circuitId): float {
             $lowest = (new CircuitDepartureRepository())->lowestPrice(self::PROVIDER, $circuitId, date('Y-m-d'));
-            if ($lowest === null) {
-                return 0.0;
-            }
-            $primary = defined('CART_PRIMARY_CURRENCY') ? TypeCoerce::toString(CART_PRIMARY_CURRENCY) : 'EUR';
 
-            return (new CurrencyService($lowest['currency'] !== '' ? $lowest['currency'] : ConfigProvider::getDefaultCurrency()))
-                ->convertFromApiCurrency(Container::getCartService()->applyCommission($lowest['price']), $primary);
+            return $lowest === null ? 0.0 : self::storePrice($lowest['price'], $lowest['currency']);
         };
+    }
+
+    /** The store's primary currency (CART_PRIMARY_CURRENCY), the one storePrice() gives. */
+    public static function primaryCurrency(): string
+    {
+        return defined('CART_PRIMARY_CURRENCY') ? TypeCoerce::toString(CART_PRIMARY_CURRENCY) : 'EUR';
+    }
+
+    /**
+     * A stored departure price (Sphinx's, in its currency) as the store sells
+     * it: with the store's commission, in its primary currency. A price with
+     * no currency is in the add-on's default currency.
+     */
+    public static function storePrice(float $price, string $currency): float
+    {
+        return (new CurrencyService($currency !== '' ? $currency : ConfigProvider::getDefaultCurrency()))
+            ->convertFromApiCurrency(Container::getCartService()->applyCommission($price), self::primaryCurrency());
     }
 
     #[\Override]

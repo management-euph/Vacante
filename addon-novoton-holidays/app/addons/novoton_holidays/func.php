@@ -116,6 +116,18 @@ function fn_settings_variants_addons_novoton_holidays_api_currency(): array
 }
 
 /**
+ * Options of the "Root category for hotels" setting: every category,
+ * labelled with its full path, as Sphinx and Eurosite list theirs. CS-Cart's
+ * settings page calls this by name for the hotels_category_id selectbox.
+ *
+ * @return array<int, string>
+ */
+function fn_settings_variants_addons_novoton_holidays_hotels_category_id(): array
+{
+    return \Tygh\Addons\TravelCore\Helpers\CategoryOptions::build();
+}
+
+/**
  * The placeholders ProductFactory::buildNovotonPlaceholders() fills, as the
  * SEO Templates page lists them (travel_core labels each bare key).
  *
@@ -246,7 +258,6 @@ function fn_novoton_holidays_seed_seo_defaults(): void
 //   fn_novoton_holidays_get_hotels_no_packages_count()
 //   fn_novoton_holidays_get_hotels_no_packages_by_country()
 //   fn_novoton_holidays_get_hotel_id_by_product()
-//   fn_novoton_holidays_get_or_create_category()
 //   fn_novoton_holidays_sync_resorts_list()
 //   fn_novoton_holidays_sync_facilities_list()
 //   fn_novoton_holidays_sync_hotel_facilities()

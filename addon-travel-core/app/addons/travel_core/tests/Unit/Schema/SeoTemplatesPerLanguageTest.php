@@ -35,7 +35,7 @@ final class SeoTemplatesPerLanguageTest extends TestCase
         $src = (string) file_get_contents(self::addonRoot() . '/functions/seo.php');
 
         self::assertStringContainsString(
-            'function fn_travel_core_apply_seo_fields(string $addonName, array $placeholders, int $productId = 0, ?string $hotelId = null, string $langCode = \'\'): array',
+            'function fn_travel_core_apply_seo_fields(string $set, array $placeholders, int $productId = 0, ?string $itemId = null, string $langCode = \'\'): array',
             $src,
         );
         // Resolution chain lives in one helper — stored values are read for
@@ -54,7 +54,7 @@ final class SeoTemplatesPerLanguageTest extends TestCase
         self::assertStringContainsString('function fn_travel_core_seo_save_lang_templates(', $src);
         // Bulk apply renders through the localizer (per language), not once.
         self::assertStringContainsString(
-            '$wroteAny = fn_travel_core_seo_localize($addonName, $placeholders, $productId, $hotelId, $languages);',
+            '$wroteAny = fn_travel_core_seo_localize($set, $placeholders, $productId, $itemId, $languages);',
             $src,
         );
     }
@@ -145,17 +145,19 @@ final class SeoTemplatesPerLanguageTest extends TestCase
             }
         }
 
-        // The shared save writes the mode and the ticks globally and the six
-        // templates per language only — never '' into the language-less keys.
+        // The shared save writes the mode and the ticks globally (those of
+        // the fields the set writes) and the templates per language only —
+        // never '' into the language-less keys.
         $seo = (string) file_get_contents(self::addonRoot() . '/functions/seo.php');
-        self::assertStringContainsString('foreach (array_keys(_travel_core_seo_field_map()) as $toggleKey) {
+        self::assertStringContainsString('foreach (fn_travel_core_seo_set_fields($set) as $toggleKey) {
         $toSave[$toggleKey] = !empty($submitted[$toggleKey]) ? \'Y\' : \'N\';', $seo);
-        self::assertStringContainsString('fn_travel_core_seo_save_lang_templates($addonName, $seoLang);', $seo);
+        self::assertStringContainsString('fn_travel_core_seo_save_lang_templates($set, $seoLang);', $seo);
         // …persisted in ?:storage_data: Settings rows no addon.xml declares
-        // don't survive a reload on live stores.
-        self::assertStringContainsString("return 'travel_core_seo_' . \$addonName;", $seo);
+        // don't survive a reload on live stores. A supplier's hotels keep
+        // their key; another type (circuits) gets its own.
+        self::assertStringContainsString("return 'travel_core_seo_' . \$addon . (\$type === 'hotels' ? '' : '_' . \$type);", $seo);
         self::assertStringContainsString('fn_set_storage_data(', $seo);
-        self::assertStringContainsString('$settings = fn_travel_core_seo_settings($addonName);', $seo);
-        self::assertStringContainsString('$langData = fn_travel_core_seo_lang_form_data($addonName, $defaults);', $seo);
+        self::assertStringContainsString('$settings = fn_travel_core_seo_settings($set);', $seo);
+        self::assertStringContainsString('$langData = fn_travel_core_seo_lang_form_data($set, $defaults);', $seo);
     }
 }

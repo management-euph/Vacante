@@ -95,6 +95,41 @@ class CircuitRepository
         ));
     }
 
+    /** What a circuit's SEO placeholders are made of (CircuitSeoPlaceholders). */
+    private const string SEO_COLUMNS = 'circuit_id, product_id, name, summary, description, duration_days, duration_nights,
+                    transport_type, destination_ids, destination_names, tags_json, details_json, itinerary_json';
+
+    /**
+     * One circuit's row for its SEO placeholders, linked or not (a product
+     * is about to be made for it); [] when it is not stored.
+     *
+     * @return array<string, mixed>
+     */
+    public function findForSeo(int $circuitId): array
+    {
+        return TypeCoerce::toStringMap(db_get_row(
+            'SELECT ' . self::SEO_COLUMNS . ' FROM ?:sphinx_circuits WHERE circuit_id = ?i',
+            $circuitId,
+        ));
+    }
+
+    /**
+     * A page of the active circuits that have a product, for their SEO
+     * placeholders ("Apply templates now" on SEO Templates › Circuits).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findLinkedForSeo(int $offset, int $limit): array
+    {
+        return TypeCoerce::toRowList(db_get_array(
+            'SELECT ' . self::SEO_COLUMNS . " FROM ?:sphinx_circuits
+             WHERE product_id > 0 AND sync_status = 'active'
+             ORDER BY circuit_id LIMIT ?i, ?i",
+            max(0, $offset),
+            max(1, $limit),
+        ));
+    }
+
     /**
      * The countries of a circuit's destinations: each destination of the
      * static tree rolled up to its country, by name, each once.

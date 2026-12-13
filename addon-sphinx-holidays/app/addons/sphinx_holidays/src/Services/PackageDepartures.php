@@ -12,9 +12,12 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * on which dates and for how many nights.
  *
  * Read from the saved routes (static/package-routes → ?:sphinx_package_routes,
- * cron-synced): a route goes to a destination, which is the hotel's own or
- * one above it (city, region, country), so the hotel's destination and its
- * parents are looked up. No API call: the page knows its modes at once.
+ * cron-synced). Sphinx lists a route at every level of its tree: to a
+ * resort, and again to its region and its country, whose routes are the sum
+ * of their places' routes. A hotel takes, for each transport, the routes to
+ * its own destination or, when it has none, to the nearest one above it,
+ * unless that one's routes are the sum of other places' (reaching()). No
+ * API call: the page knows its modes at once.
  *
  * Each route row is one transport, one departure city, one destination and
  * one length; its dates are the days it leaves. A city's dates are those of
@@ -45,12 +48,16 @@ final class PackageDepartures
         if ($chain === []) {
             return [];
         }
-
-        return self::group(TypeCoerce::toRowList(db_get_array(
-            'SELECT transport_type, departure_id, departure_name, available_dates, duration
+        $routes = TypeCoerce::toRowList(db_get_array(
+            'SELECT transport_type, departure_id, departure_name, arrival_id, available_dates, duration
              FROM ?:sphinx_package_routes WHERE arrival_id IN (?n)',
             $chain,
-        )), $today);
+        ));
+        if ($routes === []) {
+            return [];
+        }
+
+        return self::group(self::reaching($chain, $routes, self::sums(array_slice($chain, 1))), $today);
     }
 
     /**
@@ -123,6 +130,71 @@ final class PackageDepartures
     }
 
     /**
+     * The routes that reach a hotel, of the routes to its destination and
+     * the ones above it: for each transport, the routes to the nearest place
+     * that has routes of it, the hotel's own first. The routes of a place
+     * above the hotel's own are the hotel's only when they are not the sum
+     * of the routes to the places below it (seen live: the coach to the
+     * Olympus Riviera sells the hotels Sphinx places there, not those of
+     * the region around it; the flights "to Greece" go to Crete, Rhodes,
+     * Corfu and Zakynthos). A place whose routes are no sum is the
+     * supplier's word for all of it (Cyprus, Lapland).
+     *
+     * @param list<int> $chain the hotel's destination, then each one above it (chain())
+     * @param list<array<string, mixed>> $routes rows of ?:sphinx_package_routes going to one of $chain
+     * @param array<int, array<string, true>> $sums place => the transports its routes are a sum of (sums())
+     *
+     * @return list<array<string, mixed>> the routes kept, in their order
+     */
+    public static function reaching(array $chain, array $routes, array $sums): array
+    {
+        /** @var array<int, array<string, true>> $has */
+        $has = [];
+        foreach ($routes as $route) {
+            $has[TypeCoerce::toInt($route['arrival_id'] ?? 0)][TypeCoerce::toString($route['transport_type'] ?? '')] = true;
+        }
+        /** @var array<string, int> $to transport => the place its routes reach the hotel from (0: none) */
+        $to = [];
+        foreach ($chain as $level => $placeId) {
+            foreach (array_keys($has[$placeId] ?? []) as $transport) {
+                $to[$transport] ??= $level > 0 && isset($sums[$placeId][$transport]) ? 0 : $placeId;
+            }
+        }
+
+        return array_values(array_filter(
+            $routes,
+            static fn (array $route): bool => ($to[TypeCoerce::toString($route['transport_type'] ?? '')] ?? 0) === TypeCoerce::toInt($route['arrival_id'] ?? 0),
+        ));
+    }
+
+    /**
+     * The places whose routes are the sum of the routes to the places below
+     * them, for each transport: a place right below has routes of it
+     * (Sphinx lists a route at every level, so one level down is enough).
+     *
+     * @param list<int> $placeIds
+     *
+     * @return array<int, array<string, true>> place => transport => true
+     */
+    public static function sums(array $placeIds): array
+    {
+        if ($placeIds === []) {
+            return [];
+        }
+        $sums = [];
+        foreach (TypeCoerce::toRowList(db_get_array(
+            'SELECT DISTINCT d.parent_id, r.transport_type FROM ?:sphinx_destinations d
+             INNER JOIN ?:sphinx_package_routes r ON r.arrival_id = d.destination_id
+             WHERE d.parent_id IN (?n)',
+            $placeIds,
+        )) as $row) {
+            $sums[TypeCoerce::toInt($row['parent_id'] ?? 0)][TypeCoerce::toString($row['transport_type'] ?? '')] = true;
+        }
+
+        return $sums;
+    }
+
+    /**
      * A destination and the ones above it, nearest first.
      *
      * @return list<int>
@@ -139,6 +211,54 @@ final class PackageDepartures
         }
 
         return $chain;
+    }
+
+    /**
+     * chain() for many destinations at once (the package features of every
+     * hotel product): one query a level of the tree, not one a destination
+     * and level.
+     *
+     * @param list<int> $destinationIds
+     *
+     * @return array<int, list<int>> destination => its chain, as chain() makes it
+     */
+    public static function chains(array $destinationIds): array
+    {
+        /** @var array<int, int> $parents destination => its parent (0 at the top or when unknown) */
+        $parents = [];
+        $wanted = array_values(array_unique(array_filter($destinationIds, static fn (int $id): bool => $id > 0)));
+        for ($level = 0; $wanted !== [] && $level < self::MAX_DEPTH; $level++) {
+            $found = [];
+            foreach (TypeCoerce::toRowList(db_get_array(
+                'SELECT destination_id, parent_id FROM ?:sphinx_destinations WHERE destination_id IN (?n)',
+                $wanted,
+            )) as $row) {
+                $found[TypeCoerce::toInt($row['destination_id'] ?? 0)] = TypeCoerce::toInt($row['parent_id'] ?? 0);
+            }
+            foreach ($wanted as $id) {
+                $parents[$id] = $found[$id] ?? 0;
+            }
+            $next = [];
+            foreach ($wanted as $id) {
+                if ($parents[$id] > 0 && !isset($parents[$parents[$id]])) {
+                    $next[$parents[$id]] = true;
+                }
+            }
+            $wanted = array_keys($next);
+        }
+
+        $chains = [];
+        foreach ($destinationIds as $destinationId) {
+            $chain = [];
+            $id = $destinationId;
+            while ($id > 0 && !in_array($id, $chain, true) && count($chain) < self::MAX_DEPTH) {
+                $chain[] = $id;
+                $id = $parents[$id] ?? 0;
+            }
+            $chains[$destinationId] = $chain;
+        }
+
+        return $chains;
     }
 
     /**

@@ -136,31 +136,50 @@ class HotelSearchRepository implements HotelSearchRepositoryInterface
     #[\Override]
     public function findUnlinkedWithPrices(string $country, array $excludeResorts = [], int $limit = 0, ?array $onlyResorts = null): array
     {
-        $query = 'SELECT ' . self::LISTING_COLUMNS . " FROM ?:novoton_hotels
-                  WHERE has_room_price = 'Y' AND country = ?s
-                  AND (product_id IS NULL OR product_id = 0)";
-        $params = [$country];
-
-        if (!empty($excludeResorts)) {
-            $query .= ' AND (city NOT IN (?a) OR city IS NULL)';
-            $params[] = $excludeResorts;
+        $where = self::unlinkedWithPricesWhere($country, $excludeResorts, $onlyResorts);
+        if ($where === null) {
+            return [];
         }
 
-        if ($onlyResorts !== null) {
-            if ($onlyResorts === []) {
-                return [];
-            }
-            $query .= ' AND city IN (?a)';
-            $params[] = $onlyResorts;
-        }
-
-        $query .= ' ORDER BY hotel_name';
+        $query = 'SELECT ' . self::LISTING_COLUMNS . ' FROM ?:novoton_hotels WHERE ' . $where . ' ORDER BY hotel_name';
         if ($limit > 0) {
-            $query .= ' LIMIT ?i';
-            $params[] = $limit;
+            $query .= db_quote(' LIMIT ?i', $limit);
         }
 
-        return self::asRowList(db_get_array($query, ...$params));
+        return self::asRowList(db_get_array($query));
+    }
+
+    #[\Override]
+    public function countUnlinkedWithPrices(string $country, array $excludeResorts = [], ?array $onlyResorts = null): int
+    {
+        $where = self::unlinkedWithPricesWhere($country, $excludeResorts, $onlyResorts);
+
+        return $where === null ? 0 : TypeCoerce::toInt(db_get_field('SELECT COUNT(*) FROM ?:novoton_hotels WHERE ' . $where));
+    }
+
+    /**
+     * Priced hotels of $country with no product yet, in the resorts asked
+     * for: the hotels a product run would add. Quoted; null when no resort
+     * is asked for (an empty $onlyResorts), so nothing can match.
+     *
+     * @param list<string> $excludeResorts
+     * @param list<string>|null $onlyResorts
+     */
+    private static function unlinkedWithPricesWhere(string $country, array $excludeResorts, ?array $onlyResorts): ?string
+    {
+        if ($onlyResorts === []) {
+            return null;
+        }
+
+        $where = db_quote("has_room_price = 'Y' AND country = ?s AND (product_id IS NULL OR product_id = 0)", $country);
+        if ($excludeResorts !== []) {
+            $where .= db_quote(' AND (city NOT IN (?a) OR city IS NULL)', $excludeResorts);
+        }
+        if ($onlyResorts !== null) {
+            $where .= db_quote(' AND city IN (?a)', $onlyResorts);
+        }
+
+        return $where;
     }
 
     /**

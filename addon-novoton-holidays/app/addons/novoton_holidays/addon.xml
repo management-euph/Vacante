@@ -163,9 +163,27 @@
                         <default_value>N</default_value>
                         <variants/>
                     </item>
-                    <item id="country_category_map">
-                        <type>textarea</type>
-                        <default_value></default_value>
+                    <!-- Hotels go to {this category} › {country} › {resort}
+                         (Services\Categories\HotelCategoryResolver): the
+                         country and resort categories below it are created
+                         on demand and remembered in ?:novoton_categories.
+                         0 = None: no hotel is added as a product until it
+                         is set. A dropdown of every category, like Sphinx's
+                         and Eurosite's; its options come from
+                         fn_settings_variants_addons_novoton_holidays_hotels_category_id
+                         (func.php). It replaced country_category_map (a
+                         COUNTRY:id textarea), which SettingsMigrator retires. -->
+                    <item id="hotels_category_id">
+                        <type>selectbox</type>
+                        <default_value>0</default_value>
+                        <variants/>
+                    </item>
+                    <!-- Country categories named in each store language
+                         (RO Grecia, EN Greece); off: Novoton's name in every
+                         language. Only names categories created from now on. -->
+                    <item id="country_names_per_language">
+                        <type>checkbox</type>
+                        <default_value>Y</default_value>
                         <variants/>
                     </item>
                     <item id="excluded_resorts">
@@ -777,6 +795,24 @@
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Novoton destinations we sell'
         </item>
 
+        <!-- The country and resort categories created (or found) below the
+             root category, remembered by ID so they can be renamed or moved
+             inside the root (Services\Categories\HotelCategoryResolver). One
+             row per country (resort_key = '') and per resort. resort_key is
+             the resort as DisplayFormatter::normalizeResortName() folds it,
+             so its spellings share one category. Existing stores get it from
+             Repository\CategoryMemoryRepository; keep the two in step. -->
+        <item for="install">
+            CREATE TABLE IF NOT EXISTS `?:novoton_categories` (
+                `country` varchar(100) NOT NULL COMMENT 'As Novoton sends it: BULGARIA',
+                `resort_key` varchar(100) NOT NULL DEFAULT '' COMMENT 'The folded resort name; empty for the country',
+                `category_id` int(11) unsigned NOT NULL DEFAULT 0,
+                `updated_at` datetime DEFAULT NULL,
+                PRIMARY KEY (`country`, `resort_key`),
+                KEY `idx_category` (`category_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Novoton country and resort categories below the root category'
+        </item>
+
         <!-- Feature mapping hub: maps provider codes to CS-Cart feature variants -->
         <item for="install">
             CREATE TABLE IF NOT EXISTS `?:hotel_feature_mappings` (
@@ -818,6 +854,7 @@
         <item for="uninstall">DELETE FROM ?:language_values WHERE name LIKE 'novoton_holidays.%'</item>
         <!-- Drop all addon tables -->
         <item for="uninstall">DROP TABLE IF EXISTS `?:hotel_feature_mappings`</item>
+        <item for="uninstall">DROP TABLE IF EXISTS `?:novoton_categories`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:novoton_destination_whitelist`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:novoton_resorts`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:novoton_hotel_facilities`</item>

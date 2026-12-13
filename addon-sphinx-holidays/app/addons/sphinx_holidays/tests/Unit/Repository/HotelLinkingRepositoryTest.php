@@ -84,4 +84,31 @@ class HotelLinkingRepositoryTest extends TestCase
         $this->assertStringContainsString('LIMIT ?i, ?i', $captured[0]);
         $this->assertSame([20, 50], $captured[1]);
     }
+
+    /** The Packages templates' hotels: one per product, an active one first, whatever its status. */
+    public function testTheHotelsOfSomeProductsForTheirSeo(): void
+    {
+        $captured = [];
+        DbStub::$getArray = static function (string $query, ...$params) use (&$captured): array {
+            $captured = [$query, $params];
+            return [
+                ['hotel_id' => '9001', 'product_id' => '501', 'name' => 'Serenis'],
+                ['hotel_id' => '9002', 'product_id' => '501', 'name' => 'Serenis (duplicate)'],
+                ['hotel_id' => '9003', 'product_id' => '502', 'name' => 'Limak'],
+            ];
+        };
+
+        $this->assertSame([
+            501 => ['hotel_id' => '9001', 'product_id' => '501', 'name' => 'Serenis'],
+            502 => ['hotel_id' => '9003', 'product_id' => '502', 'name' => 'Limak'],
+        ], $this->repo->fetchForSeoByProducts([501, 502]));
+        $this->assertStringContainsString('WHERE h.product_id IN (?n)', $captured[0]);
+        $this->assertStringContainsString("ORDER BY h.product_id, h.sync_status = 'active' DESC, h.hotel_id", $captured[0]);
+        $this->assertStringNotContainsString("AND h.sync_status = 'active'", $captured[0], 'a hotel no longer sold still gets its Hotels texts back');
+        $this->assertStringContainsString('h.destination_name, h.country_name, h.country_code, h.region_name', $captured[0], 'the code gives {{country_translated}}');
+        $this->assertSame([[501, 502]], $captured[1]);
+
+        DbStub::$getArray = static fn (): array => self::fail('no product, no query');
+        $this->assertSame([], $this->repo->fetchForSeoByProducts([]));
+    }
 }

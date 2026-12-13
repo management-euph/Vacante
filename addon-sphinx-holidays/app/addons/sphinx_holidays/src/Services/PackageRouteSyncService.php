@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\SphinxHolidays\Services;
 
+use Tygh\Addons\SphinxHolidays\Providers\SphinxPackageModesProvider;
 use Tygh\Addons\SphinxHolidays\Repository\PackageRouteRepository;
 use Tygh\Addons\SphinxHolidays\SphinxApi;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\PackageFeatures;
+use Tygh\Addons\TravelCore\Services\PackageSeo;
 
 /**
  * Fetches package routes from the Sphinx static API and syncs them into the local DB.
@@ -23,6 +26,9 @@ class PackageRouteSyncService extends AbstractSyncService
 
     /** @var array<int, string> In-memory cache: destination_id → country_code */
     private array $countryCodeCache = [];
+
+    /** @var array<int, bool> In-memory cache: destination_id → whether it is an area */
+    private array $areaCache = [];
 
     public function __construct(SphinxApi $api)
     {
@@ -71,6 +77,7 @@ class PackageRouteSyncService extends AbstractSyncService
 
         $allRoutes = [];
         $filtered = 0;
+        $fromAreas = 0;
         $page = 1;
 
         while (true) {
@@ -101,14 +108,27 @@ class PackageRouteSyncService extends AbstractSyncService
                     continue;
                 }
 
+                // A route from a county or a country is its cities' routes
+                // put together: only a city is a place to leave from.
+                if ($this->isArea(TypeCoerce::toInt($normalized['departure_id']))) {
+                    $fromAreas++;
+                    continue;
+                }
+
                 $allRoutes[] = $normalized;
                 $stats['total'] = TypeCoerce::toInt($stats['total'] ?? 0) + 1;
             }
 
-            if (!$this->hasMorePages($response, $page, self::PER_PAGE, TypeCoerce::toInt($stats['total'] ?? 0) + TypeCoerce::toInt($stats['failed'] ?? 0) + $filtered)) {
+            if (!$this->hasMorePages($response, $page, self::PER_PAGE, TypeCoerce::toInt($stats['total'] ?? 0) + TypeCoerce::toInt($stats['failed'] ?? 0) + $filtered + $fromAreas)) {
                 break;
             }
             $page++;
+        }
+
+        // The routes from an area saved by earlier syncs go too.
+        $removed = (new PackageRouteRepository())->deleteFromAreas();
+        if ($removed > 0) {
+            $this->output("Removed {$removed} saved routes that leave from a county or a country.");
         }
 
         $totalRoutes = TypeCoerce::toInt($stats['total'] ?? 0);
@@ -120,13 +140,64 @@ class PackageRouteSyncService extends AbstractSyncService
             }
         }
 
+        // The hotels' package features (Feature Mappings › Packages) follow
+        // the saved routes and the calendar: a hotel whose last departure has
+        // passed loses them, even on a night the API failed.
+        $this->writePackageFeatures();
+        $this->writePackageSeo();
+
         $stats['success'] = empty($stats['error']);
         $syncedRoutes = TypeCoerce::toInt($stats['synced'] ?? 0);
         $failedRoutes = TypeCoerce::toInt($stats['failed'] ?? 0);
         $filterMsg = $filtered > 0 ? ", {$filtered} filtered (outside sync targets)" : '';
-        $this->output("Package route sync complete: {$syncedRoutes}/{$totalRoutes} synced, {$failedRoutes} failed{$filterMsg}.");
+        $areaMsg = $fromAreas > 0 ? ", {$fromAreas} left out (from a county or a country)" : '';
+        $this->output("Package route sync complete: {$syncedRoutes}/{$totalRoutes} synced, {$failedRoutes} failed{$filterMsg}{$areaMsg}.");
 
         return $stats;
+    }
+
+    /**
+     * Every Sphinx hotel product's package features, from the saved routes
+     * (Travel Core's PackageFeatures). A failure is reported, never the
+     * sync's undoing.
+     */
+    private function writePackageFeatures(): void
+    {
+        try {
+            $result = (new PackageFeatures())->applyProvider(SphinxPackageModesProvider::PROVIDER, date('Y-m-d'));
+        } catch (\Throwable $e) {
+            $this->output('Package features not written: ' . $e->getMessage());
+            fn_log_event('general', 'runtime', ['message' => 'Sphinx: package features failed: ' . $e->getMessage()]);
+
+            return;
+        }
+        if ($result['written'] > 0 || $result['cleared'] > 0) {
+            $this->output("Package features written for {$result['written']} hotel products, cleared for {$result['cleared']}.");
+        }
+        foreach ($result['notes'] as $line) {
+            $this->output('Package features not written: ' . $line);
+        }
+    }
+
+    /**
+     * Every Sphinx hotel product's page title, meta description and keywords
+     * from the Packages templates while it has a departure ahead, its Hotels
+     * texts back once it has none (Travel Core's PackageSeo). A failure is
+     * reported, never the sync's undoing.
+     */
+    private function writePackageSeo(): void
+    {
+        try {
+            $result = (new PackageSeo())->applyProvider(SphinxPackageModesProvider::PROVIDER, date('Y-m-d'));
+        } catch (\Throwable $e) {
+            $this->output('Package SEO texts not written: ' . $e->getMessage());
+            fn_log_event('general', 'runtime', ['message' => 'Sphinx: package SEO texts failed: ' . $e->getMessage()]);
+
+            return;
+        }
+        if ($result['written'] > 0 || $result['reverted'] > 0) {
+            $this->output("Package SEO texts written for {$result['written']} hotel products, given back to {$result['reverted']}.");
+        }
     }
 
     /**
@@ -180,6 +251,15 @@ class PackageRouteSyncService extends AbstractSyncService
             $this->countryCodeCache[$destinationId] = $repo->getCountryCodeForDestination($destinationId);
         }
         return $this->countryCodeCache[$destinationId];
+    }
+
+    /**
+     * Whether a route's departure is an area (a county, a country), not a
+     * city. Cached in memory: the routes leave from a few dozen places.
+     */
+    private function isArea(int $destinationId): bool
+    {
+        return $this->areaCache[$destinationId] ??= (new PackageRouteRepository())->isArea($destinationId);
     }
 
     /**

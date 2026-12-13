@@ -46,62 +46,70 @@
         <sections>
             <section id="general">
                 <items>
+                    <!-- The CS-Cart feature each hotel detail is written to is
+                         chosen on Feature Mappings › Hotels ("CS-Cart features for
+                         hotel details"). This row, once the section's header,
+                         shows a link there; the eleven feature_id_* settings
+                         below keep their values and their readers, hidden here.
+                         SettingsMigrator::repairType() gives an installed store
+                         both new types, keeping every value. -->
                     <item id="feature_mapping_header">
-                        <type>header</type>
+                        <type>template</type>
+                        <default_value>feature_mapping_link.tpl</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_property_rating">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_meals">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_room_type">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_property_type">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_location">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_region">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_city">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_travel_group">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_hotel_facility">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_room_facility">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
                     <item id="feature_id_beach_access">
-                        <type>selectbox</type>
+                        <type>hidden</type>
                         <default_value>0</default_value>
                         <variants/>
                     </item>
@@ -717,6 +725,29 @@
         KEY `idx_date` (`provider`, `departure_date`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         </item>
+        <!-- The hotel products whose page title, meta description and keywords the
+             Packages templates write while they have a departure ahead
+             (PackageSeoRepository; docs/packages-features-seo-plan.md §4) -->
+        <item>
+            CREATE TABLE IF NOT EXISTS `?:travel_package_seo` (
+        `product_id` INT UNSIGNED NOT NULL COMMENT 'The hotel product',
+        `provider`   VARCHAR(32)  NOT NULL COMMENT 'Registry name: sphinx, eurosite',
+        `previous`   MEDIUMTEXT   NOT NULL COMMENT 'JSON: language => page_title, meta_description, meta_keywords as they were before',
+        `marked_at`  DATETIME     NOT NULL COMMENT 'When the Packages templates first wrote it',
+        PRIMARY KEY (`product_id`),
+        KEY `idx_provider` (`provider`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        </item>
+        <item for="upgrade">
+            CREATE TABLE IF NOT EXISTS `?:travel_package_seo` (
+        `product_id` INT UNSIGNED NOT NULL COMMENT 'The hotel product',
+        `provider`   VARCHAR(32)  NOT NULL COMMENT 'Registry name: sphinx, eurosite',
+        `previous`   MEDIUMTEXT   NOT NULL COMMENT 'JSON: language => page_title, meta_description, meta_keywords as they were before',
+        `marked_at`  DATETIME     NOT NULL COMMENT 'When the Packages templates first wrote it',
+        PRIMARY KEY (`product_id`),
+        KEY `idx_provider` (`provider`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        </item>
         <item for="uninstall">DELETE FROM ?:language_values WHERE name LIKE 'travel_core.%'</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_api_alias`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_unmapped_values`</item>
@@ -727,6 +758,7 @@
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_hotel_availability`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_hotel_state_log`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:travel_circuit_departures`</item>
+        <item for="uninstall">DROP TABLE IF EXISTS `?:travel_package_seo`</item>
     </queries>
 
     <language_variables>

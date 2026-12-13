@@ -26,12 +26,17 @@ declare(strict_types=1);
  *   - disable_outside (POST): disable the live products outside the saved
  *     whitelist that the admin confirmed (Save never touches products)
  *   - test_connection (POST): cheap auth probe (getRoomTypes)
- *   - seo_templates: SEO Templates (Travel Core's shared page)
+ *   - seo_templates: SEO Templates (Travel Core's shared page), on the type
+ *     tab asked for (?type=hotels, packages), each its own template set
  *   - save_seo_templates (POST): mode, "Apply" ticks, per-language templates
+ *     of the type
  *   - apply_seo_templates (POST): save, then re-apply to every linked product
+ *     (the Packages tab: Travel Core's PackageSeo, to the hotels with a
+ *     departure ahead)
  */
 
 use Tygh\Addons\Eurosite\Cron\CronDispatcher;
+use Tygh\Addons\Eurosite\Providers\EurositePackageModesProvider;
 use Tygh\Addons\Eurosite\Repository\HotelListingRepository;
 use Tygh\Addons\Eurosite\Repository\PackageRouteListing;
 use Tygh\Addons\Eurosite\Services\ConfigProvider;
@@ -48,6 +53,7 @@ use Tygh\Addons\TravelCore\Cron\CronRunOutput;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\DestinationPicker;
+use Tygh\Addons\TravelCore\Services\PackageSeo;
 use Tygh\Tygh;
 
 if (!defined('BOOTSTRAP')) {
@@ -268,20 +274,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($mode === 'save_seo_templates') {
-        fn_travel_core_seo_page_save('eurosite', $_REQUEST);
+        // The templates of the type tab the form was on (Hotels, Packages).
+        $seoType = fn_travel_core_seo_page_type('eurosite', $_REQUEST);
+        fn_travel_core_seo_page_save(fn_travel_core_seo_set('eurosite', $seoType), $_REQUEST);
 
-        return [CONTROLLER_STATUS_REDIRECT, 'eurosite.seo_templates'];
+        return [CONTROLLER_STATUS_REDIRECT, 'eurosite.seo_templates?type=' . $seoType];
     }
 
     if ($mode === 'apply_seo_templates') {
+        $seoType = fn_travel_core_seo_page_type('eurosite', $_REQUEST);
+        $seoSet = fn_travel_core_seo_set('eurosite', $seoType);
+        $seoPage = 'eurosite.seo_templates?type=' . $seoType;
+        if ($seoType === 'packages') {
+            return fn_travel_core_seo_page_package_apply($seoSet, EurositePackageModesProvider::PROVIDER, $_REQUEST, $seoPage);
+        }
         $hotelRepo = Container::hotels();
 
         return fn_travel_core_seo_page_bulk_apply(
-            'eurosite',
+            $seoSet,
             $_REQUEST,
             static fn (int $offset, int $batch): array => $hotelRepo->linkedBatchForSeo($offset, $batch),
             static fn (array $hotel): array => \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders(TypeCoerce::toStringMap($hotel)),
-            'eurosite.seo_templates',
+            $seoPage,
         );
     }
 
@@ -437,11 +451,18 @@ if ($mode === 'search_destinations') {
 }
 
 if ($mode === 'seo_templates') {
-    // The preview uses a hotel that is a product, else any listed hotel.
-    $sampleRow = Container::hotels()->sampleForSeo();
+    // The preview uses a hotel that is a product, else any listed hotel; the
+    // Packages tab a hotel with a departure ahead.
+    $seoType = fn_travel_core_seo_page_type('eurosite', $_REQUEST);
+    if ($seoType === 'packages') {
+        $sample = (new PackageSeo())->sample(EurositePackageModesProvider::PROVIDER, date('Y-m-d'));
+    } else {
+        $sampleRow = Container::hotels()->sampleForSeo();
+        $sample = $sampleRow === null ? null : \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders($sampleRow);
+    }
     fn_travel_core_seo_page_assign(
-        'eurosite',
-        $sampleRow === null ? null : \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders($sampleRow),
+        fn_travel_core_seo_set('eurosite', $seoType),
+        $sample,
         [
             'save'  => 'eurosite.save_seo_templates',
             'apply' => 'eurosite.apply_seo_templates',

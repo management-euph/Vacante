@@ -1203,8 +1203,12 @@ msgid "City / resort"
 msgstr "City / resort"
 
 msgctxt "Languages::travel_core.seo_ph_country"
-msgid "Country"
-msgstr "Country"
+msgid "Country, as the supplier names it"
+msgstr "Country, as the supplier names it"
+
+msgctxt "Languages::travel_core.seo_ph_country_translated"
+msgid "Country in the page's language, from the store's country list"
+msgstr "Country in the page's language, from the store's country list"
 
 msgctxt "Languages::travel_core.seo_ph_region"
 msgid "Region"
@@ -1253,6 +1257,194 @@ msgstr "Price currency"
 msgctxt "Languages::travel_core.seo_ph_year"
 msgid "Current year"
 msgstr "Current year"
+
+msgctxt "Languages::travel_core.seo_type_hotels"
+msgid "Hotels"
+msgstr "Hotels"
+
+msgctxt "Languages::travel_core.seo_type_circuits"
+msgid "Circuits"
+msgstr "Circuits"
+
+msgctxt "Languages::travel_core.seo_templates_hint_circuits"
+msgid "Build each circuit product's name, page title, description and URL from the circuit's data. Click in a field, then click a placeholder on the right to insert it."
+msgstr "Build each circuit product's name, page title, description and URL from the circuit's data. Click in a field, then click a placeholder on the right to insert it."
+
+msgctxt "Languages::travel_core.seo_counter_title_circuits"
+msgid "Length for the sample circuit. Aim for [value] characters or fewer."
+msgstr "Length for the sample circuit. Aim for [value] characters or fewer."
+
+msgctxt "Languages::travel_core.seo_preview_sample_circuits"
+msgid "Sample circuit: [name]"
+msgstr "Sample circuit: [name]"
+
+msgctxt "Languages::travel_core.seo_preview_none_circuits"
+msgid "The preview appears once a circuit has a product."
+msgstr "The preview appears once a circuit has a product."
+
+msgctxt "Languages::travel_core.seo_tip_1_circuits"
+msgid "Lists (route, countries, departure cities, months, tags) show their first 3 items, separated by commas."
+msgstr "Lists (route, countries, departure cities, months, tags) show their first 3 items, separated by commas."
+
+msgctxt "Languages::travel_core.seo_group_circuit"
+msgid "Circuit"
+msgstr "Circuit"
+
+msgctxt "Languages::travel_core.seo_group_route"
+msgid "Route"
+msgstr "Route"
+
+msgctxt "Languages::travel_core.seo_group_departures"
+msgid "Departures"
+msgstr "Departures"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_name"
+msgid "Circuit name"
+msgstr "Circuit name"
+
+msgctxt "Languages::travel_core.seo_ph_duration"
+msgid "Days and nights, e.g. 8 days, 7 nights"
+msgstr "Days and nights, e.g. 8 days, 7 nights"
+
+msgctxt "Languages::travel_core.seo_ph_days"
+msgid "Days"
+msgstr "Days"
+
+msgctxt "Languages::travel_core.seo_ph_nights"
+msgid "Nights"
+msgstr "Nights"
+
+msgctxt "Languages::travel_core.seo_ph_transport"
+msgid "By plane / by coach"
+msgstr "By plane / by coach"
+
+msgctxt "Languages::travel_core.seo_ph_difficulty_label"
+msgid "Difficulty: easy … challenging"
+msgstr "Difficulty: easy … challenging"
+
+msgctxt "Languages::travel_core.seo_ph_group_size"
+msgid "Most travellers in the group"
+msgstr "Most travellers in the group"
+
+msgctxt "Languages::travel_core.seo_ph_stars"
+msgid "Hotel stars, e.g. 3-4"
+msgstr "Hotel stars, e.g. 3-4"
+
+msgctxt "Languages::travel_core.seo_ph_tags"
+msgid "The supplier's tags"
+msgstr "The supplier's tags"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_id"
+msgid "The supplier's circuit ID"
+msgstr "The supplier's circuit ID"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_description"
+msgid "The supplier's summary and description"
+msgstr "The supplier's summary and description"
+
+msgctxt "Languages::travel_core.seo_ph_route"
+msgid "Places on the route, in order"
+msgstr "Places on the route, in order"
+
+msgctxt "Languages::travel_core.seo_ph_countries"
+msgid "Countries visited"
+msgstr "Countries visited"
+
+msgctxt "Languages::travel_core.seo_ph_departure_cities"
+msgid "Cities it leaves from"
+msgstr "Cities it leaves from"
+
+msgctxt "Languages::travel_core.seo_ph_next_departure"
+msgid "Next departure date"
+msgstr "Next departure date"
+
+msgctxt "Languages::travel_core.seo_ph_months"
+msgid "Months with a departure, a year ahead"
+msgstr "Months with a departure, a year ahead"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_min_price"
+msgid "Lowest price, total for 2 adults"
+msgstr "Lowest price, total for 2 adults"
+
+msgctxt "Languages::travel_core.seo_transport_flight"
+msgid "by plane"
+msgstr "by plane"
+
+msgctxt "Languages::travel_core.seo_transport_bus"
+msgid "by coach"
+msgstr "by coach"
+
+msgctxt "Languages::travel_core.seo_transport_or"
+msgid "[a] or [b]"
+msgstr "[a] or [b]"
+
+msgctxt "Languages::travel_core.seo_bulk_apply_desc_circuits"
+msgid "Saves this page, then re-applies the templates to every linked product, in every language. Only the ticked fields change."
+msgstr "Saves this page, then re-applies the templates to every linked product, in every language. Only the ticked fields change."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_confirm_circuits"
+msgid "Save this page and re-apply the templates to every linked product, in all languages?"
+msgstr "Save this page and re-apply the templates to every linked product, in all languages?"
+
+msgctxt "Languages::travel_core.seo_type_packages"
+msgid "Packages"
+msgstr "Packages"
+
+msgctxt "Languages::travel_core.seo_templates_hint_packages"
+msgid "While a hotel has upcoming departures (it is sold with transport too), these templates write its page title, meta description and keywords, in every language; its name, URL and description stay the Hotels templates'. When its departures end, the Hotels templates write those three fields again. A field unticked here keeps its Hotels text."
+msgstr "While a hotel has upcoming departures (it is sold with transport too), these templates write its page title, meta description and keywords, in every language; its name, URL and description stay the Hotels templates'. When its departures end, the Hotels templates write those three fields again. A field unticked here keeps its Hotels text."
+
+msgctxt "Languages::travel_core.seo_counter_title_packages"
+msgid "Length for the sample hotel with packages. Aim for [value] characters or fewer."
+msgstr "Length for the sample hotel with packages. Aim for [value] characters or fewer."
+
+msgctxt "Languages::travel_core.seo_preview_sample_packages"
+msgid "Sample hotel with packages: [name]"
+msgstr "Sample hotel with packages: [name]"
+
+msgctxt "Languages::travel_core.seo_preview_none_packages"
+msgid "The preview appears once a hotel product has upcoming departures."
+msgstr "The preview appears once a hotel product has upcoming departures."
+
+msgctxt "Languages::travel_core.seo_tip_1_packages"
+msgid "Lists (departure cities, months) show their first 3 items, separated by commas."
+msgstr "Lists (departure cities, months) show their first 3 items, separated by commas."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_desc_packages"
+msgid "Saves this page, then writes these templates to every hotel product with upcoming departures, in every language, and gives the others their Hotels texts back. Each package routes sync does the same."
+msgstr "Saves this page, then writes these templates to every hotel product with upcoming departures, in every language, and gives the others their Hotels texts back. Each package routes sync does the same."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_confirm_packages"
+msgid "Save this page and write these templates to every hotel product with upcoming departures, in all languages?"
+msgstr "Save this page and write these templates to every hotel product with upcoming departures, in all languages?"
+
+msgctxt "Languages::travel_core.seo_package_apply_done"
+msgid "Package templates applied: [held] hotel products with upcoming departures ([written] changed), [reverted] given their Hotels texts back."
+msgstr "Package templates applied: [held] hotel products with upcoming departures ([written] changed), [reverted] given their Hotels texts back."
+
+msgctxt "Languages::travel_core.seo_group_package"
+msgid "Package"
+msgstr "Package"
+
+msgctxt "Languages::travel_core.seo_ph_package_transport"
+msgid "By coach / by plane, or both: by coach or by plane"
+msgstr "By coach / by plane, or both: by coach or by plane"
+
+msgctxt "Languages::travel_core.seo_ph_package_cities"
+msgid "Cities it leaves from, the one with the most departures first"
+msgstr "Cities it leaves from, the one with the most departures first"
+
+msgctxt "Languages::travel_core.seo_ph_package_nights"
+msgid "Nights offered, e.g. 7 or 3-7"
+msgstr "Nights offered, e.g. 7 or 3-7"
+
+msgctxt "Languages::travel_core.seo_ph_season"
+msgid "Months with a departure, months in a row as a range, e.g. December, April – October"
+msgstr "Months with a departure, months in a row as a range, e.g. December, April – October"
+
+msgctxt "Languages::travel_core.seo_ph_package_year"
+msgid "Year most departures fall in, e.g. 2027"
+msgstr "Year most departures fall in, e.g. 2027"
 
 msgctxt "Languages::travel_core.location_show_map"
 msgid "Location - show map"
@@ -5186,10 +5378,6 @@ msgctxt "Languages::travel_core.fmc_tab_packages"
 msgid "Packages"
 msgstr "Packages"
 
-msgctxt "Languages::travel_core.fmc_packages_soon"
-msgid "Nothing to map for packages yet."
-msgstr "Nothing to map for packages yet."
-
 msgctxt "Languages::travel_core.fmc_intro"
 msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
@@ -5201,10 +5389,6 @@ msgstr "Feature group for circuits"
 msgctxt "Languages::travel_core.fmc_group_any"
 msgid "Any group (all features)"
 msgstr "Any group (all features)"
-
-msgctxt "Languages::travel_core.fmc_group_hint"
-msgid "Only the features of this group are offered below. Save after changing it."
-msgstr "Only the features of this group are offered below. Save after changing it."
 
 msgctxt "Languages::travel_core.fmc_col_fact"
 msgid "Circuit detail"
@@ -5562,3 +5746,391 @@ msgctxt "Languages::travel_tools"
 msgid "Tools & Cron"
 msgstr "Tools & Cron"
 
+
+msgctxt "Languages::travel_core.package_admin_tab"
+msgid "Packages"
+msgstr "Packages"
+
+msgctxt "Languages::travel_core.package_admin_readonly_text"
+msgid "Every [provider] package routes sync replaces it, so it cannot be edited here. Nothing in it is saved on the product."
+msgstr "Every [provider] package routes sync replaces it, so it cannot be edited here. Nothing in it is saved on the product."
+
+msgctxt "Languages::travel_core.package_admin_id"
+msgid "Supplier, hotel ID"
+msgstr "Supplier, hotel ID"
+
+msgctxt "Languages::travel_core.package_admin_sold"
+msgid "Sold as a package"
+msgstr "Sold as a package"
+
+msgctxt "Languages::travel_core.package_admin_reason_none"
+msgid "No saved package route reaches this hotel."
+msgstr "No saved package route reaches this hotel."
+
+msgctxt "Languages::travel_core.package_admin_reason_ended"
+msgid "Its package routes have no departure ahead."
+msgstr "Its package routes have no departure ahead."
+
+msgctxt "Languages::travel_core.package_admin_on_page"
+msgid "On the hotel's page"
+msgstr "On the hotel's page"
+
+msgctxt "Languages::travel_core.package_admin_nights"
+msgid "Nights"
+msgstr "Nights"
+
+msgctxt "Languages::travel_core.package_admin_places"
+msgid "Places checked"
+msgstr "Places checked"
+
+msgctxt "Languages::travel_core.package_admin_place_routes"
+msgid "routes: [n]"
+msgstr "routes: [n]"
+
+msgctxt "Languages::travel_core.package_admin_place_city"
+msgid "city"
+msgstr "city"
+
+msgctxt "Languages::travel_core.package_admin_place_region"
+msgid "region"
+msgstr "region"
+
+msgctxt "Languages::travel_core.package_admin_place_country"
+msgid "country"
+msgstr "country"
+
+msgctxt "Languages::travel_core.package_admin_place_continent"
+msgid "continent"
+msgstr "continent"
+
+msgctxt "Languages::travel_core.package_admin_place_destination"
+msgid "destination"
+msgstr "destination"
+
+msgctxt "Languages::travel_core.package_admin_no_place"
+msgid "Not known: the supplier has no active record of this hotel with its place."
+msgstr "Not known: the supplier has no active record of this hotel with its place."
+
+msgctxt "Languages::travel_core.package_admin_season"
+msgid "Season"
+msgstr "Season"
+
+msgctxt "Languages::travel_core.package_admin_next"
+msgid "Next departure"
+msgstr "Next departure"
+
+msgctxt "Languages::travel_core.package_admin_prices"
+msgid "Prices"
+msgstr "Prices"
+
+msgctxt "Languages::travel_core.package_admin_prices_live"
+msgid "Asked live on the hotel's page; none are stored."
+msgstr "Asked live on the hotel's page; none are stored."
+
+msgctxt "Languages::travel_core.package_admin_synced"
+msgid "Routes synced"
+msgstr "Routes synced"
+
+msgctxt "Languages::travel_core.package_admin_never"
+msgid "Never"
+msgstr "Never"
+
+msgctxt "Languages::travel_core.package_admin_explain"
+msgid "Package routes go only where the supplier flies or drives. When one reaches a place checked, the next routes sync adds “By coach” or “By plane” to the hotel's page and fills in this tab."
+msgstr "Package routes go only where the supplier flies or drives. When one reaches a place checked, the next routes sync adds “By coach” or “By plane” to the hotel's page and fills in this tab."
+
+msgctxt "Languages::travel_core.package_admin_routes"
+msgid "Routes · [n]"
+msgstr "Routes · [n]"
+
+msgctxt "Languages::travel_core.package_admin_from"
+msgid "From"
+msgstr "From"
+
+msgctxt "Languages::travel_core.package_admin_to"
+msgid "To"
+msgstr "To"
+
+msgctxt "Languages::travel_core.package_admin_departures"
+msgid "Departures ahead"
+msgstr "Departures ahead"
+
+msgctxt "Languages::travel_core.package_admin_first_last"
+msgid "First → last"
+msgstr "First → last"
+
+msgctxt "Languages::travel_core.package_admin_none_ahead"
+msgid "none ahead"
+msgstr "none ahead"
+
+msgctxt "Languages::travel_core.package_admin_by_month"
+msgid "Departures by month · [n]"
+msgstr "Departures by month · [n]"
+
+msgctxt "Languages::travel_core.package_admin_route"
+msgid "Route"
+msgstr "Route"
+
+msgctxt "Languages::travel_core.package_admin_total"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "Languages::travel_core.package_admin_all"
+msgid "All"
+msgstr "All"
+
+msgctxt "Languages::travel_core.fmh_title"
+msgid "CS-Cart features for hotel details"
+msgstr "CS-Cart features for hotel details"
+
+msgctxt "Languages::travel_core.fmh_intro"
+msgid "Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are."
+msgstr "Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are."
+
+msgctxt "Languages::travel_core.fmh_group"
+msgid "Feature group for hotels"
+msgstr "Feature group for hotels"
+
+msgctxt "Languages::travel_core.fm_group_hint"
+msgid "Its features come first in every list, then the other groups. A feature chosen from another group is flagged, with a link to change its group in Products › Features. Save after changing it."
+msgstr "Its features come first in every list, then the other groups. A feature chosen from another group is flagged, with a link to change its group in Products › Features. Save after changing it."
+
+msgctxt "Languages::travel_core.fmh_col_detail"
+msgid "Hotel detail"
+msgstr "Hotel detail"
+
+msgctxt "Languages::travel_core.fmh_col_values"
+msgid "Values"
+msgstr "Values"
+
+msgctxt "Languages::travel_core.fmh_field_stars"
+msgid "Stars / classification"
+msgstr "Stars / classification"
+
+msgctxt "Languages::travel_core.fmh_field_board"
+msgid "Meal plan"
+msgstr "Meal plan"
+
+msgctxt "Languages::travel_core.fmh_field_room_type"
+msgid "Room type"
+msgstr "Room type"
+
+msgctxt "Languages::travel_core.fmh_field_property_type"
+msgid "Property type"
+msgstr "Property type"
+
+msgctxt "Languages::travel_core.fmh_field_resort"
+msgid "Location"
+msgstr "Location"
+
+msgctxt "Languages::travel_core.fmh_field_region"
+msgid "Region"
+msgstr "Region"
+
+msgctxt "Languages::travel_core.fmh_field_city"
+msgid "City"
+msgstr "City"
+
+msgctxt "Languages::travel_core.fmh_field_travel_group"
+msgid "Travel group"
+msgstr "Travel group"
+
+msgctxt "Languages::travel_core.fmh_field_hotel_facility"
+msgid "Hotel facilities"
+msgstr "Hotel facilities"
+
+msgctxt "Languages::travel_core.fmh_field_room_facility"
+msgid "Room facilities"
+msgstr "Room facilities"
+
+msgctxt "Languages::travel_core.fmh_field_beach_access"
+msgid "Beach access"
+msgstr "Beach access"
+
+msgctxt "Languages::travel_core.fmh_values"
+msgid "[count] values"
+msgstr "[count] values"
+
+msgctxt "Languages::travel_core.fmh_note_derived"
+msgid "Worked out from the hotel's facilities"
+msgstr "Worked out from the hotel's facilities"
+
+msgctxt "Languages::travel_core.fmh_note_by_name"
+msgid "Written by name; a missing value is created"
+msgstr "Written by name; a missing value is created"
+
+msgctxt "Languages::travel_core.fmh_saved"
+msgid "The CS-Cart features for hotel details were saved."
+msgstr "The CS-Cart features for hotel details were saved."
+
+msgctxt "Languages::travel_core.fmh_attention_outside"
+msgid "[count] hotel details are written to a feature outside the [group] group."
+msgstr "[count] hotel details are written to a feature outside the [group] group."
+
+msgctxt "Languages::travel_core.fm_optgroup_chosen"
+msgid "[group] (this tab's group)"
+msgstr "[group] (this tab's group)"
+
+msgctxt "Languages::travel_core.fm_outside_group"
+msgid "Not in the [group] group: it is in [current]."
+msgstr "Not in the [group] group: it is in [current]."
+
+msgctxt "Languages::travel_core.fm_outside_group_none"
+msgid "Not in the [group] group: it is in no group."
+msgstr "Not in the [group] group: it is in no group."
+
+msgctxt "Languages::travel_core.fm_change_group"
+msgid "Change its group in Products › Features"
+msgstr "Change its group in Products › Features"
+
+msgctxt "Languages::travel_core.fm_feature_missing"
+msgid "Feature #[id] no longer exists. Choose another one."
+msgstr "Feature #[id] no longer exists. Choose another one."
+
+msgctxt "Languages::travel_core.fm_settings_header"
+msgid "Feature Mapping"
+msgstr "Feature Mapping"
+
+msgctxt "Languages::travel_core.fm_settings_moved"
+msgid "The CS-Cart feature each hotel detail is written to is now chosen on Feature Mappings › Hotels."
+msgstr "The CS-Cart feature each hotel detail is written to is now chosen on Feature Mappings › Hotels."
+
+msgctxt "Languages::travel_core.fm_settings_open"
+msgid "Open Feature Mappings"
+msgstr "Open Feature Mappings"
+
+msgctxt "Languages::travel_core.fmp_intro"
+msgid "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
+msgstr "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
+
+msgctxt "Languages::travel_core.fmp_group"
+msgid "Feature group for packages"
+msgstr "Feature group for packages"
+
+msgctxt "Languages::travel_core.fmp_col_fact"
+msgid "Package detail"
+msgstr "Package detail"
+
+msgctxt "Languages::travel_core.fmp_col_suppliers"
+msgid "Suppliers"
+msgstr "Suppliers"
+
+msgctxt "Languages::travel_core.fmp_field_transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::travel_core.fmp_field_departure_city"
+msgid "Departure city"
+msgstr "Departure city"
+
+msgctxt "Languages::travel_core.fmp_field_nights"
+msgid "Nights"
+msgstr "Nights"
+
+msgctxt "Languages::travel_core.fmp_field_month"
+msgid "Departure month"
+msgstr "Departure month"
+
+msgctxt "Languages::travel_core.fmp_field_available"
+msgid "Package available"
+msgstr "Package available"
+
+msgctxt "Languages::travel_core.fmp_field_departure_airport"
+msgid "Departure airport"
+msgstr "Departure airport"
+
+msgctxt "Languages::travel_core.fmp_field_arrival_airport"
+msgid "Arrival airport"
+msgstr "Arrival airport"
+
+msgctxt "Languages::travel_core.fmp_rule_transport"
+msgid "Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out."
+msgstr "Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out."
+
+msgctxt "Languages::travel_core.fmp_rule_departure_city"
+msgid "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
+msgstr "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
+
+msgctxt "Languages::travel_core.fmp_rule_nights"
+msgid "The stays on sale, in the feature's own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest."
+msgstr "The stays on sale, in the feature's own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest."
+
+msgctxt "Languages::travel_core.fmp_rule_month"
+msgid "The months with a departure still ahead, as the values you link below."
+msgstr "The months with a departure still ahead, as the values you link below."
+
+msgctxt "Languages::travel_core.fmp_rule_available"
+msgid "Ticked while the hotel has a departure ahead: a “with transport” filter."
+msgstr "Ticked while the hotel has a departure ahead: a “with transport” filter."
+
+msgctxt "Languages::travel_core.fmp_rule_departure_airport"
+msgid "Flights only: the airport's code and city (OTP – București). A missing value is created."
+msgstr "Flights only: the airport's code and city (OTP – București). A missing value is created."
+
+msgctxt "Languages::travel_core.fmp_rule_arrival_airport"
+msgid "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
+msgstr "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
+
+msgctxt "Languages::travel_core.fmp_style_checkbox"
+msgid "Single checkbox (yes/no)"
+msgstr "Single checkbox (yes/no)"
+
+msgctxt "Languages::travel_core.fmp_needs_checkbox"
+msgid "Cannot hold this detail: choose a single checkbox feature."
+msgstr "Cannot hold this detail: choose a single checkbox feature."
+
+msgctxt "Languages::travel_core.fmp_needs_number"
+msgid "Cannot hold this detail: choose a Number, Text or list feature."
+msgstr "Cannot hold this detail: choose a Number, Text or list feature."
+
+msgctxt "Languages::travel_core.fmp_needs_list"
+msgid "Cannot hold this detail: choose a list feature (one value or checkboxes)."
+msgstr "Cannot hold this detail: choose a list feature (one value or checkboxes)."
+
+msgctxt "Languages::travel_core.fmp_hotel_detail"
+msgid "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
+msgstr "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
+
+msgctxt "Languages::travel_core.fmp_later"
+msgid "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."
+msgstr "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."
+
+msgctxt "Languages::travel_core.fmp_saved"
+msgid "The package feature mapping was saved."
+msgstr "The package feature mapping was saved."
+
+msgctxt "Languages::travel_core.fmp_apply"
+msgid "Apply to all hotels with packages"
+msgstr "Apply to all hotels with packages"
+
+msgctxt "Languages::travel_core.fmp_apply_hint"
+msgid "Writes the mapped features to every hotel product a package route reaches now, and clears them from the hotels with no departure ahead. The package routes sync does it too."
+msgstr "Writes the mapped features to every hotel product a package route reaches now, and clears them from the hotels with no departure ahead. The package routes sync does it too."
+
+msgctxt "Languages::travel_core.fmp_apply_confirm"
+msgid "Write the package features to every hotel product now?"
+msgstr "Write the package features to every hotel product now?"
+
+msgctxt "Languages::travel_core.fmp_applying"
+msgid "Writing the package features"
+msgstr "Writing the package features"
+
+msgctxt "Languages::travel_core.fmp_applied"
+msgid "Package features written for [count] hotel products; cleared for [cleared] with no departure ahead."
+msgstr "Package features written for [count] hotel products; cleared for [cleared] with no departure ahead."
+
+msgctxt "Languages::travel_core.package_admin_features"
+msgid "Features written"
+msgstr "Features written"
+
+msgctxt "Languages::travel_core.package_admin_values"
+msgid "Value on the product"
+msgstr "Value on the product"
+
+msgctxt "Languages::travel_core.package_admin_no_value"
+msgid "None written"
+msgstr "None written"
+
+msgctxt "Languages::travel_core.package_admin_features_note"
+msgid "Written by the package routes sync, as mapped on Feature Mappings › Packages."
+msgstr "Written by the package routes sync, as mapped on Feature Mappings › Packages."

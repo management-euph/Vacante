@@ -144,3 +144,178 @@
     {/if}
 <!--content_travel_circuit--></div>
 {/if}
+
+{*
+    The hotel product's read-only "Packages" tab
+    (docs/packages-features-seo-plan.md §5): how the hotel is sold with
+    transport, from its supplier's saved package routes,
+    ViewModels\PackageAdminView. Nothing here is editable: the next routes
+    sync replaces it. Shown for a hotel whose supplier sells packages, even
+    one no route reaches (controllers/backend/products.post.php).
+*}
+{if $travel_packages_admin}
+{$tpa = $travel_packages_admin}
+<div id="content_travel_packages" class="cm-hide-save-button {if $selected_section !== "travel_packages"}hidden{/if}">
+    <div class="alert alert-info">
+        <strong>{__("travel_core.circuit_admin_readonly")}</strong>
+        {__("travel_core.package_admin_readonly_text", ["[provider]" => $tpa.provider|escape:html])}
+    </div>
+
+    {include file="common/subheader.tpl" title=__("travel_core.package_admin_tab") target="#travel_packages_facts"}
+    <div id="travel_packages_facts" class="in collapse row-fluid">
+        <div class="span6">
+        <table class="table table-middle table--relative">
+            <tbody>
+                <tr><td width="40%">{__("travel_core.package_admin_id")}</td><td>{$tpa.provider|escape:html} · {$tpa.hotel_id|escape:html}</td></tr>
+                <tr><td>{__("travel_core.circuit_admin_status")}</td><td>
+                    {if $tpa.status === "sold"}
+                        <span class="label label-success">{__("travel_core.package_admin_sold")}</span>
+                        {__("travel_core.circuit_admin_departures_ahead", ["[n]" => $tpa.departures_total])}
+                    {else}
+                        <span class="label">{__("travel_core.package_stay_only")}</span>
+                        {if $tpa.status === "ended"}{__("travel_core.package_admin_reason_ended")}{else}{__("travel_core.package_admin_reason_none")}{/if}
+                    {/if}
+                </td></tr>
+                <tr><td>{__("travel_core.package_admin_on_page")}</td><td>{__("travel_core.package_stay_only")}{foreach $tpa.modes as $tpa_mode} · {if $tpa_mode === "bus"}{__("travel_core.package_by_bus")}{else}{__("travel_core.package_by_plane")}{/if}{/foreach}</td></tr>
+                {if $tpa.status === "sold"}
+                <tr><td>{__("travel_core.circuit_admin_transport")}</td><td>{foreach $tpa.modes as $tpa_mode}{if !$tpa_mode@first}, {/if}{__("travel_core.circuit_admin_transport_`$tpa_mode`")}{/foreach}</td></tr>
+                <tr><td>{__("travel_core.circuit_admin_departure_cities")}</td><td>{foreach $tpa.departure_cities as $tpa_cities}{if !$tpa_cities@first}<br>{/if}{__("travel_core.circuit_admin_transport_`$tpa_cities.transport`")}: {$tpa_cities.cities|escape:html}{/foreach}</td></tr>
+                <tr><td>{__("travel_core.package_admin_nights")}</td><td>{$tpa.nights|escape:html}</td></tr>
+                {/if}
+            </tbody>
+        </table>
+        </div>
+        <div class="span6">
+        <table class="table table-middle table--relative">
+            <tbody>
+                <tr><td width="40%">{__("travel_core.package_admin_places")}</td><td>
+                    {foreach $tpa.places as $tpa_place}
+                        {if !$tpa_place@first} → {/if}{$tpa_place.name|escape:html}{if $tpa_place.type} <span class="muted">({__("travel_core.package_admin_place_`$tpa_place.type`")})</span>{/if}{if $tpa_place.routes} <span class="label label-info">{__("travel_core.package_admin_place_routes", ["[n]" => $tpa_place.routes])}</span>{/if}
+                    {foreachelse}
+                        <span class="muted">{__("travel_core.package_admin_no_place")}</span>
+                    {/foreach}
+                </td></tr>
+                {if $tpa.status === "sold"}
+                <tr><td>{__("travel_core.package_admin_season")}</td><td>{$tpa.season_first|escape:html} – {$tpa.season_last|escape:html}</td></tr>
+                <tr><td>{__("travel_core.package_admin_next")}</td><td>{$tpa.next.date|escape:html} · {__("travel_core.circuit_admin_transport_`$tpa.next.transport`")} · {$tpa.next.city|escape:html}</td></tr>
+                {/if}
+                <tr><td>{__("travel_core.package_admin_prices")}</td><td>{__("travel_core.package_admin_prices_live")}</td></tr>
+                <tr><td>{__("travel_core.package_admin_synced")}</td><td>{if $tpa.synced_at}{$tpa.synced_at|escape:html}{else}<span class="muted">{__("travel_core.package_admin_never")}</span>{/if}</td></tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+    {if $tpa.status !== "sold"}
+        <p class="muted">{__("travel_core.package_admin_explain")}</p>
+    {/if}
+
+    {include file="common/subheader.tpl" title=__("travel_core.package_admin_routes", ["[n]" => $tpa.routes_total]) target="#travel_packages_routes"}
+    <div id="travel_packages_routes" class="in collapse">
+        {if $tpa.routes}
+        <div class="table-responsive-wrapper">
+        <table class="table table-middle table--relative table-responsive">
+            <thead><tr>
+                <th>{__("travel_core.circuit_admin_transport")}</th>
+                <th>{__("travel_core.package_admin_from")}</th>
+                <th>{__("travel_core.package_admin_to")}</th>
+                <th>{__("travel_core.package_admin_nights")}</th>
+                <th>{__("travel_core.package_admin_departures")}</th>
+                <th>{__("travel_core.package_admin_first_last")}</th>
+            </tr></thead>
+            <tbody>
+                {foreach $tpa.routes as $tpa_route}
+                    <tr>
+                        <td>{__("travel_core.circuit_admin_transport_`$tpa_route.transport`")}</td>
+                        <td>{$tpa_route.from|default:"—"|escape:html}{if $tpa_route.from_code} <span class="muted">{$tpa_route.from_code|escape:html}</span>{/if}</td>
+                        <td>{$tpa_route.to|default:"—"|escape:html}{if $tpa_route.to_code} <span class="muted">{$tpa_route.to_code|escape:html}</span>{/if}</td>
+                        <td>{$tpa_route.nights|default:"—"|escape:html}</td>
+                        <td>{if $tpa_route.departures}{$tpa_route.departures}{else}<span class="muted">{__("travel_core.package_admin_none_ahead")}</span>{/if}</td>
+                        <td>{if $tpa_route.departures}{$tpa_route.first|escape:html} → {$tpa_route.last|escape:html}{else}—{/if}</td>
+                    </tr>
+                {/foreach}
+            </tbody>
+        </table>
+        </div>
+        {else}
+            <p class="no-items">{__("travel_core.package_admin_reason_none")}</p>
+        {/if}
+    </div>
+
+    {if $tpa.month_rows}
+    {include file="common/subheader.tpl" title=__("travel_core.package_admin_by_month", ["[n]" => $tpa.departures_total]) target="#travel_packages_months"}
+    <div id="travel_packages_months" class="in collapse">
+        <div class="table-responsive-wrapper">
+        <table class="table table-middle table--relative">
+            <thead><tr>
+                <th>{__("travel_core.package_admin_route")}</th>
+                {foreach $tpa.months as $tpa_month}<th class="center">{__("travel_core.fmc_month_`$tpa_month.month`")} {$tpa_month.year}</th>{/foreach}
+                <th class="center">{__("travel_core.package_admin_total")}</th>
+            </tr></thead>
+            <tbody>
+                {foreach $tpa.month_rows as $tpa_row}
+                    <tr>
+                        <td>{__("travel_core.circuit_admin_transport_`$tpa_row.transport`")} · {$tpa_row.city|escape:html}{if $tpa_row.code} <span class="muted">{$tpa_row.code|escape:html}</span>{/if}</td>
+                        {foreach $tpa_row.counts as $tpa_count}<td class="center">{if $tpa_count}{$tpa_count}{else}<span class="muted">—</span>{/if}</td>{/foreach}
+                        <td class="center"><strong>{$tpa_row.total}</strong></td>
+                    </tr>
+                {/foreach}
+                <tr>
+                    <td><strong>{__("travel_core.package_admin_all")}</strong></td>
+                    {foreach $tpa.month_totals as $tpa_count}<td class="center"><strong>{$tpa_count}</strong></td>{/foreach}
+                    <td class="center"><strong>{$tpa.departures_total}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+    {/if}
+
+    {* The package facts as features (Feature Mappings › Packages): what the
+       package routes sync wrote to this product. A filter on the storefront
+       reads these, so a value missing here is missing from the filter. *}
+    {include file="common/subheader.tpl" title=__("travel_core.package_admin_features") target="#travel_packages_features"}
+    <div id="travel_packages_features" class="in collapse">
+        <div class="table-responsive-wrapper">
+        <table class="table table-middle table--relative table-responsive">
+            <thead><tr>
+                <th width="20%">{__("travel_core.fmp_col_fact")}</th>
+                <th width="30%">{__("travel_core.fmc_col_feature")}</th>
+                <th>{__("travel_core.package_admin_values")}</th>
+            </tr></thead>
+            <tbody>
+                {foreach $travel_packages_features as $tpf}
+                    {$tpf_field = $tpf.field}
+                    <tr>
+                        <td data-th="{__("travel_core.fmp_col_fact")}">{__("travel_core.fmp_field_`$tpf_field`")}</td>
+                        <td data-th="{__("travel_core.fmc_col_feature")}">
+                            {if !$tpf.feature_id}
+                                <span class="muted">{__("travel_core.fmc_not_mapped")}</span>
+                            {elseif $tpf.missing}
+                                <span class="travel-fm-bad">{__("travel_core.fm_feature_missing", ["[id]" => $tpf.feature_id])}</span>
+                            {else}
+                                {$tpf.feature|default:"#`$tpf.feature_id`"|escape:html}
+                            {/if}
+                        </td>
+                        <td data-th="{__("travel_core.package_admin_values")}">
+                            {if !$tpf.feature_id || $tpf.missing}
+                                —
+                            {elseif $tpf.checked}
+                                {__("yes")}
+                            {elseif $tpf.values}
+                                {", "|implode:$tpf.values|escape:html}
+                            {else}
+                                <span class="muted">{__("travel_core.package_admin_no_value")}</span>
+                            {/if}
+                        </td>
+                    </tr>
+                {/foreach}
+            </tbody>
+        </table>
+        </div>
+        <p class="muted">
+            {__("travel_core.package_admin_features_note")}
+            <a href="{"travel_circuit_features.packages"|fn_url}">{__("travel_core.fm_settings_open")} &rarr;</a>
+        </p>
+    </div>
+<!--content_travel_packages--></div>
+{/if}

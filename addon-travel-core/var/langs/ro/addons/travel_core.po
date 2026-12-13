@@ -1203,8 +1203,12 @@ msgid "City / resort"
 msgstr "Oraș / stațiune"
 
 msgctxt "Languages::travel_core.seo_ph_country"
-msgid "Country"
-msgstr "Țară"
+msgid "Country, as the supplier names it"
+msgstr "Țara, cum o numește furnizorul"
+
+msgctxt "Languages::travel_core.seo_ph_country_translated"
+msgid "Country in the page's language, from the store's country list"
+msgstr "Țara în limba paginii, din lista de țări a magazinului"
 
 msgctxt "Languages::travel_core.seo_ph_region"
 msgid "Region"
@@ -1253,6 +1257,194 @@ msgstr "Moneda prețului"
 msgctxt "Languages::travel_core.seo_ph_year"
 msgid "Current year"
 msgstr "Anul curent"
+
+msgctxt "Languages::travel_core.seo_type_hotels"
+msgid "Hotels"
+msgstr "Hoteluri"
+
+msgctxt "Languages::travel_core.seo_type_circuits"
+msgid "Circuits"
+msgstr "Circuite"
+
+msgctxt "Languages::travel_core.seo_templates_hint_circuits"
+msgid "Build each circuit product's name, page title, description and URL from the circuit's data. Click in a field, then click a placeholder on the right to insert it."
+msgstr "Construiți numele, titlul paginii, descrierea și URL-ul fiecărui produs de circuit din datele circuitului. Dați clic într-un câmp, apoi pe un placeholder din dreapta pentru a-l insera."
+
+msgctxt "Languages::travel_core.seo_counter_title_circuits"
+msgid "Length for the sample circuit. Aim for [value] characters or fewer."
+msgstr "Lungimea pentru circuitul exemplu. Țintiți [value] caractere sau mai puțin."
+
+msgctxt "Languages::travel_core.seo_preview_sample_circuits"
+msgid "Sample circuit: [name]"
+msgstr "Circuit exemplu: [name]"
+
+msgctxt "Languages::travel_core.seo_preview_none_circuits"
+msgid "The preview appears once a circuit has a product."
+msgstr "Previzualizarea apare când un circuit are produs."
+
+msgctxt "Languages::travel_core.seo_tip_1_circuits"
+msgid "Lists (route, countries, departure cities, months, tags) show their first 3 items, separated by commas."
+msgstr "Listele (traseu, țări, orașe de plecare, luni, etichete) arată primele 3 elemente, separate prin virgulă."
+
+msgctxt "Languages::travel_core.seo_group_circuit"
+msgid "Circuit"
+msgstr "Circuit"
+
+msgctxt "Languages::travel_core.seo_group_route"
+msgid "Route"
+msgstr "Traseu"
+
+msgctxt "Languages::travel_core.seo_group_departures"
+msgid "Departures"
+msgstr "Plecări"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_name"
+msgid "Circuit name"
+msgstr "Numele circuitului"
+
+msgctxt "Languages::travel_core.seo_ph_duration"
+msgid "Days and nights, e.g. 8 days, 7 nights"
+msgstr "Zile și nopți, ex. 8 zile, 7 nopți"
+
+msgctxt "Languages::travel_core.seo_ph_days"
+msgid "Days"
+msgstr "Zile"
+
+msgctxt "Languages::travel_core.seo_ph_nights"
+msgid "Nights"
+msgstr "Nopți"
+
+msgctxt "Languages::travel_core.seo_ph_transport"
+msgid "By plane / by coach"
+msgstr "Cu avionul / cu autocarul"
+
+msgctxt "Languages::travel_core.seo_ph_difficulty_label"
+msgid "Difficulty: easy … challenging"
+msgstr "Dificultate: ușor … dificil"
+
+msgctxt "Languages::travel_core.seo_ph_group_size"
+msgid "Most travellers in the group"
+msgstr "Numărul maxim de turiști din grup"
+
+msgctxt "Languages::travel_core.seo_ph_stars"
+msgid "Hotel stars, e.g. 3-4"
+msgstr "Stelele hotelurilor, ex. 3-4"
+
+msgctxt "Languages::travel_core.seo_ph_tags"
+msgid "The supplier's tags"
+msgstr "Etichetele furnizorului"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_id"
+msgid "The supplier's circuit ID"
+msgstr "ID-ul circuitului la furnizor"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_description"
+msgid "The supplier's summary and description"
+msgstr "Rezumatul și descrierea furnizorului"
+
+msgctxt "Languages::travel_core.seo_ph_route"
+msgid "Places on the route, in order"
+msgstr "Locurile de pe traseu, în ordine"
+
+msgctxt "Languages::travel_core.seo_ph_countries"
+msgid "Countries visited"
+msgstr "Țările vizitate"
+
+msgctxt "Languages::travel_core.seo_ph_departure_cities"
+msgid "Cities it leaves from"
+msgstr "Orașele de plecare"
+
+msgctxt "Languages::travel_core.seo_ph_next_departure"
+msgid "Next departure date"
+msgstr "Data următoarei plecări"
+
+msgctxt "Languages::travel_core.seo_ph_months"
+msgid "Months with a departure, a year ahead"
+msgstr "Lunile cu plecări, pe un an"
+
+msgctxt "Languages::travel_core.seo_ph_circuit_min_price"
+msgid "Lowest price, total for 2 adults"
+msgstr "Cel mai mic preț, total pentru 2 adulți"
+
+msgctxt "Languages::travel_core.seo_transport_flight"
+msgid "by plane"
+msgstr "cu avionul"
+
+msgctxt "Languages::travel_core.seo_transport_bus"
+msgid "by coach"
+msgstr "cu autocarul"
+
+msgctxt "Languages::travel_core.seo_transport_or"
+msgid "[a] or [b]"
+msgstr "[a] sau [b]"
+
+msgctxt "Languages::travel_core.seo_bulk_apply_desc_circuits"
+msgid "Saves this page, then re-applies the templates to every linked product, in every language. Only the ticked fields change."
+msgstr "Salvează pagina, apoi re-aplică șabloanele pe toate produsele legate, în toate limbile. Se schimbă doar câmpurile bifate."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_confirm_circuits"
+msgid "Save this page and re-apply the templates to every linked product, in all languages?"
+msgstr "Salvați pagina și re-aplicați șabloanele pe toate produsele legate, în toate limbile?"
+
+msgctxt "Languages::travel_core.seo_type_packages"
+msgid "Packages"
+msgstr "Pachete"
+
+msgctxt "Languages::travel_core.seo_templates_hint_packages"
+msgid "While a hotel has upcoming departures (it is sold with transport too), these templates write its page title, meta description and keywords, in every language; its name, URL and description stay the Hotels templates'. When its departures end, the Hotels templates write those three fields again. A field unticked here keeps its Hotels text."
+msgstr "Cât timp un hotel are plecări viitoare (se vinde și cu transport), aceste șabloane îi scriu titlul paginii, meta descrierea și cuvintele cheie, în toate limbile; numele, URL-ul și descrierea rămân cele din șabloanele Hoteluri. Când plecările se termină, șabloanele Hoteluri scriu din nou cele trei câmpuri. Un câmp debifat aici își păstrează textul din Hoteluri."
+
+msgctxt "Languages::travel_core.seo_counter_title_packages"
+msgid "Length for the sample hotel with packages. Aim for [value] characters or fewer."
+msgstr "Lungimea pentru hotelul exemplu cu pachete. Țintiți [value] caractere sau mai puțin."
+
+msgctxt "Languages::travel_core.seo_preview_sample_packages"
+msgid "Sample hotel with packages: [name]"
+msgstr "Hotel exemplu cu pachete: [name]"
+
+msgctxt "Languages::travel_core.seo_preview_none_packages"
+msgid "The preview appears once a hotel product has upcoming departures."
+msgstr "Previzualizarea apare când un produs hotel are plecări viitoare."
+
+msgctxt "Languages::travel_core.seo_tip_1_packages"
+msgid "Lists (departure cities, months) show their first 3 items, separated by commas."
+msgstr "Listele (orașe de plecare, luni) arată primele 3 elemente, separate prin virgulă."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_desc_packages"
+msgid "Saves this page, then writes these templates to every hotel product with upcoming departures, in every language, and gives the others their Hotels texts back. Each package routes sync does the same."
+msgstr "Salvează pagina, apoi scrie aceste șabloane pe toate produsele hotel cu plecări viitoare, în toate limbile, iar celorlalte le redă textele din Hoteluri. Fiecare sincronizare a rutelor de pachete face la fel."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_confirm_packages"
+msgid "Save this page and write these templates to every hotel product with upcoming departures, in all languages?"
+msgstr "Salvați pagina și scrieți aceste șabloane pe toate produsele hotel cu plecări viitoare, în toate limbile?"
+
+msgctxt "Languages::travel_core.seo_package_apply_done"
+msgid "Package templates applied: [held] hotel products with upcoming departures ([written] changed), [reverted] given their Hotels texts back."
+msgstr "Șabloane de pachete aplicate: [held] produse hotel cu plecări viitoare ([written] modificate), [reverted] au primit înapoi textele din Hoteluri."
+
+msgctxt "Languages::travel_core.seo_group_package"
+msgid "Package"
+msgstr "Pachet"
+
+msgctxt "Languages::travel_core.seo_ph_package_transport"
+msgid "By coach / by plane, or both: by coach or by plane"
+msgstr "Cu autocarul / cu avionul, sau ambele: cu autocarul sau cu avionul"
+
+msgctxt "Languages::travel_core.seo_ph_package_cities"
+msgid "Cities it leaves from, the one with the most departures first"
+msgstr "Orașele de plecare, cel cu cele mai multe plecări întâi"
+
+msgctxt "Languages::travel_core.seo_ph_package_nights"
+msgid "Nights offered, e.g. 7 or 3-7"
+msgstr "Nopțile oferite, ex. 7 sau 3-7"
+
+msgctxt "Languages::travel_core.seo_ph_season"
+msgid "Months with a departure, months in a row as a range, e.g. December, April – October"
+msgstr "Lunile cu plecări, cele consecutive ca interval, ex. decembrie, aprilie – octombrie"
+
+msgctxt "Languages::travel_core.seo_ph_package_year"
+msgid "Year most departures fall in, e.g. 2027"
+msgstr "Anul cu cele mai multe plecări, ex. 2027"
 
 msgctxt "Languages::travel_core.location_show_map"
 msgid "Location - show map"
@@ -5186,10 +5378,6 @@ msgctxt "Languages::travel_core.fmc_tab_packages"
 msgid "Packages"
 msgstr "Pachete"
 
-msgctxt "Languages::travel_core.fmc_packages_soon"
-msgid "Nothing to map for packages yet."
-msgstr "Nimic de mapat pentru pachete deocamdată."
-
 msgctxt "Languages::travel_core.fmc_intro"
 msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al circuitului. Caracteristica își păstrează stilul (număr, text sau listă de valori), deci filtrele din magazin rămân cele configurate în CS-Cart."
@@ -5201,10 +5389,6 @@ msgstr "Grupul de caracteristici pentru circuite"
 msgctxt "Languages::travel_core.fmc_group_any"
 msgid "Any group (all features)"
 msgstr "Orice grup (toate caracteristicile)"
-
-msgctxt "Languages::travel_core.fmc_group_hint"
-msgid "Only the features of this group are offered below. Save after changing it."
-msgstr "Mai jos apar doar caracteristicile acestui grup. Salvați după ce îl schimbați."
 
 msgctxt "Languages::travel_core.fmc_col_fact"
 msgid "Circuit detail"
@@ -5562,3 +5746,391 @@ msgctxt "Languages::travel_tools"
 msgid "Tools & Cron"
 msgstr "Instrumente & Cron"
 
+
+msgctxt "Languages::travel_core.package_admin_tab"
+msgid "Packages"
+msgstr "Pachete"
+
+msgctxt "Languages::travel_core.package_admin_readonly_text"
+msgid "Every [provider] package routes sync replaces it, so it cannot be edited here. Nothing in it is saved on the product."
+msgstr "Fiecare sincronizare a rutelor de pachete [provider] îl înlocuiește, deci nu se poate edita aici. Nimic de aici nu se salvează pe produs."
+
+msgctxt "Languages::travel_core.package_admin_id"
+msgid "Supplier, hotel ID"
+msgstr "Furnizor, ID hotel"
+
+msgctxt "Languages::travel_core.package_admin_sold"
+msgid "Sold as a package"
+msgstr "Se vinde ca pachet"
+
+msgctxt "Languages::travel_core.package_admin_reason_none"
+msgid "No saved package route reaches this hotel."
+msgstr "Nicio rută de pachet salvată nu ajunge la acest hotel."
+
+msgctxt "Languages::travel_core.package_admin_reason_ended"
+msgid "Its package routes have no departure ahead."
+msgstr "Rutele sale de pachet nu mai au plecări viitoare."
+
+msgctxt "Languages::travel_core.package_admin_on_page"
+msgid "On the hotel's page"
+msgstr "Pe pagina hotelului"
+
+msgctxt "Languages::travel_core.package_admin_nights"
+msgid "Nights"
+msgstr "Nopți"
+
+msgctxt "Languages::travel_core.package_admin_places"
+msgid "Places checked"
+msgstr "Locuri verificate"
+
+msgctxt "Languages::travel_core.package_admin_place_routes"
+msgid "routes: [n]"
+msgstr "rute: [n]"
+
+msgctxt "Languages::travel_core.package_admin_place_city"
+msgid "city"
+msgstr "oraș"
+
+msgctxt "Languages::travel_core.package_admin_place_region"
+msgid "region"
+msgstr "regiune"
+
+msgctxt "Languages::travel_core.package_admin_place_country"
+msgid "country"
+msgstr "țară"
+
+msgctxt "Languages::travel_core.package_admin_place_continent"
+msgid "continent"
+msgstr "continent"
+
+msgctxt "Languages::travel_core.package_admin_place_destination"
+msgid "destination"
+msgstr "destinație"
+
+msgctxt "Languages::travel_core.package_admin_no_place"
+msgid "Not known: the supplier has no active record of this hotel with its place."
+msgstr "Necunoscut: furnizorul nu are o înregistrare activă a acestui hotel, cu locul lui."
+
+msgctxt "Languages::travel_core.package_admin_season"
+msgid "Season"
+msgstr "Sezon"
+
+msgctxt "Languages::travel_core.package_admin_next"
+msgid "Next departure"
+msgstr "Următoarea plecare"
+
+msgctxt "Languages::travel_core.package_admin_prices"
+msgid "Prices"
+msgstr "Prețuri"
+
+msgctxt "Languages::travel_core.package_admin_prices_live"
+msgid "Asked live on the hotel's page; none are stored."
+msgstr "Se cer pe loc, pe pagina hotelului; nu se salvează."
+
+msgctxt "Languages::travel_core.package_admin_synced"
+msgid "Routes synced"
+msgstr "Rute sincronizate"
+
+msgctxt "Languages::travel_core.package_admin_never"
+msgid "Never"
+msgstr "Niciodată"
+
+msgctxt "Languages::travel_core.package_admin_explain"
+msgid "Package routes go only where the supplier flies or drives. When one reaches a place checked, the next routes sync adds “By coach” or “By plane” to the hotel's page and fills in this tab."
+msgstr "Rutele de pachete merg doar unde zboară sau circulă furnizorul. Când una ajunge într-un loc verificat, următoarea sincronizare a rutelor adaugă „Cu autocarul” sau „Cu avionul” pe pagina hotelului și completează această filă."
+
+msgctxt "Languages::travel_core.package_admin_routes"
+msgid "Routes · [n]"
+msgstr "Rute · [n]"
+
+msgctxt "Languages::travel_core.package_admin_from"
+msgid "From"
+msgstr "Din"
+
+msgctxt "Languages::travel_core.package_admin_to"
+msgid "To"
+msgstr "Spre"
+
+msgctxt "Languages::travel_core.package_admin_departures"
+msgid "Departures ahead"
+msgstr "Plecări viitoare"
+
+msgctxt "Languages::travel_core.package_admin_first_last"
+msgid "First → last"
+msgstr "Prima → ultima"
+
+msgctxt "Languages::travel_core.package_admin_none_ahead"
+msgid "none ahead"
+msgstr "niciuna viitoare"
+
+msgctxt "Languages::travel_core.package_admin_by_month"
+msgid "Departures by month · [n]"
+msgstr "Plecări pe luni · [n]"
+
+msgctxt "Languages::travel_core.package_admin_route"
+msgid "Route"
+msgstr "Rută"
+
+msgctxt "Languages::travel_core.package_admin_total"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "Languages::travel_core.package_admin_all"
+msgid "All"
+msgstr "Toate"
+
+msgctxt "Languages::travel_core.fmh_title"
+msgid "CS-Cart features for hotel details"
+msgstr "Caracteristici CS-Cart pentru detaliile hotelurilor"
+
+msgctxt "Languages::travel_core.fmh_intro"
+msgid "Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are."
+msgstr "Mutate aici din Setări › Travel Core. Fiecare detaliu al hotelului se scrie în caracteristica CS-Cart aleasă aici. Valorile, aliasurile și valorile brute de mai jos rămân neschimbate."
+
+msgctxt "Languages::travel_core.fmh_group"
+msgid "Feature group for hotels"
+msgstr "Grupul de caracteristici pentru hoteluri"
+
+msgctxt "Languages::travel_core.fm_group_hint"
+msgid "Its features come first in every list, then the other groups. A feature chosen from another group is flagged, with a link to change its group in Products › Features. Save after changing it."
+msgstr "Caracteristicile lui apar primele în fiecare listă, apoi celelalte grupuri. O caracteristică aleasă din alt grup este semnalată, cu un link pentru a-i schimba grupul în Produse › Caracteristici. Salvați după ce îl schimbați."
+
+msgctxt "Languages::travel_core.fmh_col_detail"
+msgid "Hotel detail"
+msgstr "Detaliu hotel"
+
+msgctxt "Languages::travel_core.fmh_col_values"
+msgid "Values"
+msgstr "Valori"
+
+msgctxt "Languages::travel_core.fmh_field_stars"
+msgid "Stars / classification"
+msgstr "Stele / clasificare"
+
+msgctxt "Languages::travel_core.fmh_field_board"
+msgid "Meal plan"
+msgstr "Masă"
+
+msgctxt "Languages::travel_core.fmh_field_room_type"
+msgid "Room type"
+msgstr "Tip cameră"
+
+msgctxt "Languages::travel_core.fmh_field_property_type"
+msgid "Property type"
+msgstr "Tip proprietate"
+
+msgctxt "Languages::travel_core.fmh_field_resort"
+msgid "Location"
+msgstr "Locație"
+
+msgctxt "Languages::travel_core.fmh_field_region"
+msgid "Region"
+msgstr "Regiune"
+
+msgctxt "Languages::travel_core.fmh_field_city"
+msgid "City"
+msgstr "Oraș"
+
+msgctxt "Languages::travel_core.fmh_field_travel_group"
+msgid "Travel group"
+msgstr "Grup de călătorie"
+
+msgctxt "Languages::travel_core.fmh_field_hotel_facility"
+msgid "Hotel facilities"
+msgstr "Facilități hotel"
+
+msgctxt "Languages::travel_core.fmh_field_room_facility"
+msgid "Room facilities"
+msgstr "Facilități cameră"
+
+msgctxt "Languages::travel_core.fmh_field_beach_access"
+msgid "Beach access"
+msgstr "Acces plajă"
+
+msgctxt "Languages::travel_core.fmh_values"
+msgid "[count] values"
+msgstr "[count] valori"
+
+msgctxt "Languages::travel_core.fmh_note_derived"
+msgid "Worked out from the hotel's facilities"
+msgstr "Dedus din facilitățile hotelului"
+
+msgctxt "Languages::travel_core.fmh_note_by_name"
+msgid "Written by name; a missing value is created"
+msgstr "Scris după nume; o valoare care lipsește este creată"
+
+msgctxt "Languages::travel_core.fmh_saved"
+msgid "The CS-Cart features for hotel details were saved."
+msgstr "Caracteristicile CS-Cart pentru detaliile hotelurilor au fost salvate."
+
+msgctxt "Languages::travel_core.fmh_attention_outside"
+msgid "[count] hotel details are written to a feature outside the [group] group."
+msgstr "[count] detalii ale hotelului se scriu într-o caracteristică din afara grupului [group]."
+
+msgctxt "Languages::travel_core.fm_optgroup_chosen"
+msgid "[group] (this tab's group)"
+msgstr "[group] (grupul acestei file)"
+
+msgctxt "Languages::travel_core.fm_outside_group"
+msgid "Not in the [group] group: it is in [current]."
+msgstr "Nu este în grupul [group]: este în [current]."
+
+msgctxt "Languages::travel_core.fm_outside_group_none"
+msgid "Not in the [group] group: it is in no group."
+msgstr "Nu este în grupul [group]: nu este în niciun grup."
+
+msgctxt "Languages::travel_core.fm_change_group"
+msgid "Change its group in Products › Features"
+msgstr "Schimbați-i grupul în Produse › Caracteristici"
+
+msgctxt "Languages::travel_core.fm_feature_missing"
+msgid "Feature #[id] no longer exists. Choose another one."
+msgstr "Caracteristica #[id] nu mai există. Alegeți alta."
+
+msgctxt "Languages::travel_core.fm_settings_header"
+msgid "Feature Mapping"
+msgstr "Mapare Caracteristici"
+
+msgctxt "Languages::travel_core.fm_settings_moved"
+msgid "The CS-Cart feature each hotel detail is written to is now chosen on Feature Mappings › Hotels."
+msgstr "Caracteristica CS-Cart în care se scrie fiecare detaliu al hotelului se alege acum în Mapare Caracteristici › Hoteluri."
+
+msgctxt "Languages::travel_core.fm_settings_open"
+msgid "Open Feature Mappings"
+msgstr "Deschideți Mapare Caracteristici"
+
+msgctxt "Languages::travel_core.fmp_intro"
+msgid "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
+msgstr "Un pachet este un hotel vândut cu transport, deci detaliile lui se scriu în produsul hotelului. Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al pachetului. Caracteristica își păstrează stilul, deci filtrele din magazin rămân cele configurate în CS-Cart."
+
+msgctxt "Languages::travel_core.fmp_group"
+msgid "Feature group for packages"
+msgstr "Grupul de caracteristici pentru pachete"
+
+msgctxt "Languages::travel_core.fmp_col_fact"
+msgid "Package detail"
+msgstr "Detaliu pachet"
+
+msgctxt "Languages::travel_core.fmp_col_suppliers"
+msgid "Suppliers"
+msgstr "Furnizori"
+
+msgctxt "Languages::travel_core.fmp_field_transport"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "Languages::travel_core.fmp_field_departure_city"
+msgid "Departure city"
+msgstr "Oraș de plecare"
+
+msgctxt "Languages::travel_core.fmp_field_nights"
+msgid "Nights"
+msgstr "Nopți"
+
+msgctxt "Languages::travel_core.fmp_field_month"
+msgid "Departure month"
+msgstr "Luna plecării"
+
+msgctxt "Languages::travel_core.fmp_field_available"
+msgid "Package available"
+msgstr "Pachet disponibil"
+
+msgctxt "Languages::travel_core.fmp_field_departure_airport"
+msgid "Departure airport"
+msgstr "Aeroport de plecare"
+
+msgctxt "Languages::travel_core.fmp_field_arrival_airport"
+msgid "Arrival airport"
+msgstr "Aeroport de sosire"
+
+msgctxt "Languages::travel_core.fmp_rule_transport"
+msgid "Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out."
+msgstr "Fiecare mod în care se ajunge la hotel (bus, flight), ca valoarea pe care o legați mai jos. Una nelegată este lăsată deoparte."
+
+msgctxt "Languages::travel_core.fmp_rule_departure_city"
+msgid "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
+msgstr "Fiecare oraș din care pleacă un pachet (București, Cluj-Napoca). O valoare lipsă este creată."
+
+msgctxt "Languages::travel_core.fmp_rule_nights"
+msgid "The stays on sale, in the feature's own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest."
+msgstr "Sejururile de vânzare, în stilul caracteristicii: o caracteristică Număr primește cel mai scurt, una Text le enumeră, căsuțele primesc fiecare sejur („7 nopți”, create dacă lipsesc), o listă cu o valoare pe cel mai scurt."
+
+msgctxt "Languages::travel_core.fmp_rule_month"
+msgid "The months with a departure still ahead, as the values you link below."
+msgstr "Lunile care mai au plecări, ca valorile pe care le legați mai jos."
+
+msgctxt "Languages::travel_core.fmp_rule_available"
+msgid "Ticked while the hotel has a departure ahead: a “with transport” filter."
+msgstr "Bifată cât timp hotelul are o plecare viitoare: un filtru „cu transport”."
+
+msgctxt "Languages::travel_core.fmp_rule_departure_airport"
+msgid "Flights only: the airport's code and city (OTP – București). A missing value is created."
+msgstr "Doar zboruri: codul și orașul aeroportului (OTP – București). O valoare lipsă este creată."
+
+msgctxt "Languages::travel_core.fmp_rule_arrival_airport"
+msgid "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
+msgstr "Doar zboruri: unde aterizează zborul (AYT – Antalya). O valoare lipsă este creată."
+
+msgctxt "Languages::travel_core.fmp_style_checkbox"
+msgid "Single checkbox (yes/no)"
+msgstr "O singură căsuță (da/nu)"
+
+msgctxt "Languages::travel_core.fmp_needs_checkbox"
+msgid "Cannot hold this detail: choose a single checkbox feature."
+msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică cu o singură căsuță."
+
+msgctxt "Languages::travel_core.fmp_needs_number"
+msgid "Cannot hold this detail: choose a Number, Text or list feature."
+msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică Număr, Text sau listă."
+
+msgctxt "Languages::travel_core.fmp_needs_list"
+msgid "Cannot hold this detail: choose a list feature (one value or checkboxes)."
+msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică listă (o valoare sau căsuțe)."
+
+msgctxt "Languages::travel_core.fmp_hotel_detail"
+msgid "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
+msgstr "Păstrează deja un detaliu al hotelului ([detail], Mapare Caracteristici › Hoteluri), deci nu se scrie aici. Alegeți altă caracteristică."
+
+msgctxt "Languages::travel_core.fmp_later"
+msgid "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."
+msgstr "Salvarea nu modifică niciun produs: următoarea sincronizare a rutelor de pachete scrie caracteristicile, sau „Aplică la toate hotelurile cu pachete” de mai jos o face acum."
+
+msgctxt "Languages::travel_core.fmp_saved"
+msgid "The package feature mapping was saved."
+msgstr "Maparea caracteristicilor de pachet a fost salvată."
+
+msgctxt "Languages::travel_core.fmp_apply"
+msgid "Apply to all hotels with packages"
+msgstr "Aplică la toate hotelurile cu pachete"
+
+msgctxt "Languages::travel_core.fmp_apply_hint"
+msgid "Writes the mapped features to every hotel product a package route reaches now, and clears them from the hotels with no departure ahead. The package routes sync does it too."
+msgstr "Scrie acum caracteristicile mapate la fiecare produs hotel la care ajunge o rută de pachet și le șterge de la hotelurile fără plecări viitoare. O face și sincronizarea rutelor de pachete."
+
+msgctxt "Languages::travel_core.fmp_apply_confirm"
+msgid "Write the package features to every hotel product now?"
+msgstr "Scrieți acum caracteristicile de pachet la fiecare produs hotel?"
+
+msgctxt "Languages::travel_core.fmp_applying"
+msgid "Writing the package features"
+msgstr "Se scriu caracteristicile de pachet"
+
+msgctxt "Languages::travel_core.fmp_applied"
+msgid "Package features written for [count] hotel products; cleared for [cleared] with no departure ahead."
+msgstr "Caracteristici de pachet scrise pentru [count] produse hotel; șterse pentru [cleared] fără plecări viitoare."
+
+msgctxt "Languages::travel_core.package_admin_features"
+msgid "Features written"
+msgstr "Caracteristici scrise"
+
+msgctxt "Languages::travel_core.package_admin_values"
+msgid "Value on the product"
+msgstr "Valoare pe produs"
+
+msgctxt "Languages::travel_core.package_admin_no_value"
+msgid "None written"
+msgstr "Nimic scris"
+
+msgctxt "Languages::travel_core.package_admin_features_note"
+msgid "Written by the package routes sync, as mapped on Feature Mappings › Packages."
+msgstr "Scrise de sincronizarea rutelor de pachete, după maparea din Mapare Caracteristici › Pachete."

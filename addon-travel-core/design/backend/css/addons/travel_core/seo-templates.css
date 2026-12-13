@@ -1,7 +1,11 @@
 /* Travel Core — SEO Templates page (components/seo_templates_page.tpl).
- * CS-Cart's admin styles do the rest (nav-tabs, well, btn, label, alert,
- * sidebar-row); this only covers what they lack.
+ * CS-Cart's admin styles do the rest (nav-tabs, nav-pills, well, btn, label,
+ * alert, sidebar-row); this only covers what they lack.
  */
+/* The type tabs (Hotels, Circuits) sit under the supplier tabs. */
+.seo-type-tabs {
+    margin-bottom: 16px;
+}
 .seo-templates-form .seo-template-input {
     width: 100%;
     max-width: 100%;

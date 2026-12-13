@@ -13,6 +13,12 @@ use Tygh\Addons\SphinxHolidays\Tests\Support\DbStub;
  * 16.2): a route goes to the hotel's destination or one above it, and its
  * dates and lengths are the bar's choices. Antalya City's hotels are
  * reached by plane only (Rixos Downtown: from Bucharest, 3, 5 or 7 nights).
+ *
+ * Sphinx lists a route at every level of its tree, an area's routes being
+ * the sum of its places' (seen in December 2026's routes): Serenis in Side
+ * flies to Side, not to every resort "to Antalya" or "to Turkey"; a hotel in
+ * Potos, on Thassos, is not sold with the coach to Limenas that its region
+ * lists, nor with the flights "to Greece" (to Crete, Rhodes, Corfu).
  */
 final class PackageDeparturesTest extends TestCase
 {
@@ -27,9 +33,9 @@ final class PackageDeparturesTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private static function route(string $transport, int $from, string $name, array $dates, int $nights): array
+    private static function route(string $transport, int $from, string $name, array $dates, int $nights, int $to = 0): array
     {
-        return ['transport_type' => $transport, 'departure_id' => $from, 'departure_name' => $name, 'available_dates' => json_encode($dates), 'duration' => $nights];
+        return ['transport_type' => $transport, 'departure_id' => $from, 'departure_name' => $name, 'arrival_id' => $to, 'available_dates' => json_encode($dates), 'duration' => $nights];
     }
 
     public function testRoutesBecomeCitiesDatesAndNights(): void
@@ -107,20 +113,121 @@ final class PackageDeparturesTest extends TestCase
                 default => 0,
             };
         };
-        $routesAsked = [];
-        DbStub::$getArray = static function (string $query, mixed ...$params) use (&$routesAsked): array {
-            $routesAsked = [$query, $params];
+        $arrays = [];
+        DbStub::$getArray = static function (string $query, mixed ...$params) use (&$arrays): array {
+            $arrays[] = [$query, $params];
 
-            return [self::route('flight', 10, 'Bucuresti', ['2027-04-03'], 7)];
+            return str_contains($query, 'FROM ?:sphinx_package_routes WHERE')
+                ? [self::route('flight', 10, 'Bucuresti', ['2027-04-03'], 7, 3713)]
+                : [];
         };
 
         $modes = PackageDepartures::forHotel('3612', '2026-11-08');
 
         self::assertStringContainsString("WHERE hotel_id = ?s AND sync_status = 'active'", $asked[0][0]);
         self::assertSame(['3612'], $asked[0][1]);
-        self::assertStringContainsString('FROM ?:sphinx_package_routes WHERE arrival_id IN (?n)', $routesAsked[0]);
-        self::assertSame([[168566, 3713, 233]], $routesAsked[1], 'the city, its region, its country');
-        self::assertSame('flight', $modes[0]['transport']);
+        self::assertStringContainsString('FROM ?:sphinx_package_routes WHERE arrival_id IN (?n)', $arrays[0][0]);
+        self::assertSame([[168566, 3713, 233]], $arrays[0][1], 'the city, its region, its country');
+        self::assertStringContainsString('WHERE d.parent_id IN (?n)', $arrays[1][0]);
+        self::assertSame([[3713, 233]], $arrays[1][1], 'whether the places above the city have their routes from places below them');
+        self::assertSame('flight', $modes[0]['transport'], 'no place below the region has flights: they reach the city');
+    }
+
+    /** Potos, on Thassos: its region's coach goes to Limenas, a place below it. */
+    public function testAHotelBelowAnAreasSumIsOnlyAccommodation(): void
+    {
+        DbStub::$getField = static fn (string $query, mixed ...$params): int => match (true) {
+            str_contains($query, 'FROM ?:sphinx_hotels') => 87844,              // Potos
+            $params === [87844] => 1368,                                        // East Macedonia and Thrace
+            $params === [1368] => 96,                                           // Greece
+            default => 0,
+        };
+        DbStub::$getArray = static fn (string $query): array => str_contains($query, 'FROM ?:sphinx_package_routes WHERE')
+            ? [
+                self::route('bus', 202405, 'Bucuresti', ['2027-06-09'], 7, 1368),
+                self::route('flight', 202405, 'Bucuresti', ['2027-06-05'], 7, 96),
+            ]
+            : [['parent_id' => 1368, 'transport_type' => 'bus'], ['parent_id' => 96, 'transport_type' => 'bus'], ['parent_id' => 96, 'transport_type' => 'flight']];
+
+        self::assertSame([], PackageDepartures::forHotel('66827', '2026-12-10'));
+    }
+
+    public function testNoRouteNoSumAsked(): void
+    {
+        $arrays = 0;
+        DbStub::$getField = static fn (string $query, mixed ...$params): int => str_contains($query, 'FROM ?:sphinx_hotels') ? 167551 : 0;
+        DbStub::$getArray = static function () use (&$arrays): array {
+            $arrays++;
+
+            return [];
+        };
+
+        self::assertSame([], PackageDepartures::forHotel('3499', '2026-12-10'));
+        self::assertSame(1, $arrays, 'the routes only');
+    }
+
+    /**
+     * Serenis, in Side: for each transport, the routes to the nearest place
+     * that has some, the hotel's own first; above it, a place's routes are
+     * the hotel's when no place below it has routes of that transport.
+     */
+    public function testEachTransportFromTheNearestPlaceWithRoutes(): void
+    {
+        $side = self::route('flight', 202405, 'Bucuresti', ['2027-06-05'], 7, 167551);
+        $antalyaFlight = self::route('flight', 201779, 'Cluj-Napoca', ['2027-06-06'], 7, 3713);
+        $turkeyFlight = self::route('flight', 201779, 'Cluj-Napoca', ['2027-06-06'], 7, 233);
+        $antalyaBus = self::route('bus', 202405, 'Bucuresti', ['2027-06-01'], 7, 3713);
+
+        $kept = PackageDepartures::reaching(
+            [167551, 3713, 233],
+            [$antalyaFlight, $antalyaBus, $turkeyFlight, $side],
+            [3713 => ['flight' => true], 233 => ['flight' => true, 'bus' => true]],
+        );
+
+        self::assertSame([$antalyaBus, $side], $kept, 'Side\'s flights; the region\'s coach, no place below it having one; in their order');
+    }
+
+    /** Limenas, on Thassos, has the coach; the island, the region and the country only repeat it. */
+    public function testTheHotelsOwnPlaceFirst(): void
+    {
+        $limenas = self::route('bus', 202405, 'Bucuresti', ['2027-06-09'], 7, 87252);
+        $island = self::route('bus', 202405, 'Bucuresti', ['2027-06-09'], 7, 203472);
+        $region = self::route('bus', 202405, 'Bucuresti', ['2027-06-09'], 7, 1368);
+        $greece = self::route('flight', 202405, 'Bucuresti', ['2027-06-05'], 7, 96);
+
+        self::assertSame([$limenas], PackageDepartures::reaching(
+            [87252, 203472, 1368, 96],
+            [$greece, $region, $island, $limenas],
+            [203472 => ['bus' => true], 1368 => ['bus' => true], 96 => ['bus' => true, 'flight' => true]],
+        ), 'the flights "to Greece" go to places below it, none of them Thassos');
+    }
+
+    /** A place whose routes are no sum is the supplier's word for all of it: Cyprus, a hotel placed on its region. */
+    public function testAPlaceWhoseRoutesAreNoSumReachesAllOfIt(): void
+    {
+        $cyprus = self::route('flight', 202405, 'Bucuresti', ['2027-06-05'], 7, 62);
+        self::assertSame([$cyprus], PackageDepartures::reaching([41214, 985, 62], [$cyprus], []), 'Ayia Napa, Ammochostos, Cyprus');
+
+        $region = self::route('flight', 202405, 'Bucuresti', ['2027-06-05'], 7, 3713);
+        self::assertSame([$region], PackageDepartures::reaching([3713, 233], [$region], [3713 => ['flight' => true]]), 'the hotel\'s own place, a sum or not');
+    }
+
+    public function testThePlacesWhoseRoutesAreSums(): void
+    {
+        $asked = [];
+        DbStub::$getArray = static function (string $query, mixed ...$params) use (&$asked): array {
+            $asked[] = [$query, $params];
+
+            return [['parent_id' => '1368', 'transport_type' => 'bus'], ['parent_id' => '96', 'transport_type' => 'bus'], ['parent_id' => '96', 'transport_type' => 'flight']];
+        };
+
+        self::assertSame([1368 => ['bus' => true], 96 => ['bus' => true, 'flight' => true]], PackageDepartures::sums([1368, 96]));
+        self::assertStringContainsString('SELECT DISTINCT d.parent_id, r.transport_type FROM ?:sphinx_destinations d', $asked[0][0]);
+        self::assertStringContainsString('INNER JOIN ?:sphinx_package_routes r ON r.arrival_id = d.destination_id', $asked[0][0]);
+        self::assertSame([[1368, 96]], $asked[0][1]);
+
+        self::assertSame([], PackageDepartures::sums([]));
+        self::assertCount(1, $asked, 'no place, nothing read');
     }
 
     public function testAHotelNotStoredHasNoModes(): void
@@ -136,5 +243,35 @@ final class PackageDeparturesTest extends TestCase
         DbStub::$getField = static fn (string $query, mixed ...$params): int => $params === [1] ? 2 : 1;
 
         self::assertSame([1, 2], PackageDepartures::chain(1));
+    }
+
+    /**
+     * The package features read the chains of every hotel's destination at
+     * once: the same chains as chain(), from one query a level of the tree.
+     */
+    public function testManyChainsAtOnce(): void
+    {
+        $parents = [168566 => 3713, 3713 => 233, 233 => 0, 5 => 6, 6 => 5, 7 => 404];
+        $asked = [];
+        DbStub::$getArray = static function (string $query, mixed ...$params) use ($parents, &$asked): array {
+            $asked[] = $params[0];
+            $rows = [];
+            foreach ($params[0] as $id) {
+                if (isset($parents[$id])) {
+                    $rows[] = ['destination_id' => $id, 'parent_id' => $parents[$id]];
+                }
+            }
+
+            return $rows;
+        };
+        DbStub::$getField = static fn (string $query, mixed ...$params): int => $parents[$params[0]] ?? 0;
+
+        $chains = PackageDepartures::chains([168566, 3713, 5, 7, 0]);
+
+        self::assertSame([168566 => [168566, 3713, 233], 3713 => [3713, 233], 5 => [5, 6], 7 => [7, 404], 0 => []], $chains, 'a loop stops; an unknown parent ends the chain');
+        foreach ([168566, 3713, 5, 7] as $id) {
+            self::assertSame(PackageDepartures::chain($id), $chains[$id], 'as chain() makes it');
+        }
+        self::assertSame([[168566, 3713, 5, 7], [233, 6, 404]], $asked, 'one query a level');
     }
 }

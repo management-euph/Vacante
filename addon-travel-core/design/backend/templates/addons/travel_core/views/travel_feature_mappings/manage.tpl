@@ -18,6 +18,78 @@
 
     <p class="travel-fm-intro">{__("travel_core.fm_intro")}</p>
 
+    {* CS-Cart features for hotel details, moved here from the addon's
+       settings (still its feature_id_* settings, hidden there now): the
+       feature each detail is written to, listed by the tab's group. *}
+    <div class="travel-fm-card" id="hotel_features">
+        <h4 class="travel-fm-card__title">{__("travel_core.fmh_title")}</h4>
+        <p class="muted">{__("travel_core.fmh_intro")}</p>
+
+        <form action="{"travel_feature_mappings.update_features"|fn_url}" method="post" name="hotel_features_form" class="form-horizontal">
+            <input type="hidden" name="security_hash" value="{$security_hash}">
+
+            <div class="control-group">
+                <label class="control-label" for="fmh_group">{__("travel_core.fmh_group")}</label>
+                <div class="controls">
+                    <select id="fmh_group" name="hotel_features[group_id]">
+                        <option value="0">{__("travel_core.fmc_group_any")}</option>
+                        {foreach $hotel_card.groups as $group_id => $group_name}
+                            <option value="{$group_id}"{if $hotel_card.group_id == $group_id} selected="selected"{/if}>{$group_name|default:"#`$group_id`"|escape:"html"}</option>
+                        {/foreach}
+                    </select>
+                    <p class="muted description">{__("travel_core.fm_group_hint")}</p>
+                </div>
+            </div>
+
+            {* A grid, not a <table>: the page's only table is the paginated
+               list (PaginationPairTest) *}
+            <div class="travel-fm-grid travel-fm-grid--features" role="table" aria-label="{__("travel_core.fmh_title")}">
+                <div class="travel-fm-grid__row travel-fm-grid__head" role="row">
+                    <span role="columnheader">{__("travel_core.fmh_col_detail")}</span>
+                    <span role="columnheader">{__("travel_core.fmc_col_feature")}</span>
+                    <span role="columnheader">{__("travel_core.fmc_col_type")}</span>
+                    <span role="columnheader">{__("travel_core.fmh_col_values")}</span>
+                </div>
+                {foreach $hotel_card.rows as $row}
+                    {$detail = __("travel_core.fmh_field_`$row.type`")}
+                    <div class="travel-fm-grid__row" role="row">
+                        <div role="cell"><strong>{$detail}</strong></div>
+                        <div role="cell">
+                            {include file="addons/travel_core/components/feature_select.tpl"
+                                name="hotel_features[features][`$row.type`]"
+                                selected=$row.feature_id
+                                optgroups=$hotel_card.optgroups
+                                placement=$row.placement
+                                label=$detail
+                                group_name=$hotel_card.group_name
+                                feature_group=$row.feature_group
+                            }
+                        </div>
+                        <div role="cell">
+                            {if $row.style}{__("travel_core.fmc_type_`$row.style`")}{else}<span class="muted">&mdash;</span>{/if}
+                        </div>
+                        <div role="cell">
+                            {if $row.values > 0}
+                                <a href="{"travel_feature_mappings.manage?feature_type=`$row.type`"|fn_url}">{__("travel_core.fmh_values", ["[count]" => $row.values])} &rarr;</a>
+                            {/if}
+                            {if $row.note == "derived"}
+                                <div class="muted">{__("travel_core.fmh_note_derived")}</div>
+                            {elseif $row.note == "by_name"}
+                                <div class="muted">{__("travel_core.fmh_note_by_name")}</div>
+                            {elseif $row.values <= 0}
+                                <span class="muted">&mdash;</span>
+                            {/if}
+                        </div>
+                    </div>
+                {/foreach}
+            </div>
+
+            <div class="buttons-container">
+                <button type="submit" class="btn btn-primary">{__("save")}</button>
+            </div>
+        </form>
+    </div>
+
     {* Action Buttons *}
     <div style="margin-bottom: 15px;">
         <form action="{"travel_feature_mappings.reseed"|fn_url}" method="post" class="form-inline" style="display: inline-block;">
@@ -63,6 +135,7 @@
        no CS-Cart feature selected (their values never reach a product). *}
     {$attention = $alias_gaps|count}
     {foreach from=$type_stats item=stat}{if $stat.feature_id <= 0 && $stat.total > 0}{$attention = $attention + 1}{/if}{/foreach}
+    {if $hotel_card.outside > 0}{$attention = $attention + 1}{/if}
     {if $attention > 0}
         <div class="travel-fm-attention">
             <div class="travel-fm-attention__title">{__("travel_core.fm_needs_attention")}</div>
@@ -75,9 +148,13 @@
                 {foreach from=$type_stats key=ft item=stat}
                     {if $stat.feature_id <= 0 && $stat.total > 0}
                         <li>{__("travel_core.fm_attention_no_feature", ["[feature]" => $type_labels.$ft|default:$ft, "[count]" => $stat.total])}
-                            &middot; <a href="{"addons.update?addon=travel_core&selected_section=general"|fn_url}">{__("travel_core.fm_attention_choose_feature")} &rarr;</a></li>
+                            &middot; <a href="#hotel_features">{__("travel_core.fm_attention_choose_feature")} &rarr;</a></li>
                     {/if}
                 {/foreach}
+                {if $hotel_card.outside > 0}
+                    <li>{__("travel_core.fmh_attention_outside", ["[count]" => $hotel_card.outside, "[group]" => $hotel_card.group_name|escape:"html"])}
+                        &middot; <a href="#hotel_features">{__("travel_core.fm_alias_gap_open")} &rarr;</a></li>
+                {/if}
             </ul>
             {if $alias_gaps}<span class="muted">{__("travel_core.fm_alias_gaps_hint")}</span>{/if}
         </div>
@@ -105,7 +182,7 @@
                     {if $stat.feature_id > 0}
                         {$stat.feature_name|escape:'html'} <span class="muted">#{$stat.feature_id}</span>
                     {else}
-                        <span class="travel-fm-bad">{__("travel_core.fm_not_configured")}</span>
+                        <a class="travel-fm-bad" href="#hotel_features">{__("travel_core.fm_not_configured")}</a>
                     {/if}
                 </span>
                 <span role="cell" class="travel-fm-chips">
@@ -176,7 +253,7 @@
             {if $configured_feature_id > 0}
                 {__("travel_core.fm_list_assigned", ["[feature]" => "`$configured_feature_name` #`$configured_feature_id`"|escape:'html'])}
             {else}
-                <span class="travel-fm-bad">{__("travel_core.fm_not_configured")}</span>
+                <a class="travel-fm-bad" href="{"travel_feature_mappings.manage"|fn_url}#hotel_features">{__("travel_core.fm_not_configured")}</a>
             {/if}
             {if $type_stats.unmapped > 0}
                 &middot; <span class="travel-fm-bad">{__("travel_core.fm_list_no_variant", ["[count]" => $type_stats.unmapped])}</span>
