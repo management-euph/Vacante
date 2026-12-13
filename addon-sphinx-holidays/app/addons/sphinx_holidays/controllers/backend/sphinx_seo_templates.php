@@ -5,18 +5,21 @@ declare(strict_types=1);
  *
  * The template strings applied to Sphinx products when they are created, or
  * all at once with "Apply templates now", with a tab per type Sphinx sells:
- * Hotels and Circuits (?type=circuits), each its own template set. The page
- * itself is Travel Core's shared one (components/seo_templates_page.tpl);
- * this controller only supplies what is Sphinx's: each type's products and
- * their placeholders.
+ * Hotels, Packages (?type=packages: the hotels' page title, meta description
+ * and keywords while they have a departure ahead) and Circuits
+ * (?type=circuits), each its own template set. The page itself is Travel
+ * Core's shared one (components/seo_templates_page.tpl); this controller only
+ * supplies what is Sphinx's: each type's products and their placeholders.
  *
  * Modes:
  *   - manage     (GET):  the page, on the type asked for
  *   - save       (POST): mode, "Apply" ticks, per-language templates of the type
- *   - bulk_apply (POST): save, then re-apply to every product of the type
+ *   - bulk_apply (POST): save, then re-apply to every product of the type (the
+ *                        Packages tab: Travel Core's PackageSeo)
  *
  * Hotels are stored under travel_core_seo_sphinx_holidays (and the old
- * addons.sphinx_holidays.seo_* settings), circuits under
+ * addons.sphinx_holidays.seo_* settings), packages under
+ * travel_core_seo_sphinx_holidays_packages, circuits under
  * travel_core_seo_sphinx_holidays_circuits (fn_travel_core_seo_settings).
  *
  * @package SphinxHolidays
@@ -24,9 +27,11 @@ declare(strict_types=1);
  */
 
 use Tygh\Addons\SphinxHolidays\Helpers\SphinxProductFactory;
+use Tygh\Addons\SphinxHolidays\Providers\SphinxPackageModesProvider;
 use Tygh\Addons\SphinxHolidays\Seo\CircuitSeoPlaceholders;
 use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\PackageSeo;
 
 if (!defined('BOOTSTRAP')) { exit('Access denied'); }
 
@@ -60,6 +65,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($mode === 'bulk_apply') {
+        if ($seoType === 'packages') {
+            return fn_travel_core_seo_page_package_apply($seoSet, SphinxPackageModesProvider::PROVIDER, $_REQUEST, $seoPage);
+        }
         if ($seoType === 'circuits') {
             // Each page of circuits comes with its placeholders (one read of
             // the page's departures).
@@ -87,8 +95,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if ($mode === 'manage' || $mode === '') {
-    // The preview uses the first linked hotel (or circuit).
-    if ($seoType === 'circuits') {
+    // The preview uses the first linked hotel (or circuit); the Packages tab
+    // a hotel with a departure ahead.
+    if ($seoType === 'packages') {
+        $sample = (new PackageSeo())->sample(SphinxPackageModesProvider::PROVIDER, date('Y-m-d'));
+    } elseif ($seoType === 'circuits') {
         $sampleRows = (new CircuitSeoPlaceholders())->linkedBatch(0, 1);
         $sample = $sampleRows === [] ? null : $sampleRows[0]['placeholders'];
     } else {

@@ -1203,8 +1203,12 @@ msgid "City / resort"
 msgstr "City / resort"
 
 msgctxt "Languages::travel_core.seo_ph_country"
-msgid "Country"
-msgstr "Country"
+msgid "Country, as the supplier names it"
+msgstr "Country, as the supplier names it"
+
+msgctxt "Languages::travel_core.seo_ph_country_translated"
+msgid "Country in the page's language, from the store's country list"
+msgstr "Country in the page's language, from the store's country list"
 
 msgctxt "Languages::travel_core.seo_ph_region"
 msgid "Region"
@@ -1369,6 +1373,78 @@ msgstr "by plane"
 msgctxt "Languages::travel_core.seo_transport_bus"
 msgid "by coach"
 msgstr "by coach"
+
+msgctxt "Languages::travel_core.seo_transport_or"
+msgid "[a] or [b]"
+msgstr "[a] or [b]"
+
+msgctxt "Languages::travel_core.seo_bulk_apply_desc_circuits"
+msgid "Saves this page, then re-applies the templates to every linked product, in every language. Only the ticked fields change."
+msgstr "Saves this page, then re-applies the templates to every linked product, in every language. Only the ticked fields change."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_confirm_circuits"
+msgid "Save this page and re-apply the templates to every linked product, in all languages?"
+msgstr "Save this page and re-apply the templates to every linked product, in all languages?"
+
+msgctxt "Languages::travel_core.seo_type_packages"
+msgid "Packages"
+msgstr "Packages"
+
+msgctxt "Languages::travel_core.seo_templates_hint_packages"
+msgid "While a hotel has upcoming departures (it is sold with transport too), these templates write its page title, meta description and keywords, in every language; its name, URL and description stay the Hotels templates'. When its departures end, the Hotels templates write those three fields again. A field unticked here keeps its Hotels text."
+msgstr "While a hotel has upcoming departures (it is sold with transport too), these templates write its page title, meta description and keywords, in every language; its name, URL and description stay the Hotels templates'. When its departures end, the Hotels templates write those three fields again. A field unticked here keeps its Hotels text."
+
+msgctxt "Languages::travel_core.seo_counter_title_packages"
+msgid "Length for the sample hotel with packages. Aim for [value] characters or fewer."
+msgstr "Length for the sample hotel with packages. Aim for [value] characters or fewer."
+
+msgctxt "Languages::travel_core.seo_preview_sample_packages"
+msgid "Sample hotel with packages: [name]"
+msgstr "Sample hotel with packages: [name]"
+
+msgctxt "Languages::travel_core.seo_preview_none_packages"
+msgid "The preview appears once a hotel product has upcoming departures."
+msgstr "The preview appears once a hotel product has upcoming departures."
+
+msgctxt "Languages::travel_core.seo_tip_1_packages"
+msgid "Lists (departure cities, months) show their first 3 items, separated by commas."
+msgstr "Lists (departure cities, months) show their first 3 items, separated by commas."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_desc_packages"
+msgid "Saves this page, then writes these templates to every hotel product with upcoming departures, in every language, and gives the others their Hotels texts back. Each package routes sync does the same."
+msgstr "Saves this page, then writes these templates to every hotel product with upcoming departures, in every language, and gives the others their Hotels texts back. Each package routes sync does the same."
+
+msgctxt "Languages::travel_core.seo_bulk_apply_confirm_packages"
+msgid "Save this page and write these templates to every hotel product with upcoming departures, in all languages?"
+msgstr "Save this page and write these templates to every hotel product with upcoming departures, in all languages?"
+
+msgctxt "Languages::travel_core.seo_package_apply_done"
+msgid "Package templates applied: [held] hotel products with upcoming departures ([written] changed), [reverted] given their Hotels texts back."
+msgstr "Package templates applied: [held] hotel products with upcoming departures ([written] changed), [reverted] given their Hotels texts back."
+
+msgctxt "Languages::travel_core.seo_group_package"
+msgid "Package"
+msgstr "Package"
+
+msgctxt "Languages::travel_core.seo_ph_package_transport"
+msgid "By coach / by plane, or both: by coach or by plane"
+msgstr "By coach / by plane, or both: by coach or by plane"
+
+msgctxt "Languages::travel_core.seo_ph_package_cities"
+msgid "Cities it leaves from, the one with the most departures first"
+msgstr "Cities it leaves from, the one with the most departures first"
+
+msgctxt "Languages::travel_core.seo_ph_package_nights"
+msgid "Nights offered, e.g. 7 or 3-7"
+msgstr "Nights offered, e.g. 7 or 3-7"
+
+msgctxt "Languages::travel_core.seo_ph_season"
+msgid "Months with a departure, months in a row as a range, e.g. December, April – October"
+msgstr "Months with a departure, months in a row as a range, e.g. December, April – October"
+
+msgctxt "Languages::travel_core.seo_ph_package_year"
+msgid "Year most departures fall in, e.g. 2027"
+msgstr "Year most departures fall in, e.g. 2027"
 
 msgctxt "Languages::travel_core.location_show_map"
 msgid "Location - show map"

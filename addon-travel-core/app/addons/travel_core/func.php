@@ -70,6 +70,7 @@ function fn_travel_core_uninstall(): bool
     db_query('DROP TABLE IF EXISTS ?:travel_hotel_availability');
     db_query('DROP TABLE IF EXISTS ?:travel_hotel_state_log');
     db_query('DROP TABLE IF EXISTS ?:travel_circuit_departures');
+    db_query('DROP TABLE IF EXISTS ?:travel_package_seo');
     db_query('DROP TABLE IF EXISTS ?:travel_feature_map');
 
     // Placed stay-summary blocks (dedicated type travel_stay_summary), with
@@ -228,6 +229,10 @@ function fn_travel_core_ensure_schema(): void
     // (docs/circuit-page-plan.md), for stores that upgraded by pulling code.
     require_once __DIR__ . '/src/Repository/CircuitDepartureRepository.php';
     \Tygh\Addons\TravelCore\Repository\CircuitDepartureRepository::ensureTable();
+    // The hotel products the Packages templates write (PackageSeo), for
+    // stores that upgraded by pulling code.
+    require_once __DIR__ . '/src/Repository/PackageSeoRepository.php';
+    \Tygh\Addons\TravelCore\Repository\PackageSeoRepository::ensureTable();
 }
 
 /**

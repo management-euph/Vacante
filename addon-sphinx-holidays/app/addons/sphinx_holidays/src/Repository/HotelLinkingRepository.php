@@ -26,6 +26,12 @@ class HotelLinkingRepository
     /** Days before a hotel the API had no images for is asked again. */
     public const int RECHECK_IMAGES_DAYS = 30;
 
+    /** What a hotel's SEO placeholders are made of (SphinxProductFactory::buildPlaceholders()). */
+    private const string SEO_COLUMNS = 'h.hotel_id, h.product_id, h.name, h.classification, h.property_type,
+                    h.description, h.rating, h.facilities_json, h.boards_json,
+                    h.latitude, h.longitude, h.image_url, h.address, h.phone, h.email, h.website,
+                    h.destination_name, h.country_name, h.country_code, h.region_name';
+
     /**
      * Get hotels that have no images stored (images_json is null/empty/[]).
      * Used by enrich_hotel_data to backfill from the detail API.
@@ -157,10 +163,7 @@ class HotelLinkingRepository
     public function fetchLinkedBatchForSeo(int $offset, int $batch): array
     {
         return self::asRowList(db_get_array(
-            "SELECT h.hotel_id, h.product_id, h.name, h.classification, h.property_type,
-                    h.description, h.rating, h.facilities_json, h.boards_json,
-                    h.latitude, h.longitude, h.image_url, h.address, h.phone, h.email, h.website,
-                    h.destination_name, h.country_name, h.region_name
+            'SELECT ' . self::SEO_COLUMNS . "
              FROM ?:sphinx_hotels h
              WHERE h.product_id IS NOT NULL AND h.product_id > 0
                AND h.sync_status = 'active'
@@ -168,5 +171,34 @@ class HotelLinkingRepository
             $offset,
             $batch,
         ));
+    }
+
+    /**
+     * The hotels of these products, for their SEO placeholders (the Packages
+     * templates, Travel Core's PackageSeo): what fetchLinkedBatchForSeo()
+     * reads, one hotel per product (an active one first), whatever its
+     * status: a hotel no longer sold still gets its Hotels texts back.
+     *
+     * @param list<int> $productIds
+     *
+     * @return array<int, array<string, mixed>> product id => its hotel
+     */
+    public function fetchForSeoByProducts(array $productIds): array
+    {
+        if ($productIds === []) {
+            return [];
+        }
+        $hotels = [];
+        foreach (self::asRowList(db_get_array(
+            'SELECT ' . self::SEO_COLUMNS . "
+             FROM ?:sphinx_hotels h
+             WHERE h.product_id IN (?n)
+             ORDER BY h.product_id, h.sync_status = 'active' DESC, h.hotel_id",
+            $productIds,
+        )) as $row) {
+            $hotels[TypeCoerce::toInt($row['product_id'] ?? 0)] ??= $row;
+        }
+
+        return $hotels;
     }
 }

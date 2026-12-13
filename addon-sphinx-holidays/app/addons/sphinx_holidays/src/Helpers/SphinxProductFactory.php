@@ -10,7 +10,9 @@ use Tygh\Addons\SphinxHolidays\Repository\HotelSkipRepository;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\SphinxFeatureAssigner;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\CountryNames;
 use Tygh\Addons\TravelCore\Services\PackageFeatures;
+use Tygh\Addons\TravelCore\Services\PackageSeo;
 
 /**
  * Creates CS-Cart products from Sphinx hotel data.
@@ -292,13 +294,21 @@ class SphinxProductFactory implements SphinxProductFactoryInterface
             ]);
         }
 
-        // Its package features (Feature Mappings › Packages), from the routes
-        // already saved, without waiting for the next package routes sync.
+        // Its package features (Feature Mappings › Packages) and its Packages
+        // SEO texts, from the routes already saved, without waiting for the
+        // next package routes sync.
         try {
             (new PackageFeatures())->applyProvider(SphinxPackageModesProvider::PROVIDER, date('Y-m-d'), [$productId]);
         } catch (\Throwable $e) {
             fn_log_event('general', 'runtime', [
                 'message' => "Sphinx: package features failed for hotel {$hotelId}: " . $e->getMessage(),
+            ]);
+        }
+        try {
+            (new PackageSeo())->applyProvider(SphinxPackageModesProvider::PROVIDER, date('Y-m-d'), [$productId]);
+        } catch (\Throwable $e) {
+            fn_log_event('general', 'runtime', [
+                'message' => "Sphinx: package SEO texts failed for hotel {$hotelId}: " . $e->getMessage(),
             ]);
         }
 
@@ -320,9 +330,13 @@ class SphinxProductFactory implements SphinxProductFactoryInterface
     /**
      * Build the placeholder map for SEO template rendering from Sphinx hotel data.
      *
+     * {{country}} is Sphinx's name ("Turkey"), the one the address and the
+     * category are made from; {{country_translated}} the store's name in the
+     * page's language ("Turcia"), from the hotel's country code.
+     *
      * @param array<string, mixed> $hotel Hotel row from sphinx_hotels table
      * @param array<string, mixed> $hierarchy Destination hierarchy (country, region, city)
-     * @return array<string, string|array<int, string>> Key => value map (keys without braces)
+     * @return array<string, string|array<int, string>|(\Closure(string): string)> Key => value map (keys without braces); a closure is called with the page's language
      */
     public static function buildPlaceholders(array $hotel, array $hierarchy = []): array
     {
@@ -358,6 +372,7 @@ class SphinxProductFactory implements SphinxProductFactoryInterface
             'stars_emoji' => fn_travel_core_build_star_emoji(TypeCoerce::toInt($hotel['classification'] ?? 0)),
             'city' => $cityName,
             'country' => $countryName,
+            'country_translated' => CountryNames::placeholder(TypeCoerce::toString($hotel['country_code'] ?? ''), $countryName),
             'region' => TypeCoerce::toString($hotel['region_name'] ?? ''),
             'property_type' => TypeCoerce::toString($hotel['property_type'] ?? 'hotel'),
             'description' => TypeCoerce::toString($hotel['description'] ?? ''),

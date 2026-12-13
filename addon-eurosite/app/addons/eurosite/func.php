@@ -90,59 +90,41 @@ function fn_settings_variants_addons_eurosite_hotels_category_id(): array
 }
 
 /**
- * The placeholders EurositeProductFactory::placeholders() fills, as the SEO
- * Templates page lists them (travel_core labels each bare key).
+ * The placeholders of a type's templates, as the SEO Templates page lists
+ * them: the hotels' (EurositeProductFactory::placeholders()), the packages'
+ * own before them on the Packages tab.
  *
- * @return array<string, list<string>>
+ * @return array<string, array<int|string, string>>
  */
-function fn_eurosite_seo_placeholders(): array
+function fn_eurosite_seo_placeholders(string $type = 'hotels'): array
 {
-    return [
-        'hotel'    => ['name', 'classification', 'stars_emoji', 'property_type', 'rooms', 'code', 'description', 'image_url'],
-        'location' => ['city', 'country', 'city_code', 'country_code', 'latitude', 'longitude'],
-        'price'    => ['min_price', 'currency'],
-        'other'    => ['year'],
-    ];
+    return \Tygh\Addons\Eurosite\Seo\SeoTemplateDefinitions::placeholders($type);
 }
 
 /**
- * This add-on's tab in the SEO Templates provider row.
+ * This add-on's tab in the SEO Templates provider row, with its type tabs
+ * (Hotels, Packages).
  *
- * @return array{name: string, dispatch: string}
+ * @return array{name: string, dispatch: string, types: list<string>}
  */
 function fn_eurosite_seo_page(): array
 {
-    return ['name' => 'Eurosite', 'dispatch' => 'eurosite.seo_templates'];
+    return \Tygh\Addons\Eurosite\Seo\SeoTemplateDefinitions::page();
 }
 
 /**
- * Built-in SEO templates for the hotel products EurositeProductFactory
- * creates. Travel Core's fn_travel_core_apply_seo_fields() falls back to
- * these (by the fn_<addon>_seo_defaults name) for every template not saved
- * on Eurosite → SEO Templates; they are also what "Restore default" puts
- * back.
+ * Built-in SEO templates of a type: the hotel products
+ * EurositeProductFactory creates, and their page title, meta description
+ * and keywords while they have a departure ahead (Packages). Travel Core
+ * falls back to these (by the fn_<addon>_seo_defaults name) for every
+ * template not saved on Eurosite → SEO Templates; they are also what
+ * "Restore default" puts back.
  *
  * @return array<string, string>
  */
-function fn_eurosite_seo_defaults(): array
+function fn_eurosite_seo_defaults(string $type = 'hotels'): array
 {
-    return [
-        'seo_overwrite_mode'         => 'override_all',
-        'seo_product_name'           => '{{name}}',
-        'seo_page_title'             => '{{name}} {{stars_emoji}} - {{city}}, {{country}}',
-        'seo_meta_description'       => 'Book {{name}} in {{city}}, {{country}}.',
-        'seo_meta_keywords'          => '{{name}}, {{city}}, {{country}}, hotel',
-        'seo_name_slug'              => '{{name}}-{{city}}',
-        'seo_full_description'       => '',
-        'seo_meta_description__ro'   => 'Rezervă {{name}} în {{city}}, {{country}}.',
-        'seo_meta_keywords__ro'      => '{{name}}, {{city}}, {{country}}, hotel',
-        'seo_field_product_name'     => 'Y',
-        'seo_field_page_title'       => 'Y',
-        'seo_field_meta_description' => 'Y',
-        'seo_field_meta_keywords'    => 'Y',
-        'seo_field_name_slug'        => 'Y',
-        'seo_field_full_description' => 'Y',
-    ];
+    return \Tygh\Addons\Eurosite\Seo\SeoTemplateDefinitions::defaults($type);
 }
 
 // ── Order pipeline hooks (registered in init.php) ────────────────────────────

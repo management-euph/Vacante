@@ -295,8 +295,12 @@ return [
         'ro' => 'Oraș / stațiune',
     ],
     'travel_core.seo_ph_country' => [
-        'en' => 'Country',
-        'ro' => 'Țară',
+        'en' => 'Country, as the supplier names it',
+        'ro' => 'Țara, cum o numește furnizorul',
+    ],
+    'travel_core.seo_ph_country_translated' => [
+        'en' => 'Country in the page\'s language, from the store\'s country list',
+        'ro' => 'Țara în limba paginii, din lista de țări a magazinului',
     ],
     'travel_core.seo_ph_region' => [
         'en' => 'Region',
@@ -461,6 +465,82 @@ return [
     'travel_core.seo_transport_bus' => [
         'en' => 'by coach',
         'ro' => 'cu autocarul',
+    ],
+    // Both transports of a package, in the hotel page's order ({{transport}}).
+    'travel_core.seo_transport_or' => [
+        'en' => '[a] or [b]',
+        'ro' => '[a] sau [b]',
+    ],
+    // "Apply templates now" on the Circuits tab: the Hotels tab's words.
+    'travel_core.seo_bulk_apply_desc_circuits' => [
+        'en' => 'Saves this page, then re-applies the templates to every linked product, in every language. Only the ticked fields change.',
+        'ro' => 'Salvează pagina, apoi re-aplică șabloanele pe toate produsele legate, în toate limbile. Se schimbă doar câmpurile bifate.',
+    ],
+    'travel_core.seo_bulk_apply_confirm_circuits' => [
+        'en' => 'Save this page and re-apply the templates to every linked product, in all languages?',
+        'ro' => 'Salvați pagina și re-aplicați șabloanele pe toate produsele legate, în toate limbile?',
+    ],
+    // SEO Templates › Packages: a hotel's page title, meta description and
+    // keywords while it has upcoming departures (PackageSeo).
+    'travel_core.seo_type_packages' => [
+        'en' => 'Packages',
+        'ro' => 'Pachete',
+    ],
+    'travel_core.seo_templates_hint_packages' => [
+        'en' => 'While a hotel has upcoming departures (it is sold with transport too), these templates write its page title, meta description and keywords, in every language; its name, URL and description stay the Hotels templates\'. When its departures end, the Hotels templates write those three fields again. A field unticked here keeps its Hotels text.',
+        'ro' => 'Cât timp un hotel are plecări viitoare (se vinde și cu transport), aceste șabloane îi scriu titlul paginii, meta descrierea și cuvintele cheie, în toate limbile; numele, URL-ul și descrierea rămân cele din șabloanele Hoteluri. Când plecările se termină, șabloanele Hoteluri scriu din nou cele trei câmpuri. Un câmp debifat aici își păstrează textul din Hoteluri.',
+    ],
+    'travel_core.seo_counter_title_packages' => [
+        'en' => 'Length for the sample hotel with packages. Aim for [value] characters or fewer.',
+        'ro' => 'Lungimea pentru hotelul exemplu cu pachete. Țintiți [value] caractere sau mai puțin.',
+    ],
+    'travel_core.seo_preview_sample_packages' => [
+        'en' => 'Sample hotel with packages: [name]',
+        'ro' => 'Hotel exemplu cu pachete: [name]',
+    ],
+    'travel_core.seo_preview_none_packages' => [
+        'en' => 'The preview appears once a hotel product has upcoming departures.',
+        'ro' => 'Previzualizarea apare când un produs hotel are plecări viitoare.',
+    ],
+    'travel_core.seo_tip_1_packages' => [
+        'en' => 'Lists (departure cities, months) show their first 3 items, separated by commas.',
+        'ro' => 'Listele (orașe de plecare, luni) arată primele 3 elemente, separate prin virgulă.',
+    ],
+    'travel_core.seo_bulk_apply_desc_packages' => [
+        'en' => 'Saves this page, then writes these templates to every hotel product with upcoming departures, in every language, and gives the others their Hotels texts back. Each package routes sync does the same.',
+        'ro' => 'Salvează pagina, apoi scrie aceste șabloane pe toate produsele hotel cu plecări viitoare, în toate limbile, iar celorlalte le redă textele din Hoteluri. Fiecare sincronizare a rutelor de pachete face la fel.',
+    ],
+    'travel_core.seo_bulk_apply_confirm_packages' => [
+        'en' => 'Save this page and write these templates to every hotel product with upcoming departures, in all languages?',
+        'ro' => 'Salvați pagina și scrieți aceste șabloane pe toate produsele hotel cu plecări viitoare, în toate limbile?',
+    ],
+    'travel_core.seo_package_apply_done' => [
+        'en' => 'Package templates applied: [held] hotel products with upcoming departures ([written] changed), [reverted] given their Hotels texts back.',
+        'ro' => 'Șabloane de pachete aplicate: [held] produse hotel cu plecări viitoare ([written] modificate), [reverted] au primit înapoi textele din Hoteluri.',
+    ],
+    'travel_core.seo_group_package' => [
+        'en' => 'Package',
+        'ro' => 'Pachet',
+    ],
+    'travel_core.seo_ph_package_transport' => [
+        'en' => 'By coach / by plane, or both: by coach or by plane',
+        'ro' => 'Cu autocarul / cu avionul, sau ambele: cu autocarul sau cu avionul',
+    ],
+    'travel_core.seo_ph_package_cities' => [
+        'en' => 'Cities it leaves from, the one with the most departures first',
+        'ro' => 'Orașele de plecare, cel cu cele mai multe plecări întâi',
+    ],
+    'travel_core.seo_ph_package_nights' => [
+        'en' => 'Nights offered, e.g. 7 or 3-7',
+        'ro' => 'Nopțile oferite, ex. 7 sau 3-7',
+    ],
+    'travel_core.seo_ph_season' => [
+        'en' => 'Months with a departure, months in a row as a range, e.g. December, April – October',
+        'ro' => 'Lunile cu plecări, cele consecutive ca interval, ex. decembrie, aprilie – octombrie',
+    ],
+    'travel_core.seo_ph_package_year' => [
+        'en' => 'Year most departures fall in, e.g. 2027',
+        'ro' => 'Anul cu cele mai multe plecări, ex. 2027',
     ],
 
     // Shared hotel-identity header (components/hotel_header.tpl) — one key

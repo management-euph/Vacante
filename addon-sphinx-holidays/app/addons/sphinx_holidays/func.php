@@ -206,7 +206,7 @@ function fn_sphinx_holidays_language_seed_hash(): string
 }
 
 /**
- * The SEO Templates page's Sphinx pieces, per type (hotels, circuits): built-in
+ * The SEO Templates page's Sphinx pieces, per type (hotels, packages, circuits): built-in
  * templates (also the runtime fallback, so they must load in every AREA —
  * func.php does), the placeholder list and the tab entry. Data in Seo\SeoTemplateDefinitions.
  *

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tygh\Addons\Eurosite\Tests\Unit\Seo;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\Eurosite\Seo\SeoTemplateDefinitions;
 
 /**
  * Eurosite → SEO Templates is Travel Core's shared page (the same one Sphinx
  * and Novoton use); this pins Eurosite's side of the wiring: the modes, the
- * menu and tab, the page hooks Travel Core looks up by name, and the queries
- * the preview and "Apply templates now" read.
+ * menu and tab, the type tabs (Hotels, Packages), the page hooks Travel Core
+ * looks up by name, and the queries the preview and "Apply templates now"
+ * read.
  */
 final class SeoTemplatesPageContractTest extends TestCase
 {
@@ -34,11 +36,16 @@ final class SeoTemplatesPageContractTest extends TestCase
     public function testTheControllerSavesAppliesAndShowsThroughTheSharedHelpers(): void
     {
         $controller = self::read(self::ADDON . '/controllers/backend/eurosite.php');
-        self::assertStringContainsString("if (\$mode === 'save_seo_templates') {\n        fn_travel_core_seo_page_save('eurosite', \$_REQUEST);", $controller);
+        // Each mode on the type tab asked for, its own template set.
+        self::assertSame(3, substr_count($controller, "\$seoType = fn_travel_core_seo_page_type('eurosite', \$_REQUEST);"));
+        self::assertStringContainsString("fn_travel_core_seo_page_save(fn_travel_core_seo_set('eurosite', \$seoType), \$_REQUEST);\n\n        return [CONTROLLER_STATUS_REDIRECT, 'eurosite.seo_templates?type=' . \$seoType];", $controller);
         self::assertStringContainsString("if (\$mode === 'apply_seo_templates') {", $controller);
         self::assertStringContainsString('$hotelRepo->linkedBatchForSeo($offset, $batch)', $controller);
+        self::assertStringContainsString('return fn_travel_core_seo_page_package_apply($seoSet, EurositePackageModesProvider::PROVIDER, $_REQUEST, $seoPage);', $controller);
         self::assertStringContainsString("if (\$mode === 'seo_templates') {", $controller);
         self::assertStringContainsString('Container::hotels()->sampleForSeo()', $controller);
+        self::assertStringContainsString("\$sample = (new PackageSeo())->sample(EurositePackageModesProvider::PROVIDER, date('Y-m-d'));", $controller);
+        self::assertStringContainsString("fn_travel_core_seo_page_assign(\n        fn_travel_core_seo_set('eurosite', \$seoType),\n        \$sample,", $controller);
         self::assertStringContainsString("'save'  => 'eurosite.save_seo_templates'", $controller);
         self::assertStringContainsString("'apply' => 'eurosite.apply_seo_templates'", $controller);
     }
@@ -48,11 +55,15 @@ final class SeoTemplatesPageContractTest extends TestCase
         self::assertStringContainsString("'href' => 'eurosite.seo_templates'", self::read(self::ADDON . '/schemas/menu/menu.post.php'));
         self::assertStringContainsString("'href'     => 'eurosite.seo_templates'", self::read(self::ADDON . '/schemas/menu/actions.post.php'));
 
+        // Travel Core calls them by name, with the type for a type's set.
         $func = self::read(self::ADDON . '/func.php');
-        foreach (['fn_eurosite_seo_defaults', 'fn_eurosite_seo_placeholders', 'fn_eurosite_seo_page'] as $fn) {
-            self::assertStringContainsString('function ' . $fn . '(): array', $func, $fn);
+        foreach (['defaults' => "(string \$type = 'hotels')", 'placeholders' => "(string \$type = 'hotels')", 'page' => '()'] as $what => $params) {
+            self::assertStringContainsString('function fn_eurosite_seo_' . $what . $params . ": array\n{\n    return \\Tygh\\Addons\\Eurosite\\Seo\\SeoTemplateDefinitions::" . $what . ($params === '()' ? '()' : '($type)') . ';', $func, $what);
         }
-        self::assertStringContainsString("['name' => 'Eurosite', 'dispatch' => 'eurosite.seo_templates']", $func);
+        self::assertSame(
+            ['name' => 'Eurosite', 'dispatch' => 'eurosite.seo_templates', 'types' => ['hotels', 'packages']],
+            SeoTemplateDefinitions::page(),
+        );
     }
 
     public function testTheSeoQueriesReadEveryLinkedProductAndCarryAUniqueHotelId(): void

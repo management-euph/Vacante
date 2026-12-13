@@ -4,9 +4,10 @@ Three proposals that make hotels, circuits and packages equals in the admin:
 one CS-Cart feature group per product type, SEO templates per product type,
 and a read-only "Packages" tab on a hotel's product page like the circuits'
 "Circuit" tab. Status: **decided** on 2026-12-06 (§6). Steps 1 (the Packages
-tab), 2 (feature groups), 3 (package features) and 4 (SEO template sets and
-the circuits templates) are built (§7). Whether packages become CS-Cart
-product variations is an open question (§8).
+tab), 2 (feature groups), 3 (package features), 4 (SEO template sets and
+the circuits templates) and 5 (the packages templates) are built (§7).
+Packages do not become CS-Cart product variations: a hotel stays one product
+(§8, closed on 2026-12-10).
 
 Mockup (the owner's canvas, private until shared):
 https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
@@ -18,8 +19,8 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
 | Hotel features | Settings › Travel Core › "Feature Mapping": 11 selectboxes (`feature_id_*` in `addon.xml`), each listing every CS-Cart feature (`fn_travel_core_get_feature_variants()`), with no grouping. The values, aliases and raw values are on Travel › Feature Mappings › Hotels (`travel_feature_mappings`). Step 2 moved the selectboxes to that page (§2). |
 | Circuit features | Feature Mappings › Circuits (`travel_circuit_features.manage`): `CircuitFeatureConfig`, one JSON document in `?:storage_data` (`travel_core_circuit_features`), with a "Feature group for circuits" filter, 11 facts, transport and month values linked by hand, and "Apply to all circuits" (`CircuitFeatureAssigner`). |
 | Package features | Feature Mappings › Packages (`travel_circuit_features.packages`): "Nothing to map for packages yet." Step 3 built it (§3). |
-| Packages | **No product of their own.** Hotels and circuits become CS-Cart products because the suppliers list them (Sphinx `static/hotels`, `static/circuits`), each with its own id. There is no such list of packages: Sphinx lists package routes (`static/package-routes`: a transport, a departure city, a destination, dates and nights), and a package with its price exists only as the answer to a search for a date (`packages/search`). So a package is a way to buy a hotel: a Sphinx or Eurosite hotel product is sold accommodation only, by coach or by plane, "Doar cazare / Cu autocarul / Cu avionul" (board 16.2, `PackageModesProviderInterface`). The data is the saved routes: `?:sphinx_package_routes` (transport, departure id, name, IATA, arrival id, name, IATA, dates, nights), matched to the hotel's destination or a place above it (`PackageDepartures::chain()`), and `?:eurosite_package_routes` (transport, departure city, destination city, zone and country, dates; nights from the add-on's package-nights setting). Offers (price, flights, transfers, services) are asked live when a guest searches and are not saved in the database. Sphinx's `packages_category_id` setting exists, but no package product is ever created. |
-| SEO templates | One page per supplier add-on (Eurosite, Novoton, Sphinx), each under its own admin menu, all drawn by Travel Core (`components/seo_templates_page.tpl`, `functions/seo.php`), with a row of links to the other suppliers' pages at the top. Each is stored in `travel_core_seo_<addon>`. Six fields per language. **Hotels only.** A circuit product gets its name and the supplier's summary and description (`CircuitProductFactory`), with no page title, meta description or keywords. Only Sphinx sells circuits; Sphinx and Eurosite sell packages. Step 4 made them sets per supplier and type: Sphinx's page has a Hotels and a Circuits tab (§4). |
+| Packages | **No product of their own.** Hotels and circuits become CS-Cart products because the suppliers list them (Sphinx `static/hotels`, `static/circuits`), each with its own id. There is no such list of packages: Sphinx lists package routes (`static/package-routes`: a transport, a departure city, a destination, dates and nights), and a package with its price exists only as the answer to a search for a date (`packages/search`). So a package is a way to buy a hotel: a Sphinx or Eurosite hotel product is sold accommodation only, by coach or by plane, "Doar cazare / Cu autocarul / Cu avionul" (board 16.2, `PackageModesProviderInterface`). The data is the saved routes: `?:sphinx_package_routes` (transport, departure id, name, IATA, arrival id, name, IATA, dates, nights), matched to the hotel's destination or the nearest place above it with routes of its own (`PackageDepartures::reaching()`, §9), and `?:eurosite_package_routes` (transport, departure city, destination city, zone and country, dates; nights from the add-on's package-nights setting). Offers (price, flights, transfers, services) are asked live when a guest searches and are not saved in the database. Sphinx's `packages_category_id` setting exists, but no package product is ever created. |
+| SEO templates | One page per supplier add-on (Eurosite, Novoton, Sphinx), each under its own admin menu, all drawn by Travel Core (`components/seo_templates_page.tpl`, `functions/seo.php`), with a row of links to the other suppliers' pages at the top. Each is stored in `travel_core_seo_<addon>`. Six fields per language. **Hotels only.** A circuit product gets its name and the supplier's summary and description (`CircuitProductFactory`), with no page title, meta description or keywords. Only Sphinx sells circuits; Sphinx and Eurosite sell packages. Step 4 made them sets per supplier and type, step 5 added the packages: Sphinx's page has a Hotels, a Packages and a Circuits tab, Eurosite's a Hotels and a Packages tab (§4). |
 | Circuit tab | `controllers/backend/products.post.php` + `CircuitAdminView` + `hooks/products/tabs_extra.post.tpl`, shown when `TravelProviderRegistry::resolveCircuit()` claims the product. |
 
 ## 2. Feature groups (canvas row 1) — built
@@ -140,7 +141,7 @@ As built:
   feature, and the values the product holds now
   (`PackageFeaturesWrittenView`).
 
-## 4. SEO templates (canvas row 2) — decided; sets and circuits built
+## 4. SEO templates (canvas row 2) — built: sets, circuits, packages
 
 Today the settings are per supplier, for hotels only: three sets. Decided
 (§6, decision 3): **A, one set per supplier and type** (six sets), **on each
@@ -229,6 +230,66 @@ Whatever is chosen:
   short description follows Sphinx: the template's text stays until the next
   "Apply templates now".
 
+**As built (step 5).**
+
+- **Where.** A Packages tab on Sphinx's page (Hotels, Packages, Circuits) and
+  on Eurosite's (Hotels, Packages): the sets `sphinx_holidays:packages` and
+  `eurosite:packages`. Novoton sells no packages: one page, unchanged.
+- **Three fields, no mode.** The tab shows and writes only the page title,
+  meta description and keywords (`fn_travel_core_seo_set_fields()`), with no
+  overwrite mode (`fn_travel_core_seo_set_has_mode()`). The hotel's name,
+  SEO name (its URL) and description stay the Hotels templates' own, so a
+  hotel's link never changes with its routes.
+- **Placeholders.** The package group first (`PackageSeoPlaceholders`, from
+  the routes that reach the hotel, the same the hotel's page and the package
+  features use): transport ("cu avionul" / "by plane"; two transports joined
+  by "sau" / "or"), departure_cities (the most dates first), nights ("7",
+  "3-14"), season (the months with a departure, each run of months in a row
+  as a range: "mai – septembrie", "decembrie, aprilie – octombrie", so a
+  Christmas flight does not read as a winter season), months,
+  next_departure, and year (the year most departures fall in: "2027" in
+  December 2026, in place of the hotel's {{year}}, today's). Then the
+  hotel's own placeholders, as its Hotels templates have them
+  (`PackageSeoSourceInterface::hotelSeoPlaceholders()`).
+- **The country in the page's language.** {{country}} is the supplier's
+  name ("Turkey" from Sphinx), the one a hotel's address and category are
+  made from, so it does not change. {{country_translated}} is the store's
+  own name for the hotel's country code in the page's language (CS-Cart's
+  country list: "Turcia" in Romanian), the supplier's name where the store
+  has none (`CountryNames`). The built-in Hotels and Packages templates of
+  Sphinx and Eurosite use it in the page title, description and keywords;
+  the address still uses {{country}}.
+- **Built-in templates** (Romanian, with English as the other language's
+  default): page title "{{name}} … - {{city}}, {{country_translated}} -
+  sejur {{transport}}"; meta description "Sejur la {{name}} în {{city}}:
+  {{transport}} din {{departure_cities}}, {{nights}} nopți, plecări
+  {{season}}. Sau doar cazare." (the country is in the title; Serenis
+  Hotel's is 150 characters, about what Google shows); keywords "{{name}},
+  sejur {{city}}, sejur {{country_translated}} {{transport}}, {{city}}
+  {{year}}". The next date is offered but left out: it changes every day.
+- **Which hotels.** A hotel product with a departure ahead: a route that
+  reaches it with a known transport, nights and a date from today on.
+- **The writer** (Travel Core's `PackageSeo`): for each such product and
+  language, each field gets its Packages template; a template that is empty
+  or renders empty gives the hotel's Hotels text. Only fields that change
+  are written, straight to `?:product_descriptions`, in the languages the
+  product has.
+- **Held products** (`?:travel_package_seo`: product, supplier, the three
+  fields per language as they were before, when): a product the Packages
+  templates have written. The Hotels templates leave its three fields alone
+  (`fn_travel_core_apply_seo_fields()` for a product), so "Apply templates
+  now" on the Hotels tab does not undo them.
+- **Given back.** A held product with no departure ahead, or whose hotel is
+  no longer stored, gets its Hotels texts back: the Hotels template's render
+  (in "Fill empty fields only" mode, the text before when there was one);
+  when that renders empty, the text before. Then it is let go. With no
+  Packages template in any language, every held product is given back.
+- **When.** After each package routes sync (Sphinx's sync, Eurosite's
+  `package_routes` job, also on a run whose calls all failed), for a hotel
+  product as soon as it is made, and with the tab's "Apply templates now".
+  The tab's preview shows a hotel with a departure ahead (one written
+  lately first).
+
 ## 5. The Packages tab (canvas row 3) — built
 
 - Travel Core's: `controllers/backend/products.post.php` resolves the
@@ -242,10 +303,11 @@ Whatever is chosen:
 - The hotel page's contract stays as it is. A package modes provider that
   also implements `PackageRoutesProviderInterface::packageRoutes($hotelId,
   $today)` gets the tab: it returns a `PackageRouteSet` (the places looked
-  at, each with how many routes go there; every route, even one whose dates
-  have passed; when the routes were last synced). Sphinx
-  (`PackageHotelRoutes`: the hotel's destination and each one above it) and
-  Eurosite (`PackageHotelRoutes`: the hotel's city) implement it.
+  at, each with how many routes go there; every route that reaches the
+  hotel, even one whose dates have passed; when the routes were last
+  synced). Sphinx (`PackageHotelRoutes`: the hotel's destination and each
+  one above it, the routes its page takes, §9) and Eurosite
+  (`PackageHotelRoutes`: the hotel's city) implement it.
 - A departure is a transport, a city and a date, as the hotel's page offers
   it: two routes from one city on one date (two stays, or two places) are one
   departure. A route without a stay offers none.
@@ -283,10 +345,37 @@ The order of the steps below is agreed.
 | 2 | Feature groups: the group selector on the Hotels and Circuits tabs, other groups as optgroups, a link to a feature outside its tab's group, the hotel selectboxes moved out of Settings. | built |
 | 3 | Package features: `PackageFeatureFacts`, the Packages tab's group selector, the writer (single checkbox included), the Packages tab's "Features written" table, Apply, and the run after each routes sync. | built |
 | 4 | SEO: template sets in the engine (`sphinx_holidays:circuits`…), type tabs on each supplier's SEO Templates page, the circuits templates. | built |
-| 5 | SEO: the packages templates (three fields, the hotel's text as fallback, reverted when routes end), unless §8 changes where they are written. | next |
-| 6 | Stored Sphinx package offers (nightly), then the price, airline and transfer features and placeholders. | agreed |
+| 5 | SEO: the packages templates (three fields, the hotel's text as fallback, given back when routes end; §4). | built |
+| 6 | Stored Sphinx package offers (nightly), then the price, airline and transfer features and placeholders. | next |
+| 7 | Package landing categories (below). | proposed |
 
-## 8. Packages as CS-Cart product variations — open
+Before step 5: the Sphinx routes that reach a hotel, fixed (§9). Built.
+
+**Step 7, package landing categories.** A hotel sold both as accommodation
+only and as a package is one product with one main category: Sphinx's
+"Hoteluri" › country (`hotels_category_id`), Eurosite's root › country ›
+city, as today; its URL and breadcrumbs stay. The proposal: landing
+categories per transport and destination under Sphinx's
+`packages_category_id`, unused today (for example Sejururi › Cu avionul ›
+Turcia › Side), each with its own name, description and SEO. A hotel with a
+departure ahead is added to them as an extra category (`category_ids`, never
+its main one), from the routes that reach it, after each routes sync, and
+taken out of them when its last departure has passed, as its package
+features and texts are. Shoppers already filter a country's hotels by
+transport with the package features (step 3).
+
+## 8. Packages as CS-Cart product variations — closed: not used
+
+**Decided on 2026-12-10: one product per hotel**, with no variations,
+options or package products of its own. A variation is a product of its own,
+with nothing to book and no price on its page until the hotel lookup, the
+catalog price and the cart learn to follow a variation group (1 and 2
+below); the three pages would share one description and set of photos; and
+a mode out of season would keep a page with nothing to sell. A hotel's
+package wording goes on its own page instead (its page title, meta
+description and keywords while it has a departure ahead, step 5), and
+landing pages per transport and destination are categories (step 7). The
+analysis below is kept for the record.
 
 The question (2026-12-06): make each transport a CS-Cart variation of the
 hotel product (Doar cazare, Cu autocarul, Cu avionul), so each has a page and
@@ -333,10 +422,10 @@ What it would take here:
    facilities; what sets a package page apart is its routes (departure
    cities, nights, season), which the package placeholders supply.
 
-Recommendation: keep the plan (packages stay on the hotel page) through steps
-3 and 4. Both are needed either way: the transport feature and its values,
-the Packages feature group, the package placeholders. Before step 5, test on
-one hotel on a local store:
+Recommendation (2026-12-06): keep the plan (packages stay on the hotel page)
+through steps 3 and 4. Both are needed either way: the transport feature and
+its values, the Packages feature group, the package placeholders. Before
+step 5, test on one hotel on a local store:
 
 - one feature for every hotel, named for example "Transport" (not one per
   hotel), purpose "Variations as separate products", variants Doar cazare,
@@ -351,3 +440,45 @@ If the first answer is yes, step 5 writes the package templates to the
 variations and a step is added to resolve a variation to its hotel and mode.
 Not on the live store before that: each variation would go live without a
 booking form or a price.
+
+## 9. Sphinx package routes: which reach a hotel (2026-12-10)
+
+Read from Sphinx's `static/package-routes` on 2026-12-10: 29,202 routes
+(22,718 by coach, 6,484 by plane), with the place types of
+`static/destinations`.
+
+- **Departures.** Each route is listed from its city and again from the
+  city's county and its country ("Cluj-Napoca", "Judetul Cluj", "Romania"):
+  10,713 routes, each the exact sum of its cities' routes (same transport,
+  destination, nights and dates). Serenis, in Side, showed 28 departure
+  "cities" for 14. The sync now leaves out a route whose departure is a
+  continent, a country or a region in `?:sphinx_destinations`, and removes
+  the ones saved before (`PackageRouteRepository::AREA_TYPES`,
+  `deleteFromAreas()`). The package search form's departures are cities
+  only from then on.
+- **Destinations.** A route is listed to a place and again to every place
+  above it. Of the 1,769 routes to a region or a country (from a city),
+  1,754 repeat the routes to the places below them (all but two exactly);
+  every place with routes has them at each level above it. The other 15 are
+  the supplier's word for a whole area: flights to Cyprus, Tunisia, the
+  Maldives, Mauritius and Lapland. Taking every route to the hotel's place or
+  one above it gave a hotel in Limenas, on Thassos, 24 flight departures
+  "to Greece", which go to Crete, Rhodes, Corfu and Zakynthos.
+- **The rule** (`PackageDepartures::reaching()`, used by the hotel's page,
+  the Packages tab and the package features): for each transport, the routes
+  to the hotel's own place; when it has none, those to the nearest place
+  above it, unless that place's routes are the sum of the routes to the
+  places below it (`sums()`: a place right below has routes of that
+  transport). Countries and regions are treated alike.
+- **Checked live** (`packages/search` for one hotel, from Bucharest, 7
+  nights): the coach to the Olympus Riviera sold Grand Platon, which Sphinx
+  places in "riviera olimpului" (4 offers), and none of the hotels tried in
+  Leptokarya and Paralia (the same coast, placed in the region) or in
+  Pefkochori (Halkidiki). The coach to Thassos sold 32 hotels, all in
+  Limenas, the place its routes go to; none of those tried in Potos or
+  Theologos.
+- Sphinx's tree is flat: most resorts sit right under their region (Potos,
+  Theologos and Limenaria under East Macedonia and Thrace, not under
+  "Insula Thassos"). A hotel placed in a resort with no routes of its own is
+  accommodation only, even when a coach goes to a resort nearby, as the
+  live searches show.

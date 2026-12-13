@@ -14,6 +14,14 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 class PackageRouteRepository
 {
     /**
+     * The destination types that are areas, not cities: Sphinx lists a
+     * route from each city again from its county and its country
+     * ("Cluj-Napoca", "Judetul Cluj", "Romania"), the area's routes being
+     * its cities' put together.
+     */
+    public const array AREA_TYPES = ['continent', 'country', 'region'];
+
+    /**
      * Find route by unique key (transport_type, departure_id, arrival_id, duration).
      *
      * @return int|null Route ID or null
@@ -59,6 +67,28 @@ class PackageRouteRepository
         return TypeCoerce::toString(db_get_field(
             'SELECT country_code FROM ?:sphinx_destinations WHERE destination_id = ?i',
             $destinationId,
+        ));
+    }
+
+    /**
+     * Whether a destination is an area (AREA_TYPES), as ?:sphinx_destinations
+     * has it; false when it is not stored.
+     */
+    public function isArea(int $destinationId): bool
+    {
+        return in_array(TypeCoerce::toString(db_get_field(
+            'SELECT type FROM ?:sphinx_destinations WHERE destination_id = ?i',
+            $destinationId,
+        )), self::AREA_TYPES, true);
+    }
+
+    /** Removes the saved routes that leave from an area; returns how many. */
+    public function deleteFromAreas(): int
+    {
+        return TypeCoerce::toInt(db_query(
+            'DELETE FROM ?:sphinx_package_routes
+             WHERE departure_id IN (SELECT destination_id FROM ?:sphinx_destinations WHERE type IN (?a))',
+            self::AREA_TYPES,
         ));
     }
 

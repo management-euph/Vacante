@@ -17,10 +17,11 @@ use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
  * The hotel product's Packages tab in the admin
  * (docs/packages-features-seo-plan.md §5) lists the saved routes that reach
  * a Sphinx hotel: the places looked at are the ones its page looks routes up
- * for (the hotel's destination, then each one above it), and a route whose
- * dates have passed stays listed. Antalya City's hotels are reached through
- * routes to the Antalya region. The same routes, read for every hotel
- * product at once, give the hotels' package features (§3).
+ * for (the hotel's destination, then each one above it), the routes the ones
+ * its page takes (PackageDepartures::reaching()), and a route whose dates
+ * have passed stays listed. Antalya City's hotels are reached through routes
+ * to the Antalya region. The same routes, read for every hotel product at
+ * once, give the hotels' package features (§3).
  */
 final class PackageHotelRoutesTest extends TestCase
 {
@@ -59,6 +60,7 @@ final class PackageHotelRoutesTest extends TestCase
                 self::route('train', 'Arad', null, 3713, 'Antalya', ['2027-05-01'], 7),     // not a package transport
                 self::route('flight', 'Sibiu', 'SBZ', 233, 'Turkey', ['2027-05-01'], 0),     // no length
             ],
+            [],
             '2026-11-08',
             '2026-11-08 03:10:00',
         );
@@ -85,7 +87,7 @@ final class PackageHotelRoutesTest extends TestCase
 
     public function testAPlaceWithoutANameShowsItsId(): void
     {
-        $set = PackageHotelRoutes::build([77], [], [], '2026-11-08', '');
+        $set = PackageHotelRoutes::build([77], [], [], [], '2026-11-08', '');
 
         self::assertSame([['name' => '#77', 'type' => '', 'routes' => 0]], $set->places);
         self::assertSame([], $set->routes);
@@ -121,6 +123,8 @@ final class PackageHotelRoutesTest extends TestCase
         self::assertStringContainsString('FROM ?:sphinx_destinations WHERE destination_id IN (?n)', $arrays[0][0]);
         self::assertStringContainsString('FROM ?:sphinx_package_routes WHERE arrival_id IN (?n)', $arrays[1][0]);
         self::assertSame([[168566, 3713, 233]], $arrays[1][1], 'the city, its region, its country');
+        self::assertStringContainsString('WHERE d.parent_id IN (?n)', $arrays[2][0]);
+        self::assertSame([[3713, 233]], $arrays[2][1], 'the sums of the places above the city');
         self::assertSame(['#168566', 'Antalya', '#233'], array_column($set->places, 'name'));
         self::assertCount(1, $set->routes);
         self::assertSame('2026-11-08 03:10:00', $set->syncedAt);
@@ -163,6 +167,7 @@ final class PackageHotelRoutesTest extends TestCase
                     ['hotel_id' => '13', 'product_id' => 503, 'destination_id' => 3713, 'sync_status' => 'active'],
                     ['hotel_id' => '14', 'product_id' => 504, 'destination_id' => 3713, 'sync_status' => 'inactive'],
                 ],
+                str_contains($query, 'INNER JOIN ?:sphinx_package_routes') => [],
                 str_contains($query, 'SELECT destination_id, parent_id') => array_values(array_filter([
                     ['destination_id' => 168566, 'parent_id' => 3713],
                     ['destination_id' => 3713, 'parent_id' => 233],
@@ -191,11 +196,81 @@ final class PackageHotelRoutesTest extends TestCase
 
         self::assertStringContainsString('ORDER BY product_id, hotel_id', $arrays[0][0]);
         self::assertSame([''], $arrays[0][1], 'every hotel product');
-        $tree = array_values(array_filter($arrays, static fn (array $a): bool => str_contains($a[0], 'parent_id')));
+        $tree = array_values(array_filter($arrays, static fn (array $a): bool => str_contains($a[0], 'SELECT destination_id, parent_id')));
         self::assertSame([[[168566, 3713]], [[233]]], array_column($tree, 1), 'a query a level of the tree');
         $routes = array_values(array_filter($arrays, static fn (array $a): bool => str_contains($a[0], 'FROM ?:sphinx_package_routes')));
         self::assertCount(1, $routes, 'the routes read once');
         self::assertSame([[168566, 3713, 233]], $routes[0][1]);
+        $sums = array_values(array_filter($arrays, static fn (array $a): bool => str_contains($a[0], 'INNER JOIN ?:sphinx_package_routes')));
+        self::assertSame([[[168566, 3713, 233]]], array_column($sums, 1), 'the sums read once, for every place');
+    }
+
+    /**
+     * Limenas and Potos, on Thassos: the coach goes to Limenas, and its
+     * region, East Macedonia and Thrace, lists it again; the flights "to
+     * Greece" go to Crete and the islands. Potos is reached by neither.
+     */
+    public function testAnAreasSumReachesOnlyItsPlaces(): void
+    {
+        $destinations = [
+            ['destination_id' => 87252, 'name' => 'Limenas', 'type' => 'destination'],
+            ['destination_id' => 87844, 'name' => 'Potos', 'type' => 'destination'],
+            ['destination_id' => 203472, 'name' => 'Insula Thassos', 'type' => 'region'],
+            ['destination_id' => 1368, 'name' => 'East Macedonia and Thrace', 'type' => 'region'],
+            ['destination_id' => 96, 'name' => 'Greece', 'type' => 'country'],
+        ];
+        $routes = [
+            self::route('bus', 'Bucuresti', null, 87252, 'Limenas', ['2027-06-09'], 7),
+            self::route('bus', 'Bucuresti', null, 203472, 'Insula Thassos', ['2027-06-09'], 7),
+            self::route('bus', 'Bucuresti', null, 1368, 'East Macedonia and Thrace', ['2027-06-09'], 7),
+            self::route('flight', 'Bucuresti', 'OTP', 96, 'Greece', ['2027-06-05'], 7),
+        ];
+        $sums = [203472 => ['bus' => true], 1368 => ['bus' => true], 96 => ['bus' => true, 'flight' => true]];
+
+        $limenas = PackageHotelRoutes::build([87252, 203472, 1368, 96], $destinations, $routes, $sums, '2026-12-10', '');
+        self::assertEquals([new PackageRoute('bus', 'Bucuresti', '', 'Limenas', '', [7], ['2027-06-09'])], $limenas->routes);
+        self::assertSame([1, 0, 0, 0], array_column($limenas->places, 'routes'), 'a place counts the routes kept');
+
+        $potos = PackageHotelRoutes::build([87844, 1368, 96], $destinations, $routes, $sums, '2026-12-10', '');
+        self::assertSame([], $potos->routes, 'only accommodation');
+        self::assertSame(['Potos', 'East Macedonia and Thrace', 'Greece'], array_column($potos->places, 'name'));
+        self::assertSame([0, 0, 0], array_column($potos->places, 'routes'));
+    }
+
+    /** The package features take the routes the hotels' pages take: Potos gets no coach to Limenas. */
+    public function testEveryHotelProductTakesTheRoutesItsPageTakes(): void
+    {
+        $parents = [87252 => 203472, 87844 => 1368, 203472 => 1368, 1368 => 96, 96 => 0];
+        DbStub::$getField = static fn (): string => '';
+        DbStub::$getArray = static fn (string $query, mixed ...$params): array => match (true) {
+            str_contains($query, 'FROM ?:sphinx_hotels') => [
+                ['hotel_id' => '3618', 'product_id' => 601, 'destination_id' => 87252, 'sync_status' => 'active'],
+                ['hotel_id' => '66827', 'product_id' => 602, 'destination_id' => 87844, 'sync_status' => 'active'],
+            ],
+            str_contains($query, 'INNER JOIN ?:sphinx_package_routes') => [
+                ['parent_id' => 203472, 'transport_type' => 'bus'],
+                ['parent_id' => 1368, 'transport_type' => 'bus'],
+                ['parent_id' => 96, 'transport_type' => 'bus'],
+                ['parent_id' => 96, 'transport_type' => 'flight'],
+            ],
+            str_contains($query, 'SELECT destination_id, parent_id') => array_map(
+                static fn (int $id): array => ['destination_id' => $id, 'parent_id' => $parents[$id] ?? 0],
+                $params[0],
+            ),
+            str_contains($query, 'FROM ?:sphinx_destinations') => [],
+            default => [
+                self::route('bus', 'Bucuresti', null, 87252, 'Limenas', ['2027-06-09'], 7),
+                self::route('bus', 'Bucuresti', null, 203472, 'Insula Thassos', ['2027-06-09'], 7),
+                self::route('bus', 'Bucuresti', null, 1368, 'East Macedonia and Thrace', ['2027-06-09'], 7),
+                self::route('flight', 'Bucuresti', 'OTP', 96, 'Greece', ['2027-06-05'], 7),
+            ],
+        };
+
+        $groups = iterator_to_array(PackageHotelRoutes::forProducts('2026-12-10'), false);
+
+        self::assertSame([[601], [602]], array_column($groups, 'product_ids'));
+        self::assertSame(['Limenas'], array_map(static fn (PackageRoute $r): string => $r->toName, $groups[0]['routes']->routes));
+        self::assertSame([], $groups[1]['routes']->routes, 'Potos: only accommodation, its package features cleared');
     }
 
     public function testOnlyTheProductsAsked(): void

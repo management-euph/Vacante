@@ -7,7 +7,9 @@ namespace Tygh\Addons\Eurosite\Services;
 use Tygh\Addons\Eurosite\Providers\EurositePackageModesProvider;
 use Tygh\Addons\Eurosite\Repository\HotelRepository;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\CountryNames;
 use Tygh\Addons\TravelCore\Services\PackageFeatures;
+use Tygh\Addons\TravelCore\Services\PackageSeo;
 
 /**
  * Makes CS-Cart products from Eurosite hotels, and keeps them current.
@@ -168,10 +170,12 @@ final class EurositeProductFactory
     /**
      * SEO template placeholders ({{name}}, {{city}}, …); the SEO Templates
      * page lists the same keys (fn_eurosite_seo_placeholders()).
+     * {{country}} is Eurosite's name, the one the category is made from;
+     * {{country_translated}} the store's name in the page's language.
      *
      * @param array<string, mixed> $hotel a HotelRepository details row
      *
-     * @return array<string, string|list<string>>
+     * @return array<string, string|list<string>|(\Closure(string): string)> a closure is called with the page's language
      */
     public static function placeholders(array $hotel): array
     {
@@ -195,6 +199,10 @@ final class EurositeProductFactory
             'image_url' => self::pictures($hotel)[0] ?? '',
             'city' => TypeCoerce::toString($hotel['city_name'] ?? '') ?: TypeCoerce::toString($hotel['city_code'] ?? ''),
             'country' => TypeCoerce::toString($hotel['country_name'] ?? '') ?: TypeCoerce::toString($hotel['country_code'] ?? ''),
+            'country_translated' => CountryNames::placeholder(
+                TypeCoerce::toString($hotel['country_code'] ?? ''),
+                TypeCoerce::toString($hotel['country_name'] ?? '') ?: TypeCoerce::toString($hotel['country_code'] ?? ''),
+            ),
             'city_code' => TypeCoerce::toString($hotel['city_code'] ?? ''),
             'country_code' => TypeCoerce::toString($hotel['country_code'] ?? ''),
             'latitude' => TypeCoerce::toString($payload['latitude'] ?? ''),
@@ -287,12 +295,19 @@ final class EurositeProductFactory
 
         $this->hotels->linkProduct($tourop, $code, $productId);
         $this->assignFeatures($productId, $hotel, $productCode);
-        // Its package features (Feature Mappings › Packages), from the routes
+        // Its package features (Feature Mappings › Packages) and, while it
+        // has a departure ahead, its Packages SEO texts, from the routes
         // already saved, without waiting for the next package routes sync.
+        // Each on its own: a failure leaves the product made.
         try {
             (new PackageFeatures())->applyProvider(EurositePackageModesProvider::PROVIDER, date('Y-m-d'), [$productId]);
         } catch (\Throwable $e) {
             fn_log_event('general', 'runtime', ['message' => "Eurosite: package features for {$productCode}: " . $e->getMessage()]);
+        }
+        try {
+            (new PackageSeo())->applyProvider(EurositePackageModesProvider::PROVIDER, date('Y-m-d'), [$productId]);
+        } catch (\Throwable $e) {
+            fn_log_event('general', 'runtime', ['message' => "Eurosite: package SEO texts for {$productCode}: " . $e->getMessage()]);
         }
 
         $pictures = self::pictures($hotel);
