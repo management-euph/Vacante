@@ -482,12 +482,10 @@
                             </div>
                         {/if}
 
-                        {* Important from API - display important notices *}
-                        {if $result.important}
-                            <div class="novoton-important-note">
-                                ⚠️ {$result.important|replace:'lt;':'<'|replace:'gt;':'>'|replace:'amp;':'&'|strip_tags}
-                            </div>
-                        {/if}
+                        {* Important from API (e.g. "no name/date changes on Early
+                           Booking") is a booking condition, the same on every room
+                           of a package: shown only in the conditions modal below,
+                           not as a box under each room name. *}
 
                         {* Room availability - Quota display *}
                         {if $result.is_on_request || $result.rooms_available === 0 || $result.rooms_available === '0'}
@@ -517,7 +515,15 @@
                     <div class="travel-offer-details novoton-offer-choices-zone">
                         {* Translated meal plan first, raw provider code in parens when it
                            differs — e.g. "Demipensiune (HB +)" *}
-                        <div class="travel-offer-board novoton-board">{$board_display}{if $result.board_id && $result.board_id|trim != $board_display && $result.board_id|trim == $result.board_id|trim|upper} ({$result.board_id|trim}{if $result.ext_board_id} + {$result.ext_board_id|trim}{/if}){/if}</div>
+                        {* The code after the name is the meal actually served (the extension's
+                           when there is one: "BO + BB" is breakfast, "(BB)"). A plan
+                           the supplier spells out has no code: plain "Doar cazare"
+                           (the admin's order card names its package). *}
+                        {$__bshow = $result.ext_board_id|default:$result.board_id|default:''|trim}
+                        {if $__bshow != $__bshow|upper}
+                            {$__bshow = ''}
+                        {/if}
+                        <div class="travel-offer-board novoton-board">{$board_display}{if $__bshow && $__bshow != $board_display} ({$__bshow}){/if}</div>
 
                         {* Free Cancellation Date *}
                         {if $result.free_cancellation_date}

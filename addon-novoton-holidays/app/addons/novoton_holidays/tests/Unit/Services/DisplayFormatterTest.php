@@ -24,7 +24,8 @@ final class DisplayFormatterTest extends TestCase
         self::assertSame('Ultra All Inclusive (UAI)', DisplayFormatter::boardLabel('UAI'));
         self::assertSame('Mic Dejun Inclus (BB)', DisplayFormatter::boardLabel('BB'));
         self::assertSame('Doar cazare (BO)', DisplayFormatter::boardLabel('BO'));
-        self::assertSame('Doar cazare', DisplayFormatter::boardLabel('Accommodation only'), 'a spelled-out name is not repeated');
+        self::assertSame('Doar cazare', DisplayFormatter::boardLabel('Accommodation only'), 'a spelled-out name has no code');
+        self::assertSame('Demipensiune', DisplayFormatter::boardLabel('Half Board'));
     }
 
     public function testBoardLabelReturnsUnknownCodesBareForTheFallbackDetection(): void

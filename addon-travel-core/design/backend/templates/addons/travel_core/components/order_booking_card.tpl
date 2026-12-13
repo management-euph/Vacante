@@ -125,7 +125,7 @@
                     <div>
                         <strong>{if $tobc_room.name}{$tobc_room.name|escape:html}{else}{__("travel_core.room")}{/if}</strong>
                         {if $tobc_room.code && !$tobc_room.supplier_room}<span class="travel-obc__muted">{$tobc_room.code|escape:html}</span>{/if}
-                        {if $tobc_room.board} &middot; {$tobc_room.board|escape:html}{/if}
+                        {if $tobc_room.board} &middot; {$tobc_room.board|escape:html}{if $tobc_room.supplier_board} ({$tobc_room.supplier_board|escape:html}){/if}{/if}
                         {if $tobc_room.adults} &middot; {__("travel_core.n_adults", [$tobc_room.adults])}{/if}{if $tobc_room.children}, {__("travel_core.n_children", [$tobc_room.children])}{if $tobc_room.children_ages} ({$tobc_room.children_ages|escape:html}){/if}{/if}
                     </div>
                     {* The room as the supplier names it (admin only): novoton's IdRoom (Type). *}

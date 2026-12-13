@@ -1686,6 +1686,14 @@ msgctxt "Languages::travel_core.dob_placeholder"
 msgid "DD/MM/YYYY"
 msgstr "DD/MM/YYYY"
 
+msgctxt "Languages::travel_core.child_dob_age_hint"
+msgid "The age at check-in must be [age]; otherwise you will need to choose the offer again."
+msgstr "The age at check-in must be [age]; otherwise you will need to choose the offer again."
+
+msgctxt "Languages::travel_core.child_dob_age_hint_reprice"
+msgid "Selected age at check-in: [age]; otherwise the price is recalculated."
+msgstr "Selected age at check-in: [age]; otherwise the price is recalculated."
+
 msgctxt "Languages::travel_core.guest_title"
 msgid "Title"
 msgstr "Title"

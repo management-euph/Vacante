@@ -324,7 +324,7 @@ final class BookingPageFactory
             'children' => TypeCoerce::toInt($booking['children'] ?? 0),
             'children_ages' => TypeCoerce::toString($booking['children_ages'] ?? ''),
             'supplier_room' => implode(', ', array_filter(TypeCoerce::toStringList($details['supplier_rooms'] ?? null))),
-            'guests' => self::guests(TypeCoerce::toRowList($booking['guests_decoded'] ?? null)),
+            'guests' => self::guests(TypeCoerce::toRowList($booking['guests_decoded'] ?? null), TypeCoerce::toString($booking['check_in'] ?? '')),
         ]]];
     }
 
@@ -336,10 +336,15 @@ final class BookingPageFactory
      * carries the provider's own keys (first_name / last_name or name, type,
      * is_holder, title or a legacy gender).
      *
+     * A card guest's age is already the one to show; a row guest's goes
+     * through CartBookingCardFactory::guestAge() (a child's, or anyone's with
+     * a date of birth — never an adult's stand-in age).
+     *
      * @param list<array<string, mixed>> $guests
+     * @param string|null $checkIn null: the card's guests, aged already
      * @return list<array{name: string, is_child: bool, age: string, is_holder: bool, title: string}>
      */
-    private static function guests(array $guests): array
+    private static function guests(array $guests, ?string $checkIn = null): array
     {
         $out = [];
         foreach ($guests as $guest) {
@@ -350,7 +355,7 @@ final class BookingPageFactory
             if ($name === '') {
                 continue;
             }
-            $age = TypeCoerce::toInt($guest['age'] ?? 0);
+            $age = $checkIn === null ? TypeCoerce::toInt($guest['age'] ?? 0) : CartBookingCardFactory::guestAge($guest, $checkIn);
             $out[] = [
                 'name' => $name,
                 'is_child' => !empty($guest['is_child']) || strtolower(TypeCoerce::toString($guest['type'] ?? '')) === 'child',

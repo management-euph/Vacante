@@ -527,6 +527,13 @@
 }
 /* .dob-validation-error (novoton's child-DOB message) shares the field
    error look — see the invalid-state block below. */
+/* Under a child's row: the age searched, which the price is for. */
+.travel-booking-page .travel-guest-dob-hint {
+    margin: 6px 0 0;
+    color: var(--nvt-text-light, #666);
+    font-size: 13px;
+    line-height: 1.4;
+}
 
 /* ── Booking summary (flat box) ───────────────────────────────────────── */
 .travel-booking-page .travel-booking-summary,

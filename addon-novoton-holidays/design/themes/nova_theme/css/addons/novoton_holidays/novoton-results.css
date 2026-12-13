@@ -120,14 +120,6 @@
     color: var(--nvt-success-strong, #008009);
     margin-top: 6px;
 }
-.travel-search-results-page .novoton-important-note {
-    font-size: 12px;
-    color: #856404;
-    background: #fff3cd;
-    padding: 6px 10px;
-    border-radius: 4px;
-    margin-top: 6px;
-}
 .travel-search-results-page .novoton-board {
     font-weight: 600;
     color: var(--nvt-success-strong, #008009);

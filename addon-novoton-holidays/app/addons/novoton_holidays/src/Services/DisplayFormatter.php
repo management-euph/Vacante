@@ -44,7 +44,7 @@ final class DisplayFormatter
      * card shows.
      *
      * A name the supplier spells out ("Accommodation only", lower-case
-     * letters) is not repeated: "Doar cazare".
+     * letters) has no code to show: "Doar cazare".
      *
      * Unknown codes return the RAW code BARE (no parens): booking_form.php
      * detects "formatter didn't change it" via strict equality to trigger its
@@ -94,9 +94,13 @@ final class DisplayFormatter
             return $raw;
         }
 
-        // A code ("BO", "HB +") follows the name; a name the supplier spells
-        // out ("Accommodation only") would only repeat it in English.
-        return $name === $raw || preg_match('/\p{Ll}/u', $raw) === 1 ? $name : $name . ' (' . $raw . ')';
+        // A code ("HB +") follows the name as sent; a name the supplier
+        // spells out ("Accommodation only") has none: plain "Doar cazare".
+        if ($name === $raw || preg_match('/\p{Ll}/u', $raw) === 1) {
+            return $name;
+        }
+
+        return $name . ' (' . $raw . ')';
     }
 
     /**

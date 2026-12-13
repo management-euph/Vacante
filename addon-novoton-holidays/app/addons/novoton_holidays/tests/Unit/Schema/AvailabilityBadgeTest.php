@@ -55,6 +55,37 @@ final class AvailabilityBadgeTest extends TestCase
         self::assertStringContainsString('novoton_holidays.cancellation_and_payment_terms', $tpl);
     }
 
+    public function testImportantNoteLivesOnlyInTheConditionsModal(): void
+    {
+        // Novoton's <Important> (e.g. ANTIK's "no name/date changes on Early
+        // Booking") repeats on every room of a package: it is a booking
+        // condition, shown in each row's conditions modal, not as a yellow
+        // box under every room name.
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $tpl = self::themeTpl($theme);
+            self::assertStringNotContainsString('novoton-important-note', $tpl, $theme);
+            self::assertStringContainsString('novoton-modal-section--important', $tpl, $theme);
+
+            $css = (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/' . $theme . '/css/addons/novoton_holidays/novoton-results.css');
+            self::assertStringNotContainsString('novoton-important-note', $css, $theme);
+        }
+    }
+
+    public function testTheBoardCodeNamesTheMealServedAndASpelledOutPlanShowsNone(): void
+    {
+        // "Mic Dejun Inclus (BO + BB)" → "Mic Dejun Inclus (BB)": the bracket
+        // names the meal served. A spelled-out plan has no code: the guest
+        // reads plain "Doar cazare" (only the admin's card names its package).
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $tpl = self::themeTpl($theme);
+            self::assertStringContainsString("{\$__bshow = \$result.ext_board_id|default:\$result.board_id|default:''|trim}", $tpl, $theme);
+            self::assertStringContainsString("{if \$__bshow != \$__bshow|upper}\n                            {\$__bshow = ''}", str_replace("\r\n", "\n", $tpl), $theme);
+            self::assertStringContainsString('{$board_display}{if $__bshow && $__bshow != $board_display} ({$__bshow}){/if}</div>', $tpl, $theme);
+            self::assertStringNotContainsString('{if $result.ext_board_id} + {$result.ext_board_id|trim}{/if}', $tpl, $theme);
+            self::assertStringNotContainsString('$__bshow = $result_package_name', $tpl, $theme);
+        }
+    }
+
     public function testInfoModalTravelsWithTheSwappedResults(): void
     {
         $tpl = self::themeTpl('responsive');
