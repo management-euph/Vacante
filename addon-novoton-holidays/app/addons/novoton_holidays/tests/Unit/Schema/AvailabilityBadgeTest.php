@@ -71,15 +71,15 @@ final class AvailabilityBadgeTest extends TestCase
         }
     }
 
-    public function testTheBoardCodeNamesTheMealServedAndSpelledOutPlansGetTheirCode(): void
+    public function testTheBoardCodeNamesTheMealServedAndSpelledOutPlansTheirPackage(): void
     {
         // "Mic Dejun Inclus (BO + BB)" → "Mic Dejun Inclus (BB)": the bracket
-        // names the meal served. The Q-B2B "Accommodation only" reads
-        // "Doar cazare (BO)", the same as a BO row.
+        // names the meal served. A spelled-out plan has no code: its package
+        // names it, "Doar cazare (Q-B2B Rate)" beside "Doar cazare (BO)".
         foreach (['responsive', 'nova_theme'] as $theme) {
             $tpl = self::themeTpl($theme);
             self::assertStringContainsString("{\$__bshow = \$result.ext_board_id|default:\$result.board_id|default:''|trim}", $tpl, $theme);
-            self::assertStringContainsString("{if \$__bcode == 'ACCOMMODATIONONLY'}{\$__bshow = 'BO'}", $tpl, $theme);
+            self::assertStringContainsString("{if \$__bshow != \$__bshow|upper}\n                            {\$__bshow = \$result_package_name|default:''|trim}", str_replace("\r\n", "\n", $tpl), $theme);
             self::assertStringContainsString('{$board_display}{if $__bshow && $__bshow != $board_display} ({$__bshow}){/if}</div>', $tpl, $theme);
             self::assertStringNotContainsString('{if $result.ext_board_id} + {$result.ext_board_id|trim}{/if}', $tpl, $theme);
         }
