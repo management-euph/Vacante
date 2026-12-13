@@ -482,12 +482,10 @@
                             </div>
                         {/if}
 
-                        {* Important from API - display important notices *}
-                        {if $result.important}
-                            <div class="novoton-important-note">
-                                ⚠️ {$result.important|replace:'lt;':'<'|replace:'gt;':'>'|replace:'amp;':'&'|strip_tags}
-                            </div>
-                        {/if}
+                        {* Important from API (e.g. "no name/date changes on Early
+                           Booking") is a booking condition, the same on every room
+                           of a package: shown only in the conditions modal below,
+                           not as a box under each room name. *}
 
                         {* Room availability - Quota display *}
                         {if $result.is_on_request || $result.rooms_available === 0 || $result.rooms_available === '0'}

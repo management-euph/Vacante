@@ -55,6 +55,22 @@ final class AvailabilityBadgeTest extends TestCase
         self::assertStringContainsString('novoton_holidays.cancellation_and_payment_terms', $tpl);
     }
 
+    public function testImportantNoteLivesOnlyInTheConditionsModal(): void
+    {
+        // Novoton's <Important> (e.g. ANTIK's "no name/date changes on Early
+        // Booking") repeats on every room of a package: it is a booking
+        // condition, shown in each row's conditions modal, not as a yellow
+        // box under every room name.
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $tpl = self::themeTpl($theme);
+            self::assertStringNotContainsString('novoton-important-note', $tpl, $theme);
+            self::assertStringContainsString('novoton-modal-section--important', $tpl, $theme);
+
+            $css = (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/' . $theme . '/css/addons/novoton_holidays/novoton-results.css');
+            self::assertStringNotContainsString('novoton-important-note', $css, $theme);
+        }
+    }
+
     public function testInfoModalTravelsWithTheSwappedResults(): void
     {
         $tpl = self::themeTpl('responsive');
