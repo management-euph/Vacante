@@ -54,9 +54,8 @@ final class BoardLabelTest extends TestCase
 
     public function testNameEqualToCodeIsNotDoubled(): void
     {
-        // A raw value that IS the display name renders once, with the plan's
-        // usual code rather than the name again in parens.
-        self::assertSame('All Inclusive (AI)', fn_novoton_holidays_board_label('All Inclusive'));
+        // A raw value that IS the display name renders once, no parens.
+        self::assertSame('All Inclusive', fn_novoton_holidays_board_label('All Inclusive'));
     }
 
     public function testUnknownCodeEchoesBareWithoutParens(): void

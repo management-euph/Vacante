@@ -44,7 +44,7 @@ final class DisplayFormatter
      * card shows.
      *
      * A name the supplier spells out ("Accommodation only", lower-case
-     * letters) takes the plan's usual code instead: "Doar cazare (BO)".
+     * letters) has no code to show: "Doar cazare".
      *
      * Unknown codes return the RAW code BARE (no parens): booking_form.php
      * detects "formatter didn't change it" via strict equality to trigger its
@@ -52,20 +52,6 @@ final class DisplayFormatter
      *
      * @param string $boardId Board code as received (e.g. "HB +", "AI", "ALL INCL")
      */
-    /** Usual code of a meal plan a supplier spells out ("Accommodation only" → BO). */
-    private const SPELLED_OUT_CODES = [
-        'ALLINCLUSIVE' => 'AI',
-        'ALLINCLUSIVELIGHT' => 'AIL',
-        'ALLINCLUSIVESOFT' => 'AIL',
-        'ULTRAALLINCLUSIVE' => 'UAI',
-        'FULLBOARD' => 'FB',
-        'HALFBOARD' => 'HB',
-        'BEDANDBREAKFAST' => 'BB',
-        'ROOMONLY' => 'RO',
-        'SELFCATERING' => 'SC',
-        'ACCOMMODATIONONLY' => 'BO',
-    ];
-
     public static function boardLabel(string $boardId): string
     {
         $raw = trim($boardId);
@@ -108,14 +94,10 @@ final class DisplayFormatter
             return $raw;
         }
 
-        // A code ("HB +") follows the name as sent. A name the supplier
-        // spells out ("Accommodation only") takes the plan's usual code, so
-        // the same plan reads the same whichever way it arrived:
-        // "Doar cazare (BO)".
+        // A code ("HB +") follows the name as sent; a name the supplier
+        // spells out ("Accommodation only") has none: plain "Doar cazare".
         if ($name === $raw || preg_match('/\p{Ll}/u', $raw) === 1) {
-            $code = self::SPELLED_OUT_CODES[$key] ?? null;
-
-            return $code === null ? $name : $name . ' (' . $code . ')';
+            return $name;
         }
 
         return $name . ' (' . $raw . ')';

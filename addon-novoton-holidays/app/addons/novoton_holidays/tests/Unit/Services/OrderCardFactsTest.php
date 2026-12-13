@@ -134,5 +134,32 @@ final class OrderCardFactsTest extends TestCase
         $facts = (new OrderCardFacts(null, new SupplierRoomLabels(static fn (): array => [])))->facts(['novoton_booking' => true]);
 
         self::assertArrayNotHasKey('supplier_rooms', $facts);
+        self::assertArrayNotHasKey('supplier_boards', $facts);
+    }
+
+    public function testEachRoomCarriesItsBoardAsNovotonSellsItForTheAdminCard(): void
+    {
+        // The meal served's code ("BO + BB" is breakfast), or the package of
+        // a plan Novoton spells out with no code: "Doar cazare (Q-B2B Rate)".
+        $facts = (new OrderCardFacts(null, new SupplierRoomLabels(static fn (): array => [])))->facts([
+            'novoton_booking' => true,
+            'package_name' => 'ANTIK ***',
+            'rooms_data' => json_encode([
+                ['room_id' => 'DBL 2+1', 'board_id' => 'BO', 'ext_board_id' => '', 'package_name' => 'ANTIK ***'],
+                ['room_id' => 'STUDIO 2+1', 'board_id' => 'BO', 'ext_board_id' => 'BB', 'package_name' => 'ANTIK ***'],
+                ['room_id' => 'Double room park view', 'board_id' => 'Accommodation only', 'ext_board_id' => '', 'package_name' => 'Q-B2B Rate'],
+                ['room_id' => 'X', 'board_id' => 'Accommodation only', 'ext_board_id' => '', 'package_name' => ''],
+            ]),
+        ]);
+
+        self::assertSame(['BO', 'BB', 'Q-B2B Rate', 'ANTIK ***'], $facts['supplier_boards']);
+    }
+
+    public function testALineWithoutRoomsReadsItsBoardFromTheLine(): void
+    {
+        self::assertSame(['HB'], OrderCardFacts::supplierBoards(['board_id' => 'HB']));
+        self::assertSame(['BB'], OrderCardFacts::supplierBoards(['board_id' => 'BO', 'ext_board_id' => 'BB']));
+        self::assertSame(['Q-B2B Rate'], OrderCardFacts::supplierBoards(['board_id' => 'Accommodation only', 'package_name' => 'Q-B2B Rate']));
+        self::assertSame([''], OrderCardFacts::supplierBoards([]));
     }
 }

@@ -517,12 +517,11 @@
                            differs — e.g. "Demipensiune (HB +)" *}
                         {* The code after the name is the meal actually served (the extension's
                            when there is one: "BO + BB" is breakfast, "(BB)"). A plan
-                           the supplier spells out has no code: its package names it
-                           instead, "Doar cazare (Q-B2B Rate)" beside ANTIK's
-                           "Doar cazare (BO)". *}
+                           the supplier spells out has no code: plain "Doar cazare"
+                           (the admin's order card names its package). *}
                         {$__bshow = $result.ext_board_id|default:$result.board_id|default:''|trim}
                         {if $__bshow != $__bshow|upper}
-                            {$__bshow = $result_package_name|default:''|trim}
+                            {$__bshow = ''}
                         {/if}
                         <div class="travel-offer-board novoton-board">{$board_display}{if $__bshow && $__bshow != $board_display} ({$__bshow}){/if}</div>
 
