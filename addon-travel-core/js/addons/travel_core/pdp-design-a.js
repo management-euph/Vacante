@@ -5,10 +5,10 @@
  *  - Photo mosaic: a tile opens the theme's image previewer through the
  *    matching link of the stock gallery the template keeps out of sight.
  *    With no previewer link the tile keeps its own href (the photo itself).
- *  - "Alege datele": scroll to the search bar and open the calendar.
+ *  - "Rezervă acum": scroll to the search bar and open the calendar.
  *  - Sticky header, two lines (#40). Line 1 once the hero (title row,
  *    photos, booking box) has scrolled off: the name (a click goes back to
- *    the top), the stars or a circuit's length, the map pin, "Alege datele"
+ *    the top), the stars or a circuit's length, the map pin, "Rezervă acum"
  *    ("Alege data plecării" for a circuit or a package by coach or plane)
  *    before a search or "Alege cameră" after it (each only while what it
  *    leads to is off screen) and the favourites heart (it clicks the title
@@ -90,7 +90,7 @@
     var PLACEHOLDER_TABS = '.novoton-hotel-prices';
     // A tab's scroll that has not arrived by then was cut short (ms).
     var LOCK_WAIT = 1500;
-    // "Alege datele" scrolls once the calendar has taken the focus, or after this (ms).
+    // "Rezervă acum" scrolls once the calendar has taken the focus, or after this (ms).
     var CALENDAR_WAIT = 400;
     // Short windows (a phone held sideways, a zoomed page): below these
     // heights line 2, then the whole header, stay away, leaving room to read.
@@ -110,7 +110,7 @@
      *    place, never with a part of it showing. A short window keeps line 2
      *    (under LINE2_MIN_VIEW px), then the header (HEADER_MIN_VIEW), away.
      *  - The button only while what it leads to is off screen: the room
-     *    options after a search ("Alege cameră"); before it ("Alege datele")
+     *    options after a search ("Alege cameră"); before it ("Rezervă acum")
      *    whenever line 1 shows, the booking box being part of the hero.
      *  - The active tab, while line 2 shows: the one clicked last until the
      *    visitor scrolls by hand (locked), else the section crossing the
@@ -1593,7 +1593,7 @@
             }
             page.setAttribute('data-travel-pdpa-ready', '1');
             // No booking form on this product (not a supplier hotel, or the
-            // form is switched off): nothing for "Alege datele" to open.
+            // form is switched off): nothing for "Rezervă acum" to open.
             if (!document.getElementById('travel-booking-root')) {
                 Array.prototype.forEach.call(page.querySelectorAll('.travel-pdpa-head__dates'), function (button) {
                     button.hidden = true;

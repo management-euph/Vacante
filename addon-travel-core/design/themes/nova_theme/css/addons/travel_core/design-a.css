@@ -145,6 +145,53 @@
 .travel-pdpa-head__actions .ty-btn__add-to-cart {
     display: none;
 }
+/* The title row offers favourites, not comparison: the compare button goes,
+   the wishlist's becomes a plain red heart (its own icon hidden, the heart
+   drawn as the sticky header draws it). */
+.travel-pdpa-head__actions .ty-add-to-compare,
+.travel-pdpa-head__actions [id^="button_compare_"],
+.travel-pdpa-head__actions a[href*="product_features.add_product"] {
+    display: none;
+}
+.travel-pdpa .travel-pdpa-head__actions .ty-add-to-wish,
+.travel-pdpa .travel-pdpa-head__actions [id^="button_wishlist_"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    box-shadow: none;
+    color: #e11d48;
+}
+.travel-pdpa .travel-pdpa-head__actions .ty-add-to-wish > *,
+.travel-pdpa .travel-pdpa-head__actions [id^="button_wishlist_"] > * {
+    display: none;
+}
+.travel-pdpa .travel-pdpa-head__actions .ty-add-to-wish::before,
+.travel-pdpa .travel-pdpa-head__actions [id^="button_wishlist_"]::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.travel-pdpa .travel-pdpa-head__actions .ty-add-to-wish:hover,
+.travel-pdpa .travel-pdpa-head__actions [id^="button_wishlist_"]:hover {
+    background: none;
+    color: #be123c;
+}
+.travel-pdpa .travel-pdpa-head__actions .ty-add-to-wish:focus-visible,
+.travel-pdpa .travel-pdpa-head__actions [id^="button_wishlist_"]:focus-visible {
+    outline: 3px solid var(--travel-pdpa-navy);
+    outline-offset: 2px;
+}
 .travel-pdpa-from {
     display: grid;
     justify-items: end;
@@ -223,6 +270,9 @@
     background: #f0f6ff;
 }
 .travel-pdpa .travel-pdpa-head__dates[hidden] {
+    display: none;
+}
+.travel-pdpa .travel-pdpa-head__dates-short {
     display: none;
 }
 .travel-pdpa .travel-pdpa-head__dates:focus-visible {
@@ -601,7 +651,7 @@
 
 /* Line 1 slides down once the hero (title row, photos, booking box) has
    scrolled off: the name, the stars or a circuit's length, the map pin,
-   "Alege datele" / "Alege cameră" and the favourites heart. Line 2, the
+   "Rezervă acum" / "Alege cameră" and the favourites heart. Line 2, the
    product's tabs, docks under it once the page's own tab strip has gone
    under the header. The script reads the lines' heights from the custom
    properties above (.travel-pdpa), so every scroll it makes stops under
@@ -834,6 +884,7 @@
     opacity: 0;
     visibility: hidden;
 }
+/* A plain red heart, no circle around it (as in the title row). */
 .travel-pdpa .travel-pdpa-sticky__fav {
     display: inline-flex;
     flex: none;
@@ -843,14 +894,18 @@
     height: 40px;
     margin: 0;
     padding: 0;
-    border: 1px solid #c9d0da;
-    border-radius: 999px;
-    background: #fff;
+    border: 0;
+    border-radius: 6px;
+    background: none;
     color: #e11d48;
     cursor: pointer;
 }
+.travel-pdpa .travel-pdpa-sticky__fav svg {
+    width: 24px;
+    height: 24px;
+}
 .travel-pdpa .travel-pdpa-sticky__fav:hover {
-    background: #fff1f2;
+    color: #be123c;
 }
 .travel-pdpa .travel-pdpa-sticky__fav.is-saved svg {
     fill: currentColor;
@@ -1578,25 +1633,49 @@
     display: none;
 }
 .travel-pdpa .travel-pdpa-terms__body {
-    margin-top: 4px;
+    margin-top: 6px;
     padding: 10px 12px;
-    border: 1px solid #e0e7ef;
+    border: 1px solid #e8edf3;
     border-radius: 8px;
-    background: #fff;
-    font-size: 13px;
-    color: #1f2937;
+    background: #f8fafc;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #374151;
 }
-.travel-pdpa .travel-pdpa-terms__title {
-    margin: 8px 0 2px;
-    font-weight: 700;
+/* Section titles ("Plată") as small grey labels with a thin rule above,
+   so the panel reads at the room option's size, not louder. */
+.travel-pdpa .travel-pdpa-terms__title,
+.travel-pdpa .travel-bsidebar-payment__title {
+    margin: 10px 0 3px;
+    padding-top: 8px;
+    border-top: 1px solid #e8edf3;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5563;
 }
 .travel-pdpa .travel-pdpa-terms__title:first-child {
     margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
 }
 .travel-pdpa .travel-pdpa-terms__list {
     margin: 0;
-    padding: 0 0 0 18px;
-    list-style: disc;
+    padding: 0;
+    list-style: none;
+}
+.travel-pdpa .travel-pdpa-terms__list > li {
+    position: relative;
+    padding-left: 12px;
+}
+.travel-pdpa .travel-pdpa-terms__list > li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.6em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #9aa5b1;
 }
 .travel-pdpa .travel-pdpa-terms__wait {
     margin: 0;
@@ -1655,7 +1734,7 @@
 }
 .travel-pdpa .travel-timeline {
     display: grid;
-    margin: 0 0 10px;
+    margin: 0 0 8px;
     padding: 0;
     list-style: none;
 }
@@ -1665,19 +1744,19 @@
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 12px;
     row-gap: 1px;
-    padding: 0 0 14px 24px;
+    padding: 0 0 8px 16px;
 }
 .travel-pdpa .travel-timeline__step:last-child {
-    padding-bottom: 2px;
+    padding-bottom: 0;
 }
 .travel-pdpa .travel-timeline__step::after {
     content: "";
     position: absolute;
-    left: 5px;
-    top: 16px;
-    bottom: 0;
-    width: 2px;
-    background: #e0e7ef;
+    left: 3.5px;
+    top: 15px;
+    bottom: 2px;
+    width: 1px;
+    background: #d6dde6;
 }
 .travel-pdpa .travel-timeline__step:last-child::after {
     display: none;
@@ -1686,9 +1765,9 @@
     content: "";
     position: absolute;
     left: 0;
-    top: 3px;
-    width: 12px;
-    height: 12px;
+    top: 5px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #f59e0b;
 }
@@ -1700,12 +1779,13 @@
 }
 .travel-pdpa .travel-timeline__when {
     grid-column: 1;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
 }
 .travel-pdpa .travel-timeline__what {
     grid-column: 1;
-    color: #4b5563;
+    font-size: 12px;
+    color: #6b7280;
 }
 .travel-pdpa .travel-timeline__step--free .travel-timeline__what {
     color: #0f7b33;
@@ -1715,8 +1795,8 @@
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: center;
-    font-weight: 700;
-    color: #0f172a;
+    font-weight: 600;
+    color: #1f2937;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -1725,15 +1805,13 @@
     font-size: 12px;
     color: #6b7280;
 }
-.travel-pdpa .travel-bsidebar-payment {
-    padding-top: 10px;
-    border-top: 1px solid #eef2f7;
-}
 .travel-pdpa .travel-bsidebar-payment__title {
     display: block;
-    margin-bottom: 4px;
-    font-weight: 700;
-    color: #0f172a;
+}
+.travel-pdpa .travel-bsidebar-payment:first-child .travel-bsidebar-payment__title {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
 }
 .travel-pdpa .travel-bsidebar-payment ul {
     margin: 0;
@@ -2160,7 +2238,9 @@
         margin: 0;
         padding: 8px 16px;
         border: 0;
-        font-size: 14px;
+        border-radius: 0;
+        background: #fff;
+        font-size: 13px;
     }
     .travel-pdpa .travel-pdpa-terms[open] .travel-pdpa-terms__sheetfoot {
         position: sticky;
@@ -2232,7 +2312,7 @@
     .travel-pdpa .travel-pdpa-head__title {
         font-size: 22px;
     }
-    /* Price, then wishlist / compare; "Alege datele" full width below. */
+    /* Price, then the heart; "Rezervă" full width below. */
     .travel-pdpa-head__side {
         flex: 1 1 100%;
         justify-content: space-between;
@@ -2253,6 +2333,13 @@
         order: 3;
         flex: 1 1 100%;
         justify-content: center;
+    }
+    /* "Rezervă" on a phone, "Rezervă acum" from a tablet up. */
+    .travel-pdpa .travel-pdpa-head__dates-long {
+        display: none;
+    }
+    .travel-pdpa .travel-pdpa-head__dates-short {
+        display: inline;
     }
 
     /* One photo, full width, with a "1 / N" counter. */

@@ -69,7 +69,7 @@ final class CircuitBarWiringTest extends TestCase
             self::assertGreaterThan($head, $facts, $theme);
             self::assertLessThan((int) strpos($page, '{* /Title row *}'), $facts, $theme . ': in the title row');
             self::assertStringContainsString('{$travel_circuit_facts.route_line|escape:html}', $page, $theme);
-            self::assertStringContainsString('{if $travel_circuit_facts}{__("travel_core.choose_departure_date")}{else}{__("travel_core.pdpa_choose_dates")}{/if}', $page, $theme);
+            self::assertStringContainsString('{if $travel_circuit_facts}{__("travel_core.choose_departure_date")}{else}<span class="travel-pdpa-head__dates-long">{__("travel_core.pdpa_book_now")}</span><span class="travel-pdpa-head__dates-short">{__("travel_core.pdpa_book_now_short")}</span>{/if}', $page, $theme);
         }
         $facts = (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/responsive/templates/addons/travel_core/components/circuit_facts.tpl');
         self::assertStringContainsString('["[city]" => $travel_circuit_facts.from_city|escape:html]', $facts, 'the city is supplier text');

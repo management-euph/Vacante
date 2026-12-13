@@ -2483,9 +2483,15 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Travel Core · Design A',
         'ro' => 'Travel Core · Design A',
     ],
-    'travel_core.pdpa_choose_dates' => [
-        'en' => 'Choose dates',
-        'ro' => 'Alege datele',
+    // The title row's button and, before a search, the sticky header's
+    // (a circuit keeps "Alege data plecării"). A phone shows the short word.
+    'travel_core.pdpa_book_now' => [
+        'en' => 'Book now',
+        'ro' => 'Rezervă acum',
+    ],
+    'travel_core.pdpa_book_now_short' => [
+        'en' => 'Book',
+        'ro' => 'Rezervă',
     ],
     'travel_core.pdpa_show_map' => [
         'en' => 'Show on map',
@@ -2528,16 +2534,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.pdpa_show_map_new_tab' => [
         'en' => 'Show on map (opens in a new tab)',
         'ro' => 'Vezi pe hartă (se deschide într-o filă nouă)',
-    ],
-    'travel_core.pdpa_check_availability' => [
-        'en' => 'Check availability',
-        'ro' => 'Alege datele',
-    ],
-    // The same button on a phone's sticky header, where every letter it
-    // saves shows more of the hotel's name ("Alege datele" is short already).
-    'travel_core.pdpa_availability_short' => [
-        'en' => 'Availability',
-        'ro' => 'Alege datele',
     ],
     'travel_core.pdpa_choose_room' => [
         'en' => 'Select a room',
