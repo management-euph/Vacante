@@ -24,7 +24,7 @@ final class DisplayFormatterTest extends TestCase
         self::assertSame('Ultra All Inclusive (UAI)', DisplayFormatter::boardLabel('UAI'));
         self::assertSame('Mic Dejun Inclus (BB)', DisplayFormatter::boardLabel('BB'));
         self::assertSame('Doar cazare (BO)', DisplayFormatter::boardLabel('BO'));
-        self::assertSame('Doar cazare (Accommodation only)', DisplayFormatter::boardLabel('Accommodation only'));
+        self::assertSame('Doar cazare', DisplayFormatter::boardLabel('Accommodation only'), 'a spelled-out name is not repeated');
     }
 
     public function testBoardLabelReturnsUnknownCodesBareForTheFallbackDetection(): void
@@ -77,6 +77,15 @@ final class DisplayFormatterTest extends TestCase
         self::assertSame(
             'Reducerea Early Booking și extra-ofertele se cumulează!',
             DisplayFormatter::formatRemark('Early Booking discount &amp; Extras are CUMULATIVE!', 'ro'),
+        );
+        self::assertSame(
+            'Nu se acceptă modificări de nume sau de perioadă. Valabil doar pentru rezervările cu Early Booking.',
+            DisplayFormatter::formatRemark('Changes of names and period are not accepted. This is valid only for reservations with EB', 'ro'),
+            'the Important note of an Early Booking rate',
+        );
+        self::assertSame(
+            'Changes of names and period are not accepted. This is valid only for reservations with EB',
+            DisplayFormatter::formatRemark('Changes of names and period are not accepted. This is valid only for reservations with EB', 'en'),
         );
         self::assertSame(
             'Payment at arrival; late stay in the room on request',

@@ -43,6 +43,9 @@ final class DisplayFormatter
      * name with the raw provider code in parens, the same format the search
      * card shows.
      *
+     * A name the supplier spells out ("Accommodation only", lower-case
+     * letters) is not repeated: "Doar cazare".
+     *
      * Unknown codes return the RAW code BARE (no parens): booking_form.php
      * detects "formatter didn't change it" via strict equality to trigger its
      * board_name fallback, and "XYZ (XYZ)" would be noise.
@@ -91,7 +94,9 @@ final class DisplayFormatter
             return $raw;
         }
 
-        return $name === $raw ? $name : $name . ' (' . $raw . ')';
+        // A code ("BO", "HB +") follows the name; a name the supplier spells
+        // out ("Accommodation only") would only repeat it in English.
+        return $name === $raw || preg_match('/\p{Ll}/u', $raw) === 1 ? $name : $name . ' (' . $raw . ')';
     }
 
     /**
@@ -149,6 +154,9 @@ final class DisplayFormatter
      *   "Arrival in …" / "ARRIVAL …"     → "sosire în perioada …"
      *   "7-13 nights: 1 night FREE (first night)" → "7-13 nopți: 1 noapte gratuită (prima noapte)"
      *   "Early Booking discount & Extras are CUMULATIVE!" → "Reducerea Early Booking și extra-ofertele se cumulează!"
+     * and the Important note of an Early Booking rate:
+     *   "Changes of names and period are not accepted. This is valid only for reservations with EB"
+     *     → "Nu se acceptă modificări de nume sau de perioadă. Valabil doar pentru rezervările cu Early Booking."
      *
      * @param string $lang RESOLVED storefront language (see resolveLang())
      */
@@ -170,6 +178,9 @@ final class DisplayFormatter
             '/\bPAYMENT\s+till(?=\s+\d)/i' => 'plata până la',
             '/\bSTAY\s+in(?=\s+\d)/i' => 'sejur în perioada',
             '/\bARRIVAL(?:\s+in)?(?=\s+\d)/i' => 'sosire în perioada',
+            // The Important note of an Early Booking rate
+            '/\bChanges\s+of\s+names?\s+and\s+(?:the\s+)?periods?\s+are\s+not\s+accepted\b\.?/i' => 'Nu se acceptă modificări de nume sau de perioadă.',
+            '/\bThis\s+is\s+valid\s+only\s+for\s+reservations\s+with\s+(?:EB|Early\s+Booking)\b\.?/i' => 'Valabil doar pentru rezervările cu Early Booking.',
         ];
         $remark = (string) preg_replace(array_keys($phrases), array_values($phrases), $remark);
 

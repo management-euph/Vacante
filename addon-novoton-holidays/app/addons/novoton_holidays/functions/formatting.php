@@ -80,8 +80,8 @@ function fn_novoton_holidays_more_info_label(string $text, ?string $lang = null)
 }
 
 /**
- * Localize recurring English phrases in the provider "remark" free-text
- * (RO storefront only).
+ * Localize recurring English phrases in the provider "remark" free-text and
+ * the Important note (RO storefront only).
  */
 function fn_novoton_holidays_format_remark(string $remark, ?string $lang = null): string
 {
