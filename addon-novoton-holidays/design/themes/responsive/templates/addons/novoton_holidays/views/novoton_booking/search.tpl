@@ -249,9 +249,7 @@
                                         {$board_display = {__('novoton_holidays.room_only')|default:'Room Only'}}
                                     {elseif $__bcode == 'SC'}
                                         {$board_display = {__('novoton_holidays.self_catering')|default:'Self Catering'}}
-                                    {elseif $__bcode == 'BO'}
-                                        {$board_display = {__('novoton_holidays.bed_only')|default:'Bed only - no meals'}}
-                                    {elseif $__bcode == 'ACCOMMODATIONONLY'}
+                                    {elseif $__bcode == 'BO' || $__bcode == 'ACCOMMODATIONONLY'}
                                         {$board_display = {__('novoton_holidays.accommodation_only')|default:'Accommodation only'}}
                                     {else}
                                         {$board_display = $result.board_name|default:$result.board_id}
@@ -447,9 +445,7 @@
                     {$board_display = {__('novoton_holidays.room_only')|default:'Room Only'}}
                 {elseif $__bcode == 'SC'}
                     {$board_display = {__('novoton_holidays.self_catering')|default:'Self Catering'}}
-                {elseif $__bcode == 'BO'}
-                    {$board_display = {__('novoton_holidays.bed_only')|default:'Bed only - no meals'}}
-                {elseif $__bcode == 'ACCOMMODATIONONLY'}
+                {elseif $__bcode == 'BO' || $__bcode == 'ACCOMMODATIONONLY'}
                     {$board_display = {__('novoton_holidays.accommodation_only')|default:'Accommodation only'}}
                 {else}
                     {$board_display = $result.board_name|default:$result.board_id}
@@ -521,7 +517,7 @@
                     <div class="travel-offer-details novoton-offer-choices-zone">
                         {* Translated meal plan first, raw provider code in parens when it
                            differs — e.g. "Demipensiune (HB +)" *}
-                        <div class="travel-offer-board novoton-board">{$board_display}{if $result.board_id && $result.board_id|trim != $board_display} ({$result.board_id|trim}{if $result.ext_board_id} + {$result.ext_board_id|trim}{/if}){/if}</div>
+                        <div class="travel-offer-board novoton-board">{$board_display}{if $result.board_id && $result.board_id|trim != $board_display && $result.board_id|trim == $result.board_id|trim|upper} ({$result.board_id|trim}{if $result.ext_board_id} + {$result.ext_board_id|trim}{/if}){/if}</div>
 
                         {* Free Cancellation Date *}
                         {if $result.free_cancellation_date}

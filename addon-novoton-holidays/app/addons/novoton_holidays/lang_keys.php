@@ -1430,12 +1430,9 @@ return [
         'ro' => 'Șabloane SEO',
     ],
 
-    // Bed-only boards (DesignARates::MEALS): "BO" of a hotel's own package and
-    // the "Accommodation only" of a channel-manager rate.
-    'novoton_holidays.bed_only' => [
-        'en' => 'Bed only - no meals',
-        'ro' => 'Doar cazare - fără mese',
-    ],
+    // No meals (DesignARates::MEALS), one name and one meal filter for both
+    // codes: "BO" of a hotel's own package, "Accommodation only" of a
+    // channel-manager rate (Antik's "Q-B2B Rate").
     'novoton_holidays.accommodation_only' => [
         'en' => 'Accommodation only',
         'ro' => 'Doar cazare',
