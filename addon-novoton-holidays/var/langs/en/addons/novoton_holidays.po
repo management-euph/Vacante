@@ -3723,3 +3723,11 @@ msgstr "Import All Facilities from API"
 msgctxt "Languages::novoton_seo_templates"
 msgid "SEO Templates"
 msgstr "SEO Templates"
+
+msgctxt "Languages::novoton_holidays.bed_only"
+msgid "Bed only - no meals"
+msgstr "Bed only - no meals"
+
+msgctxt "Languages::novoton_holidays.accommodation_only"
+msgid "Accommodation only"
+msgstr "Accommodation only"

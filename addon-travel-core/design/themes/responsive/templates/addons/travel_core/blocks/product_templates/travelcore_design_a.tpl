@@ -16,8 +16,8 @@
     #10. Title row: hotel name and stars inside the products:main_info_title
          hook (as on every product template), the location line with
          "Vezi pe hartă" (a circuit: its route, then its length, transport
-         and group, components/circuit_facts.tpl), then wishlist/compare
-         buttons, the indicative "from" price when known and "Alege datele"
+         and group, components/circuit_facts.tpl), then the favourites
+         heart, the indicative "from" price when known and "Rezervă acum"
     #20. Photo mosaic: one large photo and up to four smaller ones, each
          filling its tile; one too small or too tall for its tile shows
          whole over a blurred copy of itself (pdp-design-a.js)
@@ -30,7 +30,7 @@
          renders directly under the photos, and the inline results land
          under the bar, above the tabs
     #40. Sticky header, two lines, shown by pdp-design-a.js: line 1 (name,
-         stars, map pin, "Alege datele" / "Alege cameră", favourites) once
+         stars, map pin, "Rezervă acum" / "Alege cameră", favourites) once
          the hero has scrolled off, line 2 (the product's tabs) once the
          page's tab strip has been passed
     #45. A circuit's program, hotels, things to know and inclusions (board
@@ -148,8 +148,9 @@
                     </div>
 
                     <div class="travel-pdpa-head__side">
-                        {* Wishlist / compare / addon buttons. The stock
-                           add-to-cart submit stays hidden (CSS): a hotel is
+                        {* Wishlist / addon buttons: the wishlist's is a red
+                           heart, the compare button is hidden (CSS). The stock
+                           add-to-cart submit stays hidden too: a hotel is
                            booked from the search results, never as a bare
                            cart line. *}
                         <div class="travel-pdpa-head__actions">
@@ -188,7 +189,7 @@
                             </ul>
                         {/if}
 
-                        <a href="#travel-booking-root" class="ty-btn travel-pdpa-head__dates" data-travel-open-dates>{if $travel_circuit_facts}{__("travel_core.choose_departure_date")}{else}{__("travel_core.pdpa_choose_dates")}{/if}</a>
+                        <a href="#travel-booking-root" class="ty-btn travel-pdpa-head__dates" data-travel-open-dates>{if $travel_circuit_facts}{__("travel_core.choose_departure_date")}{else}<span class="travel-pdpa-head__dates-long">{__("travel_core.pdpa_book_now")}</span><span class="travel-pdpa-head__dates-short">{__("travel_core.pdpa_book_now_short")}</span>{/if}</a>
                     </div>
                 </div>
                 {* /Title row *}
@@ -303,7 +304,7 @@
        the booking box: the bar and its departure chips, not the offers): the
        name (cut with "…" when it does not fit; hover or focus shows it whole
        with the address; a click goes back to the top), the stars or a
-       circuit's length, the map pin, then "Alege datele" ("Alege data
+       circuit's length, the map pin, then "Rezervă acum" ("Alege data
        plecării" for a circuit or a package by coach or plane) before a search
        or "Alege cameră" after it, each shown only while what it leads to is
        off screen, and the favourites heart (the title row's wishlist button,
@@ -349,17 +350,17 @@
                         {/if}
                     </div>
                     <div class="travel-pdpa-sticky__side">
-                        {* Before a search: "Alege datele", or the title row's "Alege data
+                        {* Before a search: "Rezervă acum", or the title row's "Alege data
                            plecării" for a circuit (and, set by the script, for a
                            package by coach or plane); after it "Alege cameră".
                            A phone shows the shorter words (data-label-*-short:
-                           "Availability", "Data plecării"), so more of the name fits. *}
+                           "Rezervă", "Data plecării"), so more of the name fits. *}
                         <button type="button" class="travel-pdpa-sticky__cta" data-travel-pdpa-cta
-                                data-label-dates="{if $travel_circuit_facts}{__("travel_core.choose_departure_date")|escape:html}{else}{__("travel_core.pdpa_check_availability")|escape:html}{/if}"
-                                data-label-dates-short="{if $travel_circuit_facts}{__("travel_core.choose_departure_date_short")|escape:html}{else}{__("travel_core.pdpa_availability_short")|escape:html}{/if}"
+                                data-label-dates="{if $travel_circuit_facts}{__("travel_core.choose_departure_date")|escape:html}{else}{__("travel_core.pdpa_book_now")|escape:html}{/if}"
+                                data-label-dates-short="{if $travel_circuit_facts}{__("travel_core.choose_departure_date_short")|escape:html}{else}{__("travel_core.pdpa_book_now_short")|escape:html}{/if}"
                                 data-label-departure="{__("travel_core.choose_departure_date")|escape:html}"
                                 data-label-departure-short="{__("travel_core.choose_departure_date_short")|escape:html}"
-                                data-label-room="{__("travel_core.pdpa_choose_room")|escape:html}">{if $travel_circuit_facts}{__("travel_core.choose_departure_date")}{else}{__("travel_core.pdpa_check_availability")}{/if}</button>
+                                data-label-room="{__("travel_core.pdpa_choose_room")|escape:html}">{if $travel_circuit_facts}{__("travel_core.choose_departure_date")}{else}{__("travel_core.pdpa_book_now")}{/if}</button>
                         <button type="button" class="travel-pdpa-sticky__fav" data-travel-pdpa-fav aria-pressed="false"
                                 aria-label="{__("travel_core.pdpa_add_favourite")|escape:html}"
                                 title="{__("travel_core.pdpa_add_favourite")|escape:html}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>

@@ -98,6 +98,10 @@ final class DesignARates
         'RO' => ['novoton_holidays.room_only', RateOffer::MEAL_ROOM_ONLY],
         'ROOMONLY' => ['novoton_holidays.room_only', RateOffer::MEAL_ROOM_ONLY],
         'SC' => ['novoton_holidays.self_catering', RateOffer::MEAL_ROOM_ONLY],
+        // Bed only: "BO" of a hotel's own package; the "Accommodation only"
+        // of a channel-manager rate (Antik's "Q-B2B Rate").
+        'BO' => ['novoton_holidays.bed_only', RateOffer::MEAL_ROOM_ONLY],
+        'ACCOMMODATIONONLY' => ['novoton_holidays.accommodation_only', RateOffer::MEAL_ROOM_ONLY],
     ];
 
     /**

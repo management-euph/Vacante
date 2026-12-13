@@ -3506,9 +3506,13 @@ msgctxt "Languages::travelcore_design_a"
 msgid "Travel Core · Design A"
 msgstr "Travel Core · Design A"
 
-msgctxt "Languages::travel_core.pdpa_choose_dates"
-msgid "Choose dates"
-msgstr "Choose dates"
+msgctxt "Languages::travel_core.pdpa_book_now"
+msgid "Book now"
+msgstr "Book now"
+
+msgctxt "Languages::travel_core.pdpa_book_now_short"
+msgid "Book"
+msgstr "Book"
 
 msgctxt "Languages::travel_core.pdpa_show_map"
 msgid "Show on map"
@@ -3549,14 +3553,6 @@ msgstr "back to the top"
 msgctxt "Languages::travel_core.pdpa_show_map_new_tab"
 msgid "Show on map (opens in a new tab)"
 msgstr "Show on map (opens in a new tab)"
-
-msgctxt "Languages::travel_core.pdpa_check_availability"
-msgid "Check availability"
-msgstr "Check availability"
-
-msgctxt "Languages::travel_core.pdpa_availability_short"
-msgid "Availability"
-msgstr "Availability"
 
 msgctxt "Languages::travel_core.pdpa_choose_room"
 msgid "Select a room"

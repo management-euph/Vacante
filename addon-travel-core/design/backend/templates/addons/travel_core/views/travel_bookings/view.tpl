@@ -169,7 +169,7 @@
                         <ol class="travel-bv__steps">
                             {foreach from=$page.terms.lists.cancel_steps item="bv_step"}
                                 <li class="travel-bv__step{if $bv_step.is_current} travel-bv__step--current{/if}">
-                                    <span>{if $bv_step.is_no_show}{__("travel_core.no_show")}{elseif $bv_step.from_label && $bv_step.to_label}{$bv_step.from_label|escape:html} &ndash; {$bv_step.to_label|escape:html}{elseif $bv_step.to_label}{__("travel_core.due_by", ["[date]" => $bv_step.to_label])}{elseif $bv_step.from_label}{__("travel_core.obc_from_date", ["[date]" => $bv_step.from_label])}{else}{__("travel_core.until_check_in")}{/if}{if $bv_step.is_current} <span class="travel-bv__today">{__("travel_core.today")}</span>{/if}</span>
+                                    <span>{if $bv_step.is_no_show}{__("travel_core.no_show")}{elseif $bv_step.from_label && $bv_step.to_label}{$bv_step.from_label|escape:html} &ndash; {$bv_step.to_label|escape:html}{elseif $bv_step.to_label}{__("travel_core.due_by", ["[date]" => $bv_step.to_label])}{elseif $bv_step.from_label}{__("travel_core.obc_from_date", ["[date]" => $bv_step.from_label])}{else}{__("travel_core.until_check_in")}{/if}</span>
                                     <strong>{if $bv_step.kind == "free"}{__("travel_core.timeline_free")}{else}{$bv_step.percent_label|escape:html}{if $bv_step.percent_label && $bv_step.amount_label} &middot; {/if}{$bv_step.amount_label|escape:html}{/if}</strong>
                                 </li>
                             {/foreach}

@@ -577,7 +577,9 @@ final class BookingSidebarTest extends TestCase
         self::assertStringContainsString('--nvt-success-strong', $rule);
 
         $partial = self::timelinePartial();
-        self::assertStringContainsString('travel_core.today', $partial);
+        // No "Today" tag on the step in force: the reader is looking at it today.
+        self::assertStringNotContainsString('travel_core.today', $partial);
+        self::assertStringNotContainsString('travel-timeline__tag', $partial);
         self::assertStringContainsString('travel_core.timeline_free', $partial);
 
         // Novoton only learns its terms from the price re-check: the endpoint

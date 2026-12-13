@@ -143,6 +143,8 @@ final class DesignARatesTest extends TestCase
         self::assertSame(['novoton_holidays.ultra_all_inclusive', RateOffer::MEAL_ULTRA_ALL_INCLUSIVE], DesignARates::meal('ULTRA ALL INCL'));
         self::assertSame(['novoton_holidays.half_board', RateOffer::MEAL_HALF_BOARD], DesignARates::meal('HB +'));
         self::assertSame(['novoton_holidays.bed_breakfast', RateOffer::MEAL_BREAKFAST], DesignARates::meal('BB'));
+        self::assertSame(['novoton_holidays.bed_only', RateOffer::MEAL_ROOM_ONLY], DesignARates::meal('BO'));
+        self::assertSame(['novoton_holidays.accommodation_only', RateOffer::MEAL_ROOM_ONLY], DesignARates::meal('Accommodation only'));
         self::assertSame(['', RateOffer::MEAL_OTHER], DesignARates::meal('SPECIAL'));
     }
 

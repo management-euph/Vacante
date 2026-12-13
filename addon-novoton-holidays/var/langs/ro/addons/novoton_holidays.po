@@ -3723,3 +3723,11 @@ msgstr "Importă Toate Facilitățile din API"
 msgctxt "Languages::novoton_seo_templates"
 msgid "SEO Templates"
 msgstr "Șabloane SEO"
+
+msgctxt "Languages::novoton_holidays.bed_only"
+msgid "Bed only - no meals"
+msgstr "Doar cazare - fără mese"
+
+msgctxt "Languages::novoton_holidays.accommodation_only"
+msgid "Accommodation only"
+msgstr "Doar cazare"

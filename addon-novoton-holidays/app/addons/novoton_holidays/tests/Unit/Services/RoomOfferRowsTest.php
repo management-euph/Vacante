@@ -224,6 +224,21 @@ final class RoomOfferRowsTest extends TestCase
         self::assertSame('early note', $terms['important']);
     }
 
+    public function testANoteNovotonRepeatsIsReadOnce(): void
+    {
+        // Antik sends its Important note twice in the one element.
+        $note = 'Changes of names and period are not accepted. This is valid only for reservations with EB';
+        $xml = new \SimpleXMLElement('<room_price>'
+            . '<agent>A</agent><PackageName>ANTIK</PackageName><Price>641</Price><IdRoom>DBL 2+1</IdRoom><Board>BO</Board>'
+            . '<Important>' . $note . "\n" . $note . '</Important>'
+            . '</room_price>');
+
+        $row = RoomOfferRows::cheapest(RoomOfferRows::fromXml($xml), 'DBL 2+1', 'BO', 'ANTIK');
+        self::assertNotNull($row);
+
+        self::assertSame($note, RoomOfferRows::terms($xml, $row)['important']);
+    }
+
     public function testTheNestedLayoutKeepsTheOffersTerms(): void
     {
         $xml = new \SimpleXMLElement('<hotel><offer><PackageName>P</PackageName><Price>500</Price><IdRoom>DBL</IdRoom><Board>BB</Board>'
