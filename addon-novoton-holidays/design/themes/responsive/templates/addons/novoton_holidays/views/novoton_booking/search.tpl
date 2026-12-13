@@ -515,7 +515,11 @@
                     <div class="travel-offer-details novoton-offer-choices-zone">
                         {* Translated meal plan first, raw provider code in parens when it
                            differs — e.g. "Demipensiune (HB +)" *}
-                        <div class="travel-offer-board novoton-board">{$board_display}{if $result.board_id && $result.board_id|trim != $board_display && $result.board_id|trim == $result.board_id|trim|upper} ({$result.board_id|trim}{if $result.ext_board_id} + {$result.ext_board_id|trim}{/if}){/if}</div>
+                        {* The code after the name is the meal actually served (the extension's
+                           when there is one: "BO + BB" is breakfast, "(BB)"); BO
+                           (Bed Only) is spelled out as "Doar cazare" alone. *}
+                        {$__bshow = $result.ext_board_id|default:$result.board_id|default:''|trim}
+                        <div class="travel-offer-board novoton-board">{$board_display}{if $__bshow && $__bshow != $board_display && $__bshow == $__bshow|upper && $__bcode != 'BO' && $__bcode != 'ACCOMMODATIONONLY'} ({$__bshow}){/if}</div>
 
                         {* Free Cancellation Date *}
                         {if $result.free_cancellation_date}

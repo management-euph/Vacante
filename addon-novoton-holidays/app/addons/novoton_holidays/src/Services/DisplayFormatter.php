@@ -94,9 +94,14 @@ final class DisplayFormatter
             return $raw;
         }
 
-        // A code ("BO", "HB +") follows the name; a name the supplier spells
-        // out ("Accommodation only") would only repeat it in English.
-        return $name === $raw || preg_match('/\p{Ll}/u', $raw) === 1 ? $name : $name . ' (' . $raw . ')';
+        // A code ("HB +") follows the name; a name the supplier spells out
+        // ("Accommodation only") would only repeat it in English, and BO
+        // (Bed Only) is no code a guest knows: "Doar cazare" says it.
+        if ($name === $raw || $name === 'Doar cazare' || preg_match('/\p{Ll}/u', $raw) === 1) {
+            return $name;
+        }
+
+        return $name . ' (' . $raw . ')';
     }
 
     /**

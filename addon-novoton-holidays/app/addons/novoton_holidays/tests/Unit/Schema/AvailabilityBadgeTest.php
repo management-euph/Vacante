@@ -71,6 +71,18 @@ final class AvailabilityBadgeTest extends TestCase
         }
     }
 
+    public function testBedOnlyShowsNoCodeAndAnExtensionShowsTheMealServed(): void
+    {
+        // "Doar cazare (BO)" → "Doar cazare"; "Mic Dejun Inclus (BO + BB)" →
+        // "Mic Dejun Inclus (BB)": the bracket names the meal served.
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $tpl = self::themeTpl($theme);
+            self::assertStringContainsString("{\$__bshow = \$result.ext_board_id|default:\$result.board_id|default:''|trim}", $tpl, $theme);
+            self::assertStringContainsString("&& \$__bcode != 'BO' && \$__bcode != 'ACCOMMODATIONONLY'} ({\$__bshow}){/if}</div>", $tpl, $theme);
+            self::assertStringNotContainsString('{if $result.ext_board_id} + {$result.ext_board_id|trim}{/if}', $tpl, $theme);
+        }
+    }
+
     public function testInfoModalTravelsWithTheSwappedResults(): void
     {
         $tpl = self::themeTpl('responsive');
