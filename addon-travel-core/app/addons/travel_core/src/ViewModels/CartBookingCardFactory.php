@@ -338,13 +338,7 @@ final class CartBookingCardFactory
     public static function guestAge(array $guest, string $checkIn = ''): int
     {
         $stored = TypeCoerce::toInt($guest['age'] ?? 0);
-        $born = null;
-        foreach (['birthday', 'dob', 'birth_date'] as $key) {
-            $born = self::birthDate(TypeCoerce::toString($guest[$key] ?? ''));
-            if ($born !== null) {
-                break;
-            }
-        }
+        $born = self::birthDateOf($guest);
         if ($born === null) {
             return $stored > 0 && $stored < 18 ? $stored : 0;
         }
@@ -355,6 +349,21 @@ final class CartBookingCardFactory
         }
 
         return $born > $stay ? 0 : $born->diff($stay)->y;
+    }
+
+    /**
+     * @param array<string, mixed> $guest
+     */
+    private static function birthDateOf(array $guest): ?\DateTimeImmutable
+    {
+        foreach (['birthday', 'dob', 'birth_date'] as $key) {
+            $date = self::birthDate(TypeCoerce::toString($guest[$key] ?? ''));
+            if ($date !== null) {
+                return $date;
+            }
+        }
+
+        return null;
     }
 
     private static function birthDate(string $value): ?\DateTimeImmutable
