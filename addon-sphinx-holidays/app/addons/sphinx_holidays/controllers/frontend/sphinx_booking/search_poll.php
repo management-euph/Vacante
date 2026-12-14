@@ -193,13 +193,15 @@ try {
     unset($result);
 
     // Strip to the fields the room cards (DesignARates) and the offer
-    // snapshots (OfferSnapshotStore) read: API payloads can be multi-MB.
-    $templateFields = [
+    // snapshots read: API payloads can be multi-MB. The snapshot's own list
+    // rides along whole: without must_verify, the booking form would verify
+    // every offer this poll found.
+    $templateFields = array_values(array_unique(array_merge([
         'offer_id', 'hotel_id', 'product_id', 'hotel_name',
         'room_name', 'room_type', 'room_lines', 'board_name', 'board_type',
         'price', 'original_price', 'currency', 'confirmation',
         'room_code', 'marketing_price', 'deal_label', 'free_cancellation',
-    ];
+    ], \Tygh\Addons\SphinxHolidays\Services\OfferSnapshotStore::SOURCE_FIELDS)));
     $slimResults = [];
     foreach ($results as $result) {
         $slim = [];

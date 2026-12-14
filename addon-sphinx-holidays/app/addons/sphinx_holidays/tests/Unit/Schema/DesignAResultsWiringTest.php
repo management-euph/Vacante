@@ -137,8 +137,10 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Schema {
 
             // The rows keep what the cards and the offer snapshots read (they
             // ride the session buffer and the cache), and only that.
-            $start = (int) strpos($poll, '$templateFields = [');
-            $fields = substr($poll, $start, (int) strpos($poll, '];', $start) - $start);
+            $start = (int) strpos($poll, '$templateFields = array_values(array_unique(array_merge([');
+            self::assertGreaterThan(0, $start);
+            $fields = substr($poll, $start, (int) strpos($poll, '], ', $start) - $start);
+            self::assertStringContainsString('], \\Tygh\\Addons\\SphinxHolidays\\Services\\OfferSnapshotStore::SOURCE_FIELDS)));', $poll, 'the snapshot\'s fields ride along');
             foreach (["'offer_id'", "'hotel_name'", "'room_lines'", "'room_code'", "'marketing_price'", "'deal_label'", "'free_cancellation'", "'original_price'"] as $field) {
                 self::assertStringContainsString($field, $fields);
             }
