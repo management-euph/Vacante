@@ -295,18 +295,15 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
     // so the "Locație - arată pe hartă" link is present for every hotel —
     // coordinate pin when geocoded, place-search on "name, location" otherwise.
     // Shared header derivation (travel_core factory via the novoton builder):
-    // sanitized line + always-present map URL + the hotel_header component's
-    // view model. Built by the SAME builder edit_booking uses, so the two modes
-    // of this page cannot drift apart again.
+    // sanitized line + always-present map URL, read by the booking sidebar
+    // below. Built by the SAME builder edit_booking uses, so the two modes of
+    // this page cannot drift apart again.
     $headerVm = NovotonBookingSidebarBuilder::header(
         TypeCoerce::toString($booking['hotel_id']),
         TypeCoerce::toStringMap($hotel_info),
         $hotel_stars,
         PriceInfoFormatter::toInt($product_id),
     );
-    $view->assign('hotel_location_line', $headerVm->locationLine);
-    $view->assign('hotel_map_url', $headerVm->mapUrl);
-    $view->assign('travel_hotel_header', $headerVm->toViewArray());
     $view->assign('package_name', $package_name);
     $view->assign('hotel_all_packages', $all_packages);
     $session = Tygh::$app['session'];

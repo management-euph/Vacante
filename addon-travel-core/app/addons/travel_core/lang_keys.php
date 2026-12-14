@@ -530,8 +530,9 @@ return [
         'ro' => 'Anul cu cele mai multe plecări, ex. 2027',
     ],
 
-    // Shared hotel-identity header (components/hotel_header.tpl) — one key
-    // pair for all four consuming surfaces instead of per-provider copies.
+    // The hotel's map link and star rating, shared by every page that shows
+    // them (booking sidebar, hotel page, cart, lists) instead of per-provider
+    // copies.
     'travel_core.location_show_map' => [
         'en' => 'Location - show map',
         'ro' => 'Locație - arată pe hartă',

@@ -120,8 +120,7 @@ final class BookingFormInitialRecalcTest extends TestCase
         );
         self::assertStringContainsString('id="availability-badge"', $sidebar);
 
-        // Stars render ABOVE the name (brief), unlike hotel_header.tpl which
-        // puts them after it inside the h1.
+        // Stars render ABOVE the name (brief).
         $starsPos = strpos($sidebar, 'travel-hotel-stars');
         $namePos = strpos($sidebar, 'travel-bsidebar-name');
         self::assertIsInt($starsPos);
@@ -151,12 +150,13 @@ final class BookingFormInitialRecalcTest extends TestCase
     {
         // The header (map URL via the shared HotelMapUrl builder) is derived by
         // the novoton builder that BOTH modes of this page call, and handed to
-        // the component under the shared variable name.
+        // the sidebar, the only place it shows.
         $controller = (string) file_get_contents(
             dirname(__DIR__, 3) . '/controllers/frontend/novoton_booking/booking_form.php',
         );
         self::assertStringContainsString('NovotonBookingSidebarBuilder::header(', $controller);
-        self::assertStringContainsString("assign('travel_hotel_header'", $controller);
+        self::assertMatchesRegularExpression('/NovotonBookingSidebarBuilder::sidebar\(\s*\$bookingData,\s*\$headerVm,/', $controller);
+        self::assertStringNotContainsString("assign('travel_hotel_header'", $controller, 'nothing renders that variable');
 
         $builder = (string) file_get_contents(
             dirname(__DIR__, 3) . '/src/ViewModels/NovotonBookingSidebarBuilder.php',

@@ -13,8 +13,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * Everything here is pure string/array work — no DB, no Registry, no CS-Cart
  * functions — which is what keeps it unit-testable without a store. The
  * "change selection" value is returned as a bare `dispatch?query` string and
- * the template applies `|fn_url`, matching how components/hotel_header.tpl
- * already builds its product link.
+ * the template applies `|fn_url`, as it does for the hotel's product link.
  */
 final class BookingSidebarFactory
 {

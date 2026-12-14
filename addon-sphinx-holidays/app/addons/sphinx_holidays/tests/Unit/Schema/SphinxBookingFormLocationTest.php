@@ -65,11 +65,12 @@ final class SphinxBookingFormLocationTest extends TestCase
 
         // Hotel row loaded for the address/coordinates, then the shared
         // builders produce the sanitized line + always-present map URL,
-        // handed to the component through HotelHeaderViewModel; stars come
+        // handed to the sidebar through HotelHeaderViewModel; stars come
         // from the classification column.
         self::assertStringContainsString('Container::getHotelRepository()->findById', $controller);
         self::assertStringContainsString('HotelHeaderFactory::fromSeo(', $controller);
-        self::assertStringContainsString("assign('travel_hotel_header'", $controller);
+        self::assertStringContainsString('$bfHeaderVm ?? HotelHeaderFactory::bare($hotelName, 0, TypeCoerce::toInt($product_id)),', $controller);
+        self::assertStringNotContainsString("assign('travel_hotel_header'", $controller, 'nothing renders that variable');
         self::assertStringContainsString("\$hotelRow['classification']", $controller);
     }
 }
