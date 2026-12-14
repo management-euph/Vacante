@@ -1,15 +1,18 @@
 {**
  * Sphinx Holidays - JavaScript Connection Hook
  *
- * Sets provider-specific config ONLY on Sphinx pages to avoid
- * overwriting Novoton config (both hooks run on every page).
- * Shared JS (utils, multiroom, dob-validation, booking-form-validation)
+ * Sets provider-specific config ONLY on Sphinx's own pages (sphinx_*,
+ * the booking form among them) to avoid overwriting Novoton config (both
+ * hooks run on every page). A hotel page needs none: the engine gets its
+ * supplier from travel_booking.booking_config, and the config only feeds
+ * the booking form's date-of-birth checks (dob-validation.js,
+ * booking-form-validation.js).
+ * Shared JS (utils, dob-validation, booking-form-validation)
  * is loaded by travel_core's hooks/index/scripts.post.tpl.
  *}
 
-{* Only set provider config on Sphinx pages or Sphinx hotel product pages — avoids overwriting Novoton config *}
 {$_sph_dispatch = $smarty.request.dispatch|default:''}
-{if $_sph_dispatch|substr:0:7 == 'sphinx_' || ($_sph_dispatch|substr:0:9 == 'products.' && $is_sphinx_hotel)}
+{if $_sph_dispatch|substr:0:7 == 'sphinx_'}
 <script>
 window.TravelBookingConfig = window.TravelBookingConfig || {};
 window.TravelBookingConfig.provider = 'sphinx';

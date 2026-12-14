@@ -234,6 +234,14 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Schema {
             self::assertStringContainsString("substr:0:9 == 'products.'", $hook);
         }
 
+        public function testTheBookingConfigIsSetOnSphinxPagesOnly(): void
+        {
+            $hook = self::theme('hooks/index/scripts.post.tpl');
+            self::assertStringContainsString('{if $_sph_dispatch|substr:0:7 == \'sphinx_\'}' . "\n<script>", $hook);
+            // A flag nothing assigned kept a dead hotel-page branch.
+            self::assertStringNotContainsString('$is_sphinx_hotel', $hook);
+        }
+
         public function testEveryWayBackLeadsToTheHotelPage(): void
         {
             $form = self::source('controllers/frontend/sphinx_booking/booking_form.php');

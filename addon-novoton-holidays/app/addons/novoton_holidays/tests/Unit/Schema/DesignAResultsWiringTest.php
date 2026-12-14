@@ -214,6 +214,21 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
             }
         }
 
+        public function testTheBookingConfigSkipsTheHotelPage(): void
+        {
+            $repo = dirname(__DIR__, 7);
+            foreach (['responsive', 'nova_theme'] as $theme) {
+                $hook = (string) file_get_contents($repo . "/addon-novoton-holidays/design/themes/{$theme}/templates/addons/novoton_holidays/hooks/index/scripts.post.tpl");
+                self::assertStringContainsString(
+                    '{if $_nvt_dispatch|substr:0:8 == \'novoton_\' || $_nvt_dispatch|substr:0:8 == \'checkout\' || $_nvt_dispatch == \'\'}',
+                    $hook,
+                    $theme,
+                );
+                // A flag nothing assigned kept a dead hotel-page branch.
+                self::assertStringNotContainsString('$is_hotel_product', $hook, $theme);
+            }
+        }
+
         public function testTheFormatterAssignsOnlyWhatTheResultsShow(): void
         {
             $php = (string) file_get_contents(self::addonRoot() . '/src/Services/SearchResultFormatter.php');
