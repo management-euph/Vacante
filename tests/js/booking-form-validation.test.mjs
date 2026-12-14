@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Behavioral tests for the shared booking-form module
@@ -272,5 +272,36 @@ describe('basic DOB validation (shared guest cards / js-dob-basics)', () => {
         input.dispatchEvent(new Event('focusout', { bubbles: true }));
         expect(input.getAttribute('aria-invalid')).toBeNull();
         expect(document.querySelector('.js-dob-basics-msg')).toBeNull();
+    });
+});
+
+describe('goBackToSearch (the room-change notice)', () => {
+    it('follows the form\'s own way back to the offers, the hotel page', () => {
+        document.body.innerHTML = '<div class="travel-form-actions travel-form-actions--cta">'
+            + '<a href="index.php?dispatch=products.view&product_id=11&check_in=2027-05-17" class="travel-btn-back">Back</a></div>';
+        const back = document.querySelector('a.travel-btn-back');
+        const clicked = vi.fn((event) => event.preventDefault());
+        back.addEventListener('click', clicked);
+        const history = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+
+        window.TravelBooking.goBackToSearch();
+
+        expect(clicked).toHaveBeenCalledTimes(1);
+        expect(history).not.toHaveBeenCalled();
+        history.mockRestore();
+    });
+
+    it('never takes an edited booking\'s way back to the cart for it', () => {
+        document.body.innerHTML = '<div class="travel-form-actions travel-form-actions--cta travel-form-actions--edit">'
+            + '<a href="index.php?dispatch=checkout.cart" class="travel-btn-back">Back to the booking</a></div>';
+        const clicked = vi.fn((event) => event.preventDefault());
+        document.querySelector('a.travel-btn-back').addEventListener('click', clicked);
+        const history = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+
+        window.TravelBooking.goBackToSearch();
+
+        expect(clicked).not.toHaveBeenCalled();
+        expect(history).toHaveBeenCalledTimes(1);
+        history.mockRestore();
     });
 });

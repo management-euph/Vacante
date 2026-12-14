@@ -33,17 +33,10 @@
 {/function}
 
 <div class="travel-booking-page novoton-reservation-form">
-    {* The guest's own results (same dates, guests and rooms): the header's
-       "Search" step and the "Back to Results" link both lead there. *}
-    {if $booking_data.rooms_data && is_array($booking_data.rooms_data)}
-        {$rooms_data_url = $booking_data.rooms_data|json_encode|escape:'url'}
-    {elseif $booking_data.rooms_data && is_string($booking_data.rooms_data)}
-        {$rooms_data_url = $booking_data.rooms_data|escape:'url'}
-    {else}
-        {$rooms_data_url = ''}
-    {/if}
-    {$nvt_results_url = "novoton_booking.search?hotel_id=`$booking_data.hotel_id`&product_id=`$product_id`&check_in=`$booking_data.check_in`&check_out=`$booking_data.check_out`&nights=`$booking_data.nights`&adults=`$booking_data.adults`&children=`$booking_data.children`&children_ages=`$booking_data.children_ages`&rooms=`$booking_data.num_rooms|default:1`&rooms_data=`$rooms_data_url`"}
-    {include file="addons/travel_core/components/booking_steps.tpl" bs_edit_mode=$is_edit_mode|default:false bs_booking_ref=$booking_id|default:"" bs_search_url=$nvt_results_url}
+    {* The guest's own results are on the hotel page, with the same dates,
+       guests and rooms (the sidebar's change_url): the header's "Offer"
+       step and the "Back to the offer" link both lead there. *}
+    {include file="addons/travel_core/components/booking_steps.tpl" bs_edit_mode=$is_edit_mode|default:false bs_booking_ref=$booking_id|default:""}
     <form action="{if $is_edit_mode}{fn_url("novoton_booking.update_booking")}{else}{fn_url("novoton_booking.add_to_cart")}{/if}" method="post" id="novoton-booking-form">
         <input type="hidden" name="security_hash" value="{$security_hash}" />
         {if $is_edit_mode}
@@ -147,12 +140,12 @@
             {* "How would you like to pay?" where a deposit is offered (shared). *}
             {include file="addons/travel_core/components/booking_pay_choice.tpl" pc_addon="novoton_holidays" pc_form="novoton-booking-form"}
 
-            {* Form actions (shared): back to the results and the payment
-               button; editing, back to the booking, Cancel and Save. *}
+            {* Form actions (shared): back to the hotel page's results and the
+               payment button; editing, back to the booking, Cancel and Save. *}
             {include file="addons/travel_core/components/booking_form_actions.tpl"
                 fa_addon="novoton_holidays"
                 fa_edit_mode=$is_edit_mode|default:false
-                fa_back_url=$nvt_results_url
+                fa_back_url=$travel_booking_sidebar.change_url|default:""
                 fa_back_label=__("travel_core.back_to_offer")
                 fa_button_id="booking-submit-btn"}
 

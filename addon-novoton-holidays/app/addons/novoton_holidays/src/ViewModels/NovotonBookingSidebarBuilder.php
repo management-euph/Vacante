@@ -211,6 +211,8 @@ final class NovotonBookingSidebarBuilder
                 'children' => TypeCoerce::toInt($booking['children'] ?? 0),
                 'children_ages' => TypeCoerce::toString($booking['children_ages'] ?? ''),
                 'rooms' => TypeCoerce::toInt($booking['num_rooms'] ?? 1),
+                // Each room's own guests, so several rooms come back as searched
+                'rooms_data' => BookingSidebarFactory::engineRoomsData($roomsData),
             ]),
             productId: $productId,
             total: $total,

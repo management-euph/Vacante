@@ -161,6 +161,16 @@ function validateAndCheckAge(id, originalAge) {
     var calcAgeInput = document.getElementById('child_age_' + id);
     var ageDisplay = document.getElementById('child_age_display_' + id);
 
+    // Extract room number from id (format: rX_cY where X=room, Y=child)
+    var roomMatch = id.match(/r(\d+)_c\d+/);
+    var roomNum = roomMatch ? parseInt(roomMatch[1], 10) : 1;
+
+    // The label as the page wrote it, the age searched (" (13 ani)"), kept
+    // before the first rewrite so that a date taken away can put it back.
+    if (ageDisplay && ageDisplay.dataset.searchedText === undefined) {
+        ageDisplay.dataset.searchedText = ageDisplay.textContent;
+    }
+
     novotonLog('validateAndCheckAge called', { id: id, originalAge: originalAge });
 
     if (!dobInput) { novotonLog('DOB input not found: dob_' + id); return; }
@@ -177,8 +187,12 @@ function validateAndCheckAge(id, originalAge) {
     // Clear previous price error when user re-enters DOB
     hidePriceError();
 
-    // Skip if empty or incomplete
-    if (!dobValue || dobValue.length < 10) { novotonLog('DOB incomplete, skipping'); return; }
+    // No full date (cleared or half typed): the child is the age searched again
+    if (!dobValue || dobValue.length < 10) {
+        novotonLog('DOB incomplete: back to the age searched');
+        restoreSearchedChildAge(id, originalAge, roomNum);
+        return;
+    }
 
     // Parse DOB - requires booking-form-validation.js
     if (typeof parseDobMasked !== 'function') {
@@ -188,19 +202,17 @@ function validateAndCheckAge(id, originalAge) {
     var parsed = parseDobMasked(dobValue);
     if (!parsed) {
         novotonLog('DOB parse failed');
+        restoreSearchedChildAge(id, originalAge, roomNum);
         return;
     }
     novotonLog('DOB parsed', parsed);
 
-    // Validate ranges
-    if (parsed.day < 1 || parsed.day > 31) {
-        return;
-    }
-    if (parsed.month < 1 || parsed.month > 12) {
-        return;
-    }
+    // Validate ranges: a date that cannot be a birth date gives no age either
     var currentYear = new Date().getFullYear();
-    if (parsed.year < 1925 || parsed.year > currentYear) {
+    if (parsed.day < 1 || parsed.day > 31
+        || parsed.month < 1 || parsed.month > 12
+        || parsed.year < 1925 || parsed.year > currentYear) {
+        restoreSearchedChildAge(id, originalAge, roomNum);
         return;
     }
 
@@ -209,6 +221,7 @@ function validateAndCheckAge(id, originalAge) {
     today.setHours(0, 0, 0, 0);
     var birthDate = new Date(parsed.year, parsed.month - 1, parsed.day);
     if (birthDate > today) {
+        restoreSearchedChildAge(id, originalAge, roomNum);
         return;
     }
 
@@ -250,12 +263,26 @@ function validateAndCheckAge(id, originalAge) {
 
     // Valid child age — let the API determine the price.
 
-    // Extract room number from id (format: rX_cY where X=room, Y=child)
-    var roomMatch = id.match(/r(\d+)_c\d+/);
-    var roomNum = roomMatch ? parseInt(roomMatch[1], 10) : 1;
-
     // Trigger price recalculation for this specific room
     novotonLog('Triggering price recalculation for room ' + roomNum);
+    collectAndRecalculate(roomNum);
+}
+
+// A child with no birth date to go by (cleared, half typed or impossible) is
+// the age the offer was searched for again: the label says it, the hidden age
+// carries it, and a price checked for a typed date is checked again for it.
+function restoreSearchedChildAge(id, originalAge, roomNum) {
+    var ageDisplay = document.getElementById('child_age_display_' + id);
+    if (ageDisplay && ageDisplay.dataset.searchedText !== undefined) {
+        ageDisplay.textContent = ageDisplay.dataset.searchedText;
+    }
+
+    var searchedAge = parseInt(originalAge, 10);
+    var calcAgeInput = document.getElementById('child_age_' + id);
+    if (!calcAgeInput || isNaN(searchedAge) || parseInt(calcAgeInput.value, 10) === searchedAge) {
+        return;
+    }
+    calcAgeInput.value = searchedAge;
     collectAndRecalculate(roomNum);
 }
 

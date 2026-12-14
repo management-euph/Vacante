@@ -416,9 +416,13 @@
         if (warning) warning.remove();
         _roomChangeState.clear();
 
+        // The form's own way back to the offers: the hotel page with the
+        // same stay (a new booking's "Back to the offer"; an edited one has
+        // none), else a provider results link, else the browser's history.
         var cfg = _getConfig();
         var searchDispatch = (cfg && cfg.searchDispatch) || 'novoton_booking.search';
-        var backBtn = document.querySelector('.btn-back, a[href*="' + searchDispatch + '"]');
+        var backBtn = document.querySelector('.travel-form-actions:not(.travel-form-actions--edit) a.travel-btn-back')
+            || document.querySelector('.btn-back, a[href*="' + searchDispatch + '"]');
         if (backBtn) backBtn.click();
         else window.history.back();
     }

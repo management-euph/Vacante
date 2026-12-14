@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Behavioral tests for the novoton booking-form module
@@ -203,6 +203,80 @@ describe('the price re-check asks for the booked offer', () => {
 
         vi.unstubAllGlobals();
         window.bookingData = saved;
+    });
+});
+
+describe('a child\'s age after its birth date changes', () => {
+    function childRow() {
+        document.body.insertAdjacentHTML('beforeend', `
+            <div id="nvt-age-row">
+                <span class="travel-guest-age-note" id="child_age_display_r1_c1"> (13 ani)</span>
+                <input type="hidden" id="child_age_r1_c1" value="13">
+                <input type="tel" id="dob_r1_c1" value="">
+            </div>
+        `);
+    }
+
+    let savedBookingData;
+
+    beforeEach(() => {
+        // Only this child on the page: one room, the inputs earlier tests left gone
+        document.querySelectorAll('[id^="child_age_"], [id^="dob_r"]').forEach((el) => el.remove());
+        savedBookingData = window.bookingData;
+        window.bookingData = { ...savedBookingData, numRooms: 1, roomsData: [], checkIn: '2026-08-10' };
+        vi.useFakeTimers();
+        // booking-form-validation.js, which the page loads first
+        window.parseDobMasked = (value) => {
+            const [day, month, year] = value.split('/').map((part) => parseInt(part, 10));
+            return { day, month, year };
+        };
+        window.calculateAgeAtDate = (birth, at) => {
+            let age = at.getFullYear() - birth.getFullYear();
+            if (at < new Date(at.getFullYear(), birth.getMonth(), birth.getDate())) age--;
+            return age;
+        };
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+        document.getElementById('nvt-age-row')?.remove();
+        window.bookingData = savedBookingData;
+    });
+
+    it('goes back to the age searched, and its price, when the date is cleared', () => {
+        const fetchSpy = vi.fn(() => new Promise(() => {}));
+        vi.stubGlobal('fetch', fetchSpy);
+        childRow();
+        const dob = document.getElementById('dob_r1_c1');
+
+        // 17 on the 2026-08-10 check-in: the label, the hidden age and the price follow
+        dob.value = '01/02/2009';
+        window.validateAndCheckAge('r1_c1', 13);
+        expect(document.getElementById('child_age_display_r1_c1').textContent).toBe('(17 ani)');
+        expect(document.getElementById('child_age_r1_c1').value).toBe('17');
+        vi.runAllTimers();
+        expect(JSON.parse(fetchSpy.mock.calls[0][1].body).children_ages).toEqual([17]);
+
+        dob.value = '';
+        window.validateAndCheckAge('r1_c1', 13);
+        expect(document.getElementById('child_age_display_r1_c1').textContent).toBe(' (13 ani)');
+        expect(document.getElementById('child_age_r1_c1').value).toBe('13');
+        vi.runAllTimers();
+        expect(JSON.parse(fetchSpy.mock.calls[1][1].body).children_ages).toEqual([13]);
+    });
+
+    it('does not ask for a price again when the age never changed', () => {
+        const fetchSpy = vi.fn(() => new Promise(() => {}));
+        vi.stubGlobal('fetch', fetchSpy);
+        childRow();
+        const dob = document.getElementById('dob_r1_c1');
+
+        dob.value = '01/02';
+        window.validateAndCheckAge('r1_c1', 13);
+        vi.runAllTimers();
+        expect(document.getElementById('child_age_display_r1_c1').textContent).toBe(' (13 ani)');
+        expect(fetchSpy).not.toHaveBeenCalled();
     });
 });
 
