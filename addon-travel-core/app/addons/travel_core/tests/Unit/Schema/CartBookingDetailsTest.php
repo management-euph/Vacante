@@ -221,31 +221,108 @@ final class CartBookingDetailsTest extends TestCase
     }
 
     /**
-     * The "(13 ani)" beside a child is the age from the search, shown before
-     * a date of birth is typed: a hint under the date says that age is what
-     * the date must give at check-in, and (where a re-price runs on blur,
-     * Novoton) that a different one re-prices the room.
+     * Beside a child, "(13 ani la check-in)": the age the offer was priced
+     * for, said as the age at check-in so it is not read as today's age (user
+     * ruling: "Copil 1 (13 ani la check-in)"). The hint under the date says
+     * what another age would mean, without repeating the age; once a date
+     * gives another age, the notice under the row says it instead.
      */
     public function testAChildRowExplainsTheAgeItWasPricedFor(): void
     {
         $body = self::code(self::tpl('components/booking_guest_room_body.tpl'));
 
+        self::assertStringContainsString('<span class="travel-guest-age-note" id="child_age_display_r{$_room_num}_c{$_i}"> ({__("travel_core.child_age_at_check_in", ["[age]" => $_age_text])})</span>', $body);
         self::assertStringContainsString('aria-describedby="dob_hint_r{$_room_num}_c{$_i}"', $body);
         self::assertStringContainsString('{if $_show_child_dob && $child_age > 0}', $body);
         self::assertStringContainsString('<p class="travel-guest-dob-hint" id="dob_hint_r{$_room_num}_c{$_i}">', $body);
-        self::assertStringContainsString('{if $_dob_onblur}{__("travel_core.child_dob_age_hint_reprice", ["[age]" => $_age_text])}{else}{__("travel_core.child_dob_age_hint", ["[age]" => $_age_text])}{/if}', $body);
+        self::assertStringContainsString('{if $_dob_onblur}{__("travel_core.child_dob_age_hint_reprice")}{else}{__("travel_core.child_dob_age_hint")}{/if}', $body);
 
         $vars = require dirname(__DIR__, 3) . '/lang_keys.php';
         self::assertIsArray($vars);
+        self::assertSame('[age] la check-in', $vars['travel_core.child_age_at_check_in']['ro']);
+        self::assertSame('[age] at check-in', $vars['travel_core.child_age_at_check_in']['en']);
         foreach (['travel_core.child_dob_age_hint', 'travel_core.child_dob_age_hint_reprice'] as $key) {
             self::assertArrayHasKey($key, $vars, $key);
-            self::assertStringContainsString('[age]', $vars[$key]['en'], $key);
-            self::assertStringContainsString('[age]', $vars[$key]['ro'], $key);
+            foreach (['en', 'ro'] as $lang) {
+                self::assertNotSame('', $vars[$key][$lang], "{$key} {$lang}");
+                self::assertStringNotContainsString('[age]', $vars[$key][$lang], "{$key} {$lang}: the header gives the age");
+            }
         }
 
         foreach (['responsive', 'nova_theme'] as $theme) {
             $css = (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/' . $theme . '/css/addons/travel_core/booking-pages.css');
             self::assertStringContainsString('.travel-booking-page .travel-guest-dob-hint {', $css, $theme);
+        }
+    }
+
+    /**
+     * A date of birth giving another age at check-in is said under the row,
+     * not by the header changing on its own nor by a red error (user ruling:
+     * "Conform datei nașterii, copilul va avea 14 ani la check-in. Tariful va
+     * fi actualizat."): re-priced where the price follows the age (Novoton's
+     * on-blur re-price), "search again" where the offer's price is fixed
+     * (Sphinx, Eurosite: data-expected-age). No date asked, no notice.
+     */
+    public function testAChildRowSaysWhatAnotherAgeAtCheckInMeans(): void
+    {
+        $body = self::code(self::tpl('components/booking_guest_room_body.tpl'));
+
+        self::assertStringContainsString("{if !\$_show_child_dob}{\$_age_change = ''}{elseif \$_dob_onblur}{\$_age_change = 'reprice'}{elseif \$gb_guard_expected_ages|default:false}{\$_age_change = 'search'}{else}{\$_age_change = ''}{/if}", $body);
+        self::assertStringContainsString('<div class="guest-entry guest-entry-child" data-original-age="{$child_age}"{if $_age_change} data-age-change="{$_age_change}"{/if}>', $body);
+        self::assertStringContainsString("{if \$_age_change}\n            <div class=\"travel-child-age-notice js-child-age-notice\" id=\"child_age_notice_r{\$_room_num}_c{\$_i}\" role=\"status\"></div>", str_replace("\r\n", "\n", $body));
+        // The red and blue message boxes it replaces
+        self::assertStringNotContainsString('dob_info_', $body);
+        self::assertStringNotContainsString('dob_error_', $body);
+
+        $vars = require dirname(__DIR__, 3) . '/lang_keys.php';
+        self::assertIsArray($vars);
+        self::assertSame('Conform datei nașterii, copilul va avea [age] la check-in. Tariful va fi actualizat.', $vars['travel_core.child_age_notice_reprice']['ro']);
+        foreach (['en', 'ro'] as $lang) {
+            self::assertStringContainsString('[age]', $vars['travel_core.child_age_notice_reprice'][$lang], $lang);
+            self::assertStringContainsString('[age]', $vars['travel_core.child_age_notice_search'][$lang], $lang);
+            self::assertStringContainsString('[searched]', $vars['travel_core.child_age_notice_search'][$lang], $lang);
+            self::assertNotSame('', $vars['travel_core.child_age_search_again'][$lang], $lang);
+        }
+
+        // Every booking form hands the script these words
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $i18n = (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/' . $theme . '/templates/addons/travel_core/components/travel_i18n.tpl');
+            foreach ([
+                'childAgeAtCheckIn' => 'travel_core.child_age_at_check_in',
+                'childAgeNoticeReprice' => 'travel_core.child_age_notice_reprice',
+                'childAgeNoticeSearch' => 'travel_core.child_age_notice_search',
+                'childAgeSearchAgain' => 'travel_core.child_age_search_again',
+            ] as $jsKey => $langKey) {
+                self::assertStringContainsString($jsKey . ": '{__(\"" . $langKey . "\")|escape:\"javascript\"}',", $i18n, "{$theme}: {$jsKey}");
+            }
+            self::assertSame(1, substr_count($i18n, "\n    yearsOld: "), "{$theme}: one yearsOld");
+            self::assertSame(1, substr_count($i18n, "\n    yearOld: "), "{$theme}: one yearOld");
+        }
+
+        $js = (string) file_get_contents(dirname(__DIR__, 6) . '/js/addons/travel_core/booking-form-validation.js');
+        self::assertStringContainsString('function updateChildAgeNotice(input)', $js);
+        self::assertStringContainsString("card.classList.toggle('is-age-changed', state.changed);", $js);
+        self::assertStringContainsString('window.TravelBooking.updateChildAgeNotice = updateChildAgeNotice;', $js);
+    }
+
+    /**
+     * A child's card is white like the adults' until its date of birth
+     * changes the age: amber means something follows (user ruling: "Keep the
+     * card white (matching Adult 1 and Adult 2) by default, and only shift to
+     * an amber highlight/banner if the entered Date of Birth triggers a price
+     * recalculation or new search").
+     */
+    public function testAChildCardIsWhiteUntilItsAgeChanges(): void
+    {
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $css = str_replace("\r\n", "\n", (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/' . $theme . '/css/addons/travel_core/booking-pages.css'));
+
+            self::assertStringNotContainsString('.travel-booking-page .guest-entry-child {', $css, $theme);
+            self::assertStringNotContainsString('.travel-guest-label--child {', $css, "{$theme}: the label is the adults' blue");
+            self::assertMatchesRegularExpression('/\.travel-booking-page \.guest-entry \{[^}]*background: var\(--nvt-bg, #fff\);/', $css, $theme);
+            self::assertMatchesRegularExpression('/\.travel-booking-page \.guest-entry-child\.is-age-changed \{\s*background: var\(--nvt-surface-child, #fffbf0\);\s*border-color: var\(--nvt-border-child, #f0e0c0\);\s*\}/', $css, $theme);
+            self::assertMatchesRegularExpression('/\.travel-booking-page \.travel-child-age-notice \{[^}]*background: var\(--nvt-warning-light, #fff8e6\);/', $css, $theme);
+            self::assertMatchesRegularExpression('/\.travel-booking-page \.travel-child-age-notice:empty \{\s*display: none;\s*\}/', $css, $theme);
         }
     }
 

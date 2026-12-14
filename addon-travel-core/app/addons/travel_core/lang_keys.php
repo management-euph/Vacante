@@ -18,19 +18,6 @@ declare(strict_types=1);
  */
 
 return [
-    // BARE key by CS-Cart convention: the Appearance "Product detailed page
-    // view" dropdown labels each blocks/product_templates/<file>.tpl with the
-    // lang var named exactly after the file (no addon prefix).
-    'travelcore_template' => [
-        'en' => 'Travel Core Template',
-        'ro' => 'Travel Core Template',
-    ],
-    // Reserve button on the Travel Core product template (replaces
-    // add-to-cart for hotel products; anchors to the availability search).
-    'travel_core.reserve_now' => [
-        'en' => 'Reserve',
-        'ro' => 'Rezervați acum',
-    ],
     // Guest picker (React booking engine). The JS keys childrenAges / childNAge
     // resolve to these via the booking_config controller and functions/hotels.php.
     'travel_core.childrens_ages' => [
@@ -789,17 +776,38 @@ return [
         'en' => 'DD/MM/YYYY',
         'ro' => 'ZZ/LL/AAAA',
     ],
-    // Under a child's row: the age the offer was priced for ([age] =
-    // "13 ani"); "_reprice" where a different date of birth re-prices
-    // the room (Novoton), the plain one where a different age means
-    // choosing the offer again (Sphinx, Eurosite: fixed prices).
+    // A child's card (booking_guest_room_body.tpl): its label gives the
+    // age searched, at check-in ("Copil 1 (13 ani la check-in)", [age] =
+    // "13 ani"). Under the row, what another age from the date of birth
+    // means: "_reprice" where the room is priced again (Novoton), the
+    // plain one where the offer must be searched again (Sphinx, Eurosite:
+    // fixed prices).
+    'travel_core.child_age_at_check_in' => [
+        'en' => '[age] at check-in',
+        'ro' => '[age] la check-in',
+    ],
     'travel_core.child_dob_age_hint' => [
-        'en' => 'The age at check-in must be [age]; otherwise you will need to choose the offer again.',
-        'ro' => 'Vârsta la check-in trebuie să fie [age]; altfel va trebui să alegi din nou oferta.',
+        'en' => 'If the date of birth gives another age at check-in, you will need to search for the offer again.',
+        'ro' => 'Dacă din data nașterii rezultă altă vârstă la check-in, va trebui să cauți din nou oferta.',
     ],
     'travel_core.child_dob_age_hint_reprice' => [
-        'en' => 'Selected age at check-in: [age]; otherwise the price is recalculated.',
-        'ro' => 'Vârsta selectată la check-in: [age]; altfel prețul se recalculează.',
+        'en' => 'If the date of birth gives another age at check-in, the price is recalculated.',
+        'ro' => 'Dacă din data nașterii rezultă altă vârstă la check-in, tariful se recalculează.',
+    ],
+    // The amber notice under the row once the date of birth gives another
+    // age ([age] = "14 ani", [searched] = "13 ani"), with the link that
+    // searches the offer again for the ages the dates of birth give.
+    'travel_core.child_age_notice_reprice' => [
+        'en' => 'According to the date of birth, the child will be [age] at check-in. The price will be updated.',
+        'ro' => 'Conform datei nașterii, copilul va avea [age] la check-in. Tariful va fi actualizat.',
+    ],
+    'travel_core.child_age_notice_search' => [
+        'en' => 'According to the date of birth, the child will be [age] at check-in, but the offer was priced for [searched].',
+        'ro' => 'Conform datei nașterii, copilul va avea [age] la check-in, dar oferta a fost calculată pentru [searched].',
+    ],
+    'travel_core.child_age_search_again' => [
+        'en' => 'Search again with the right age',
+        'ro' => 'Caută din nou cu vârsta corectă',
     ],
     // The title select that opens each guest row (booking_guest_room_body.tpl,
     // Services\GuestTitle): an adult's Apelativ, a child's Sex copil. Romanian
@@ -2685,8 +2693,9 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Anunță-mă',
     ],
     // Hotel page Design A (blocks/product_templates/travelcore_design_a.tpl).
-    // The BARE travelcore_design_a key labels its entry in the Appearance
-    // "Product detailed page view" dropdown, like travelcore_template.
+    // BARE key by CS-Cart convention: the Appearance "Product detailed page
+    // view" dropdown labels each blocks/product_templates/<file>.tpl with the
+    // lang var named exactly after the file (no addon prefix).
     'travelcore_design_a' => [
         'en' => 'Travel Core · Design A',
         'ro' => 'Travel Core · Design A',
@@ -2824,6 +2833,19 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.pdpa_r_room_types_many' => [
         'en' => '[n] room types',
         'ro' => '[n] de tipuri de cameră',
+    ],
+    // An offer for the whole party per card (Sphinx, Eurosite, several rooms): RoomSet
+    'travel_core.pdpa_r_room_sets_one' => [
+        'en' => '[n] room combination',
+        'ro' => '[n] combinație de camere',
+    ],
+    'travel_core.pdpa_r_room_sets_few' => [
+        'en' => '[n] room combinations',
+        'ro' => '[n] combinații de camere',
+    ],
+    'travel_core.pdpa_r_room_sets_many' => [
+        'en' => '[n] room combinations',
+        'ro' => '[n] de combinații de camere',
     ],
     'travel_core.pdpa_r_meals_label' => [
         'en' => 'Meal plan: the lowest price of each',

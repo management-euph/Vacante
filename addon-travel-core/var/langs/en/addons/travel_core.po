@@ -1466,14 +1466,6 @@ msgctxt "Languages::travel_core.your_booking_details"
 msgid "Your booking details"
 msgstr "Your booking details"
 
-msgctxt "Languages::travelcore_template"
-msgid "Travel Core Template"
-msgstr "Travel Core Template"
-
-msgctxt "Languages::travel_core.reserve_now"
-msgid "Reserve"
-msgstr "Reserve"
-
 msgctxt "Languages::travel_core.price_updated_badge"
 msgid "Price Updated"
 msgstr "Price Updated"
@@ -1686,13 +1678,29 @@ msgctxt "Languages::travel_core.dob_placeholder"
 msgid "DD/MM/YYYY"
 msgstr "DD/MM/YYYY"
 
+msgctxt "Languages::travel_core.child_age_at_check_in"
+msgid "[age] at check-in"
+msgstr "[age] at check-in"
+
 msgctxt "Languages::travel_core.child_dob_age_hint"
-msgid "The age at check-in must be [age]; otherwise you will need to choose the offer again."
-msgstr "The age at check-in must be [age]; otherwise you will need to choose the offer again."
+msgid "If the date of birth gives another age at check-in, you will need to search for the offer again."
+msgstr "If the date of birth gives another age at check-in, you will need to search for the offer again."
 
 msgctxt "Languages::travel_core.child_dob_age_hint_reprice"
-msgid "Selected age at check-in: [age]; otherwise the price is recalculated."
-msgstr "Selected age at check-in: [age]; otherwise the price is recalculated."
+msgid "If the date of birth gives another age at check-in, the price is recalculated."
+msgstr "If the date of birth gives another age at check-in, the price is recalculated."
+
+msgctxt "Languages::travel_core.child_age_notice_reprice"
+msgid "According to the date of birth, the child will be [age] at check-in. The price will be updated."
+msgstr "According to the date of birth, the child will be [age] at check-in. The price will be updated."
+
+msgctxt "Languages::travel_core.child_age_notice_search"
+msgid "According to the date of birth, the child will be [age] at check-in, but the offer was priced for [searched]."
+msgstr "According to the date of birth, the child will be [age] at check-in, but the offer was priced for [searched]."
+
+msgctxt "Languages::travel_core.child_age_search_again"
+msgid "Search again with the right age"
+msgstr "Search again with the right age"
 
 msgctxt "Languages::travel_core.guest_title"
 msgid "Title"
@@ -3637,6 +3645,18 @@ msgstr "[n] room types"
 msgctxt "Languages::travel_core.pdpa_r_room_types_many"
 msgid "[n] room types"
 msgstr "[n] room types"
+
+msgctxt "Languages::travel_core.pdpa_r_room_sets_one"
+msgid "[n] room combination"
+msgstr "[n] room combination"
+
+msgctxt "Languages::travel_core.pdpa_r_room_sets_few"
+msgid "[n] room combinations"
+msgstr "[n] room combinations"
+
+msgctxt "Languages::travel_core.pdpa_r_room_sets_many"
+msgid "[n] room combinations"
+msgstr "[n] room combinations"
 
 msgctxt "Languages::travel_core.pdpa_r_meals_label"
 msgid "Meal plan: the lowest price of each"

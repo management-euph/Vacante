@@ -104,45 +104,49 @@ function candidates(string $supplier): array
     return array_map(static fn (array $row): int => (int) $row[0], mysqli_fetch_all($rows));
 }
 
-/** Offer cards in a results page (Sphinx's loading skeleton is not one). */
-function offerCount(string $html): int
+/** Room cards in a results answer (Travel Core · Design A: a card per room). */
+function roomCount(string $html): int
 {
-    return (int) preg_match_all('/class="travel-offer-card(?![^"]*skeleton)/', $html);
+    return (int) preg_match_all('/\bdata-travel-room(?![\w-])/', $html);
 }
 
 /**
- * Drains a Sphinx search the way its results page does (search_poll until
- * no cursor is left).
+ * Drains a running Sphinx search the way the hotel page does (the live
+ * container's search_poll url, design=a, until an answer says done).
  *
- * @return array{0: list<mixed>, 1: int} the poll answers, the offers in them
+ * @return array{0: list<mixed>, 1: int} the poll answers, the rooms in the last one that brought any
  */
 function pollSphinx(string $base, string $html): array
 {
-    if (preg_match('/<div[^>]*id="sphinx-results-container"[^>]*>/', $html, $tag) !== 1
-        || preg_match('/data-search-id="([^"]*)"/', $tag[0], $id) !== 1
-        || $id[1] === '') {
+    if (preg_match('/data-travel-live-url="([^"]*)"/', $html, $live) !== 1) {
         return [[], 0];
     }
-    $searchId = html_entity_decode($id[1], ENT_QUOTES | ENT_HTML5);
+    // The store's own URL may name another host than $base: keep its query.
+    $query = (string) parse_url(html_entity_decode($live[1], ENT_QUOTES | ENT_HTML5), PHP_URL_QUERY);
+    if ($query === '') {
+        return [[], 0];
+    }
     $answers = [];
-    $offers = 0;
+    $rooms = 0;
     $cursor = '';
     for ($i = 0; $i < SPHINX_POLLS; $i++) {
-        $data = json_decode(get("$base/index.php?dispatch=sphinx_booking.search_poll&search_id=" . rawurlencode($searchId)
-            . ($cursor !== '' ? '&cursor=' . rawurlencode($cursor) : '')), true);
+        $data = json_decode(get("$base/index.php?$query" . ($cursor !== '' ? '&cursor=' . rawurlencode($cursor) : '')), true);
         if (!is_array($data)) {
             break;
         }
         $answers[] = $data;
-        $offers += is_array($data['results'] ?? null) ? count($data['results']) : 0;
-        $cursor = is_string($data['next_cursor'] ?? null) ? $data['next_cursor'] : '';
-        if (($data['status'] ?? '') === 'error' || $cursor === '') {
+        // An answer that brings rooms holds every room so far.
+        if (is_string($data['html'] ?? null) && $data['html'] !== '') {
+            $rooms = roomCount($data['html']);
+        }
+        $cursor = is_string($data['cursor'] ?? null) && $data['cursor'] !== '' ? $data['cursor'] : $cursor;
+        if (!empty($data['done'])) {
             break;
         }
         sleep(2);
     }
 
-    return [$answers, $offers];
+    return [$answers, $rooms];
 }
 
 $ids = ctype_digit($what) ? [(int) $what] : candidates($what);
@@ -190,20 +194,22 @@ foreach ($ids as $productId) {
         'children' => 0,
         'rooms' => 1,
         'rooms_data' => json_encode([['adults' => 2, 'children' => 0, 'childrenAges' => []]]),
+        // The hotel page's results (Travel Core · Design A), the only ones.
+        'design' => 'a',
     ]));
     if ($results !== '') {
         $files["results-$productId-$checkIn.html"] = $results;
     }
-    $offers = offerCount($results);
-    if ($offers === 0 && str_contains($results, 'id="sphinx-results-container"')) {
-        [$answers, $offers] = pollSphinx($base, $results);
+    $rooms = roomCount($results);
+    if ($rooms === 0 && str_contains($results, 'data-travel-live-url=')) {
+        [$answers, $rooms] = pollSphinx($base, $results);
         if ($answers !== []) {
             $files["poll-$productId-$checkIn.json"] = (string) json_encode($answers, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         }
     }
-    say("product $productId: $offers offer(s) for $checkIn → $checkOut");
+    say("product $productId: $rooms room(s) for $checkIn → $checkOut");
 
-    if ($offers > 0) {
+    if ($rooms > 0) {
         $saveAll($productId, $files);
         exit(0);
     }

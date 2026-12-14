@@ -860,7 +860,6 @@ Orphan bookings (order_id=0, older than 24h) are abandoned cart items that can b
 | `js/addons/novoton_holidays/booking-form-validation.js` | DOB masking, age validation, AJAX price recalculation |
 | `js/addons/novoton_holidays/booking_engine.js` | Booking engine form initialization |
 | `js/addons/novoton_holidays/dob-validation.js` | DOB validation, price recalc, desktop/mobile visibility |
-| `js/addons/novoton_holidays/multiroom-booking.js` | Multi-room selection and configuration |
 | `js/addons/novoton_holidays/utils.js` | Shared utility functions |
 
 ### CSS Files
@@ -890,7 +889,7 @@ All JS files should use `NovotonConfig.ajaxRecalcUrl` instead of building AJAX U
 
 | Dispatch | Description |
 |----------|-------------|
-| `novoton_booking.search` | Search availability |
+| `novoton_booking.search` | A hotel's results for its page (Travel Core · Design A asks with `design=a`; without it a hotel search has no page). Without a hotel: on to the product search |
 | `novoton_booking.booking_form` | Display booking form |
 | `novoton_booking.add_to_cart` | Add booking to cart |
 | `novoton_booking.book` | Process booking |

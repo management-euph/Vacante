@@ -3,8 +3,8 @@
  *
  * Sets provider-specific config ONLY on Novoton or shared pages to avoid
  * overwriting Sphinx config (both hooks run on every page).
- * Shared JS (utils, multiroom, dob-validation, booking-form-validation)
- * is loaded by travel_core's hooks/index/scripts.post.tpl.
+ * Shared JS (utils, dob-validation, booking-form-validation) is loaded by
+ * travel_core's hooks/index/scripts.post.tpl.
  *}
 
 {* Only set provider config on Novoton pages or Novoton hotel product pages — avoids overwriting Sphinx config *}
@@ -23,11 +23,3 @@ window.NovotonConfig = window.TravelBookingConfig;
 
 {* Legacy jQuery booking engine (novoton-only, uses $.ceEvent / $.ceAjax) *}
 <script src="{$config.current_location}/js/addons/novoton_holidays/booking_engine.js?v={$smarty.const.NOVOTON_CACHE_VER}" defer></script>
-
-{* Product pages get the search-results modal helpers too: the booking
-   engine swaps novoton offers INLINE into the PDP, and the swapped rows
-   call openInfoModal()/closeInfoModal() from this file. Results pages keep
-   loading it via their own {script} tag — CS-Cart dedupes the asset. *}
-{if $_nvt_dispatch|substr:0:9 == 'products.'}
-    {script src="js/addons/novoton_holidays/search-results.js"}
-{/if}

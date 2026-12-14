@@ -158,14 +158,6 @@ return [
         'en' => 'No offers found for the selected destination and dates. Try different dates.',
         'ro' => 'Nu am găsit oferte pentru destinația și perioada selectate. Încercați alte date.',
     ],
-    'eurosite.cancellation_and_payment_terms' => [
-        'en' => 'Condiții de Anulare și Plată',
-        'ro' => 'Condiții de Anulare și Plată',
-    ],
-    'eurosite.book_now' => [
-        'en' => 'Rezervă',
-        'ro' => 'Rezervă',
-    ],
     'eurosite.payment_terms' => [
         'en' => 'Termeni de plată',
         'ro' => 'Termeni de plată',
@@ -185,10 +177,6 @@ return [
     'eurosite.offer_stop_sale' => [
         'en' => 'This offer is on stop sale and cannot be booked — please choose another.',
         'ro' => 'Această ofertă este în stop sale și nu poate fi rezervată — vă rugăm să alegeți alta.',
-    ],
-    'eurosite.stop_sale' => [
-        'en' => 'Stop sale — not bookable',
-        'ro' => 'Stop sale — nu se poate rezerva',
     ],
     'eurosite.guests' => [
         'en' => 'Guests',
@@ -1173,10 +1161,6 @@ return [
     'eurosite.children_many' => [
         'en' => '[count] children',
         'ro' => '[count] copii',
-    ],
-    'eurosite.total_for_rooms' => [
-        'en' => 'Total for [count] rooms',
-        'ro' => 'Total pentru [count] camere',
     ],
     'eurosite.probe_title' => [
         'en' => 'Find dates with offers',

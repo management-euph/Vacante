@@ -50,6 +50,44 @@ final class BookingSidebarFactory
     }
 
     /**
+     * The rooms as the hotel page's booking engine reads them from its URL
+     * (rooms_data: [{"adults":2,"children":1,"childrenAges":[13]}]), for
+     * changeSelectionUrl(): a search of several rooms comes back with each
+     * room's own guests, not the totals shared out again. '' when a room
+     * does not say who stays in it (its adults, or the age of each child);
+     * the totals then stand alone. The booking rows carry adults, children
+     * and childrenAges (or children_ages, a list or "4,7").
+     *
+     * @param list<array<string, mixed>> $roomsData
+     */
+    public static function engineRoomsData(array $roomsData): string
+    {
+        $rooms = [];
+        foreach ($roomsData as $room) {
+            $rawAges = $room['childrenAges'] ?? $room['children_ages'] ?? [];
+            if (is_string($rawAges)) {
+                $rawAges = $rawAges === '' ? [] : explode(',', $rawAges);
+            }
+            $ages = [];
+            foreach (TypeCoerce::toList($rawAges) as $age) {
+                $age = trim(TypeCoerce::toString($age));
+                if ($age === '' || !ctype_digit($age)) {
+                    return '';
+                }
+                $ages[] = (int) $age;
+            }
+            $adults = TypeCoerce::toInt($room['adults'] ?? 0);
+            $children = TypeCoerce::toInt($room['children'] ?? count($ages));
+            if ($adults <= 0 || $children !== count($ages)) {
+                return '';
+            }
+            $rooms[] = ['adults' => $adults, 'children' => $children, 'childrenAges' => $ages];
+        }
+
+        return $rooms === [] ? '' : (string) json_encode($rooms);
+    }
+
+    /**
      * Collapse per-room booking data into display lines, one per distinct room
      * type with its quantity ("2x Camera Dubla" rather than the same name
      * printed twice).

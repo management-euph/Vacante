@@ -245,7 +245,6 @@ The booking form is **100% API-agnostic** — it only needs structured data, not
 | **Guest entry fields** | Embedded in booking_form.tpl | **Yes** | Name, DOB, type (adult/child) — universal |
 | **DOB masking JS** | `dob-validation.js` (26KB) | **Yes** | DD/MM/YYYY format — no API dependency |
 | **Booking form validation JS** | `booking-form-validation.js` (23KB) | **Yes** | Client-side validation — no API dependency |
-| **Multi-room selection JS** | `multiroom-booking.js` (8.5KB) | **Yes** | Room radio buttons, price formatting |
 | **CSS styles** | Inline in booking_form.tpl + `styles.css` | **Yes** | CSS custom properties already theme-agnostic |
 | **GuestDataService** | `src/Services/GuestDataService.php` | **Yes, 100%** | Parsing, formatting, validation — no API calls |
 | **GuestDataNormalizer** | `src/Services/GuestDataNormalizer.php` | **Yes, 100%** | Format conversion — no API calls |
@@ -905,7 +904,6 @@ novoton_holidays/views/novoton_holidays/manage.tpl
 |---|---|---|---|
 | `dob-validation.js` | 26KB | DOB masking, age validation at check-in | No |
 | `booking-form-validation.js` | 23KB | Form validation, submission handling | Mostly no (AJAX price recalc is pluggable) |
-| `multiroom-booking.js` | 8.5KB | Room selection, total calculation | No |
 | `utils.js` | 8.7KB | HTML escaping, price formatting, i18n | No |
 | `react19-bundle.js` | 43KB | React search form component | Needs provider-aware data fetching |
 | `react-vendor.js` | 185KB | React vendor library | No |
@@ -1440,7 +1438,6 @@ js/addons/
 ├── travel_core/                               # SHARED JS
 │   ├── dob-validation.js
 │   ├── booking-form-validation.js
-│   ├── multiroom-booking.js
 │   ├── utils.js
 │   ├── react-vendor.js
 │   └── react19-bundle.js

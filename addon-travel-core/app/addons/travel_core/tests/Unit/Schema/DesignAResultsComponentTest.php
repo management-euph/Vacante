@@ -43,6 +43,8 @@ final class DesignAResultsComponentTest extends TestCase
     private const DYNAMIC = [
         'travel_core.pdpa_r_rates_' => ['one', 'few', 'many'],
         'travel_core.pdpa_r_room_types_' => ['one', 'few', 'many'],
+        // The cards counted by results.room_word: room types, or combinations of rooms (RoomSet)
+        'travel_core.pdpa_r_' => ['room_types_one', 'room_types_few', 'room_types_many', 'room_sets_one', 'room_sets_few', 'room_sets_many'],
         'travel_core.pdpa_r_adults_' => ['one', 'few', 'many'],
         'travel_core.pdpa_r_children_' => ['one', 'few', 'many'],
         'travel_core.pdpa_r_nights_' => ['one', 'few', 'many'],
@@ -120,6 +122,9 @@ final class DesignAResultsComponentTest extends TestCase
         self::assertSame('[n] tarife', $ro('pdpa_r_rates_few'));
         self::assertSame('[n] de tarife', $ro('pdpa_r_rates_many'));
         self::assertSame('[n] tipuri de cameră', $ro('pdpa_r_room_types_few'));
+        self::assertSame('[n] combinație de camere', $ro('pdpa_r_room_sets_one'));
+        self::assertSame('[n] combinații de camere', $ro('pdpa_r_room_sets_few'));
+        self::assertSame('[n] de combinații de camere', $ro('pdpa_r_room_sets_many'));
         self::assertSame('[n] nopți', $ro('pdpa_r_nights_few'));
     }
 
@@ -226,8 +231,13 @@ final class DesignAResultsComponentTest extends TestCase
         self::assertStringContainsString('{foreach $travel_pdpa_results.chips as $travel_pdpa_chip}', $results, 'only the chips the builder kept');
         self::assertStringContainsString('travel_core.pdpa_r_footnote_struck_deal', $results, 'the footnote says what the struck price leaves out');
 
+        self::assertStringContainsString('$travel_pdpa_word = $travel_pdpa_results.room_word|default:"room_types"', $results, 'room types, or combinations of rooms');
+
         $room = self::source('responsive', 'design_a_room.tpl');
         self::assertStringContainsString('<legend class="travel-pdpa-sr">', $room, 'no visible "Alege masa": screen readers only');
+        // A combination of rooms (one offer for the whole party): each room under the name, with its guests
+        self::assertStringContainsString('{foreach $travel_pdpa_room.set as $travel_pdpa_combo_line}', $room);
+        self::assertStringContainsString('{__("travel_core.pdpa_m_head_room", ["[n]" => $travel_pdpa_combo_line.n, "[guests]" => $travel_pdpa_combo_guests|escape:html])}:</span> {$travel_pdpa_combo_line.name|escape:html}', $room);
         self::assertStringContainsString('{if $travel_pdpa_room.single}', $room, 'one meal plan: the same block, without a radio');
 
         $till = self::source('responsive', 'design_a_till.tpl');

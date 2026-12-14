@@ -500,7 +500,7 @@ export default function BookingEngine({ config }) {
     // from before the search was pushed into the address bar. The last
     // inline search of this product (this tab, recent, not in the past) is
     // then restored from sessionStorage, so switching language keeps the
-    // results — and the rooms chosen in them (multiroom-booking.js).
+    // results.
     const didAutoSearchRef = useRef(false);
     useEffect(() => {
         if (!inlineResults || didAutoSearchRef.current) return;

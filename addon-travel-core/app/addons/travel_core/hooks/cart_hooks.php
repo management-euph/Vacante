@@ -491,7 +491,6 @@ function _travel_core_render_debug(string $dispatch): void
         'js/addons/travel_core/react-vendor.js',
         'js/addons/travel_core/react19-bundle.js',
         'js/addons/travel_core/utils.js',
-        'js/addons/travel_core/multiroom-booking.js',
         'js/addons/travel_core/dob-validation.js',
         'js/addons/travel_core/booking-form-validation.js',
     ];

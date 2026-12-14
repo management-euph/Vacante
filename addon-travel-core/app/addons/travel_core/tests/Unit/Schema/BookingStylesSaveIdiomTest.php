@@ -48,15 +48,8 @@ final class BookingStylesSaveIdiomTest extends TestCase
         );
     }
 
-    public function testStorefrontRenderersReadTheCanonicalStore(): void
+    public function testTheStorefrontReadsTheCanonicalStore(): void
     {
-        $hotels = (string) file_get_contents(dirname(__DIR__, 3) . '/functions/hotels.php');
-        self::assertStringContainsString(
-            '$tc = fn_travel_core_get_appearance_colors();',
-            $hotels,
-            'The inline booking-engine renderer must read the canonical store, not the registry map.',
-        );
-
         $hooks = (string) file_get_contents(dirname(__DIR__, 3) . '/hooks/cart_hooks.php');
         self::assertStringContainsString(
             "assign('_addons_travel_core'",

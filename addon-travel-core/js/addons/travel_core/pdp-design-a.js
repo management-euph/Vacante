@@ -78,10 +78,9 @@
     // top: a scroll that lands exactly on it (the inline search lands 20 px
     // over its results, right on the bar's end) keeps the header away.
     var HERO_SLACK = 2;
-    // The room options a visitor chooses from: Design A's room cards, the
-    // classic offer cards, a package's room types, a circuit's rooms.
-    // (Sphinx's grey placeholders while it searches are not rooms.)
-    var ROOM_OPTIONS = '[data-travel-room], .travel-offer-card:not(.travel-skeleton-card), .travel-package-room, .travel-circuit-rooms .travel-circuit-offer';
+    // The room options a visitor chooses from: Design A's room cards, a
+    // package's room types, a circuit's rooms.
+    var ROOM_OPTIONS = '[data-travel-room], .travel-package-room, .travel-circuit-rooms .travel-circuit-offer';
     // A search's room list (Design A): its filters may hide every room.
     var ROOM_RESULTS = '[data-travel-results]';
     // The booking box's popups count as the booking box while open.

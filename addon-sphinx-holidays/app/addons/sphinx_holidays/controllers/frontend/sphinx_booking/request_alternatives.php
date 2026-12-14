@@ -23,15 +23,16 @@ use Tygh\Tygh;
 
 $hotel_id = RequestCoerce::string($_REQUEST, 'hotel_id');
 $check_in = RequestCoerce::string($_REQUEST, 'check_in');
-$back_url = 'sphinx_booking.search'
-    . '?hotel_id=' . urlencode($hotel_id)
-    . '&product_id=' . RequestCoerce::int($_REQUEST, 'product_id')
-    . '&check_in=' . urlencode($check_in)
-    . '&check_out=' . urlencode(RequestCoerce::string($_REQUEST, 'check_out'))
-    . '&adults=' . max(1, RequestCoerce::int($_REQUEST, 'adults', 2))
-    . '&children=' . max(0, RequestCoerce::int($_REQUEST, 'children'))
-    . '&children_ages=' . urlencode(RequestCoerce::string($_REQUEST, 'children_ages'))
-    . '&rooms=' . max(1, RequestCoerce::int($_REQUEST, 'rooms', 1));
+// Back to the hotel page with the stay (its results show there only).
+$back_url = \Tygh\Addons\SphinxHolidays\Services\HotelPageUrl::forHotel($hotel_id, RequestCoerce::int($_REQUEST, 'product_id'), [
+    'check_in' => $check_in,
+    'check_out' => RequestCoerce::string($_REQUEST, 'check_out'),
+    'adults' => max(1, RequestCoerce::int($_REQUEST, 'adults', 2)),
+    'children' => max(0, RequestCoerce::int($_REQUEST, 'children')),
+    'children_ages' => RequestCoerce::string($_REQUEST, 'children_ages'),
+    'rooms' => max(1, RequestCoerce::int($_REQUEST, 'rooms', 1)),
+    'rooms_data' => RequestCoerce::string($_REQUEST, 'rooms_data'),
+]);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     return [CONTROLLER_STATUS_REDIRECT, $back_url];

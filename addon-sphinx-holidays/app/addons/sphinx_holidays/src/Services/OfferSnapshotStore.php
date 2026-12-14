@@ -228,7 +228,7 @@ final class OfferSnapshotStore
             // "false" — isBookableWithoutVerify() treats absent as unsafe.
             'must_verify' => $offer['must_verify'] ?? null,
             // Search carries is_free even though the detailed rules only load
-            // on verify; it is what the terms modal falls back to.
+            // on verify; it is what the room card's terms fall back to.
             'cancellation_fees' => TypeCoerce::toStringMap($offer['cancellation_fees'] ?? []),
             'payment_terms' => TypeCoerce::toStringMap($offer['payment_terms'] ?? []),
         ];

@@ -396,10 +396,6 @@ msgctxt "Languages::sphinx_holidays.alt_from"
 msgid "from"
 msgstr "de la"
 
-msgctxt "Languages::sphinx_holidays.cancellation_and_payment_terms"
-msgid "Payment and cancellation terms"
-msgstr "Condiții de Plată și Anulare"
-
 msgctxt "Languages::sphinx_holidays.free_cancellation_until"
 msgid "Free cancellation before"
 msgstr "Anulare gratuită înainte de"
@@ -407,10 +403,6 @@ msgstr "Anulare gratuită înainte de"
 msgctxt "Languages::sphinx_holidays.free_cancellation"
 msgid "Free cancellation"
 msgstr "Anulare gratuită"
-
-msgctxt "Languages::sphinx_holidays.terms_loading"
-msgid "Loading terms…"
-msgstr "Se încarcă condițiile…"
 
 msgctxt "Languages::sphinx_holidays.terms_unavailable"
 msgid "Terms are not available. Please search again."
@@ -520,10 +512,6 @@ msgctxt "Languages::sphinx_holidays.available_dates"
 msgid "Available dates"
 msgstr "Date disponibile"
 
-msgctxt "Languages::sphinx_holidays.available"
-msgid "Available"
-msgstr "Disponibil"
-
 msgctxt "Languages::sphinx_holidays.room"
 msgid "room"
 msgstr "cameră"
@@ -531,14 +519,6 @@ msgstr "cameră"
 msgctxt "Languages::sphinx_holidays.rooms"
 msgid "rooms"
 msgstr "camere"
-
-msgctxt "Languages::sphinx_holidays.offer"
-msgid "offer"
-msgstr "ofertă"
-
-msgctxt "Languages::sphinx_holidays.offers"
-msgid "offers"
-msgstr "oferte"
 
 msgctxt "Languages::sphinx_holidays.for"
 msgid "for"
@@ -571,18 +551,6 @@ msgstr "Nume sau ID"
 msgctxt "Languages::sphinx_holidays.search_destinations_name_or_id"
 msgid "Search by name or destination ID"
 msgstr "Caută după nume sau ID destinație"
-
-msgctxt "Languages::sphinx_holidays.terms_due_by"
-msgid "Amount due"
-msgstr "De achitat"
-
-msgctxt "Languages::sphinx_holidays.terms_penalty"
-msgid "Penalty"
-msgstr "Penalizare"
-
-msgctxt "Languages::sphinx_holidays.terms_non_refundable"
-msgid "Non-refundable"
-msgstr "Nerambursabil"
 
 msgctxt "Languages::sphinx_holidays.circuits_category_id"
 msgid "CS-Cart category ID for circuits"
@@ -1172,10 +1140,6 @@ msgctxt "Languages::sphinx_holidays.included"
 msgid "Included"
 msgstr "Inclus"
 
-msgctxt "Languages::sphinx_holidays.instant_confirmation"
-msgid "Instant confirmation"
-msgstr "Confirmare instantă"
-
 msgctxt "Languages::sphinx_holidays.invalid_circuit"
 msgid "Invalid circuit selection."
 msgstr "Selecție circuit invalidă."
@@ -1320,14 +1284,6 @@ msgctxt "Languages::sphinx_holidays.whitelist_save_failed"
 msgid "Whitelist save failed"
 msgstr "Salvarea whitelist-ului a eșuat"
 
-msgctxt "Languages::sphinx_holidays.includes_taxes"
-msgid "Includes taxes and commissions"
-msgstr "Include taxe și comisioane"
-
-msgctxt "Languages::sphinx_holidays.stars_rating"
-msgid "[rating]-star rating"
-msgstr "Clasificare [rating] stele"
-
 msgctxt "Languages::sphinx_holidays.n_rooms"
 msgid "[n] Room|[n] Rooms"
 msgstr "[n] Cameră|[n] Camere|[n] de Camere"
@@ -1355,30 +1311,6 @@ msgstr "Detaliile rezervării au fost actualizate."
 msgctxt "Languages::sphinx_holidays.complete_booking"
 msgid "Complete Your Booking"
 msgstr "Finalizează rezervarea"
-
-msgctxt "Languages::sphinx_holidays.sx_room"
-msgid "Room [num]"
-msgstr "Camera [num]"
-
-msgctxt "Languages::sphinx_holidays.sx_adults_one"
-msgid "1 adult"
-msgstr "1 adult"
-
-msgctxt "Languages::sphinx_holidays.sx_adults_many"
-msgid "[count] adults"
-msgstr "[count] adulți"
-
-msgctxt "Languages::sphinx_holidays.sx_children_one"
-msgid "1 child"
-msgstr "1 copil"
-
-msgctxt "Languages::sphinx_holidays.sx_children_many"
-msgid "[count] children"
-msgstr "[count] copii"
-
-msgctxt "Languages::sphinx_holidays.sx_total_for_rooms"
-msgid "Total for [count] rooms"
-msgstr "Total pentru [count] camere"
 
 msgctxt "Languages::sphinx_holidays.dest_mode_off"
 msgid "Not sold"

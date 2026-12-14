@@ -8,7 +8,9 @@
     date already formatted. The rules live there: one option per meal plan
     and terms, what a room's options share said once, the meal filter only
     with two or more meal plans, a chip only when it splits the options, the
-    first four room types before "see all".
+    first four room types before "see all". The cards are counted by
+    results.room_word: room types, or combinations of rooms (offers for the
+    whole party: "3 combinații de camere").
 
     pdp-design-a.js: the meal filter and the chips show the rooms that have
     it and choose it in them, a room's radios switch its till, the sort
@@ -27,7 +29,8 @@
 {if $travel_pdpa_group}{$travel_pdpa_hn = 4}{else}{$travel_pdpa_hn = 3}{/if}
 {if $travel_pdpa_results && $travel_pdpa_results.rooms}
     {$travel_pdpa_rates_text = __("travel_core.pdpa_r_rates_`$travel_pdpa_results.rate_form`", ["[n]" => $travel_pdpa_results.rate_count])}
-    {$travel_pdpa_rooms_text = __("travel_core.pdpa_r_room_types_`$travel_pdpa_results.room_form`", ["[n]" => $travel_pdpa_results.room_count])}
+    {$travel_pdpa_word = $travel_pdpa_results.room_word|default:"room_types"}
+    {$travel_pdpa_rooms_text = __("travel_core.pdpa_r_`$travel_pdpa_word`_`$travel_pdpa_results.room_form`", ["[n]" => $travel_pdpa_results.room_count])}
     {$travel_pdpa_adults = __("travel_core.pdpa_r_adults_`$travel_pdpa_results.adults_form`", ["[n]" => $travel_pdpa_results.adults])}
     {if $travel_pdpa_results.children > 0}
         {$travel_pdpa_kids = __("travel_core.pdpa_r_children_`$travel_pdpa_results.children_form`", ["[n]" => $travel_pdpa_results.children])}
@@ -59,7 +62,7 @@
                     <span class="travel-pdpa-meal__p">{__("travel_core.pdpa_from")} <b>{$travel_pdpa_results.cheapest|escape:html}</b></span>
                 </button>
                 {foreach $travel_pdpa_results.meal_plans as $travel_pdpa_plan}
-                    {$travel_pdpa_plan_rooms = __("travel_core.pdpa_r_room_types_`$travel_pdpa_plan.form`", ["[n]" => $travel_pdpa_plan.count])}
+                    {$travel_pdpa_plan_rooms = __("travel_core.pdpa_r_`$travel_pdpa_word`_`$travel_pdpa_plan.form`", ["[n]" => $travel_pdpa_plan.count])}
                     <button type="button" class="travel-pdpa-meal" aria-pressed="false" data-travel-meal="{$travel_pdpa_plan.key}"
                             aria-label="{__("travel_core.pdpa_r_meal_aria", ["[meal]" => $travel_pdpa_plan.name|escape:html, "[rooms]" => $travel_pdpa_plan_rooms, "[price]" => $travel_pdpa_plan.from|escape:html])}">
                         {include file="addons/travel_core/components/design_a_icon.tpl" icon="meal"}

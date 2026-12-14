@@ -24,7 +24,7 @@ use Tygh\Addons\TravelCore\ViewModels\TermsTimelineFactory;
  *
  * Each row is one room type + meal plan + package at its price for the
  * guests searched. What the card shows comes from the same fields and rules
- * as the current results (search.tpl) and the booking sidebar:
+ * as the booking sidebar:
  *
  *  - the room's type (RoomType: "Cameră Dublă") and its title, the type
  *    with what tells it from the hotel's others, read from the rest of its
@@ -41,12 +41,13 @@ use Tygh\Addons\TravelCore\ViewModels\TermsTimelineFactory;
  *  - the terms as the shared timeline (TermsTimelineFactory): the last free
  *    cancellation day while ahead, full charge from today = non-refundable,
  *    the deposit DepositPlan allows;
- *  - quota 0 / RQ = on request; the booking link exactly as today's card.
+ *  - quota 0 / RQ = on request; the booking link with every field the
+ *    booking form reads.
  *
  * Several rooms (groupsView, boards 13c): the rooms grouped by their guests,
  * each group's cards from its occupancy's rows, and every rate with the
  * entry the booking of several rooms posts for a room (roomData: the fields
- * today's selection posts, multiroom-booking.js).
+ * the booking form reads for each room, pdp-design-a-rooms.js).
  *
  * Amounts: rows are in the API currency with commission; the rates are in
  * the store's primary currency ($toPrimary).
@@ -211,9 +212,9 @@ final class DesignARates
     }
 
     /**
-     * Where the booking of several rooms goes: the booking form, by the GET
-     * form today's selection posts (multiroom-booking.js), the rooms as a
-     * JSON list (rooms_data) and their total (total_price).
+     * Where the booking of several rooms goes: the booking form, by a GET
+     * form (pdp-design-a-rooms.js), the rooms as a JSON list (rooms_data)
+     * and their total (total_price).
      *
      * @param array<string, mixed> $params novoton_params of the search
      * @param string $base the storefront's address (config.current_location)
@@ -239,7 +240,7 @@ final class DesignARates
 
     /**
      * Design A shows several rooms when every room searched has rates; else
-     * today's selection says which configuration has none.
+     * the results say which room has none (search.tpl).
      *
      * @param array<int, list<array<string, mixed>>> $roomRows all_room_results
      * @param array<string, mixed> $params novoton_params
@@ -567,8 +568,8 @@ final class DesignARates
     }
 
     /**
-     * One room of a booking of several rooms, as today's selection posts it
-     * (multiroom-booking.js): the room, board and package add_to_cart prices
+     * One room of a booking of several rooms, as the booking form reads it
+     * (pdp-design-a-rooms.js posts it): the room, board and package add_to_cart prices
      * again, the price shown (the API amount, compared, never charged) and
      * the names and discount the booking form shows. The page adds room_num
      * and the room's guests.
@@ -581,7 +582,7 @@ final class DesignARates
         return [
             'room_id' => TypeCoerce::toString($row['room_id'] ?? ''),
             'board_id' => TypeCoerce::toString($row['board_id'] ?? ''),
-            // The board's supplement ("BB" + "HB" is half board), as today's selection posts it
+            // The board's supplement ("BB" + "HB" is half board), which the booking form reads
             'ext_board_id' => TypeCoerce::toString($row['ext_board_id'] ?? ''),
             'price' => $charged,
             'room_display' => $roomName,
@@ -629,8 +630,8 @@ final class DesignARates
     }
 
     /**
-     * The booking form link of today's result card (search.tpl), field for
-     * field: the booking form reads these.
+     * The booking form link of a room card, field for field: the booking
+     * form reads these.
      *
      * @param array<string, mixed> $row
      * @param array<string, mixed> $params

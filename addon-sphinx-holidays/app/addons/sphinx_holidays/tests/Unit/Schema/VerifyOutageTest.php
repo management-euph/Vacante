@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Schema;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\SphinxHolidays\Services\DesignARates;
 
 /**
  * Pins the outage/expiry distinction around the offer VERIFY call.
@@ -39,8 +40,9 @@ final class VerifyOutageTest extends TestCase
 
         self::assertStringContainsString('$verifyOutage = $verifyHttpCode === 0 || $verifyHttpCode >= 500;', $src);
         self::assertStringContainsString('sphinx_holidays.booking_system_unavailable', $src);
-        // Genuine expiry keeps the live re-search; an outage must not evict.
-        self::assertStringContainsString("if (!\$verifyOutage) {\n            \$redirectParams['refresh'] = 1;", $src);
+        // Genuine expiry keeps the live re-search (on the hotel page); an
+        // outage must not evict.
+        self::assertStringContainsString("'refresh' => \$verifyOutage ? '' : '1',", $src);
         // The log line names the outage so it is never mistaken for expiry.
         self::assertStringContainsString('verify OUTAGE (HTTP ', $src);
     }
@@ -99,22 +101,23 @@ final class VerifyOutageTest extends TestCase
         self::assertStringContainsString('/api/v1/hotels/search', $probe);
     }
 
-    public function testModalRendersTheOutageCopy(): void
+    public function testTheRoomCardSaysTheOutageCopy(): void
     {
-        $js = (string) file_get_contents(
-            dirname(__DIR__, 3) . '/../../../js/addons/sphinx_holidays/search-results.js',
-        );
-        self::assertStringContainsString('function showOutage(', $js);
-        self::assertStringContainsString("data.status === 'outage'", $js);
-        // A network failure is an outage too. showOutage now takes the response
-        // payload (for the debug panel), so the handler is wrapped rather than
-        // passed by reference — .catch would otherwise hand it the Error.
-        self::assertStringContainsString('showOutage(null);', $js);
-        self::assertMatchesRegularExpression('/\.catch\(\s*function\s*\(\)\s*\{\s*showOutage\(null\);\s*\}\s*\)/', $js);
+        $terms = self::src('controllers/frontend/sphinx_booking/offer_terms.php');
+        self::assertStringContainsString("'outage' => \$label('sphinx_holidays.terms_outage', ", $terms);
 
-        // The label ships through the data-client-config JSON.
-        $controller = self::src('controllers/frontend/sphinx_booking/search.php');
-        self::assertStringContainsString("'termsOutage' =>", $controller);
+        $texts = [
+            'payment' => 'P', 'cancellation' => 'C', 'free' => 'F', 'free_until' => 'FU', 'none' => 'N',
+            'outage' => 'Try again in a few minutes', 'unavailable' => 'Search again',
+        ];
+        self::assertSame(
+            [['title' => '', 'lines' => ['Try again in a few minutes']]],
+            DesignARates::termsSections(['status' => 'outage'], $texts),
+        );
+        self::assertSame(
+            [['title' => '', 'lines' => ['Search again']]],
+            DesignARates::termsSections(['status' => 'unavailable'], $texts),
+        );
 
         // Seeded (runtime seeder + .po parity is enforced addon-wide).
         $langKeys = require dirname(__DIR__, 3) . '/lang_keys.php';

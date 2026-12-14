@@ -14,7 +14,8 @@ use PHPUnit\Framework\TestCase;
  *  - CS-Cart offers it in Settings → Appearance → "Product detailed page
  *    view" (and per product) by file placement alone, labelled by the BARE
  *    lang var named after the file — so the location and the label are
- *    load-bearing, as for travelcore_template.tpl.
+ *    load-bearing. It is the only hotel page: the classic "Travel Core
+ *    Template" is gone (ClassicTemplateRetirementTest).
  *  - The page order is the design: title row, photo mosaic, then the two
  *    hooks that render the booking form mount (product_detail_bottom for the
  *    after_description position, the product_tabs pre-hook otherwise), so
@@ -22,8 +23,8 @@ use PHPUnit\Framework\TestCase;
  *    the tabs whichever position the store uses.
  *  - Each CS-Cart hook appears exactly once: a second occurrence would render
  *    every addon's contribution twice.
- *  - Its stylesheet is scoped entirely under .travel-pdpa, so the current
- *    hotel page and every other page stay untouched.
+ *  - Its stylesheet is scoped entirely under .travel-pdpa, so every other
+ *    page stays untouched.
  */
 final class DesignAProductTemplateTest extends TestCase
 {
@@ -376,6 +377,14 @@ final class DesignAProductTemplateTest extends TestCase
 
         $xml = (string) file_get_contents($addonRoot . '/addon.xml');
         self::assertSame(2, substr_count($xml, 'id="travelcore_design_a"'), 'en + ro language_variables entries');
+
+        // The seeder must reach installed stores from ANY area: the old
+        // admin-only gate left storefront visitors staring at raw keys until
+        // someone opened an admin page after a deploy. Delivery rules live in
+        // LanguageDelivery now (see LanguageDeliveryTest).
+        $init = (string) file_get_contents($addonRoot . '/init.php');
+        $langBlock = strpos($init, "if (function_exists('fn_travel_core_heal_language_keys')) {");
+        self::assertNotFalse($langBlock, 'lang self-heal must not be admin-gated');
     }
 
     public function testStylesheetIsLoadedAndScopedToTheDesignAPage(): void

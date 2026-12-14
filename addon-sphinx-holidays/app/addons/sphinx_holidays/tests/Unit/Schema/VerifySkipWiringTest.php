@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Schema;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\SphinxHolidays\Services\DesignARates;
 
 /**
  * Pins the wiring of the "don't verify what the API says needs no verifying"
@@ -89,11 +90,11 @@ final class VerifySkipWiringTest extends TestCase
     }
 
     /**
-     * The terms modal cannot invent a payment schedule — it only exists on the
-     * verify response — but search DOES carry cancellation_fees.is_free, and
-     * during an outage that single fact beats "we can tell you nothing".
+     * The room card's terms cannot invent a payment schedule — it only exists
+     * on the verify response — but search DOES carry cancellation_fees.is_free,
+     * and during an outage that single fact beats "we can tell you nothing".
      */
-    public function testTermsModalFallsBackToTheSearchCancellationFact(): void
+    public function testTheCardsTermsFallBackToTheSearchCancellationFact(): void
     {
         $controller = self::src('controllers/frontend/sphinx_booking/offer_terms.php');
         self::assertStringContainsString("'status' => 'partial'", $controller);
@@ -101,47 +102,27 @@ final class VerifySkipWiringTest extends TestCase
         // Only during an OUTAGE. A genuine rejection still says unavailable.
         self::assertStringContainsString('if ($outage && $snapshotFees !== []', $controller);
 
-        $js = (string) file_get_contents(
-            dirname(__DIR__, 3) . '/../../../js/addons/sphinx_holidays/search-results.js',
+        $sections = DesignARates::termsSections(
+            ['status' => 'partial', 'is_free' => true, 'payment_terms' => [], 'cancellation_fees' => [], 'free_until' => null, 'notice' => 'The schedule cannot be loaded right now.'],
+            ['payment' => 'P', 'cancellation' => 'Cancellation', 'free' => 'Free cancellation', 'free_until' => 'FU', 'none' => 'N', 'outage' => 'O', 'unavailable' => 'U'],
         );
-        self::assertStringContainsString("data.status === 'partial'", $js);
-        // A degraded answer must not be cached over the real one.
-        self::assertStringContainsString("if (data.status === 'ok') {", $js);
+        self::assertSame([['title' => 'Cancellation', 'lines' => ['Free cancellation', 'The schedule cannot be loaded right now.']]], $sections);
 
         $langKeys = require dirname(__DIR__, 3) . '/lang_keys.php';
         self::assertArrayHasKey('sphinx_holidays.terms_partial', $langKeys);
     }
 
     /**
-     * The debug panel must reach EVERY branch — the failure ones especially,
-     * since that is where "empty payload" and "dead endpoint" are otherwise
-     * indistinguishable — and must be gated on the addon's debug setting so a
-     * shopper never sees raw provider JSON.
+     * The card's answer carries the terms as lines only: the provider's raw
+     * payload goes to the log (raw_response), never to the shopper.
      */
-    public function testDebugPanelIsWiredIntoEveryBranchAndGated(): void
+    public function testTheCardsTermsNeverCarryTheProvidersPayload(): void
     {
         $controller = self::src('controllers/frontend/sphinx_booking/offer_terms.php');
 
-        self::assertStringContainsString('$debugOn = ConfigProvider::isDebugLogging();', $controller);
-        // Success, partial and outage/unavailable all carry it.
-        self::assertSame(
-            3,
-            substr_count($controller, "'debug' => "),
-            'all three response branches must attach the debug payload',
-        );
-        self::assertStringContainsString('TermsDebug::build(', $controller);
-
-        $js = (string) file_get_contents(
-            dirname(__DIR__, 3) . '/../../../js/addons/sphinx_holidays/search-results.js',
-        );
-        self::assertStringContainsString('function debugPanel(data)', $js);
-        // Absent key => nothing rendered, so debug-off leaks nothing.
-        self::assertStringContainsString('if (!data || !data.debug) return \'\';', $js);
-        // Rendered as escaped text, never parsed.
-        self::assertStringContainsString('esc(json)', $js);
-        // The failure paths render it too.
-        self::assertStringContainsString('showOutage(data)', $js);
-        self::assertStringContainsString('showUnavailable(data)', $js);
+        self::assertStringNotContainsString("'debug' =>", $controller);
+        self::assertStringNotContainsString('TermsDebug', $controller);
+        self::assertStringContainsString("'raw_response' => substr((string) \$http->getLastResponseRaw(), 0, 1000),", $controller);
     }
 
     /**

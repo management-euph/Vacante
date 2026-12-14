@@ -135,6 +135,7 @@ final class SphinxBookingSidebarBuilder
                 'children' => TypeCoerce::toInt($bookingData['children'] ?? 0),
                 'children_ages' => TypeCoerce::toString($bookingData['children_ages'] ?? ''),
                 'rooms' => max(1, TypeCoerce::toInt($bookingData['num_rooms'] ?? 1)),
+                'rooms_data' => BookingSidebarFactory::engineRoomsData($roomsData),
             ]),
             productId: $productId,
             total: $total,

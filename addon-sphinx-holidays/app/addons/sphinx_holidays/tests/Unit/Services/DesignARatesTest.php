@@ -13,10 +13,12 @@ use Tygh\Addons\TravelCore\Services\MoneyFormatter;
 
 /**
  * Sphinx's offers for one hotel → the Design A room cards' rates (board
- * 13b), for a one-room search: from the flat rows search.php and the poll
- * keep (commission applied), the marketing price struck, the labels naming
- * the discount, free cancellation without its day, on request, the booking
- * link as today's card; the terms the card loads when opened.
+ * 13b): from the flat rows search.php and the poll keep (commission
+ * applied), the marketing price struck, the labels naming the discount, free
+ * cancellation without its day, on request, the booking link as today's
+ * card; the terms the card loads when opened. Several rooms: one offer books
+ * them all, a card per combination of rooms, each room listed with its
+ * guests.
  */
 final class DesignARatesTest extends TestCase
 {
@@ -25,13 +27,21 @@ final class DesignARatesTest extends TestCase
         'adults' => 2, 'children' => 1, 'children_ages' => '7', 'rooms' => 1,
     ];
 
-    private static function mapper(float $rate = 1.0): DesignARates
+    /** Two rooms: a couple in one, a couple with two children in the other. */
+    private const TWO_ROOMS = [
+        'hotel_id' => '1234', 'product_id' => 77, 'check_in' => '2027-07-10', 'check_out' => '2027-07-17',
+        'adults' => 4, 'children' => 2, 'children_ages' => '7,9', 'rooms' => 2,
+        'rooms_data' => '[{"adults":2,"children":0,"childrenAges":[]},{"adults":2,"children":2,"childrenAges":[7,9]}]',
+    ];
+
+    /** @param array<string, mixed> $search */
+    private static function mapper(float $rate = 1.0, array $search = self::SEARCH): DesignARates
     {
         return new DesignARates(
             static fn (float $amount, string $currency): float => round($amount * ($currency === 'EUR' ? $rate : 0.2), 2),
             static fn (string $url): string => '/index.php?dispatch=' . $url,
             'Fără masă',
-            self::SEARCH,
+            $search,
         );
     }
 
@@ -99,6 +109,7 @@ final class DesignARatesTest extends TestCase
         self::assertSame($hb->roomKey, $ai->roomKey, 'one card for the room, its meal plans as options');
         self::assertNotSame($hb->roomKey, $double->roomKey);
         self::assertSame(['Twin Room with Sea View', '', 0], [$hb->roomName, $hb->roomCode, $hb->capacity], 'the room code is a number: not shown');
+        self::assertSame([], $hb->roomLines, 'one room: no rooms listed');
         self::assertSame(['Half Board', RateOffer::MEAL_HALF_BOARD], [$hb->mealPlan, $hb->mealRank]);
         self::assertSame(['All Inclusive', RateOffer::MEAL_ALL_INCLUSIVE], [$ai->mealPlan, $ai->mealRank], 'all capitals read in title case');
         self::assertSame(['Fără masă', RateOffer::MEAL_ROOM_ONLY], [$double->mealPlan, $double->mealRank]);
@@ -112,7 +123,7 @@ final class DesignARatesTest extends TestCase
         parse_str(substr($hb->bookUrl, strlen('/index.php?dispatch=sphinx_booking.booking_form?')), $query);
         self::assertSame([
             'offer_id' => 'o1', 'hotel_id' => '1234', 'product_id' => '77', 'check_in' => '2027-07-10', 'check_out' => '2027-07-17',
-            'adults' => '2', 'children' => '1', 'children_ages' => '7', 'rooms' => '1',
+            'adults' => '2', 'children' => '1', 'children_ages' => '7', 'rooms' => '1', 'rooms_data' => '',
             'room_name' => 'Twin Room with Sea View', 'board_name' => 'Half Board',
         ], $query, 'the booking form gets what today\'s card sends');
         self::assertSame('/index.php?dispatch=sphinx_booking.offer_terms?offer_id=o1&design=a', $hb->termsUrl);
@@ -142,6 +153,39 @@ final class DesignARatesTest extends TestCase
         self::assertSame(['880 €', '1.100 €', '−20%'], [$twin['options'][0]['price'], $twin['options'][0]['was'], $twin['options'][0]['off']]);
         self::assertSame([0, 1], array_column($twin['terms'], 'for'), 'each option loads its own terms');
         self::assertSame([1, 'one'], [$view['children'], $view['children_form']]);
+    }
+
+    public function testSeveralRoomsAreACardPerCombinationOfRooms(): void
+    {
+        $double = ['code' => '75', 'name' => 'Double Room', 'adults' => 2, 'children_ages' => []];
+        $family = ['code' => '80', 'name' => 'Family Room', 'adults' => 2, 'children_ages' => [7, 9]];
+        $rates = self::mapper(1.0, self::TWO_ROOMS)->rates([
+            self::row('m1', '75', 'Double Room', 'Half Board', 1500.0, ['rooms' => [$double, $family]]),
+            self::row('m2', '75', 'Double Room', 'ALL INCLUSIVE', 1900.0, ['rooms' => [$double, $family]]),
+            self::row('m3', '75', 'Double Room', 'Half Board', 1400.0, ['rooms' => [$double, ['name' => 'Double Room'] + $family]]),
+        ]);
+
+        self::assertCount(3, $rates);
+        [$hb, $ai, $doubles] = $rates;
+        self::assertSame(['set|double room|family room', 'Double Room + Family Room'], [$hb->roomKey, $hb->roomName]);
+        self::assertSame($hb->roomKey, $ai->roomKey, 'the same rooms at another meal plan: the same card');
+        self::assertSame(['set|double room|double room', '2 × Double Room'], [$doubles->roomKey, $doubles->roomName]);
+        self::assertSame([
+            ['name' => 'Double Room', 'adults' => 2, 'children' => 0],
+            ['name' => 'Family Room', 'adults' => 2, 'children' => 2],
+        ], $hb->roomLines, 'each room with its guests');
+        self::assertSame(1650.0, $hb->price, 'one price for the whole party');
+
+        // The booking form gets the rooms as searched.
+        parse_str((string) parse_url(str_replace('dispatch=sphinx_booking.booking_form?', '', $hb->bookUrl), PHP_URL_QUERY), $query);
+        self::assertSame(['4', '2', '7,9', '2', self::TWO_ROOMS['rooms_data']], [$query['adults'], $query['children'], $query['children_ages'], $query['rooms'], $query['rooms_data']]);
+        self::assertSame('Double Room', $query['room_name'], 'the offer\'s own room name, as the booking form reads it');
+
+        $money = new MoneyFormatter(['symbol' => '€', 'after' => 'Y', 'decimals' => 0, 'decimals_separator' => ',', 'thousands_separator' => '.']);
+        $view = (new RoomResultsBuilder($money, static fn (string $iso): string => $iso))->build($rates, 7, 4, 2);
+        self::assertSame(RoomResultsBuilder::WORD_ROOM_SETS, $view['room_word'], '"combinații de camere"');
+        self::assertSame(['2 × Double Room', 'Double Room + Family Room'], array_column($view['rooms'], 'title'), 'cheapest first');
+        self::assertSame(['Family Room', 2, 2], [$view['rooms'][1]['set'][1]['name'], $view['rooms'][1]['set'][1]['adults'], $view['rooms'][1]['set'][1]['children']]);
     }
 
     public function testTheTermsTheCardLoadsAreSectionsOfLines(): void

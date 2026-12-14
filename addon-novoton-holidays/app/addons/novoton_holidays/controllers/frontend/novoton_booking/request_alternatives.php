@@ -7,19 +7,20 @@ declare(strict_types=1);
  */
 if (!defined('BOOTSTRAP')) { exit('Access denied'); }
 
+use Tygh\Addons\NovotonHolidays\Services\HotelPageUrl;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 
     // Sends a hotel_request to Novoton and an e-mail to the address typed in:
     // POST only (CS-Cart checks the form's security hash on POST).
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-        return [CONTROLLER_STATUS_REDIRECT, 'novoton_booking.search'];
+        return [CONTROLLER_STATUS_REDIRECT, HotelPageUrl::HOME];
     }
 
     // The honeypot: people never see the field, bots fill it. Pretend it worked.
     if (RequestCoerce::string($_REQUEST, 'website') !== '') {
         fn_set_notification('N', __('notice'), __('novoton_holidays.alternatives_request_sent'));
-        return [CONTROLLER_STATUS_REDIRECT, 'novoton_booking.search'];
+        return [CONTROLLER_STATUS_REDIRECT, HotelPageUrl::HOME];
     }
 
     $security = _nvt_get_security_service();
@@ -59,19 +60,23 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
         'notes' => strip_tags(mb_substr(RequestCoerce::string($_REQUEST, 'notes'), 0, 1000)),
     ]);
 
-    if (!empty($result['error']) && $result['error'] === 'missing_required_fields') {
-        fn_set_notification('E', __('error'), __('novoton_holidays.missing_required_fields'));
-        return [CONTROLLER_STATUS_REDIRECT, fn_url('novoton_booking.search?hotel_id=' . urlencode($hotel_id))];
-    }
-
     if (!empty($result['error']) && $result['error'] === 'invalid_hotel') {
         fn_set_notification('E', __('error'), __('novoton_holidays.invalid_hotel'));
-        return [CONTROLLER_STATUS_REDIRECT, fn_url('novoton_booking.search')];
+        return [CONTROLLER_STATUS_REDIRECT, HotelPageUrl::HOME];
+    }
+
+    // Back to the hotel's page, with the stay searched: its results show
+    // again there, under the search bar the form was filled in under.
+    $hotelPage = HotelPageUrl::forHotel($hotel_id, $sanitized);
+
+    if (!empty($result['error']) && $result['error'] === 'missing_required_fields') {
+        fn_set_notification('E', __('error'), __('novoton_holidays.missing_required_fields'));
+        return [CONTROLLER_STATUS_REDIRECT, $hotelPage];
     }
 
     if (!empty($result['error']) && $result['error'] === 'invalid_email') {
         fn_set_notification('E', __('error'), __('novoton_holidays.invalid_email'));
-        return [CONTROLLER_STATUS_REDIRECT, fn_url('novoton_booking.search?hotel_id=' . urlencode($hotel_id))];
+        return [CONTROLLER_STATUS_REDIRECT, $hotelPage];
     }
 
     // Show appropriate notification
@@ -79,4 +84,4 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
         fn_set_notification('N', __('notice'), __('novoton_holidays.' . $result['message']));
     }
 
-    return [CONTROLLER_STATUS_REDIRECT, fn_url('novoton_booking.search?hotel_id=' . urlencode($hotel_id) . '&check_in=' . urlencode($check_in) . '&nights=' . (int)$nights)];
+    return [CONTROLLER_STATUS_REDIRECT, $hotelPage];

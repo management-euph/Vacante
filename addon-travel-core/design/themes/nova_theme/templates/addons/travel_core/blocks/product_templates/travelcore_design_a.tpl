@@ -7,9 +7,10 @@
 
     Selectable in Settings → Appearance → "Product detailed page view" (store
     default) or in a product's own "Product details view", labelled
-    "Travel Core · Design A" (lang var: travelcore_design_a). The current
-    hotel page (travelcore_template.tpl) is untouched, so the owner switches
-    between the two in the admin. Plan: docs/hotel-page-design-a-plan.md.
+    "Travel Core · Design A" (lang var: travelcore_design_a). It is the only
+    hotel page: stores that chose the classic one ("Travel Core Template",
+    removed) were moved here (Install\ClassicTemplateRetirement). Plan:
+    docs/hotel-page-design-a-plan.md.
 
     Table of contents
     ---
@@ -40,10 +41,10 @@
          their panels shown one under another by pdp-design-a.js
 
     No short description, price column, options or quantity: a hotel's price
-    is date-driven and comes from the search (see travelcore_template.tpl).
+    is date-driven and comes from the search.
 *}
 
-{* Product data (the stock defaults, as in travelcore_template.tpl — they
+{* Product data (the stock default_template's defaults — they
    shape the captures common/product_data.tpl builds) *}
 {$show_product_common_info = $show_product_common_info|default:true}
 {$show_old_price_label = $show_old_price_label|default:false}

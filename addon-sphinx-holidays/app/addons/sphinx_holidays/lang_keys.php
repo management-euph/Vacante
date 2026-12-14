@@ -250,11 +250,7 @@ return [
         'en' => 'Change to Disabled',
         'ro' => 'Schimbă în Dezactivat',
     ],
-    // ── Search results availability badge (novoton-parity vocabulary) ──
-    'sphinx_holidays.available' => [
-        'en' => 'Available',
-        'ro' => 'Disponibil',
-    ],
+    // ── Rooms and guests in words ──
     'sphinx_holidays.room' => [
         'en' => 'room',
         'ro' => 'cameră',
@@ -262,14 +258,6 @@ return [
     'sphinx_holidays.rooms' => [
         'en' => 'rooms',
         'ro' => 'camere',
-    ],
-    'sphinx_holidays.offer' => [
-        'en' => 'offer',
-        'ro' => 'ofertă',
-    ],
-    'sphinx_holidays.offers' => [
-        'en' => 'offers',
-        'ro' => 'oferte',
     ],
     'sphinx_holidays.for' => [
         'en' => 'for',
@@ -600,10 +588,6 @@ return [
         'en' => 'Included',
         'ro' => 'Inclus',
     ],
-    'sphinx_holidays.instant_confirmation' => [
-        'en' => 'Instant confirmation',
-        'ro' => 'Confirmare instantă',
-    ],
     'sphinx_holidays.invalid_circuit' => [
         'en' => 'Invalid circuit selection.',
         'ro' => 'Selecție circuit invalidă.',
@@ -751,14 +735,6 @@ return [
         'en' => 'Whitelist save failed',
         'ro' => 'Salvarea whitelist-ului a eșuat',
     ],
-    'sphinx_holidays.includes_taxes' => [
-        'en' => 'Includes taxes and commissions',
-        'ro' => 'Include taxe și comisioane',
-    ],
-    'sphinx_holidays.stars_rating' => [
-        'en' => '[rating]-star rating',
-        'ro' => 'Clasificare [rating] stele',
-    ],
     'sphinx_holidays.pkg_destination' => [
         'en' => 'Destination',
         'ro' => 'Destinație',
@@ -808,32 +784,16 @@ return [
         'ro' => 'Caută pachete',
     ],
 
-    // ── Search-card terms modal (payment/cancellation timelines) ──────────
+    // ── The room card's terms (offer_terms) ───────────────────────────────
     // These MUST live here (not only in the .po files): the self-heal seeder
     // reads lang_keys.php + addon.xml and re-seeds installed stores when
     // their hash changes — .po files are only imported on install. Keys left
     // .po-only render as raw "_sphinx_holidays.*" on existing stores.
-    'sphinx_holidays.cancellation_and_payment_terms' => [
-        'en' => 'Payment and cancellation terms',
-        'ro' => 'Condiții de Plată și Anulare',
-    ],
     'sphinx_holidays.free_cancellation_until' => [
         // The date shown is the FIRST PENALTY date (earliest `since`), so the
         // copy must read "before" — "until" would imply the date is still free.
         'en' => 'Free cancellation before',
         'ro' => 'Anulare gratuită înainte de',
-    ],
-    'sphinx_holidays.terms_due_by' => [
-        'en' => 'Amount due',
-        'ro' => 'De achitat',
-    ],
-    'sphinx_holidays.terms_penalty' => [
-        'en' => 'Penalty',
-        'ro' => 'Penalizare',
-    ],
-    'sphinx_holidays.terms_non_refundable' => [
-        'en' => 'Non-refundable',
-        'ro' => 'Nerambursabil',
     ],
     'sphinx_holidays.terms_until' => [
         'en' => 'until',
@@ -875,31 +835,6 @@ return [
     'sphinx_holidays.complete_booking' => [
         'en' => 'Complete Your Booking',
         'ro' => 'Finalizează rezervarea',
-    ],
-    // Multi-room offers: one line per room on the search result card
-    'sphinx_holidays.sx_room' => [
-        'en' => 'Room [num]',
-        'ro' => 'Camera [num]',
-    ],
-    'sphinx_holidays.sx_adults_one' => [
-        'en' => '1 adult',
-        'ro' => '1 adult',
-    ],
-    'sphinx_holidays.sx_adults_many' => [
-        'en' => '[count] adults',
-        'ro' => '[count] adulți',
-    ],
-    'sphinx_holidays.sx_children_one' => [
-        'en' => '1 child',
-        'ro' => '1 copil',
-    ],
-    'sphinx_holidays.sx_children_many' => [
-        'en' => '[count] children',
-        'ro' => '[count] copii',
-    ],
-    'sphinx_holidays.sx_total_for_rooms' => [
-        'en' => 'Total for [count] rooms',
-        'ro' => 'Total pentru [count] camere',
     ],
     // Destination whitelist (Travel Core's destination picker) and the dashboard Destinations card.
     'sphinx_holidays.dest_mode_off' => [

@@ -87,8 +87,8 @@ $sl_addons = [
 
 /**
  * The labels the user actually sees broken: the shared checkout booking card
- * (travel_core, seeded only via lang_keys.php) + the Appearance dropdown label,
- * the PDP Reserve button, and novoton's search-results offer counter.
+ * (travel_core, seeded only via lang_keys.php) + the Appearance dropdown label
+ * of the hotel page and novoton's offer counter.
  */
 $sl_sentinels = [
     'travel_core.your_booking_details',
@@ -110,8 +110,7 @@ $sl_sentinels = [
     'travel_core.change_selection',
     'travel_core.cancel_cost_title',
     'travel_core.booking_conditions_link',
-    'travelcore_template',
-    'travel_core.reserve_now',
+    'travelcore_design_a',
     'novoton_holidays.n_offers',
     // The eurosite whitelist editor — every one of these rendered as a raw
     // "_eurosite.*" key in the admin because the heal was disabled.

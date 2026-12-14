@@ -155,7 +155,7 @@ final class BookingCartProductTest extends TestCase
         $tpl = (string) file_get_contents($themes . '/views/eurosite_booking/search.tpl');
         self::assertStringNotContainsString('eurosite-country', $tpl);
         self::assertStringNotContainsString('search-form.js', $tpl);
-        self::assertStringContainsString('&return_product_id=`$eurosite_return_product_id`', $tpl);
+        self::assertStringNotContainsString('booking_engine_html', $tpl, 'no search bar of its own: the hotel page\'s');
         self::assertFileDoesNotExist(self::ROOT . '/../../../js/addons/eurosite/search-form.js');
         self::assertFileDoesNotExist($themes . '/components/coming_soon.tpl');
 

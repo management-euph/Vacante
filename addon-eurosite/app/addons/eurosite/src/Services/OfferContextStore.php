@@ -12,11 +12,12 @@ use Tygh\Addons\Eurosite\Helpers\SessionAccessor;
  * the sphinx OfferSnapshotStore idea on session storage (eurosite has no
  * provider cache table, and the flow is per-visitor anyway).
  *
- * The booking form and the terms modal are reached by URL, so nothing in
- * those requests can be believed: prices, variant ids and occupancy all
- * come from a snapshot the server itself wrote at search time. Only the
- * fields below are kept, so a shape change upstream cannot smuggle
- * anything through. One search replaces the whole set (bounded memory).
+ * The booking form and the room card's terms are reached by URL, so
+ * nothing in those requests can be believed: prices, variant ids and
+ * occupancy all come from a snapshot the server itself wrote at search
+ * time. Only the fields below are kept, so a shape change upstream cannot
+ * smuggle anything through. One search replaces the whole set (bounded
+ * memory).
  */
 final class OfferContextStore
 {
