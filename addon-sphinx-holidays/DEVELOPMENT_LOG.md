@@ -65,7 +65,7 @@ addon-sphinx-holidays/
 │       ├── blocks/
 │       │   └── booking_engine.tpl        # React booking engine mount point
 │       ├── views/sphinx_booking/
-│       │   ├── search.tpl               # Search results (offer cards)
+│       │   ├── search.tpl               # A hotel's results, for its page (room cards)
 │       │   └── booking_form.tpl          # Guest entry form
 │       └── hooks/index/
 │           ├── scripts.post.tpl          # Frontend JS loading

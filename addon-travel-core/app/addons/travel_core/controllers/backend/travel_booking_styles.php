@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Color values live in CS-Cart's ?:storage_data KV
  * (fn_travel_core_save/get_appearance_colors — survives cache clears,
  * shared by both areas) and are injected at runtime via the data-colors
- * JSON in booking_engine.tpl / fn_travel_core_render_booking_engine.
+ * JSON in booking_engine.tpl.
  * The Settings API write is kept as a best-effort secondary sync only.
  *
  * @package TravelCore

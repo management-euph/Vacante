@@ -5,17 +5,15 @@ declare(strict_types=1);
 /**
  * Sphinx Booking Controller — Search Poll Mode
  *
- * AJAX endpoint called by the search results page JS to fetch
- * incremental hotel search results. Replaces the previous
- * synchronous server-side polling loop.
+ * The hotel page's live room cards (Travel Core · Design A,
+ * pdp-design-a.js) while a search started by sphinx_booking.search runs:
+ * each poll reads the next part of the stream from the API.
  *
- * Request: GET sphinx_booking.search_poll?search_id=X&cursor=Y&nights=N
- * Response: JSON {status: pending|completed, results: [...], next_cursor: string|null}
- *
- * design=a (the Design A hotel page's live room cards, pdp-design-a.js):
- * JSON {status, done, html, cursor, alternatives} — html is the whole
- * travel_core results component for every offer so far, rendered again when
- * new offers came ('' when none did); done once the stream ends.
+ * Request: GET sphinx_booking.search_poll?search_id=X&cursor=Y&design=a
+ * Response: JSON {status, done, html, cursor, alternatives} — html is the
+ * whole travel_core results component for every offer so far, rendered
+ * again when new offers came ('' when none did); done once the stream ends,
+ * with the nearby dates that have rooms when it found none.
  *
  * @package SphinxHolidays
  * @since   1.3.0
@@ -27,7 +25,6 @@ if (!defined('BOOTSTRAP')) {
 
 use Tygh\Addons\SphinxHolidays\Helpers\OfferAvailability;
 use Tygh\Addons\SphinxHolidays\Helpers\SearchMetrics;
-use Tygh\Addons\SphinxHolidays\Helpers\OfferLocation;
 use Tygh\Addons\SphinxHolidays\Helpers\SearchOfferNormalizer;
 use Tygh\Addons\SphinxHolidays\Services\AlternativeDateProber;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
@@ -46,8 +43,27 @@ try {
     $cursor = RequestCoerce::string($_REQUEST, 'cursor');
     $finalize = RequestCoerce::bool($_REQUEST, 'finalize');
 
-    if ($searchId === '') {
-        echo json_encode(['status' => 'error', 'done' => true, 'error' => 'Missing search_id']);
+    // The hotel page's room cards are the only answer.
+    if ($searchId === '' || !DesignA::requested($_REQUEST)) {
+        echo json_encode(['status' => 'error', 'done' => true, 'html' => '']);
+        exit;
+    }
+
+    // The search the room cards are built for (search.php), and the hotel
+    // to narrow the destination's offers to. CS-Cart's session is an
+    // ArrayAccess container object; a plain (non-reference) local binds the
+    // same object handle, so offset reads/writes below operate on the live
+    // session exactly as direct `Tygh::$app['session'][...]` access would.
+    $session = Tygh::$app['session'];
+    if (!is_array($session) && !$session instanceof \ArrayAccess) {
+        $session = [];
+    }
+    $searchMeta = TypeCoerce::toStringMap($session['sphinx_search_' . $searchId] ?? null);
+    $filterHotelId = TypeCoerce::toString($searchMeta['filter_hotel_id'] ?? '');
+    $designASearch = TypeCoerce::toStringMap($searchMeta['design_a'] ?? null);
+    // Without it (an expired search) nothing more will come: stop the page.
+    if ($designASearch === []) {
+        echo json_encode(['status' => 'error', 'done' => true, 'html' => '']);
         exit;
     }
 
@@ -59,7 +75,7 @@ try {
     $pollResponse = $api->getHotelResults('', $cursor !== '' ? $cursor : $searchId);
 
     if ($pollResponse === null) {
-        echo json_encode(['status' => 'error', 'done' => true, 'error' => 'API returned null']);
+        echo json_encode(['status' => 'error', 'done' => true, 'html' => '']);
         exit;
     }
 
@@ -67,31 +83,14 @@ try {
     $results = TypeCoerce::toRowList($pollResponse['results'] ?? []);
     $status = TypeCoerce::toString($pollResponse['status'] ?? 'completed');
 
-    // Narrow to the requested hotel (every search is a product-page one). search.php stores
-    // the hotel_id in the search session meta; because we search by destination
-    // the API can return the whole destination, so drop other hotels' offers
-    // before commission/slimming. No-op when the API already filtered by hotel.
-    // CS-Cart's session is an ArrayAccess container object; a plain (non-reference)
-    // local binds the same object handle, so offset reads/writes below operate on
-    // the live session exactly as direct `Tygh::$app['session'][...]` access would.
-    $session = Tygh::$app['session'];
-    if (!is_array($session) && !$session instanceof \ArrayAccess) {
-        $session = [];
-    }
-    $searchMeta = TypeCoerce::toStringMap($session['sphinx_search_' . $searchId] ?? null);
-    $filterHotelId = TypeCoerce::toString($searchMeta['filter_hotel_id'] ?? '');
-    // Design A's room cards: the search they are built for (search.php).
-    // Without it (an expired search) nothing more will come: stop the page.
-    $designASearch = DesignA::requested($_REQUEST) ? TypeCoerce::toStringMap($searchMeta['design_a'] ?? null) : [];
-    if (DesignA::requested($_REQUEST) && $designASearch === []) {
-        echo json_encode(['status' => 'error', 'done' => true, 'html' => '']);
-        exit;
-    }
     // The whole destination's offers, for Travel Core's availability records.
     (new SphinxAvailabilityRecorder())->searchFound($results, TypeCoerce::toString($searchMeta['check_in'] ?? ''), date('Y-m-d H:i:s'));
+    // Narrow to the hotel searched: because we search by destination the API
+    // can return the whole destination, so drop other hotels' offers before
+    // commission/slimming. No-op when the API already filtered by hotel.
     if ($filterHotelId === '') {
-        // No hotel in the meta (unknown or expired search): there is no
-        // destination browse, so never hand out a whole destination's offers.
+        // No hotel in the meta: there is no destination browse, so never
+        // hand out a whole destination's offers.
         $results = [];
     } elseif (!empty($results)) {
         $results = array_values(array_filter(
@@ -162,16 +161,11 @@ try {
     }
 
     // The Sphinx search results endpoint returns a nested offer shape
-    // (pricing.selling_price, meal_type_name, rooms[], destination_name).
-    // Flatten each offer to the keys the commission step, slimming list and
-    // template expect (price, currency, board_name, room_name, destination) —
-    // otherwise every offer renders with a 0,00 price and blank room/board.
+    // (pricing.selling_price, meal_type_name, rooms[]). Flatten each offer to
+    // the keys the commission step, slimming list and room cards expect
+    // (price, currency, board_name, room_name) — otherwise every offer
+    // renders with a 0,00 price and blank room/board.
     $results = SearchOfferNormalizer::flattenAll($results);
-    // The offer names only the resort/city: add the hotel's country.
-    $results = OfferLocation::applyCountry(
-        $results,
-        Container::getHotelRepository()->findCountryNames(OfferLocation::hotelIds($results)),
-    );
 
     // Apply commission to each result
     $cartService = Container::getCartService();
@@ -198,13 +192,12 @@ try {
     }
     unset($result);
 
-    // Strip to display-relevant fields only (API payloads can be multi-MB)
+    // Strip to the fields the room cards (DesignARates) and the offer
+    // snapshots (OfferSnapshotStore) read: API payloads can be multi-MB.
     $templateFields = [
-        'offer_id', 'hotel_id', 'product_id',
-        'hotel_name', 'hotel_image', 'star_rating', 'destination',
+        'offer_id', 'hotel_id', 'product_id', 'hotel_name',
         'room_name', 'room_type', 'room_lines', 'board_name', 'board_type',
         'price', 'original_price', 'currency', 'confirmation',
-        // The Design A room cards' (DesignARates): see SearchOfferNormalizer.
         'room_code', 'marketing_price', 'deal_label', 'free_cancellation',
     ];
     $slimResults = [];
@@ -253,8 +246,8 @@ try {
 
     // Terminal poll with zero offers for a specific hotel: probe nearby date
     // windows so the no-results panel can offer "try these dates instead"
-    // links (novoton's alternative-dates UX). Cached briefly per
-    // hotel+dates so page refreshes don't re-probe the API.
+    // links. Cached briefly per hotel+dates so page refreshes don't re-probe
+    // the API.
     $alternatives = [];
     if ($terminal && $offerCount === 0 && $filterHotelId !== '') {
         $altDestinationId = TypeCoerce::toInt($searchMeta['destination_id'] ?? 0);
@@ -323,33 +316,23 @@ try {
         }
     }
 
-    if ($designASearch !== []) {
-        // Every offer so far as the room cards, rendered again only when new
-        // offers came; the page swaps them in keeping what the guest chose.
-        $html = '';
-        if ($slimResults !== [] || $terminal) {
-            $cards = DesignARates::view($accumulated, $designASearch);
-            if ($cards !== []) {
-                /** @var \Smarty $view */
-                $view = Tygh::$app['view'];
-                $view->assign('results', $cards);
-                $html = $view->fetch('addons/travel_core/components/design_a_results.tpl');
-            }
+    // Every offer so far as the room cards, rendered again only when new
+    // offers came; the page swaps them in keeping what the guest chose.
+    $html = '';
+    if ($slimResults !== [] || $terminal) {
+        $cards = DesignARates::view($accumulated, $designASearch);
+        if ($cards !== []) {
+            /** @var \Smarty $view */
+            $view = Tygh::$app['view'];
+            $view->assign('results', $cards);
+            $html = $view->fetch('addons/travel_core/components/design_a_results.tpl');
         }
-        echo json_encode([
-            'status' => $status,
-            'done' => $terminal,
-            'html' => $html,
-            'cursor' => $nextCursor,
-            'alternatives' => $alternatives,
-        ]);
-        exit;
     }
-
     echo json_encode([
         'status' => $status,
-        'results' => $slimResults,
-        'next_cursor' => $nextCursor,
+        'done' => $terminal,
+        'html' => $html,
+        'cursor' => $nextCursor,
         'alternatives' => $alternatives,
     ]);
     exit;
@@ -358,6 +341,6 @@ try {
         'message' => 'Sphinx search_poll error: ' . $e->getMessage(),
         'file' => $e->getFile() . ':' . $e->getLine(),
     ]);
-    echo json_encode(['status' => 'error', 'done' => true, 'error' => 'Internal error']);
+    echo json_encode(['status' => 'error', 'done' => true, 'html' => '']);
     exit;
 }

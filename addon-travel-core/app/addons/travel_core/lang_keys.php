@@ -2834,6 +2834,19 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => '[n] room types',
         'ro' => '[n] de tipuri de cameră',
     ],
+    // An offer for the whole party per card (Sphinx, Eurosite, several rooms): RoomSet
+    'travel_core.pdpa_r_room_sets_one' => [
+        'en' => '[n] room combination',
+        'ro' => '[n] combinație de camere',
+    ],
+    'travel_core.pdpa_r_room_sets_few' => [
+        'en' => '[n] room combinations',
+        'ro' => '[n] combinații de camere',
+    ],
+    'travel_core.pdpa_r_room_sets_many' => [
+        'en' => '[n] room combinations',
+        'ro' => '[n] de combinații de camere',
+    ],
     'travel_core.pdpa_r_meals_label' => [
         'en' => 'Meal plan: the lowest price of each',
         'ro' => 'Masă: cel mai mic preț pe tip de masă',

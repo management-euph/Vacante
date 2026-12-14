@@ -145,7 +145,8 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
     // Price guard: the offer price is fixed for the ages the search ran with.
     // A child DOB implying a DIFFERENT age at check-in would book a
     // wrong-price stay (or be rejected by the Sphinx API), so block and
-    // re-run the search with the DOB-corrected ages instead.
+    // search again on the hotel page with the DOB-corrected ages instead
+    // (the booking form's own check stops this before it is sent).
     $guestsMap = TypeCoerce::toStringMap($parsed_guests['guests_data'] ?? []);
     $ageMismatch = \Tygh\Addons\TravelCore\Services\GuestDataService::findChildAgeMismatch($guestsMap);
     if ($ageMismatch !== null) {
@@ -165,15 +166,14 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
             }
         }
 
-        return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.search?' . http_build_query([
-            'hotel_id' => $hotel_id,
-            'product_id' => $product_id,
+        return [CONTROLLER_STATUS_REDIRECT, \Tygh\Addons\SphinxHolidays\Services\HotelPageUrl::forProduct(TypeCoerce::toInt($product_id), [
             'check_in' => $check_in,
             'check_out' => TypeCoerce::toString($verifyResult['check_out'] ?? $bookingData['check_out'] ?? ''),
             'adults' => TypeCoerce::toInt($verifyResult['adults'] ?? $bookingData['adults'] ?? 2),
             'children' => count($correctedAges),
             'children_ages' => implode(',', $correctedAges),
-            'refresh' => 1,
+            'rooms' => max(1, RequestCoerce::int($_REQUEST, 'num_rooms', 1)),
+            'refresh' => '1',
         ])];
     }
 

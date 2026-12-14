@@ -19,10 +19,9 @@ window.TravelBookingConfig.ajaxRecalcDispatch = 'sphinx_booking.ajax_recalculate
 </script>
 {/if}
 
-{* Product pages get the poll + terms-modal behavior too: the booking engine
-   swaps sphinx offers INLINE into the PDP and re-arms polling via the
-   travel:results-swapped event this file listens for. Results pages keep
-   loading it via their own {script} tag — CS-Cart dedupes the asset. *}
+{* The hotel page shows Sphinx's results under its search bar: a live
+   search that ends with no room shows the no-results block and the nearby
+   dates (search-results.js, on travel:live-done). *}
 {if $_sph_dispatch|substr:0:9 == 'products.'}
     {script src="js/addons/sphinx_holidays/search-results.js"}
 {/if}

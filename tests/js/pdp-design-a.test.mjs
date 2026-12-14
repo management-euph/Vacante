@@ -515,17 +515,17 @@ describe('sticky header on the page (#40)', () => {
         section.remove();
     });
 
-    it('Sphinx\'s grey placeholders while it searches are not rooms', () => {
-        const skeleton = document.createElement('div');
-        skeleton.className = 'travel-offer-card sphinx-offer-card travel-skeleton-card sphinx-skeleton-card';
-        skeleton.setAttribute('aria-hidden', 'true');
-        page().querySelector('.travel-pdp-results').appendChild(skeleton);
-        stubbed.add(skeleton);
-        at(skeleton, 900 - 1300, 200);
+    it('a search still running is not a room: its searching line', () => {
+        const live = document.createElement('div');
+        live.className = 'travel-pdpa-live';
+        live.innerHTML = '<p class="travel-loading-message" role="status">Searching…</p><div></div>';
+        page().querySelector('.travel-pdp-results').appendChild(live);
+        stubbed.add(live);
+        at(live, 900 - 1300, 200);
         window.TravelPdpDesignA.updateHeaders();
         expect(cta().textContent).toBe('Alege datele');
-        skeleton.remove();
-        stubbed.delete(skeleton);
+        live.remove();
+        stubbed.delete(live);
     });
 
     it('a package by coach or plane chooses a departure: "Alege data plecării"', () => {

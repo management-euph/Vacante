@@ -1333,6 +1333,21 @@
     letter-spacing: 0.03em;
     color: #6b7280;
 }
+/* A combination of rooms (one offer for the whole party): which room is for whom */
+.travel-pdpa .travel-pdpa-rcard__set {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #374151;
+}
+.travel-pdpa .travel-pdpa-rcard__set-for {
+    font-weight: 600;
+    color: #0f172a;
+}
 .travel-pdpa .travel-pdpa-rcard__pills {
     display: flex;
     flex-wrap: wrap;

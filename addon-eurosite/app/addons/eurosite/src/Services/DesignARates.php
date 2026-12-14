@@ -9,16 +9,21 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Results\DesignA;
 use Tygh\Addons\TravelCore\Results\MealRank;
 use Tygh\Addons\TravelCore\Results\RateOffer;
+use Tygh\Addons\TravelCore\Results\RoomSet;
 use Tygh\Addons\TravelCore\Services\DateHelper;
 
 /**
  * Eurosite's offers for one hotel → the rates of the Design A room cards
- * (travel_core Results\RateOffer; docs/hotel-page-design-a-plan.md), for a
- * one-room search: each offer is then one room at one meal plan for the
- * whole stay.
+ * (travel_core Results\RateOffer; docs/hotel-page-design-a-plan.md), the
+ * hotel page's only results. Each offer is the rooms searched at one meal
+ * plan for the whole stay, at one price for the whole party.
  *
  *  - the room as the hotel names it ("Double Room"); its code is the
  *    hotel's internal number, so none shows;
+ *  - several rooms searched: the offer has a room per room searched, so
+ *    each combination of rooms is a card of its own (RoomSet: "Double Room
+ *    + Family Room"), its rooms listed with their guests
+ *    (RoomOccupancy::displayRooms);
  *  - the meal plan(s) the hotel's text names, in the store's language,
  *    the text in brackets ("Mic dejun (BB)", MealPlanNames), ranked by the
  *    same words (MealRank);
@@ -42,6 +47,7 @@ final class DesignARates
     /**
      * @param \Closure(string): float $coefficient a currency's coefficient to the store's primary one
      * @param \Closure(string): string $url a storefront URL (fn_url)
+     * @param list<array{adults: int, children_ages: list<int>}> $occupancy the rooms searched (RoomOccupancy)
      */
     public function __construct(
         private readonly \Closure $coefficient,
@@ -49,11 +55,16 @@ final class DesignARates
         private readonly string $paymentText,
         private readonly int $returnProductId,
         private readonly string $roomOnly,
+        private readonly array $occupancy = [],
     ) {
     }
 
-    /** The store's: its currencies, fn_url, the admin's payment terms. */
-    public static function forStore(int $returnProductId): self
+    /**
+     * The store's: its currencies, fn_url, the admin's payment terms.
+     *
+     * @param list<array{adults: int, children_ages: list<int>}> $occupancy
+     */
+    public static function forStore(int $returnProductId, array $occupancy = []): self
     {
         $coefficients = [];
 
@@ -68,23 +79,26 @@ final class DesignARates
             self::firstLine(ConfigProvider::getPaymentTermsText()),
             $returnProductId,
             TypeCoerce::toString(__('travel_core.pdpa_r_room_only')),
+            $occupancy,
         );
     }
 
     /**
-     * The Design A results view of a one-room search (design_a_results.tpl).
+     * The Design A results view of a search (design_a_results.tpl).
      *
      * @param list<array{offer: HotelOffer, key: string}> $offers this hotel's, each with its snapshot key
-     * @param list<int> $childrenAges
+     * @param list<array{adults: int, children_ages: list<int>}> $occupancy the rooms searched (RoomOccupancy)
      * @return array<string, mixed>
      */
-    public static function view(array $offers, int $returnProductId, string $checkIn, string $checkOut, int $adults, array $childrenAges): array
+    public static function view(array $offers, int $returnProductId, string $checkIn, string $checkOut, array $occupancy): array
     {
+        $party = RoomOccupancy::totals($occupancy);
+
         return DesignA::builder()->build(
-            self::forStore($returnProductId)->rates($offers),
+            self::forStore($returnProductId, $occupancy)->rates($offers),
             max(1, DateHelper::calculateNights($checkIn, $checkOut)),
-            max(1, $adults),
-            count($childrenAges),
+            max(1, $party['adults']),
+            count($party['children_ages']),
         );
     }
 
@@ -135,10 +149,11 @@ final class DesignARates
         $price = EurositeProductFactory::toStorePrice($offer->price, $coefficient);
         $old = $offer->oldPrice();
         $onRequest = $offer->availabilityCode === 'OR';
+        $lines = $this->lines($offer, $roomName);
 
         return new RateOffer(
-            roomKey: TypeCoerce::toString($room['code'] ?? '') . '|' . mb_strtolower($roomName),
-            roomName: $roomName,
+            roomKey: $lines !== [] ? RoomSet::key($lines) : TypeCoerce::toString($room['code'] ?? '') . '|' . mb_strtolower($roomName),
+            roomName: $lines !== [] ? RoomSet::name($lines) : $roomName,
             mealPlan: implode(' + ', $meals),
             price: $price,
             bookUrl: ($this->url)('eurosite_booking.booking_form?' . http_build_query([
@@ -156,7 +171,33 @@ final class DesignARates
                 DesignA::PARAM => DesignA::VALUE,
             ])),
             paymentText: $this->paymentText,
+            roomLines: $lines,
         );
+    }
+
+    /**
+     * The rooms of an offer for several rooms, each with its guests (the
+     * offer answers a room per room searched, in the same order); a room
+     * without a name of its own takes the first's. [] for one room.
+     *
+     * @return list<array{name: string, adults: int, children: int}>
+     */
+    private function lines(HotelOffer $offer, string $roomName): array
+    {
+        if (count($this->occupancy) < 2) {
+            return [];
+        }
+        $lines = [];
+        foreach (RoomOccupancy::displayRooms(['rooms' => $offer->rooms, 'rooms_occupancy' => $this->occupancy]) as $room) {
+            $name = trim($room['room_name']);
+            $lines[] = [
+                'name' => $name !== '' ? $name : $roomName,
+                'adults' => $room['adults'],
+                'children' => $room['children'],
+            ];
+        }
+
+        return count($lines) > 1 ? $lines : [];
     }
 
     /**

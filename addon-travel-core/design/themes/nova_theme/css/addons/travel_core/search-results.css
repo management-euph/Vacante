@@ -1,11 +1,9 @@
 /**
- * Travel Core — shared search-results design system.
- *
- * The ONE place the offer-results visual language lives (the class contract),
- * shared by every provider addon (novoton, sphinx). Providers keep their own
- * thin templates/JS renderers and opt in by emitting these classes — a
- * class-based contract is the only artifact both Smarty and JS render paths
- * can share.
+ * Travel Core — what the hotel page shows under its search bar besides the
+ * room cards (Travel Core · Design A, design-a.css): a supplier's live
+ * search still running (the searching line, its spinner and "from" price),
+ * no rooms (the no-results panel, the nearby dates, the request to hear
+ * about alternatives), and the booking page's map-pin link.
  *
  * Colors come from the design-token bridge (travel_core styles.less →
  * :root --nvt-* custom properties, loaded before this file). Every var()
@@ -14,70 +12,14 @@
  * define tokens here: a scoped token block would shadow the :root bridge and
  * break Theme Editor / theme-preset color adaptivity on results pages.
  *
- * Scoped under .travel-search-results-page (a wrapper both providers emit)
- * so these rules out-specify theme defaults without !important wars.
+ * Scoped under .travel-search-results-page (the wrapper every supplier's
+ * results emit) so these rules out-specify theme defaults without
+ * !important wars.
  */
 
-/* ── Hotel header ─────────────────────────────────────────────────────── */
-.travel-search-results-page .travel-hotel-header {
-    background: var(--nvt-bg, #fff);
-    padding: 18px 20px;
-    border: 1px solid var(--nvt-border, #e0e0e0);
-    border-radius: 8px;
-    margin-bottom: 12px;
-}
-/* "Location - show map" link next to the hotel address (Google Maps).
-   No margin: the " - " separator in the markup provides the spacing,
-   exactly like the PDP (main_info_title.post.tpl). */
-.travel-search-results-page .travel-hotel-map-link {
-    font-size: 13px;
-    white-space: nowrap;
-}
-/* Hotel name links to the product detail page. Color/decoration/hover all come
-   from the theme's product-listing link class (product-title) carried on the
-   anchor — deferring to that listing style is the whole point, so no override
-   here. */
-/* Header row: hotel identity left, availability badge right (novoton parity) */
-.travel-search-results-page .travel-hotel-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-/* Hotel name typography (font/size/weight/color) comes from the theme's
-   product-listing name class (ty-product-list__item-name + product-title)
-   carried on the heading markup — listing-style parity by construction, never
-   by copied values. Only the card-fit margin is scoped here. */
-.travel-search-results-page .travel-hotel-header h1,
-.travel-search-results-page .travel-hotel-header h2 {
-    margin: 0;
-}
-.travel-search-results-page .travel-hotel-stars {
-    color: var(--nvt-stars, #f5a623);
-    margin-left: 6px;
-    letter-spacing: 1px;
-    /* Sized to the (compact) product-listing name, not the old large PDP title
-       — 18px keeps the stars balanced beside the smaller heading. */
-    font-size: 18px;
-}
-/* PDP spec (main_info_title.post.tpl inline styles), literal #666 on
-   purpose: the PDP hardcodes #666, while --nvt-text-light resolves to
-   lighten(@font, 35%) — NOT #666 on stock themes. */
-.travel-search-results-page .travel-hotel-location {
-    margin: 4px 0 0;
-    font-size: 14px;
-    line-height: 1.4;
-    font-weight: normal;
-    /* Darkened from #666 to #444 for stronger contrast (~9:1 on #fff,
-       WCAG AAA) — the address is primary information, not a muted note. */
-    color: #444;
-}
-/* Small map-pin before the "Location - show map" link (masked inline SVG,
-   currentColor so it follows the link color; no external request). Attached
-   via ::before + margin-right — .travel-hotel-map-link must not carry
-   margin-left (pinned by SearchResultsCssTest). */
-.travel-search-results-page .travel-hotel-map-link::before,
+/* Small map-pin before the booking page's "Location - show map" link
+   (masked inline SVG, currentColor so it follows the link color; no
+   external request). */
 .travel-booking-page .travel-hotel-map-link::before {
     content: "";
     display: inline-block;
@@ -90,186 +32,7 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* ── Availability status: compact pill + guest-count line below ───────── */
-/* Split hierarchy: the pill answers "is it available?" at a glance; the
-   count line below it confirms the searched party. Stacked layout also
-   avoids the old wide badge wrapping awkwardly on narrow screens. */
-.travel-search-results-page .travel-availability-block {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    margin: 10px 0;
-}
-/* --nvt-success-strong, not --nvt-success: the theme-derived success green
-   is too light for white text (fails WCAG AA); -strong is a hardcoded
-   AA-safe surface (≥ 4.5:1 with #fff). */
-.travel-search-results-page .travel-availability-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--nvt-success-strong, #1e7e34);
-    color: #fff;
-    /* Cleaner pill: roomier padding + slight letter-spacing. */
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    line-height: 1.2;
-}
-/* Two stacked bullet lines below the pill: guests (what was searched) and
-   rooms/offers (what was found) — a clearer hierarchy than one flat sentence
-   and a controlled break instead of unpredictable wrapping. */
-.travel-search-results-page .travel-availability-details {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 14px;
-    color: var(--nvt-text, #333);
-}
-.travel-search-results-page .travel-availability-line {
-    display: block;
-}
-.travel-search-results-page .travel-availability-line::before {
-    content: "\2022";
-    color: var(--nvt-text-light, #888);
-    margin-right: 6px;
-}
-
-/* ── Offer card (3 zones: hotel / details / price+action) ─────────────── */
-/* Compact by design: the page lists room/board variants of ONE hotel, so
-   tighter rows put more offers on screen for side-by-side comparison. */
-.travel-search-results-page .travel-offer-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    background: var(--nvt-bg, #fff);
-    border: 1px solid var(--nvt-border, #e0e0e0);
-    border-radius: 8px;
-    padding: 12px 16px;
-    margin-bottom: 8px;
-}
-.travel-search-results-page .travel-offer-hotel {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex: 2;
-    min-width: 0;
-}
-.travel-search-results-page .travel-offer-image {
-    width: 88px;
-    height: 64px;
-    object-fit: cover;
-    border-radius: 6px;
-    flex-shrink: 0;
-}
-.travel-search-results-page .travel-offer-hotel-name {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--nvt-primary, #003580);
-}
-.travel-search-results-page .travel-offer-location {
-    display: block;
-    font-size: 13px;
-    color: var(--nvt-text-light, #666);
-}
-.travel-search-results-page .travel-offer-details {
-    flex: 2;
-    min-width: 0;
-    font-size: 14px;
-    color: var(--nvt-text, #1a1a1a);
-}
-.travel-search-results-page .travel-offer-room {
-    font-weight: 600;
-}
-.travel-search-results-page .travel-offer-board {
-    color: var(--nvt-text-light, #666);
-    margin-top: 2px;
-}
-/* A multi-room offer (one offer for the whole party): one line per room —
-   "Room 1 · Double Sea View · 2 adults + 1 child". */
-.travel-search-results-page .travel-offer-rooms {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 0 0 4px;
-    padding: 0;
-    list-style: none;
-}
-.travel-search-results-page .travel-offer-rooms__item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 8px;
-}
-.travel-search-results-page .travel-offer-rooms__label {
-    flex-shrink: 0;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: var(--nvt-primary-tint, #eef5fd);
-    color: var(--nvt-price-color, #003580);
-    font-size: 12px;
-    font-weight: 700;
-}
-.travel-search-results-page .travel-offer-rooms__name {
-    font-weight: 600;
-}
-.travel-search-results-page .travel-offer-rooms__guests {
-    font-size: 13px;
-    color: var(--nvt-text-light, #666);
-}
-.travel-search-results-page .travel-offer-dates {
-    font-size: 13px;
-    color: var(--nvt-text-light, #666);
-    margin-top: 4px;
-}
-/* Chip text uses --nvt-success-strong for AA contrast on the light tint
-   (the base success green lands ≈ 2.7:1 there). */
-.travel-search-results-page .travel-offer-badge--instant {
-    display: inline-block;
-    background: rgba(40, 167, 69, 0.12);
-    color: var(--nvt-success-strong, #1e7e34);
-    border: 1px solid rgba(40, 167, 69, 0.4);
-    border-radius: 12px;
-    padding: 2px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    margin-top: 6px;
-}
-
-/* ── Price + action zone ──────────────────────────────────────────────── */
-.travel-search-results-page .travel-offer-price-action {
-    flex: 1;
-    min-width: 190px;
-    text-align: right;
-}
-.travel-search-results-page .travel-offer-price {
-    margin-bottom: 6px;
-}
-.travel-search-results-page .travel-price-amount {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--nvt-price-color, #003580);
-}
-.travel-search-results-page .travel-price-currency {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--nvt-price-color, #003580);
-}
-.travel-search-results-page .travel-price-per-night,
-.travel-search-results-page .travel-price-rooms,
-.travel-search-results-page .travel-price-includes {
-    display: block;
-    font-size: 12px;
-    color: var(--nvt-text-light, #666);
-    margin-top: 2px;
-}
-.travel-search-results-page .travel-price-rooms {
-    font-weight: 600;
-    color: var(--nvt-text, #1a1a1a);
-}
+/* ── Buttons (the request form's, a supplier's way back to the search) ── */
 /* Box model only — the brand-blue color, hover, and focus-visible ring come
    from the shared .travel-btn--primary contract in booking-engine.css. */
 .travel-search-results-page .travel-offer-book-btn {
@@ -278,26 +41,8 @@
     font-size: 15px;
 }
 
-/* ── Terms panels (booking form / future search use) ──────────────────── */
-.travel-search-results-page .travel-terms-panels {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 16px;
-    margin-top: 16px;
-}
-.travel-search-results-page .travel-terms-panel {
-    background: var(--nvt-bg, #fff);
-    border: 1px solid var(--nvt-border, #e0e0e0);
-    border-radius: 8px;
-    padding: 16px 20px;
-    font-size: 13px;
-}
-
-/* ── Loading state: message, spinner, skeleton cards ──────────────────── */
-/* Moved out of sphinx search.tpl's inline <style>; sphinx-* selectors are
-   kept as aliases for the markup both providers already emit. */
-.travel-search-results-page .travel-loading-message,
-.travel-search-results-page .sphinx-loading-message {
+/* ── A live search still running: the searching line and its spinner ──── */
+.travel-search-results-page .travel-loading-message {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -318,36 +63,6 @@
     animation: travel-spin 0.8s linear infinite;
 }
 @keyframes travel-spin { to { transform: rotate(360deg); } }
-.travel-search-results-page .travel-skeleton-card,
-.travel-search-results-page .sphinx-skeleton-card { opacity: 0.6; }
-.travel-search-results-page .travel-skeleton-img,
-.travel-search-results-page .sphinx-skeleton-img {
-    width: 88px;
-    height: 64px;
-    background: linear-gradient(90deg, #eee 0%, #f5f5f5 50%, #eee 100%);
-    background-size: 200% 100%;
-    animation: travel-shimmer 1.5s infinite;
-    border-radius: 4px;
-}
-.travel-search-results-page .travel-skeleton-line,
-.travel-search-results-page .sphinx-skeleton-line {
-    height: 14px;
-    background: linear-gradient(90deg, #eee 0%, #f5f5f5 50%, #eee 100%);
-    background-size: 200% 100%;
-    animation: travel-shimmer 1.5s infinite;
-    border-radius: 3px;
-    margin: 6px 0;
-}
-.travel-search-results-page .travel-skeleton-title,
-.travel-search-results-page .sphinx-skeleton-title { width: 70%; height: 18px; }
-.travel-search-results-page .travel-skeleton-short,
-.travel-search-results-page .sphinx-skeleton-short { width: 40%; }
-.travel-search-results-page .travel-skeleton-price,
-.travel-search-results-page .sphinx-skeleton-price { width: 100px; height: 24px; }
-@keyframes travel-shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
-}
 
 /* "from €N" teaser under the searching message */
 .travel-search-results-page .travel-from-price {
@@ -407,255 +122,18 @@
     padding: 6px 12px;
 }
 
-/* ── Reduced motion: kill the shimmer/spinner animations ──────────────── */
+/* ── Reduced motion: no spinning ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
     .travel-search-results-page .travel-spinner,
-    .travel-search-results-page .sphinx-spinner,
-    .travel-search-results-page .travel-skeleton-img,
-    .travel-search-results-page .sphinx-skeleton-img,
-    .travel-search-results-page .travel-skeleton-line,
-    .travel-search-results-page .sphinx-skeleton-line {
+    .travel-search-results-page .sphinx-spinner {
         animation: none;
     }
 }
 
-/* ── Responsive: stack the card zones on small screens ────────────────── */
+/* ── Small screens: full-width buttons ───────────────────────────────── */
 @media (max-width: 767px) {
-    .travel-search-results-page .travel-offer-card {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-    }
-    .travel-search-results-page .travel-offer-price-action {
-        text-align: left;
-        min-width: 0;
-    }
     .travel-search-results-page .travel-offer-book-btn {
         display: block;
         text-align: center;
     }
-}
-
-/* ── Terms link + on-demand payment/cancellation modal (sphinx search) ─── */
-/* block + fit-content: the link sits on its OWN line under the instant-
-   confirmation badge, while the dashed underline still hugs the text. */
-.travel-search-results-page .travel-terms-link {
-    display: block;
-    width: fit-content;
-    margin-top: 6px;
-    font-size: 12px;
-    color: var(--nvt-primary, #0071c2);
-    text-decoration: none;
-    border-bottom: 1px dashed var(--nvt-primary, #0071c2);
-    cursor: pointer;
-}
-.travel-search-results-page .travel-terms-link:hover {
-    opacity: 0.85;
-}
-.travel-terms-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 9999;
-    align-items: center;
-    justify-content: center;
-}
-.travel-terms-modal__box {
-    background: var(--nvt-bg, #fff);
-    border-radius: 8px;
-    max-width: 550px;
-    width: 90%;
-    max-height: 80vh;
-    overflow-y: auto;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-    position: relative;
-}
-.travel-terms-modal__head {
-    position: sticky;
-    top: 0;
-    background: var(--nvt-bg, #fff);
-    padding: 18px 20px;
-    border-bottom: 1px solid var(--nvt-border, #e0e0e0);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.travel-terms-modal__head h3 {
-    margin: 0;
-    font-size: 18px;
-    color: var(--nvt-text, #333);
-}
-.travel-terms-modal__close {
-    background: none;
-    border: none;
-    font-size: 28px;
-    line-height: 1;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    cursor: pointer;
-    color: var(--nvt-text-light, #666);
-}
-.travel-terms-modal__body {
-    padding: 20px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--nvt-text, #333);
-}
-.travel-terms-modal__free {
-    color: var(--nvt-success-strong, #008009);
-    font-weight: 600;
-    margin-bottom: 14px;
-}
-.travel-terms-modal__section {
-    margin-bottom: 14px;
-}
-.travel-terms-modal__section strong {
-    display: block;
-    margin-bottom: 4px;
-    color: var(--nvt-text, #333);
-}
-.travel-terms-modal__section ul {
-    margin: 0;
-    padding-left: 18px;
-}
-.travel-terms-modal__section li {
-    margin-bottom: 3px;
-}
-.travel-terms-modal__loading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--nvt-text-light, #666);
-}
-.travel-terms-modal__unavailable {
-    color: var(--nvt-text-light, #666);
-    margin: 0;
-}
-/* Partial answer: the provider's verify call is down so the detailed
-   schedule is missing, but the free-cancellation fact from the search
-   result IS shown below. Reads as a caveat, not an error — the content
-   under it is accurate. */
-/* Debug panel — only rendered when the addon's debug logging setting is on.
-   Monospace, scrollable in BOTH axes: the payload is raw provider JSON and a
-   5xx stack trace has very long lines that must not stretch the modal. */
-.travel-terms-modal__debug {
-    margin: 16px 0 0;
-    border: 1px solid var(--nvt-border, #ddd);
-    border-radius: 4px;
-    background: var(--nvt-bg-light, #f7f7f7);
-}
-.travel-terms-modal__debug > summary {
-    cursor: pointer;
-    padding: 8px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--nvt-text-light, #666);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-.travel-terms-modal__debug pre {
-    margin: 0;
-    padding: 12px;
-    max-height: 340px;
-    overflow: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    line-height: 1.45;
-    white-space: pre;
-    color: var(--nvt-text, #333);
-    background: none;
-    border: 0;
-}
-.travel-terms-modal__notice {
-    margin: 0 0 12px;
-    padding: 8px 12px;
-    border-left: 3px solid var(--nvt-warning, #d08700);
-    background: var(--nvt-warning-light, #fff8e6);
-    color: var(--nvt-text, #333);
-    font-size: 13px;
-    line-height: 1.45;
-}
-
-/* ── Timeline variant of the terms modal body ────────────────────────────
-   TWO separate timelines — payment ("due by") and cancellation ("withheld")
-   — built by renderTimeline() from the endpoint's structured rules; the
-   schedules stay apart so a reader scanning one isn't forced through the
-   other. The plain __section lists above remain the fallback when the API
-   sends prose text instead of parseable rules. */
-.travel-terms-timeline__heading {
-    margin: 0 0 10px;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    color: var(--nvt-text-light, #666);
-}
-.travel-terms-timeline {
-    margin: 0 0 16px;
-    padding: 0;
-    list-style: none;
-}
-.travel-terms-timeline:last-child {
-    margin-bottom: 0;
-}
-.travel-terms-timeline__node {
-    position: relative;
-    /* left margin reserves the date gutter (tracker-style: date beside the
-       rail, dot on the rail, content to the right) */
-    margin-left: 96px;
-    padding: 0 0 18px 20px;
-    border-left: 2px solid var(--nvt-border, #e0e0e0);
-    min-height: 34px;
-}
-.travel-terms-timeline__node:last-child {
-    padding-bottom: 2px;
-}
-.travel-terms-timeline__node::before {
-    content: "";
-    position: absolute;
-    left: -7px;
-    top: 2px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--nvt-bg, #fff);
-    border: 3px solid var(--nvt-primary, #0071c2);
-}
-.travel-terms-timeline__date {
-    position: absolute;
-    left: -96px;
-    top: 0;
-    width: 80px;
-    text-align: right;
-    font-size: 11px;
-    line-height: 1.3;
-    color: var(--nvt-text-light, #666);
-}
-.travel-terms-timeline__date strong {
-    display: block;
-    font-size: 13px;
-    color: var(--nvt-text, #333);
-}
-.travel-terms-timeline__row {
-    font-size: 13px;
-    margin: 2px 0;
-    color: var(--nvt-text, #333);
-}
-.travel-terms-timeline__row--cancel {
-    color: var(--nvt-text-light, #666);
-}
-.travel-terms-timeline__pct {
-    color: var(--nvt-text-light, #666);
-}
-.travel-terms-timeline__tag--nonref {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 1px 8px;
-    border-radius: 10px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #fff;
-    background: var(--nvt-danger, #c0392b);
 }

@@ -31,7 +31,25 @@ answer under its search bar. Novoton has no results page of its own any
 more: a hotel search without design=a has no page (no redirect for old
 links), and its old cards, multi-room grid (`multiroom-booking.js`) and
 terms pop-up (`search-results.js`) are gone (`DesignAResultsWiringTest`).
-Sphinx and Eurosite still answer other pages with their own results.
+
+**Dec 2026: the same for Sphinx and Eurosite.** Until then they showed the
+cards for a one-room search only and kept their own results page for
+several rooms. Now every number of rooms gets the room cards: one offer
+books the whole party, a card per combination of rooms ("2 × Double Room",
+"Double Room + Family Room", `Results\RoomSet`), each room listed with its
+guests, the count reading "combinații de camere". A search without design=a
+has no page, the poll (Sphinx `search_poll`) and the terms (`offer_terms`)
+answer the cards only, and the ways back (an offer that is gone, a child's
+age corrected at booking, a request to hear about alternatives) lead to the
+hotel page with the stay on it (Sphinx `Services\HotelPageUrl`). Gone with
+the pages: Sphinx's offer cards, their poll script and terms pop-up
+(`search-results.js` now only shows the no-results block, with the nearby
+dates, when a live search ends empty), `OfferLocation`, `TermsDebug`;
+Eurosite's offer list and terms pop-up script; travel_core's inline booking
+engine renderer (`fn_travel_core_render_booking_engine`) and
+`Helpers\LocationLine`; the old results styles in `search-results.css`
+(`SearchResultsCssTest` checks every class it still styles is drawn
+somewhere). Each add-on's `DesignAResultsWiringTest` pins it.
 
 ## What Design A is (from the mockups)
 

@@ -56,6 +56,9 @@ final class RateOffer
      * @param string $paymentText how payment works, as the store words it for a supplier without payment terms in the search
      * @param array<string, scalar> $roomData what a booking of several rooms (RoomGroupsBuilder) posts for one room at this
      *                                        rate: the supplier's room entry without its guests; [] = one room, by $bookUrl
+     * @param list<array{name: string, adults: int, children: int}> $roomLines the rooms of an offer for several rooms, in the
+     *                                                                         order searched, each with its guests: one price for
+     *                                                                         the whole party (Sphinx, Eurosite; RoomSet); [] = one room
      */
     public function __construct(
         public readonly string $roomKey,
@@ -86,6 +89,7 @@ final class RateOffer
         public readonly string $termsUrl = '',
         public readonly string $paymentText = '',
         public readonly array $roomData = [],
+        public readonly array $roomLines = [],
     ) {
     }
 

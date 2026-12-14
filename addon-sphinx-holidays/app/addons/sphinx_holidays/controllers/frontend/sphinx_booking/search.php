@@ -5,16 +5,17 @@ declare(strict_types=1);
 /**
  * Sphinx Booking Controller — Search Mode
  *
- * Initiates a hotel search via SphinxApi::searchHotels() and returns
- * the search_id to the template. Actual results are fetched by
- * client-side JS polling sphinx_booking.search_poll, avoiding the
- * previous sleep-loop that blocked the PHP thread for up to 60s.
+ * A hotel's results, for its page (Travel Core · Design A): the page's
+ * booking engine asks with design=a and shows them under its search bar.
+ * There is no results page of its own: a search without design=a, or for a
+ * hotel that is not synced, has no page.
  *
- * Cached results (if any) are rendered inline for instant display.
- *
- * One hotel only: the hotel product page's booking engine sends hotel_id and
- * shows these results inline. There is no destination browse — without a
- * synced hotel the page does not exist.
+ * Starts the search (SphinxApi::searchHotels). Cached or already finished
+ * results render at once as the room cards (DesignARates); a running search
+ * renders a live container that the page's script fills by polling
+ * sphinx_booking.search_poll (design=a), so the PHP thread never waits on
+ * the API's cursor. Several rooms: one offer books them all, a card per
+ * combination of rooms.
  *
  * @package SphinxHolidays
  * @since   1.0.0
@@ -26,7 +27,6 @@ if (!defined('BOOTSTRAP')) {
 
 use Tygh\Addons\SphinxHolidays\Helpers\OfferAvailability;
 use Tygh\Addons\SphinxHolidays\Helpers\SearchMetrics;
-use Tygh\Addons\SphinxHolidays\Helpers\OfferLocation;
 use Tygh\Addons\SphinxHolidays\Helpers\SearchOfferNormalizer;
 use Tygh\Addons\SphinxHolidays\Services\CacheService;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
@@ -37,6 +37,11 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Results\DesignA;
 use Tygh\Tygh;
+
+// A hotel's results show on its page only.
+if (!DesignA::requested($_REQUEST)) {
+    return [CONTROLLER_STATUS_NO_PAGE];
+}
 
 try {
     $requestStartedMs = (int) round(microtime(true) * 1000);
@@ -60,7 +65,7 @@ try {
     }
 
     // The hotel being searched: reused below for the destination_id and here
-    // for the page heading (mirrors the novoton results page).
+    // for its name, which the no-results request form posts.
     $hotelRow = $hotel_id !== ''
         ? Container::getHotelRepository()->findById($hotel_id)
         : null;
@@ -69,10 +74,6 @@ try {
     }
 
     $hotel_name = TypeCoerce::toString($hotelRow['name'] ?? '');
-    // The hotel-header view model is gone from this surface: results render
-    // inline on the product page (or headerless standalone), so search.tpl
-    // no longer includes the shared hotel_header component. Only the hotel
-    // NAME survives — the no-results request form posts it.
 
     $templateParams = [
         'hotel_id' => $hotel_id,
@@ -84,108 +85,15 @@ try {
         'children' => $children,
         'children_ages' => $children_ages_str,
         'rooms' => $rooms,
+        // The rooms as the page searched them, for the cards' links (a way
+        // back to the hotel page finds each room's guests).
+        'rooms_data' => RequestCoerce::string($_REQUEST, 'rooms_data'),
         'nights' => (TypeCoerce::toBool(strtotime($check_out ?: 'now')) && TypeCoerce::toBool(strtotime($check_in ?: 'now')))
             ? (int) round((strtotime($check_out) - strtotime($check_in)) / 86400) : 0,
     ];
 
-    // Per-date "from" prices for the engine's calendar: raw values built by
-    // the calendar_prices cron, commission applied at render time.
-    $calendar_prices_json = '{}';
-    if (!empty($hotelRow['calendar_prices_raw'])) {
-        $rawCalendar = json_decode(TypeCoerce::toString($hotelRow['calendar_prices_raw']), true);
-        if (is_array($rawCalendar) && $rawCalendar !== []) {
-            $cartServiceForCalendar = Container::getCartService();
-            $pricedCalendar = [];
-            foreach ($rawCalendar as $calDate => $calPrice) {
-                if (is_numeric($calPrice) && (float) $calPrice > 0) {
-                    $pricedCalendar[(string) $calDate] = round($cartServiceForCalendar->applyCommission((float) $calPrice), 2);
-                }
-            }
-            if ($pricedCalendar !== []) {
-                $encodedCalendar = json_encode($pricedCalendar, JSON_UNESCAPED_UNICODE);
-                $calendar_prices_json = is_string($encodedCalendar) ? $encodedCalendar : '{}';
-            }
-        }
-    }
-
-    // Render booking engine first — always needed
-    $view->assign('booking_engine_html', fn_travel_core_render_booking_engine([
-        'provider' => 'sphinx',
-        'search_dispatch' => 'sphinx_booking.search',
-        'mode' => 'search',
-        'search_params' => $templateParams,
-        'calendar_prices_json' => $calendar_prices_json,
-        'calendar_prices_currency' => ConfigProvider::getDefaultCurrency(),
-    ]));
     $view->assign('sphinx_search_params', $templateParams);
-
-    // Client payloads for search-results.js, carried as DATA ATTRIBUTES on
-    // #sphinx-results-container (search.tpl) — the same node that already
-    // carries the search-id/status handshake. The old window.__sphinx*
-    // globals lived in an inline <script> whose re-execution after the
-    // engine's inline swap proved unreliable in the field (poll-rendered
-    // cards shipped "check_in=undefined" Book URLs and English fallback
-    // labels on product pages); attributes travel with the node itself, so
-    // they are atomically consistent with the search they describe.
-    // Same missing-key guard as the JS lbl(): CS-Cart returns "_key" for an
-    // unseeded language variable — never ship that to the storefront.
-    $sxLbl = static function (string $key, string $fallback, array $vars = []): string {
-        $v = TypeCoerce::toString(__($key, $vars));
-        return ($v === '' || str_starts_with($v, '_')) ? $fallback : $v;
-    };
-    $view->assign('sphinx_client_params_json', json_encode([
-        'check_in' => $templateParams['check_in'],
-        'check_out' => $templateParams['check_out'],
-        'nights' => $templateParams['nights'],
-        'currency' => ConfigProvider::getDefaultCurrency(),
-        'adults' => $templateParams['adults'],
-        'children' => $templateParams['children'],
-        'children_ages' => $templateParams['children_ages'],
-        'rooms' => $templateParams['rooms'],
-        'product_id' => (string) $templateParams['product_id'],
-    ], JSON_UNESCAPED_UNICODE));
-    $view->assign('sphinx_client_config_json', json_encode([
-        'maxPolls' => ConfigProvider::getSearchMaxPolls(),
-        'pollInterval' => 250,
-        'labels' => [
-            'perNight' => $sxLbl('sphinx_holidays.per_night', 'night'),
-            'instantConfirmation' => $sxLbl('sphinx_holidays.instant_confirmation', 'Instant confirmation'),
-            'includesTaxes' => $sxLbl('sphinx_holidays.includes_taxes', 'Includes taxes and commissions'),
-            'bookNow' => $sxLbl('sphinx_holidays.book_now', 'Book now'),
-            'roomN' => $sxLbl('sphinx_holidays.sx_room', 'Room [num]'),
-            'adultsOne' => $sxLbl('sphinx_holidays.sx_adults_one', '1 adult'),
-            'adultsMany' => $sxLbl('sphinx_holidays.sx_adults_many', '[count] adults'),
-            'childrenOne' => $sxLbl('sphinx_holidays.sx_children_one', '1 child'),
-            'childrenMany' => $sxLbl('sphinx_holidays.sx_children_many', '[count] children'),
-            'totalForRooms' => $sxLbl('sphinx_holidays.sx_total_for_rooms', 'Total for [count] rooms'),
-            'nights' => $sxLbl('travel_core.nights', 'nights'),
-            'starsRating' => $sxLbl('sphinx_holidays.stars_rating', '%s-star rating', ['[rating]' => '%s']),
-            'cancellationAndPaymentTerms' => $sxLbl('sphinx_holidays.cancellation_and_payment_terms', 'Condiții de Plată și Anulare'),
-            'paymentTerms' => $sxLbl('sphinx_holidays.payment_terms', 'Termeni de plată'),
-            'cancellationPolicy' => $sxLbl('sphinx_holidays.cancellation_policy', 'Politica de anulare'),
-            'freeCancellationUntil' => $sxLbl('sphinx_holidays.free_cancellation_until', 'Anulare gratuită înainte de'),
-            'freeCancellation' => $sxLbl('sphinx_holidays.free_cancellation', 'Anulare gratuită'),
-            'termsLoading' => $sxLbl('sphinx_holidays.terms_loading', 'Se încarcă condițiile...'),
-            'termsUnavailable' => $sxLbl('sphinx_holidays.terms_unavailable', 'Condițiile nu sunt disponibile. Vă rugăm căutați din nou.'),
-            'termsOutage' => $sxLbl('sphinx_holidays.terms_outage', 'Condițiile nu pot fi afișate momentan. Vă rugăm încercați din nou în câteva minute.'),
-            'noTermsInfo' => $sxLbl('sphinx_holidays.no_terms_info', 'Nu există condiții specifice pentru această ofertă.'),
-            'termsDueBy' => $sxLbl('sphinx_holidays.terms_due_by', 'De achitat'),
-            'termsPenalty' => $sxLbl('sphinx_holidays.terms_penalty', 'Penalizare'),
-            'termsNonRefundable' => $sxLbl('sphinx_holidays.terms_non_refundable', 'Nerambursabil'),
-            'termsUntil' => $sxLbl('sphinx_holidays.terms_until', 'până la'),
-            'termsFrom' => $sxLbl('sphinx_holidays.terms_from', 'de la'),
-            'close' => $sxLbl('close', 'Close'),
-            'available' => $sxLbl('sphinx_holidays.available', 'Available'),
-            'room' => mb_strtolower($sxLbl('sphinx_holidays.room', 'room')),
-            'rooms' => mb_strtolower($sxLbl('sphinx_holidays.rooms', 'rooms')),
-            'offer' => mb_strtolower($sxLbl('sphinx_holidays.offer', 'offer')),
-            'offers' => mb_strtolower($sxLbl('sphinx_holidays.offers', 'offers')),
-        ],
-    ], JSON_UNESCAPED_UNICODE));
-
     $view->assign('sphinx_hotel_name', $hotel_name);
-    $view->assign('sphinx_search_results', []);
-    $view->assign('sphinx_search_id', '');
     $view->assign('sphinx_search_status', 'idle');
     $view->assign('sphinx_from_price', null);
     $view->assign('travel_design_a_results', []);
@@ -220,12 +128,6 @@ try {
         'occupancy' => $occupancy,
         'currency' => ConfigProvider::getDefaultCurrency(),
     ];
-
-    // The Design A hotel page asked (design=a) for one room: the room cards
-    // (DesignARates) in place of the offer list — at once from the cache or
-    // a finished search, else as the poll brings the offers. Several rooms
-    // keep the list until Design A's multi-room step.
-    $designA = DesignA::requested($_REQUEST) && count($occupancy) === 1;
 
     // ── Search strategy ───────────────────────────────────────────────────
     // Product-page search (hotel_id present): query the API by the hotel's
@@ -291,12 +193,8 @@ try {
             // Book-now button falls back to the broken verify for the rest of
             // its TTL. Skipped entirely when they are already present.
             \Tygh\Addons\SphinxHolidays\Services\OfferSnapshotStore::rememberIfMissing($cachedResults, $cacheTtl);
-            $view->assign('sphinx_search_results', $cachedResults);
-            $view->assign('sphinx_search_id', TypeCoerce::toString($cachedMap['search_id'] ?? ''));
             $view->assign('sphinx_search_status', 'completed');
-            if ($designA) {
-                $view->assign('travel_design_a_results', DesignARates::view($cachedResults, $templateParams));
-            }
+            $view->assign('travel_design_a_results', DesignARates::view($cachedResults, $templateParams));
             SearchMetrics::record(SearchMetrics::EVENT_CACHE_HIT, [
                 'hotel_id' => $hotel_id,
                 'offers' => count($cachedResults),
@@ -355,10 +253,9 @@ try {
             __('sphinx_holidays.search_error', ['[default]' => 'Search failed. Please try again.']),
         );
         // 'error' (NOT the initial 'idle'): the template renders the
-        // no-results block only for completed/error and the skeleton/poller
-        // only for pending — leaving 'idle' here rendered a completely BLANK
+        // no-results block only for completed/error and the live cards only
+        // for pending — leaving 'idle' here rendered a completely BLANK
         // results area, hiding the failure from the customer.
-        $view->assign('sphinx_search_results', []);
         $view->assign('sphinx_search_status', 'error');
         return;
     }
@@ -404,13 +301,8 @@ try {
     // If the API returns final results synchronously, render inline and skip polling.
     if ($initialStatus === 'completed' && !empty($initialResults)) {
         // Flatten the nested API offer shape (pricing.selling_price,
-        // meal_type_name, rooms[]) to the flat keys the template expects.
+        // meal_type_name, rooms[]) to the flat keys the room cards read.
         $initialResults = SearchOfferNormalizer::flattenAll($initialResults);
-        // The offer names only the resort/city: add the hotel's country.
-        $initialResults = OfferLocation::applyCountry(
-            $initialResults,
-            Container::getHotelRepository()->findCountryNames(OfferLocation::hotelIds($initialResults)),
-        );
         $cartService = Container::getCartService();
         foreach ($initialResults as &$result) {
             if (isset($result['price'])) {
@@ -437,12 +329,8 @@ try {
             \Tygh\Addons\SphinxHolidays\Services\OfferSnapshotStore::remember($initialResults, $cacheTtl);
         }
 
-        $view->assign('sphinx_search_results', $initialResults);
-        $view->assign('sphinx_search_id', $searchIdStr);
         $view->assign('sphinx_search_status', 'completed');
-        if ($designA) {
-            $view->assign('travel_design_a_results', DesignARates::view($initialResults, $templateParams));
-        }
+        $view->assign('travel_design_a_results', DesignARates::view($initialResults, $templateParams));
         SearchMetrics::record(SearchMetrics::EVENT_SYNC_COMPLETE, [
             'hotel_id' => $hotel_id,
             'offers' => count($initialResults),
@@ -478,9 +366,9 @@ try {
         // time first-offer/complete. docs/adr/0001-availability-early-render-and-metrics.md
         'started_at_ms' => $requestStartedMs,
         'poll_index' => 0,
-        // Design A: the search the room cards are built for (their links),
-        // read back by search_poll when the page polls with design=a.
-        'design_a' => $designA ? $templateParams : null,
+        // The search the room cards are built for (their links), read back
+        // by search_poll as the page polls (design=a).
+        'design_a' => $templateParams,
     ];
 
     SearchMetrics::record(SearchMetrics::EVENT_SEARCH_START, [
@@ -489,18 +377,15 @@ try {
         'cache' => 'miss',
     ]);
 
-    $view->assign('sphinx_search_id', $searchIdStr);
     $view->assign('sphinx_search_status', 'pending');
-    if ($designA) {
-        $view->assign('sphinx_design_a_live', [
-            'url' => fn_url('sphinx_booking.search_poll?' . http_build_query([
-                'search_id' => $searchIdStr,
-                DesignA::PARAM => DesignA::VALUE,
-            ])),
-            'interval' => 250,
-            'max_polls' => ConfigProvider::getSearchMaxPolls(),
-        ]);
-    }
+    $view->assign('sphinx_design_a_live', [
+        'url' => fn_url('sphinx_booking.search_poll?' . http_build_query([
+            'search_id' => $searchIdStr,
+            DesignA::PARAM => DesignA::VALUE,
+        ])),
+        'interval' => 250,
+        'max_polls' => ConfigProvider::getSearchMaxPolls(),
+    ]);
 } catch (\Throwable $e) {
     fn_log_event('general', 'runtime', [
         'message' => 'Sphinx Search Error: ' . $e->getMessage(),
@@ -518,6 +403,7 @@ try {
 
     /** @var \Smarty $errorView */
     $errorView = Tygh::$app['view'];
-    $errorView->assign('sphinx_search_results', []);
+    $errorView->assign('travel_design_a_results', []);
+    $errorView->assign('sphinx_design_a_live', []);
     $errorView->assign('sphinx_search_status', 'error');
 }

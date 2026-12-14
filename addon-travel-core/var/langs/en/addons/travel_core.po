@@ -3646,6 +3646,18 @@ msgctxt "Languages::travel_core.pdpa_r_room_types_many"
 msgid "[n] room types"
 msgstr "[n] room types"
 
+msgctxt "Languages::travel_core.pdpa_r_room_sets_one"
+msgid "[n] room combination"
+msgstr "[n] room combination"
+
+msgctxt "Languages::travel_core.pdpa_r_room_sets_few"
+msgid "[n] room combinations"
+msgstr "[n] room combinations"
+
+msgctxt "Languages::travel_core.pdpa_r_room_sets_many"
+msgid "[n] room combinations"
+msgstr "[n] room combinations"
+
 msgctxt "Languages::travel_core.pdpa_r_meals_label"
 msgid "Meal plan: the lowest price of each"
 msgstr "Meal plan: the lowest price of each"

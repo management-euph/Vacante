@@ -7,6 +7,7 @@ namespace Tygh\Addons\TravelCore\Tests\Unit\Results;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\TravelCore\Results\RateOffer;
 use Tygh\Addons\TravelCore\Results\RoomResultsBuilder;
+use Tygh\Addons\TravelCore\Results\RoomSet;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
 
 /**
@@ -358,6 +359,54 @@ final class RoomResultsBuilderTest extends TestCase
         self::assertSame('many', RoomResultsBuilder::form(30));
         self::assertSame('few', RoomResultsBuilder::form(101));
         self::assertSame('many', RoomResultsBuilder::form(120));
+    }
+
+    /**
+     * Two rooms searched (2 adults; 2 adults + a child) at a supplier that
+     * prices the whole party at once (Sphinx, Eurosite): one card per
+     * combination of rooms, its options one per meal plan, its rooms listed
+     * with their guests, the count in combinations of rooms.
+     */
+    public function testAnOfferForTheWholePartyIsACardPerCombinationOfRooms(): void
+    {
+        $double = [['name' => 'Double Room', 'adults' => 2, 'children' => 0], ['name' => 'Double Room', 'adults' => 2, 'children' => 1]];
+        $mixed = [['name' => 'Double Room', 'adults' => 2, 'children' => 0], ['name' => 'Family Room', 'adults' => 2, 'children' => 1]];
+        $rate = static fn (array $lines, string $meal, int $rank, float $price): RateOffer => new RateOffer(
+            roomKey: RoomSet::key($lines),
+            roomName: RoomSet::name($lines),
+            mealPlan: $meal,
+            price: $price,
+            bookUrl: 'book?offer=' . $price,
+            mealRank: $rank,
+            roomLines: $lines,
+        );
+
+        $view = self::builder()->build([
+            $rate($mixed, 'All Inclusive', RateOffer::MEAL_ALL_INCLUSIVE, 3100.0),
+            $rate($double, 'Mic dejun', RateOffer::MEAL_BREAKFAST, 2400.0),
+            $rate($double, 'All Inclusive', RateOffer::MEAL_ALL_INCLUSIVE, 2900.0),
+        ], 7, 4, 1);
+
+        self::assertSame(RoomResultsBuilder::WORD_ROOM_SETS, $view['room_word']);
+        self::assertSame([2, 'few'], [$view['room_count'], $view['room_form']]);
+        self::assertSame(['2 × Double Room', 'Double Room + Family Room'], array_column($view['rooms'], 'title'));
+        self::assertSame(['Mic dejun', 'All Inclusive'], array_column($view['rooms'][0]['options'], 'meal'));
+        self::assertSame([
+            ['n' => 1, 'name' => 'Double Room', 'adults' => 2, 'adults_form' => 'few', 'children' => 0, 'children_form' => 'few'],
+            ['n' => 2, 'name' => 'Family Room', 'adults' => 2, 'adults_form' => 'few', 'children' => 1, 'children_form' => 'one'],
+        ], $view['rooms'][1]['set']);
+        // The whole party's total, for the whole party
+        self::assertSame('3.100 €', $view['rooms'][1]['options'][0]['price']);
+        self::assertSame([4, 1], [$view['adults'], $view['children']]);
+    }
+
+    public function testOneRoomIsCountedInRoomTypesWithNoRoomsListed(): void
+    {
+        $view = self::builder()->build(self::admiral(), 7);
+
+        self::assertSame(RoomResultsBuilder::WORD_ROOM_TYPES, $view['room_word']);
+        self::assertSame([[]], array_values(array_unique(array_map(static fn (array $room): array => $room['set'], $view['rooms']), SORT_REGULAR)));
+        self::assertSame(RoomResultsBuilder::WORD_ROOM_TYPES, self::builder()->build([], 7)['room_word']);
     }
 
     public function testNoRatesNoRooms(): void
