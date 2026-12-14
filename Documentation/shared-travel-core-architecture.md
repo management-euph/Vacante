@@ -330,7 +330,7 @@ $booking_data = [
 |---|---|---|---|
 | **SearchParameterNormalizer** | 270 lines, 100% generic | **Yes, entire class** | Date calc, multi-room parsing, age handling |
 | **Search form (React)** | `react19-bundle.js` (43KB) | **Mostly** | Core UI is generic; data source is pluggable |
-| **Search results template** | `search.tpl` | **Yes** | Grid/card layout is universal |
+| **Search results template** | `components/design_a_results.tpl` | **Yes** | The hotel page's room cards, one template for every supplier (each supplier's `{provider}_booking.search` answers with it) |
 | **Result deduplication** | `SearchService::deduplicateResults()` | **Yes** | Logic is identical |
 | **Flexible date search** | `SearchService::searchFlexibleDates()` | **Strategy is shared** | ±N days logic is generic; API calls differ |
 | **SearchResultFormatter** | 395 lines | **Mostly** | Template variable assignment is generic |
@@ -1128,7 +1128,8 @@ Customer enters search params on hotel page
 └──────────────────────────┬──────────────────────────────────────┘
                            │
                            ▼
-                    search.tpl renders
+        components/design_a_results.tpl renders the room cards
+        under the hotel page's search bar
 ```
 
 ### 13.2 Booking Flow (Shared)
@@ -1278,6 +1279,11 @@ API returns room data (e.g., Sphinx: "Twin Room with Sea View", meal: "Mic dejun
 
 ## 15. File Layout
 
+The layout as planned in March 2026. Many files were built under other names
+or not at all; where this tree and the code differ, the code is the reference.
+Search results have no page of their own: they are the hotel page's room cards
+(`components/design_a_results.tpl`).
+
 ```
 app/addons/
 ├── travel_core/                              # SHARED ADDON
@@ -1399,10 +1405,6 @@ app/addons/
 
 design/themes/nova_theme/templates/addons/
 ├── travel_core/                               # SHARED TEMPLATES
-│   ├── views/
-│   │   └── travel_booking/
-│   │       ├── search.tpl                    # Search results page
-│   │       └── booking_form.tpl              # Guest entry form
 │   ├── blocks/
 │   │   ├── booking_engine.tpl                # Search widget
 │   │   ├── booking_summary.tpl               # Reusable summary
@@ -1419,6 +1421,9 @@ design/themes/nova_theme/templates/addons/
 │   │   └── common/
 │   │       └── product_info.post.tpl         # Product page
 │   └── components/
+│       ├── booking_form_mount.tpl            # Hotel page: search bar + results area
+│       ├── design_a_results.tpl              # Search results: the room cards
+│       ├── booking_sidebar.tpl               # Booking forms: hotel, stay, price
 │       ├── guest_entry.tpl                   # Guest name/DOB block
 │       ├── room_card.tpl                     # Collapsible room card
 │       ├── provider_badge.tpl                # "via Novoton" / "via Sphinx"
