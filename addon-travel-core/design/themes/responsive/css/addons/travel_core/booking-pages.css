@@ -518,21 +518,35 @@
     font-weight: normal;
     font-size: 13px;
 }
-/* DOB age info/warning band + validation error (JS toggles display) */
-.travel-booking-page .travel-dob-info {
-    padding: 8px 12px;
-    margin-bottom: 10px;
-    border-radius: 4px;
-    font-size: 13px;
-}
-/* .dob-validation-error (novoton's child-DOB message) shares the field
-   error look — see the invalid-state block below. */
-/* Under a child's row: the age searched, which the price is for. */
+/* Under a child's row, before a date of birth is typed: what another age
+   at check-in would mean. Hidden while the notice below speaks. */
 .travel-booking-page .travel-guest-dob-hint {
     margin: 6px 0 0;
     color: var(--nvt-text-light, #666);
     font-size: 13px;
     line-height: 1.4;
+}
+/* Under a child's row, once its date of birth gives another age at
+   check-in than the one searched: what that means, in amber, the card
+   turning amber too (.is-age-changed). booking-form-validation.js
+   updateChildAgeNotice fills it; empty, it is not there. */
+.travel-booking-page .travel-child-age-notice {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    background: var(--nvt-warning-light, #fff8e6);
+    border: 1px solid var(--nvt-border-child, #f0e0c0);
+    border-radius: 4px;
+    color: var(--nvt-warning-dark, #856404);
+    font-size: 13px;
+    line-height: 1.4;
+}
+.travel-booking-page .travel-child-age-notice:empty {
+    display: none;
+}
+.travel-booking-page .travel-child-age-notice a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
 }
 
 /* ── Booking summary (flat box) ───────────────────────────────────────── */
@@ -657,8 +671,10 @@
 /* ── Guest cards + field grid ─────────────────────────────────────────── */
 /* Plain bordered cards. The blue/amber LEFT ACCENT BAR was removed with the
    2-column redesign (user ruling: "we get rid of left bordered/highlighted
-   line on the form") — the child card keeps only its warm background, which
-   is what actually distinguishes it. */
+   line on the form"). A child's card is white like the adults' until its
+   date of birth gives another age at check-in than the one searched: amber
+   then signals the price recalculated or the offer searched again
+   (.is-age-changed, booking-form-validation.js updateChildAgeNotice). */
 .travel-booking-page .guest-entry {
     padding: 15px;
     margin-bottom: 10px;
@@ -666,7 +682,7 @@
     border: 1px solid var(--nvt-field-border, #e0e7ef);
     border-radius: 6px;
 }
-.travel-booking-page .guest-entry-child {
+.travel-booking-page .guest-entry-child.is-age-changed {
     background: var(--nvt-surface-child, #fffbf0);
     border-color: var(--nvt-border-child, #f0e0c0);
 }
@@ -749,12 +765,10 @@
     margin-bottom: 10px;
     color: var(--nvt-primary, #003580);
 }
-.travel-booking-page .travel-guest-label--child {
-    color: var(--nvt-warning-dark, #856404);
-}
+/* "(13 ani la check-in)": the age searched, readable beside the name. */
 .travel-booking-page .travel-guest-age-note {
     font-weight: normal;
-    color: var(--nvt-text-disabled, #999);
+    color: var(--nvt-text-light, #666);
 }
 .travel-booking-page .travel-guest-grid {
     display: flex;
@@ -867,8 +881,7 @@
     border-color: #d32f2f;
     box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.22);
 }
-.travel-booking-page .travel-field-error-message,
-.travel-booking-page .dob-validation-error {
+.travel-booking-page .travel-field-error-message {
     display: flex;
     align-items: flex-start;
     gap: 5px;

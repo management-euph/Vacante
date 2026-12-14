@@ -210,7 +210,7 @@ describe('a child\'s age after its birth date changes', () => {
     function childRow() {
         document.body.insertAdjacentHTML('beforeend', `
             <div id="nvt-age-row">
-                <span class="travel-guest-age-note" id="child_age_display_r1_c1"> (13 ani)</span>
+                <span class="travel-guest-age-note" id="child_age_display_r1_c1"> (13 ani la check-in)</span>
                 <input type="hidden" id="child_age_r1_c1" value="13">
                 <input type="tel" id="dob_r1_c1" value="">
             </div>
@@ -250,17 +250,17 @@ describe('a child\'s age after its birth date changes', () => {
         childRow();
         const dob = document.getElementById('dob_r1_c1');
 
-        // 17 on the 2026-08-10 check-in: the label, the hidden age and the price follow
+        // 17 on the 2026-08-10 check-in: the hidden age and the price follow
         dob.value = '01/02/2009';
         window.validateAndCheckAge('r1_c1', 13);
-        expect(document.getElementById('child_age_display_r1_c1').textContent).toBe('(17 ani)');
         expect(document.getElementById('child_age_r1_c1').value).toBe('17');
         vi.runAllTimers();
         expect(JSON.parse(fetchSpy.mock.calls[0][1].body).children_ages).toEqual([17]);
+        // The label and the notice are booking-form-validation.js's, not this file's
+        expect(document.getElementById('child_age_display_r1_c1').textContent).toBe(' (13 ani la check-in)');
 
         dob.value = '';
         window.validateAndCheckAge('r1_c1', 13);
-        expect(document.getElementById('child_age_display_r1_c1').textContent).toBe(' (13 ani)');
         expect(document.getElementById('child_age_r1_c1').value).toBe('13');
         vi.runAllTimers();
         expect(JSON.parse(fetchSpy.mock.calls[1][1].body).children_ages).toEqual([13]);
@@ -275,7 +275,7 @@ describe('a child\'s age after its birth date changes', () => {
         dob.value = '01/02';
         window.validateAndCheckAge('r1_c1', 13);
         vi.runAllTimers();
-        expect(document.getElementById('child_age_display_r1_c1').textContent).toBe(' (13 ani)');
+        expect(document.getElementById('child_age_r1_c1').value).toBe('13');
         expect(fetchSpy).not.toHaveBeenCalled();
     });
 });

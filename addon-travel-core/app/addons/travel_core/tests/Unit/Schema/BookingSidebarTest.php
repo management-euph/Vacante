@@ -738,7 +738,8 @@ final class BookingSidebarTest extends TestCase
 
     /**
      * User ruling: "we get rid of left bordered/highlighted line on the form".
-     * The child card keeps only its warm background.
+     * A child's card, white like the adults', turns warm only once its date
+     * of birth changes the age, still with no bar.
      */
     public function testGuestCardsHaveNoLeftAccentBar(): void
     {
@@ -749,7 +750,7 @@ final class BookingSidebarTest extends TestCase
         $rule = substr($css, $start, (int) strpos($css, '}', $start) - $start);
         self::assertStringNotContainsString('border-left', $rule);
 
-        $childStart = strpos($css, '.travel-booking-page .guest-entry-child {');
+        $childStart = strpos($css, '.travel-booking-page .guest-entry-child.is-age-changed {');
         self::assertNotFalse($childStart);
         $childRule = substr($css, $childStart, (int) strpos($css, '}', $childStart) - $childStart);
         self::assertStringNotContainsString('border-left', $childRule);

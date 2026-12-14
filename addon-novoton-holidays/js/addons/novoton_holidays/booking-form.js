@@ -152,24 +152,16 @@ if (document.readyState === 'loading') {
 // DOB masking is wired directly to the shared TravelBooking.* API
 // (booking-form-validation.js), matching the sphinx booking form.
 
-// Main validation function for DOB fields
+// A child's date of birth, on blur: the age it gives at check-in becomes the
+// child's (the hidden [age]) and the room is priced again for it.
 function validateAndCheckAge(id, originalAge) {
     // Shared guest cards (booking_guest_room_body.tpl) id scheme: dob_r{N}_c{i}
     var dobInput = document.getElementById('dob_' + id);
-    var errorDiv = document.getElementById('dob_error_' + id);
-    var infoDiv = document.getElementById('dob_info_' + id);
     var calcAgeInput = document.getElementById('child_age_' + id);
-    var ageDisplay = document.getElementById('child_age_display_' + id);
 
     // Extract room number from id (format: rX_cY where X=room, Y=child)
     var roomMatch = id.match(/r(\d+)_c\d+/);
     var roomNum = roomMatch ? parseInt(roomMatch[1], 10) : 1;
-
-    // The label as the page wrote it, the age searched (" (13 ani)"), kept
-    // before the first rewrite so that a date taken away can put it back.
-    if (ageDisplay && ageDisplay.dataset.searchedText === undefined) {
-        ageDisplay.dataset.searchedText = ageDisplay.textContent;
-    }
 
     novotonLog('validateAndCheckAge called', { id: id, originalAge: originalAge });
 
@@ -178,12 +170,10 @@ function validateAndCheckAge(id, originalAge) {
     var dobValue = dobInput.value;
     novotonLog('DOB value', dobValue);
 
-    // Format / range / future / under-18 MESSAGES are the shared validator's
-    // (booking-form-validation.js validateDobBasics, same markup on every
-    // provider) — this function only keeps the age + re-price in step, so a
-    // bad date no longer gets two differently-worded messages.
-    if (errorDiv) { errorDiv.style.display = 'none'; errorDiv.textContent = ''; }
-    if (infoDiv) { infoDiv.style.display = 'none'; infoDiv.textContent = ''; }
+    // What the guest reads is the shared code's (booking-form-validation.js):
+    // the messages on a bad date (validateDobBasics) and, for another age at
+    // check-in, the card's label and amber notice (updateChildAgeNotice).
+    // This function keeps the age and the price in step.
     // Clear previous price error when user re-enters DOB
     hidePriceError();
 
@@ -242,17 +232,6 @@ function validateAndCheckAge(id, originalAge) {
     // Update hidden field
     if (calcAgeInput) calcAgeInput.value = calculatedAge;
 
-    // Update age display - use translation with singular/plural (Romanian: "1 an", "2 ani")
-    if (ageDisplay) {
-        var ageLabel;
-        if (calculatedAge === 1) {
-            ageLabel = window.NovotonTranslations && window.NovotonTranslations.ageLabelSingular ? window.NovotonTranslations.ageLabelSingular : 'an';
-        } else {
-            ageLabel = window.NovotonTranslations && window.NovotonTranslations.ageLabel ? window.NovotonTranslations.ageLabel : 'ani';
-        }
-        ageDisplay.textContent = '(' + calculatedAge + ' ' + ageLabel + ')';
-    }
-
     if (calculatedAge >= 18) {
         // The field message comes from the shared validator; here only the
         // price is held back (no child price exists for an adult).
@@ -269,14 +248,10 @@ function validateAndCheckAge(id, originalAge) {
 }
 
 // A child with no birth date to go by (cleared, half typed or impossible) is
-// the age the offer was searched for again: the label says it, the hidden age
-// carries it, and a price checked for a typed date is checked again for it.
+// the age the offer was searched for again: the hidden age carries it, and a
+// price checked for a typed date is checked again for it. (The label goes
+// back with it: updateChildAgeNotice.)
 function restoreSearchedChildAge(id, originalAge, roomNum) {
-    var ageDisplay = document.getElementById('child_age_display_' + id);
-    if (ageDisplay && ageDisplay.dataset.searchedText !== undefined) {
-        ageDisplay.textContent = ageDisplay.dataset.searchedText;
-    }
-
     var searchedAge = parseInt(originalAge, 10);
     var calcAgeInput = document.getElementById('child_age_' + id);
     if (!calcAgeInput || isNaN(searchedAge) || parseInt(calcAgeInput.value, 10) === searchedAge) {

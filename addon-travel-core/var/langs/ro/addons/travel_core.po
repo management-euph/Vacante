@@ -1678,13 +1678,29 @@ msgctxt "Languages::travel_core.dob_placeholder"
 msgid "DD/MM/YYYY"
 msgstr "ZZ/LL/AAAA"
 
+msgctxt "Languages::travel_core.child_age_at_check_in"
+msgid "[age] at check-in"
+msgstr "[age] la check-in"
+
 msgctxt "Languages::travel_core.child_dob_age_hint"
-msgid "The age at check-in must be [age]; otherwise you will need to choose the offer again."
-msgstr "Vârsta la check-in trebuie să fie [age]; altfel va trebui să alegi din nou oferta."
+msgid "If the date of birth gives another age at check-in, you will need to search for the offer again."
+msgstr "Dacă din data nașterii rezultă altă vârstă la check-in, va trebui să cauți din nou oferta."
 
 msgctxt "Languages::travel_core.child_dob_age_hint_reprice"
-msgid "Selected age at check-in: [age]; otherwise the price is recalculated."
-msgstr "Vârsta selectată la check-in: [age]; altfel prețul se recalculează."
+msgid "If the date of birth gives another age at check-in, the price is recalculated."
+msgstr "Dacă din data nașterii rezultă altă vârstă la check-in, tariful se recalculează."
+
+msgctxt "Languages::travel_core.child_age_notice_reprice"
+msgid "According to the date of birth, the child will be [age] at check-in. The price will be updated."
+msgstr "Conform datei nașterii, copilul va avea [age] la check-in. Tariful va fi actualizat."
+
+msgctxt "Languages::travel_core.child_age_notice_search"
+msgid "According to the date of birth, the child will be [age] at check-in, but the offer was priced for [searched]."
+msgstr "Conform datei nașterii, copilul va avea [age] la check-in, dar oferta a fost calculată pentru [searched]."
+
+msgctxt "Languages::travel_core.child_age_search_again"
+msgid "Search again with the right age"
+msgstr "Caută din nou cu vârsta corectă"
 
 msgctxt "Languages::travel_core.guest_title"
 msgid "Title"

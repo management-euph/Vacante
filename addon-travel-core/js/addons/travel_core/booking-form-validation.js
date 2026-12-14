@@ -557,15 +557,21 @@
     }
 
     // =========================================================================
-    // EXPECTED-AGE GUARD (fixed-price providers)
+    // A CHILD'S AGE FROM ITS DATE OF BIRTH (shared guest cards)
     // =========================================================================
-    // Child DOB inputs rendered with data-expected-age carry the age the offer
-    // was SEARCHED/PRICED for (sphinx: price is fixed per searched occupancy —
-    // no live re-pricing). If the typed DOB implies a different age at
-    // check-in, flag the field immediately and hold the form back; the server
-    // enforces the same rule authoritatively in add_to_cart. Novoton's form
-    // does not use data-expected-age (it re-prices on DOB change instead), so
-    // this path is inert there.
+    // A child's card (booking_guest_room_body.tpl) gives the age searched in
+    // its label: "Copil 1 (13 ani la check-in)". A date of birth giving
+    // another age at check-in is said in the amber notice under the row, the
+    // card turning amber too, never by the label changing on its own:
+    // - data-age-change="reprice" (Novoton): the room is priced again for the
+    //   new age (booking-form.js validateAndCheckAge), which the label then
+    //   gives;
+    // - "search" (Sphinx, Eurosite: the price is fixed for the ages searched,
+    //   data-expected-age): the label keeps the offer's age, the form is held
+    //   back (the server refuses it too, in add_to_cart) and the notice links
+    //   to the hotel page searched again with the ages the dates give.
+    // A date taken away, half typed or impossible puts the card back as it
+    // was. 18 or older at check-in is validateDobBasics' message, not this.
 
     // The form's check-in, or the page's normalised copy when the hidden
     // field is not ISO (novoton passes the URL value through as-is).
@@ -582,72 +588,155 @@
         return isNaN(d.getTime()) ? null : d;
     }
 
-    function _ageMismatchMessage(expected, actual) {
-        var t = _getTranslations();
-        var pattern = t.childAgeMismatch ||
-            'The child [guest] will be [actual] years old at check-in, but the offer was priced for age [declared]. The search was re-run with the correct ages — please choose an offer again.';
-        return pattern
-            .replace(/\s*\[guest]/, '')
-            .replace('[actual]', String(actual))
-            .replace('[declared]', String(expected));
+    // The age at check-in a date of birth gives, or null: none typed yet,
+    // half typed, not a real date, in the future, or no check-in to go by.
+    function _ageFromDob(input) {
+        var dob = parseDobMasked(input.value || '');
+        if (!dob || dob.year < 1925) return null;
+        var birth = new Date(dob.year, dob.month - 1, dob.day);
+        if (birth.getFullYear() !== dob.year || birth.getMonth() !== dob.month - 1 || birth.getDate() !== dob.day) {
+            return null; // 31/02, month 13 …: rolled over by Date
+        }
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (birth > today) return null;
+        var form = input.form || (input.closest ? input.closest('form') : null);
+        var checkIn = _checkInDate(form ? form.querySelector('input[name="check_in"]') : null);
+        return checkIn ? calculateAgeAtDate(birth, checkIn) : null;
     }
 
-    function validateExpectedAge(input) {
-        var expectedRaw = input.getAttribute('data-expected-age');
-        if (expectedRaw === null || expectedRaw === '') return true;
+    // "13 ani", "1 an" ("13 years old", "1 year old"): the card's own words.
+    function _agePhrase(age) {
+        return age + ' ' + (age === 1 ? _t('yearOld', 'an') : _t('yearsOld', 'ani'));
+    }
 
-        var form = input.form || input.closest('form');
-        var checkInEl = form ? form.querySelector('input[name="check_in"]') : null;
-        var checkIn = _checkInDate(checkInEl);
-
-        var msgEl = input.parentElement ? input.parentElement.querySelector('.js-age-mismatch-msg') : null;
-        var clear = function () {
-            // Remove only OUR message; the red state stays while any other
-            // message (required, DOB format) still stands for this field.
-            if (msgEl) msgEl.remove();
-            _syncInvalid(input);
+    // A child's date of birth against the age its offer was searched for
+    // (the card's; data-expected-age for a guarded input outside a card).
+    function _ageChange(input) {
+        var card = input.closest ? input.closest('.guest-entry-child') : null;
+        var raw = card ? card.getAttribute('data-original-age') : null;
+        if (raw === null || raw === '') raw = input.getAttribute('data-expected-age');
+        var searched = parseInt(raw === null ? '' : raw, 10);
+        var age = _ageFromDob(input);
+        return {
+            card: card,
+            searched: searched,
+            age: age,
+            changed: !isNaN(searched) && age !== null && age < 18 && age !== searched,
         };
-
-        var dob = parseDobMasked(input.value);
-        if (!dob || !checkIn) {
-            // Incomplete DOB (still typing) or no check-in on the form —
-            // nothing to judge yet; other validators own format errors.
-            clear();
-            return true;
-        }
-
-        var actual = calculateAgeAtDate(new Date(dob.year, dob.month - 1, dob.day), checkIn);
-        var expected = parseInt(expectedRaw, 10);
-        if (actual === expected) {
-            clear();
-            return true;
-        }
-
-        input.setAttribute('aria-invalid', 'true');
-        if (!msgEl) {
-            msgEl = document.createElement('span');
-            msgEl.className = 'travel-field-error-message js-age-mismatch-msg';
-            msgEl.setAttribute('role', 'alert');
-            input.parentElement.appendChild(msgEl);
-        }
-        msgEl.textContent = _ageMismatchMessage(expected, actual);
-        return false;
     }
 
-    document.addEventListener('focusout', function (e) {
-        var el = e.target;
-        if (el && el.matches && el.matches('input[data-expected-age]')) {
-            validateExpectedAge(el);
+    // The hotel page searched again with the ages the children's dates of
+    // birth give (each other child as searched): the sidebar's "change
+    // selection" link, else the form's way back, carries the stay with each
+    // room's guests (rooms_data). '' when neither does.
+    function _searchAgainUrl(form) {
+        var link = document.querySelector('a.travel-bsidebar-change')
+            || document.querySelector('.travel-form-actions:not(.travel-form-actions--edit) a.travel-btn-back');
+        if (!link || !link.href) return '';
+        var url;
+        var rooms;
+        try {
+            url = new URL(link.href, window.location.href);
+            rooms = JSON.parse(url.searchParams.get('rooms_data') || 'null');
+        } catch (err) {
+            return '';
         }
-    });
+        if (!Array.isArray(rooms)) return '';
 
-    document.addEventListener('input', function (e) {
-        var el = e.target;
-        // Re-judge as soon as the mask is complete so a correction clears the
-        // error without waiting for blur.
-        if (el && el.matches && el.matches('input[data-expected-age]') && el.value.length === 10) {
-            validateExpectedAge(el);
+        var dobs = (form || document).querySelectorAll('.guest-entry-child input.js-dob-basics');
+        for (var i = 0; i < dobs.length; i++) {
+            var at = /^dob_r(\d+)_c(\d+)$/.exec(dobs[i].id || '');
+            var state = _ageChange(dobs[i]);
+            if (!at || !state.changed) continue;
+            var room = rooms[parseInt(at[1], 10) - 1];
+            var child = parseInt(at[2], 10) - 1;
+            if (!room || !Array.isArray(room.childrenAges) || child >= room.childrenAges.length) return '';
+            room.childrenAges[child] = state.age;
         }
+
+        var ages = [];
+        rooms.forEach(function (room) {
+            ((room && room.childrenAges) || []).forEach(function (age) { ages.push(age); });
+        });
+        url.searchParams.set('rooms_data', JSON.stringify(rooms));
+        url.searchParams.set('children_ages', ages.join(','));
+        return url.toString();
+    }
+
+    // Puts a child's card in step with its date of birth (see above). False
+    // while a fixed-price card's date gives an age its offer is not for.
+    function updateChildAgeNotice(input) {
+        var state = _ageChange(input);
+        var guarded = input.hasAttribute('data-expected-age');
+        var card = state.card;
+        var mode = card ? (card.getAttribute('data-age-change') || '') : '';
+        if (!mode) {
+            return !(state.changed && guarded);
+        }
+
+        var note = card.querySelector('.travel-guest-age-note');
+        if (note) {
+            if (note.getAttribute('data-searched-text') === null) {
+                note.setAttribute('data-searched-text', note.textContent);
+            }
+            note.textContent = state.changed && mode === 'reprice'
+                ? ' (' + _t('childAgeAtCheckIn', '[age] la check-in').replace('[age]', _agePhrase(state.age)) + ')'
+                : note.getAttribute('data-searched-text');
+        }
+        card.classList.toggle('is-age-changed', state.changed);
+        var hint = card.querySelector('.travel-guest-dob-hint');
+        if (hint) hint.hidden = state.changed;
+
+        var href = mode === 'search' ? _searchAgainUrl(input.form) : '';
+        var notice = card.querySelector('.js-child-age-notice');
+        if (notice) {
+            notice.textContent = '';
+            if (state.changed && mode === 'search') {
+                notice.appendChild(document.createTextNode(
+                    _t('childAgeNoticeSearch', 'Conform datei nașterii, copilul va avea [age] la check-in, dar oferta a fost calculată pentru [searched].')
+                        .replace('[age]', _agePhrase(state.age))
+                        .replace('[searched]', _agePhrase(state.searched)) + ' '
+                ));
+                var action = document.createElement(href ? 'a' : 'span');
+                if (href) {
+                    action.href = href;
+                    action.className = 'js-child-age-search-again';
+                }
+                action.textContent = _t('childAgeSearchAgain', 'Caută din nou cu vârsta corectă');
+                notice.appendChild(action);
+            } else if (state.changed) {
+                notice.textContent = _t('childAgeNoticeReprice', 'Conform datei nașterii, copilul va avea [age] la check-in. Tariful va fi actualizat.')
+                    .replace('[age]', _agePhrase(state.age));
+            }
+        }
+        // Every child's link searches every child's age again.
+        if (href) {
+            var links = (input.form || document).querySelectorAll('a.js-child-age-search-again');
+            for (var i = 0; i < links.length; i++) links[i].href = href;
+        }
+
+        return !(state.changed && mode === 'search');
+    }
+
+    // The fixed-price guard, as it was called: false while the date of birth
+    // gives an age the offer is not for.
+    function validateExpectedAge(input) {
+        if (!input.hasAttribute('data-expected-age')) return true;
+        return updateChildAgeNotice(input);
+    }
+
+    function _isChildDob(el) {
+        return !!(el && el.matches && el.matches('.guest-entry-child input.js-dob-basics, input[data-expected-age]'));
+    }
+
+    // At every key, not only on blur: a complete date speaks at once, and one
+    // taken away puts the card back.
+    document.addEventListener('input', function (e) {
+        if (_isChildDob(e.target)) updateChildAgeNotice(e.target);
+    });
+    document.addEventListener('focusout', function (e) {
+        if (_isChildDob(e.target)) updateChildAgeNotice(e.target);
     });
 
     document.addEventListener('submit', function (e) {
@@ -791,6 +880,7 @@
     // =========================================================================
 
     window.TravelBooking.validateExpectedAge = validateExpectedAge;
+    window.TravelBooking.updateChildAgeNotice = updateChildAgeNotice;
     window.TravelBooking.validateDobBasics = validateDobBasics;
     window.TravelBooking.handleDobKeydown = handleDobKeydown;
     window.TravelBooking.applyDobMask = applyDobMask;

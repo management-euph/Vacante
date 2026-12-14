@@ -776,17 +776,38 @@ return [
         'en' => 'DD/MM/YYYY',
         'ro' => 'ZZ/LL/AAAA',
     ],
-    // Under a child's row: the age the offer was priced for ([age] =
-    // "13 ani"); "_reprice" where a different date of birth re-prices
-    // the room (Novoton), the plain one where a different age means
-    // choosing the offer again (Sphinx, Eurosite: fixed prices).
+    // A child's card (booking_guest_room_body.tpl): its label gives the
+    // age searched, at check-in ("Copil 1 (13 ani la check-in)", [age] =
+    // "13 ani"). Under the row, what another age from the date of birth
+    // means: "_reprice" where the room is priced again (Novoton), the
+    // plain one where the offer must be searched again (Sphinx, Eurosite:
+    // fixed prices).
+    'travel_core.child_age_at_check_in' => [
+        'en' => '[age] at check-in',
+        'ro' => '[age] la check-in',
+    ],
     'travel_core.child_dob_age_hint' => [
-        'en' => 'The age at check-in must be [age]; otherwise you will need to choose the offer again.',
-        'ro' => 'Vârsta la check-in trebuie să fie [age]; altfel va trebui să alegi din nou oferta.',
+        'en' => 'If the date of birth gives another age at check-in, you will need to search for the offer again.',
+        'ro' => 'Dacă din data nașterii rezultă altă vârstă la check-in, va trebui să cauți din nou oferta.',
     ],
     'travel_core.child_dob_age_hint_reprice' => [
-        'en' => 'Selected age at check-in: [age]; otherwise the price is recalculated.',
-        'ro' => 'Vârsta selectată la check-in: [age]; altfel prețul se recalculează.',
+        'en' => 'If the date of birth gives another age at check-in, the price is recalculated.',
+        'ro' => 'Dacă din data nașterii rezultă altă vârstă la check-in, tariful se recalculează.',
+    ],
+    // The amber notice under the row once the date of birth gives another
+    // age ([age] = "14 ani", [searched] = "13 ani"), with the link that
+    // searches the offer again for the ages the dates of birth give.
+    'travel_core.child_age_notice_reprice' => [
+        'en' => 'According to the date of birth, the child will be [age] at check-in. The price will be updated.',
+        'ro' => 'Conform datei nașterii, copilul va avea [age] la check-in. Tariful va fi actualizat.',
+    ],
+    'travel_core.child_age_notice_search' => [
+        'en' => 'According to the date of birth, the child will be [age] at check-in, but the offer was priced for [searched].',
+        'ro' => 'Conform datei nașterii, copilul va avea [age] la check-in, dar oferta a fost calculată pentru [searched].',
+    ],
+    'travel_core.child_age_search_again' => [
+        'en' => 'Search again with the right age',
+        'ro' => 'Caută din nou cu vârsta corectă',
     ],
     // The title select that opens each guest row (booking_guest_room_body.tpl,
     // Services\GuestTitle): an adult's Apelativ, a child's Sex copil. Romanian

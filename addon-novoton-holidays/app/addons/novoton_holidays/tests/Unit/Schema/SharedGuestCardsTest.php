@@ -92,10 +92,19 @@ final class SharedGuestCardsTest extends TestCase
         self::assertStringContainsString('id="child_type_r{$_room_num}_c{$_i}"', $body);
         self::assertStringContainsString('id="dob_r{$_room_num}_c{$_i}"', $body);
         self::assertStringContainsString('id="child_age_display_r{$_room_num}_c{$_i}"', $body);
-        // The onblur recheck + its message areas are opt-in (novoton only).
+        // The onblur re-price is opt-in (novoton only). What the card says
+        // about the new age is booking-form-validation.js's, for every
+        // supplier, in one notice: no message areas of novoton's own.
         self::assertStringContainsString('{if $_dob_onblur}', $body);
-        self::assertStringContainsString('id="dob_info_r{$_room_num}_c{$_i}"', $body);
-        self::assertStringContainsString('id="dob_error_r{$_room_num}_c{$_i}"', $body);
+        self::assertStringContainsString("{elseif \$_dob_onblur}{\$_age_change = 'reprice'}", $body);
+        self::assertStringContainsString('id="child_age_notice_r{$_room_num}_c{$_i}"', $body);
+        self::assertStringNotContainsString('dob_info_', $body);
+        self::assertStringNotContainsString('dob_error_', $body);
+
+        $js = (string) file_get_contents(dirname(__DIR__, 6) . '/js/addons/novoton_holidays/booking-form.js');
+        self::assertStringNotContainsString("'dob_info_'", $js);
+        self::assertStringNotContainsString("'dob_error_'", $js);
+        self::assertStringNotContainsString("'child_age_display_'", $js, 'the label is the shared code\'s');
     }
 
     public function testEditBookingBuildsThePrefillMapForTheSharedCards(): void
