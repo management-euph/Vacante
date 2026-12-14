@@ -2,8 +2,8 @@
  * Travel Core — shared client-side i18n emitter.
  *
  * THE single source of the translation map consumed by travel_core's booking
- * JS (dob-validation.js, booking-form-validation.js, multiroom-booking.js,
- * the React engine): they all resolve strings via
+ * JS (dob-validation.js, booking-form-validation.js, the React engine): they
+ * all resolve strings via
  *   window.TravelTranslations || window.NovotonTranslations
  * This partial writes both (NovotonTranslations is kept as a back-compat
  * alias). It replaces the hand-maintained window.NovotonTranslations blocks

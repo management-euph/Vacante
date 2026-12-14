@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * A board's supplement ("BB" + "HB" is half board, OfferBoard) travels with
- * the offer from the search card to the reservation. The services are
+ * the offer from the room card to the reservation. The services are
  * covered by their own tests; this pins the templates and controllers that
  * hand it from one to the next, so a link or a form field cannot drop it
  * again (it was dropped everywhere: half board was booked as breakfast).
@@ -35,16 +35,16 @@ final class BoardSupplementWiringTest extends TestCase
         return ['responsive', 'nova_theme'];
     }
 
-    public function testTheSearchCardShowsAndSendsTheSupplement(): void
+    public function testTheRoomCardsShowAndSendTheSupplement(): void
     {
-        foreach (self::themes() as $theme) {
-            $tpl = self::read(self::addonRoot() . '/design/themes/' . $theme . self::VIEWS . 'search.tpl');
+        // The hotel page's room cards (DesignARates; the cards' behaviour is
+        // DesignARatesTest's): the meal the guest gets names the option, and
+        // one room's Book link and each room of several carry the supplement.
+        $rates = self::read(dirname(__DIR__, 3) . '/src/Services/DesignARates.php');
 
-            // The meal the guest gets names the option: the supplement, else the board
-            self::assertSame(2, substr_count($tpl, '{$__bcode = $result.ext_board_id|default:$result.board_id|default:\'\'|trim|upper|replace:\' \':\'\'}'), $theme);
-            self::assertStringContainsString('&ext_board_id=`$result.ext_board_id|default:\'\'|escape:\'url\'`', $tpl, $theme . ': the Book link');
-            self::assertStringContainsString('data-ext-board-id="{$result.ext_board_id|default:\'\'}"', $tpl, $theme . ': the multi-room radios');
-        }
+        self::assertStringContainsString("\$mealBoard = OfferBoard::meal(TypeCoerce::toString(\$row['board_id'] ?? ''), TypeCoerce::toString(\$row['ext_board_id'] ?? ''));", $rates);
+        self::assertStringContainsString("            'ext_board_id' => \$row['ext_board_id'] ?? '',\n", $rates, 'the Book link');
+        self::assertStringContainsString("            'ext_board_id' => TypeCoerce::toString(\$row['ext_board_id'] ?? ''),\n", $rates, 'a room of several');
     }
 
     public function testTheBookingFormPostsAndRepricesTheSupplement(): void

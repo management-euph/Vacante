@@ -30,7 +30,9 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
      * what fills the hidden honeypot field, limits how often one address is
      * mailed, and no longer takes the hotel's name from the form. Bookings are
      * linked to an account by browser session only, never by an e-mail
-     * address nobody verified.
+     * address nobody verified. A guest goes back to the hotel's page with the
+     * stay searched (the only page its results show on); what has no hotel to
+     * go back to goes to the home page.
      */
     final class RequestAlternativesGuardTest extends TestCase
     {
@@ -86,13 +88,13 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
 
         public function testAGetLinkDoesNothing(): void
         {
-            self::assertSame([CONTROLLER_STATUS_REDIRECT, 'novoton_booking.search'], $this->dispatch('GET', []));
+            self::assertSame([CONTROLLER_STATUS_REDIRECT, 'index.index'], $this->dispatch('GET', []));
             self::assertSame([], $GLOBALS['__nvt_test_notifications']);
         }
 
         public function testABotFillingTheHoneypotIsToldItWorked(): void
         {
-            self::assertSame([CONTROLLER_STATUS_REDIRECT, 'novoton_booking.search'], $this->dispatch('POST', ['website' => 'https://spam.example']));
+            self::assertSame([CONTROLLER_STATUS_REDIRECT, 'index.index'], $this->dispatch('POST', ['website' => 'https://spam.example']));
             self::assertSame([['N', 'notice', 'novoton_holidays.alternatives_request_sent']], $GLOBALS['__nvt_test_notifications']);
         }
 
@@ -102,6 +104,17 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
 
             self::assertStringNotContainsString("'hotel_name'", $src);
             self::assertStringContainsString("checkRateLimit('alternatives_email_' . \$contact_email, 3, 86400)", $src);
+        }
+
+        public function testTheGuestGoesBackToTheHotelPage(): void
+        {
+            $src = (string) file_get_contents(dirname(__DIR__, 3) . self::CONTROLLER);
+
+            self::assertStringContainsString('$hotelPage = HotelPageUrl::forHotel($hotel_id, $sanitized);', $src);
+            self::assertStringNotContainsString('novoton_booking.search', $src);
+            // The form's room count reaches the request (it sent num_rooms,
+            // which the sanitiser drops).
+            self::assertStringContainsString("'num_rooms' => \$sanitized['rooms'] ?? 1,", $src);
         }
 
         public function testBothThemesCarryTheHoneypotAndNoHotelName(): void

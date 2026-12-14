@@ -14,9 +14,6 @@
 {* Shared utilities *}
 <script src="{$config.current_location}/js/addons/travel_core/utils.js?v={$cache_ver}" defer></script>
 
-{* Multi-room booking *}
-<script src="{$config.current_location}/js/addons/travel_core/multiroom-booking.js?v={$cache_ver}" defer></script>
-
 {* Form validation scripts *}
 <script src="{$config.current_location}/js/addons/travel_core/dob-validation.js?v={$cache_ver}" defer></script>
 <script src="{$config.current_location}/js/addons/travel_core/booking-form-validation.js?v={$cache_ver}" defer></script>

@@ -130,7 +130,10 @@ terms). Tests: eurosite `DesignARatesTest`, `DesignAResultsWiringTest`.
   zero-penalty date); no non-refundable flag. Payment: raw `<Percent>` XML;
   deposit only on the booking form and at add-to-cart.
 
-**Markup** (`views/novoton_booking/search.tpl`, 729 lines)
+**Markup** (`views/novoton_booking/search.tpl`, 729 lines; as mapped in Oct
+2026. Since Dec 2026 it holds only the hotel page's results: the Design A
+cards, which room of several has no rates, other dates and the alternatives
+request. The old cards, the multi-room grid and its script are gone.)
 - Root `.travel-search-results-page.novoton-search-results-page`, form wrapper,
   early-booking banner.
 - Multi-room: `#multi-room-selection.novoton-mr` (data-* config), one
@@ -170,7 +173,9 @@ terms). Tests: eurosite `DesignARatesTest`, `DesignAResultsWiringTest`.
 
 **Found while mapping (to fix)**
 - "Change search", nearby dates and the alternatives button link to the
-  standalone results page and drop `rooms_data`.
+  standalone results page and drop `rooms_data`. Fixed Dec 2026: they lead to
+  the hotel page's search bar or to the hotel page with the stay, rooms
+  included (`HotelPageUrl`).
 - `nearby_availability` is read by the template but never produced.
 
 **Design A (26 Oct 2026)**: `src/Services/DesignARates.php` turns these rows
@@ -196,12 +201,11 @@ every room. Each meal plan comes from its own package; the cancellation and
 payment were the same across meal plans in the API check, so the card says
 them once.
 
-**Tests pinning it**: `AvailabilityBadgeTest`, novoton `SmartyCompatTest`
+**Tests pinning it**: `DesignAResultsWiringTest`, novoton `SmartyCompatTest`
 (no `style=` except display:none), `NovotonBookingSidebarDiscountTest`,
 `IntegrationPathsTest`, `MultiRoomSearchBatcherTest`, `RoomOfferRowsTest`,
-`CalendarPriceBuilderTest`; JS `tests/js/multiroom-booking.test.mjs`,
-`tests/js/novoton-search-results.test.mjs`; travel_core
-`InlineResultsOnPdpTest`, `HotelHeaderComponentTest`, `ClientI18nTest`.
+`CalendarPriceBuilderTest`; travel_core `InlineResultsOnPdpTest`,
+`HotelHeaderComponentTest`, `ClientI18nTest`.
 
 ## Indicative "de la X € / noapte" for the title row
 
