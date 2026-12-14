@@ -9,8 +9,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Pins the Romanian terms-label word order to the English source: "Payment
  * and cancellation" → "Condiții de Plată și Anulare". The old reversed
- * "Anulare și Plată" must not reappear in the novoton templates or the RO
- * translation catalogue (search cards, product hooks, perk line).
+ * "Anulare și Plată" must not reappear in the RO translation catalogue. (The
+ * search cards' labels that said it went with Novoton's results page: the
+ * hotel page's room cards say it in travel_core's words.)
  */
 final class TermsLabelOrderTest extends TestCase
 {
@@ -38,14 +39,14 @@ final class TermsLabelOrderTest extends TestCase
         }
     }
 
-    public function testRomanianCatalogueUsesPaymentFirstOrder(): void
+    public function testRomanianCatalogueNeverReversesTheOrder(): void
     {
         $po = dirname(self::addonRoot(), 3) . '/var/langs/ro/addons/novoton_holidays.po';
         self::assertFileExists($po);
         $src = (string) file_get_contents($po);
 
-        self::assertStringContainsString('Condiții de Plată și Anulare', $src);
-        self::assertStringContainsString('Se aplică Condiții de Plată și Anulare', $src);
-        self::assertStringNotContainsString('Condiții de Anulare și Plată', $src);
+        self::assertStringContainsString('msgctxt "Languages::novoton_holidays.', $src);
+        self::assertStringNotContainsString('Anulare și Plată', $src);
+        self::assertStringNotContainsString('Anulare si Plata', $src);
     }
 }

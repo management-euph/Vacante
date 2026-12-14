@@ -193,6 +193,7 @@ from your repo (`/repo`) and opcache re-checks the file every request.
 | React JSX (`addon-travel-core/react-src/src`) | **`npm run build`** in `react-src/`, then refresh (regenerates the committed bundle the symlink serves) |
 | Sphinx language label (`lang_keys.php` / `addon.xml`) | load any **admin page** once — it self-reseeds on a content-hash change and clears cache |
 | Novoton / Travel Core / Eurosite language label (`lang_keys.php`) | load any **admin page** once — each re-seeds its labels on a content-hash change |
+| A label **removed** from an add-on's language files | the seeders never delete: add it to Travel Core's `Install\RetiredLabels::NAMES`, change its `VERSION`, then load any **admin page** once |
 | A new Travel Core table, column or setting (e.g. the hotel availability records) | load any **admin page** once: Travel Core adds them itself. **Don't re-install Travel Core for this**: uninstalling drops its tables, `travel_bookings` and the availability records included |
 | A new **Novoton** DB table, or an `addon.xml` scheme change | **re-install** the addon (Admin → Add-ons, or `install-addons.php` once it's inactive): this drops the add-on's tables and their data |
 | DB column covered by an addon's auto-heal map | load any **admin page** once (it runs the `ALTER TABLE`) |

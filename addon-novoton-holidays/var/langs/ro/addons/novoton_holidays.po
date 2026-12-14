@@ -484,17 +484,9 @@ msgctxt "Languages::novoton_holidays.room_type"
 msgid "Room Type"
 msgstr "Tip Cameră"
 
-msgctxt "Languages::novoton_holidays.price_for_stay"
-msgid "Price for [nights] nights"
-msgstr "Preț pentru [nights] nopți"
-
 msgctxt "Languages::novoton_holidays.select"
 msgid "Select"
 msgstr "Selectează"
-
-msgctxt "Languages::novoton_holidays.book"
-msgid "Book"
-msgstr "Rezervă"
 
 msgctxt "Languages::novoton_holidays.nights"
 msgid "nights"
@@ -512,17 +504,9 @@ msgctxt "Languages::novoton_holidays.available"
 msgid "Available"
 msgstr "Disponibil"
 
-msgctxt "Languages::novoton_holidays.total_for_all_rooms"
-msgid "Total for all rooms"
-msgstr "Total pentru toate camerele"
-
 msgctxt "Languages::novoton_holidays.no_availability"
 msgid "No availability for the selected dates"
 msgstr "Fără disponibilitate pentru datele selectate"
-
-msgctxt "Languages::novoton_holidays.no_rooms_available"
-msgid "No rooms available"
-msgstr "Nu există camere disponibile"
 
 msgctxt "Languages::novoton_holidays.all_inclusive"
 msgid "All Inclusive"
@@ -563,22 +547,6 @@ msgstr "Condiții de Plată"
 msgctxt "Languages::novoton_holidays.cancellation_terms"
 msgid "Cancellation Terms"
 msgstr "Condiții de anulare"
-
-msgctxt "Languages::novoton_holidays.payment_terms_apply"
-msgid "Payment Terms Apply"
-msgstr "Se aplică Condiții de Plată"
-
-msgctxt "Languages::novoton_holidays.cancellation_terms_apply"
-msgid "Cancellation Terms Apply"
-msgstr "Se aplică Condiții de Anulare"
-
-msgctxt "Languages::novoton_holidays.payment_and_cancellation_terms_apply"
-msgid "Payment and cancellation terms apply"
-msgstr "Se aplică Condiții de Plată și Anulare"
-
-msgctxt "Languages::novoton_holidays.includes_taxes"
-msgid "Includes taxes and fees"
-msgstr "Include taxe și comisioane"
 
 msgctxt "Languages::novoton_holidays.early_booking"
 msgid "Early Booking"
@@ -655,10 +623,6 @@ msgstr "Total"
 msgctxt "Languages::novoton_holidays.more_info"
 msgid "More Info"
 msgstr "Mai Multe Informații"
-
-msgctxt "Languages::novoton_holidays.room_details"
-msgid "Room Details"
-msgstr "Detalii Cameră"
 
 msgctxt "Languages::novoton_holidays.request"
 msgid "On Request"
@@ -932,14 +896,6 @@ msgctxt "Languages::novoton_holidays.no_availability_selected_dates"
 msgid "No availability for your selected dates"
 msgstr "Nu există disponibilitate pentru datele selectate"
 
-msgctxt "Languages::novoton_holidays.available_rooms"
-msgid "available"
-msgstr "disponibile"
-
-msgctxt "Languages::novoton_holidays.reservation_on_request"
-msgid "Reservation on request"
-msgstr "Rezervare la cerere"
-
 msgctxt "Languages::novoton_holidays.cancellation_policy"
 msgid "Cancellation Policy"
 msgstr "Condiții de anulare"
@@ -992,10 +948,6 @@ msgctxt "Languages::novoton_holidays.nights_many"
 msgid "nights"
 msgstr "de nopți"
 
-msgctxt "Languages::novoton_holidays.confirmation_48h"
-msgid "confirmation within max 48 hours"
-msgstr "confirmare în max 48 ore"
-
 msgctxt "Languages::novoton_holidays.offer"
 msgid "offer"
 msgstr "ofertă"
@@ -1047,10 +999,6 @@ msgstr "La cerere"
 msgctxt "Languages::novoton_holidays.left"
 msgid "left"
 msgstr "disponibile"
-
-msgctxt "Languages::novoton_holidays.free_cancellation_until"
-msgid "Free cancellation until"
-msgstr "Anulare gratuită până la"
 
 msgctxt "Languages::novoton_holidays.until"
 msgid "until"
@@ -1244,10 +1192,6 @@ msgctxt "Languages::novoton_holidays.suggestion_contact_us"
 msgid "Contact us for assistance with special arrangements"
 msgstr "Contactați-ne pentru asistență cu aranjamente speciale"
 
-msgctxt "Languages::novoton_holidays.go_back"
-msgid "Go Back"
-msgstr "Înapoi"
-
 msgctxt "Languages::novoton_holidays.hotel_max_capacity"
 msgid "Maximum room capacity at this hotel"
 msgstr "Capacitatea maximă per cameră la acest hotel"
@@ -1263,10 +1207,6 @@ msgstr "Împărțiți grupul în mai multe camere cu mai puțini turiști"
 msgctxt "Languages::novoton_holidays.price"
 msgid "Price"
 msgstr "Preț"
-
-msgctxt "Languages::novoton_holidays.note"
-msgid "Note"
-msgstr "Notă"
 
 msgctxt "Languages::novoton_holidays.notes"
 msgid "Notes"
@@ -1460,21 +1400,9 @@ msgctxt "Languages::novoton_holidays.payment_percent_amount_on_booking"
 msgid "[percent]% ([amount]) on booking"
 msgstr "[percent]% ([amount]) la rezervare"
 
-msgctxt "Languages::novoton_holidays.additional_information"
-msgid "Additional Information"
-msgstr "Informații suplimentare"
-
 msgctxt "Languages::novoton_holidays.important"
 msgid "Important"
 msgstr "Important"
-
-msgctxt "Languages::novoton_holidays.nearby_dates_available"
-msgid "Available on nearby dates"
-msgstr "Disponibil pe date apropiate"
-
-msgctxt "Languages::novoton_holidays.rooms_short"
-msgid "rooms"
-msgstr "camere"
 
 msgctxt "SettingsOptions::novoton_holidays::show_calendar_prices"
 msgid "Show Calendar Prices"
@@ -1720,14 +1648,6 @@ msgctxt "Languages::novoton_holidays.rooms_available"
 msgid "rooms available"
 msgstr "camere disponibile"
 
-msgctxt "Languages::novoton_holidays.select_room_types"
-msgid "Select Room Types"
-msgstr "Selectați Tipul Camerelor"
-
-msgctxt "Languages::novoton_holidays.select_room_type_for_each"
-msgid "Choose a room type for each room in your booking"
-msgstr "Alegeți un tip de cameră pentru fiecare cameră din rezervare"
-
 msgctxt "Languages::novoton_holidays.please_select_all_rooms"
 msgid "Please select a room type for all rooms before booking"
 msgstr "Vă rugăm selectați un tip de cameră pentru toate camerele înainte de a rezerva"
@@ -1932,10 +1852,6 @@ msgctxt "SettingsTooltips::novoton_holidays::disable_api_submission"
 msgid "When enabled, bookings are saved to database but NOT sent to Novoton API. Use for testing booking flow without making real reservations."
 msgstr "Când este activat, rezervările sunt salvate în baza de date dar NU sunt trimise la API-ul Novoton. Folosiți pentru testarea fluxului de rezervare fără a face rezervări reale."
 
-msgctxt "Languages::novoton_holidays.cancellation_and_payment_terms"
-msgid "Payment and cancellation terms"
-msgstr "Condiții de Plată și Anulare"
-
 msgctxt "SettingsOptions::novoton_holidays::price_check_header"
 msgid "Price Discrepancy Check"
 msgstr "Verificare Discrepanță Preț"
@@ -2051,10 +1967,6 @@ msgstr "Mod"
 msgctxt "Languages::novoton_holidays.book_x_pay_y"
 msgid "Book [book] nights, pay for [pay]"
 msgstr "Rezervă [book] nopți, plătești [pay]"
-
-msgctxt "Languages::novoton_holidays.off"
-msgid "off"
-msgstr "reducere"
 
 msgctxt "Languages::novoton_holidays.booking_api_failed"
 msgid "Novoton booking failed for hotel \"[hotel]\" in order #[order_id]. The API submission did not succeed. Please check and resubmit manually."
@@ -2827,54 +2739,6 @@ msgstr "Completează descrierea produselor create fără ea"
 msgctxt "Languages::novoton_holidays.mr_room"
 msgid "Room [num]"
 msgstr "Camera [num]"
-
-msgctxt "Languages::novoton_holidays.mr_prices_note"
-msgid "Prices are for the whole stay, per room."
-msgstr "Prețurile sunt pentru întregul sejur, per cameră."
-
-msgctxt "Languages::novoton_holidays.mr_not_chosen"
-msgid "Not chosen yet"
-msgstr "Încă nealeasă"
-
-msgctxt "Languages::novoton_holidays.mr_progress"
-msgid "[chosen] of [total] rooms chosen"
-msgstr "Camere alese: [chosen] din [total]"
-
-msgctxt "Languages::novoton_holidays.mr_rooms_left"
-msgid "Rooms left to choose: [count]"
-msgstr "Camere rămase de ales: [count]"
-
-msgctxt "Languages::novoton_holidays.mr_book_all"
-msgid "Book all rooms ([count])"
-msgstr "Rezervă toate camerele ([count])"
-
-msgctxt "Languages::novoton_holidays.mr_same_guests"
-msgid "Apply to the other rooms with the same guests ([count])"
-msgstr "Aplică la celelalte camere cu aceiași turiști ([count])"
-
-msgctxt "Languages::novoton_holidays.mr_next_room"
-msgid "Next room"
-msgstr "Camera următoare"
-
-msgctxt "Languages::novoton_holidays.mr_your_selection"
-msgid "Your selection"
-msgstr "Selecția ta"
-
-msgctxt "Languages::novoton_holidays.mr_savings"
-msgid "You save [amount]"
-msgstr "Economisești [amount]"
-
-msgctxt "Languages::novoton_holidays.mr_guest_details_next"
-msgid "You will add the guest details on the next step."
-msgstr "Datele turiștilor le completezi la pasul următor."
-
-msgctxt "Languages::novoton_holidays.mr_room_unnamed"
-msgid "Room"
-msgstr "Cameră"
-
-msgctxt "Languages::novoton_holidays.mr_whole_stay"
-msgid "whole stay"
-msgstr "tot sejurul"
 
 msgctxt "Languages::novoton_holidays.dest_filter"
 msgid "Filter resorts…"

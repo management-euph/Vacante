@@ -49,7 +49,11 @@ Eurosite's offer list and terms pop-up script; travel_core's inline booking
 engine renderer (`fn_travel_core_render_booking_engine`) and
 `Helpers\LocationLine`; the old results styles in `search-results.css`
 (`SearchResultsCssTest` checks every class it still styles is drawn
-somewhere). Each add-on's `DesignAResultsWiringTest` pins it.
+somewhere). Each add-on's `DesignAResultsWiringTest` pins it. The labels
+only those pages used (55, plus the classic page's two) are gone from the
+language files and leave each store's database once, at its next admin
+visit (`Install\RetiredLabels`, `RetiredLabelsTest`): the language seeders
+only add and update.
 
 ## What Design A is (from the mockups)
 

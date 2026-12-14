@@ -1142,16 +1142,10 @@
         <item lang="ro" id="sphinx_holidays.bulk_change_to_active"><![CDATA[Schimbă în Activ]]></item>
         <item lang="en" id="sphinx_holidays.bulk_change_to_disabled"><![CDATA[Change to Disabled]]></item>
         <item lang="ro" id="sphinx_holidays.bulk_change_to_disabled"><![CDATA[Schimbă în Dezactivat]]></item>
-        <item lang="en" id="sphinx_holidays.available"><![CDATA[Available]]></item>
-        <item lang="ro" id="sphinx_holidays.available"><![CDATA[Disponibil]]></item>
         <item lang="en" id="sphinx_holidays.room"><![CDATA[room]]></item>
         <item lang="ro" id="sphinx_holidays.room"><![CDATA[cameră]]></item>
         <item lang="en" id="sphinx_holidays.rooms"><![CDATA[rooms]]></item>
         <item lang="ro" id="sphinx_holidays.rooms"><![CDATA[camere]]></item>
-        <item lang="en" id="sphinx_holidays.offer"><![CDATA[offer]]></item>
-        <item lang="ro" id="sphinx_holidays.offer"><![CDATA[ofertă]]></item>
-        <item lang="en" id="sphinx_holidays.offers"><![CDATA[offers]]></item>
-        <item lang="ro" id="sphinx_holidays.offers"><![CDATA[oferte]]></item>
         <item lang="en" id="sphinx_holidays.for"><![CDATA[for]]></item>
         <item lang="ro" id="sphinx_holidays.for"><![CDATA[pentru]]></item>
         <item lang="en" id="sphinx_holidays.adult"><![CDATA[adult]]></item>
