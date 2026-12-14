@@ -20,10 +20,9 @@ namespace Tygh\Addons\TravelCore\ViewModels;
  * offer. Keeping the formatting on their side is what lets ONE template serve
  * both without a single `{if $provider}` branch in the markup.
  *
- * Sibling of HotelHeaderViewModel, which stays in use on the search-results
- * pages; the booking form needs a different stacking order (stars ABOVE the
- * name) plus an image, features and money, so it gets its own model rather
- * than five optional parameters bolted onto the header.
+ * Built from a HotelHeaderViewModel (the hotel's name, stars, location and
+ * map link) plus what only the booking form shows: an image, features and
+ * money.
  */
 final class BookingSidebarViewModel
 {

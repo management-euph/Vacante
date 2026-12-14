@@ -9,7 +9,7 @@ use Tygh\Addons\TravelCore\ViewModels\HotelHeaderViewModel;
 
 final class HotelHeaderViewModelTest extends TestCase
 {
-    public function testToViewArrayCarriesTheComponentContract(): void
+    public function testItKeepsWhatItIsGiven(): void
     {
         $vm = new HotelHeaderViewModel(
             name: 'Edart Hotel',
@@ -19,13 +19,11 @@ final class HotelHeaderViewModelTest extends TestCase
             productId: 6,
         );
 
-        self::assertSame([
-            'name' => 'Edart Hotel',
-            'stars' => 4,
-            'location_line' => 'Durres, Albania',
-            'map_url' => 'https://www.google.com/maps?q=1,2',
-            'product_id' => 6,
-        ], $vm->toViewArray());
+        self::assertSame('Edart Hotel', $vm->name);
+        self::assertSame(4, $vm->stars);
+        self::assertSame('Durres, Albania', $vm->locationLine);
+        self::assertSame('https://www.google.com/maps?q=1,2', $vm->mapUrl);
+        self::assertSame(6, $vm->productId);
     }
 
     public function testStarsAreClampedToZeroThroughFive(): void

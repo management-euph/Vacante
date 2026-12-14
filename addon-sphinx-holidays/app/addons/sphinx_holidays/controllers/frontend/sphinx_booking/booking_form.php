@@ -222,16 +222,6 @@ try {
         'price'        => $verifiedPrice,
     ]];
 
-    // Shared hotel-identity header component (travel_core
-    // components/hotel_header.tpl) — same variable name and shape on all
-    // four provider surfaces. The factory VM's name comes from the SEO DTO
-    // (verify-name with row-name fallback); bare header when no hotel row.
-    $view->assign('travel_hotel_header', ($bfHeaderVm ?? HotelHeaderFactory::bare(
-        $hotelName,
-        0,
-        TypeCoerce::toInt($product_id),
-    ))->toViewArray());
-
     $bfBookingData = [
         'offer_id' => $offer_id,
         'num_rooms' => 1,

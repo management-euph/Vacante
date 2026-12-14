@@ -56,8 +56,7 @@ final class BookingSidebarTest extends TestCase
 
     /**
      * Brief: stars ABOVE the name, availability badge right-aligned on the
-     * SAME row as the stars. (hotel_header.tpl puts stars after the name
-     * inside the h1, which is why the booking form no longer includes it.)
+     * SAME row as the stars.
      */
     public function testStarsSitAboveTheNameWithTheBadgeOnTheirRow(): void
     {
