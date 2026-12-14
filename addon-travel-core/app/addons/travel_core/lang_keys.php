@@ -18,19 +18,6 @@ declare(strict_types=1);
  */
 
 return [
-    // BARE key by CS-Cart convention: the Appearance "Product detailed page
-    // view" dropdown labels each blocks/product_templates/<file>.tpl with the
-    // lang var named exactly after the file (no addon prefix).
-    'travelcore_template' => [
-        'en' => 'Travel Core Template',
-        'ro' => 'Travel Core Template',
-    ],
-    // Reserve button on the Travel Core product template (replaces
-    // add-to-cart for hotel products; anchors to the availability search).
-    'travel_core.reserve_now' => [
-        'en' => 'Reserve',
-        'ro' => 'Rezervați acum',
-    ],
     // Guest picker (React booking engine). The JS keys childrenAges / childNAge
     // resolve to these via the booking_config controller and functions/hotels.php.
     'travel_core.childrens_ages' => [
@@ -2685,8 +2672,9 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Anunță-mă',
     ],
     // Hotel page Design A (blocks/product_templates/travelcore_design_a.tpl).
-    // The BARE travelcore_design_a key labels its entry in the Appearance
-    // "Product detailed page view" dropdown, like travelcore_template.
+    // BARE key by CS-Cart convention: the Appearance "Product detailed page
+    // view" dropdown labels each blocks/product_templates/<file>.tpl with the
+    // lang var named exactly after the file (no addon prefix).
     'travelcore_design_a' => [
         'en' => 'Travel Core · Design A',
         'ro' => 'Travel Core · Design A',

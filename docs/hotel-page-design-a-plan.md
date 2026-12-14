@@ -11,22 +11,27 @@ Each design is a CS-Cart **product template**. CS-Cart lists every
 `blocks/product_templates/<file>.tpl` in *Settings → Appearance → Product
 detailed page view* (store default) and in each product's *Product details
 view* field, labelled by the bare lang var named after the file (see
-`TravelcoreProductTemplateTest`).
+`DesignAProductTemplateTest`).
 
 | Template file | Label | What it is |
 | --- | --- | --- |
-| `travelcore_template.tpl` | Travel Core Template | the current hotel page, unchanged |
-| `travelcore_design_a.tpl` | Travel Core · Design A | new (this plan) |
+| `travelcore_design_a.tpl` | Travel Core · Design A | the hotel page (this plan) |
 | (later) `travelcore_design_b.tpl` | Travel Core · Design B | not started |
 
-Design A stays opt-in: nothing changes on the live store until the owner
-selects it (for the whole store or for one product to try it first).
+**Dec 2026: Design A is the only hotel page.** The classic "Travel Core
+Template" (`travelcore_template.tpl`) was removed with its styles and labels.
+Wherever a store had chosen it (a product, a category, the Appearance
+default, per storefront too) it moves to Design A once, from any page
+(`Install\ClassicTemplateRetirement`, run from `init.php`,
+`ClassicTemplateRetirementTest`).
 
 The results inside the page (rooms and prices) follow the template: the
-provider search request knows the product, and travel_core answers which
-template that product uses, so the supplier search renders the Design A
-results only for a Design A page. The standalone search results pages keep
-their current layout.
+page's booking engine asks the supplier search with design=a and moves the
+answer under its search bar. Novoton has no results page of its own any
+more: a hotel search without design=a has no page (no redirect for old
+links), and its old cards, multi-room grid (`multiroom-booking.js`) and
+terms pop-up (`search-results.js`) are gone (`DesignAResultsWiringTest`).
+Sphinx and Eurosite still answer other pages with their own results.
 
 ## What Design A is (from the mockups)
 
