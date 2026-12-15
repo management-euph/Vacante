@@ -68,7 +68,7 @@ final class BookingPageFactory
      * its storefront page, guests_decoded, total_label: its total, formatted);
      * $card the admin booking card of its
      * order line and $order its order, formatted ({id, total, placed,
-     * placed_ts}) — both [] when no order holds it.
+     * placed_ts, ts: OrderMargin}) — both [] when no order holds it.
      *
      * @param array<string, mixed> $booking
      * @param array<string, mixed> $card
@@ -120,6 +120,8 @@ final class BookingPageFactory
                 'id' => $orderId,
                 'total' => TypeCoerce::toString($order['total'] ?? ''),
                 'placed' => TypeCoerce::toString($order['placed'] ?? ''),
+                // TS: what was paid through NETOPIA less the supplier's price (OrderMargin).
+                'ts' => TypeCoerce::toStringMap($order['ts'] ?? null),
             ] : [],
             'history' => $this->history($booking, $order, $orderId),
             'technical' => BookingTechnicalPanel::build($id, $name, $display, $details, TypeCoerce::toString($banner['kind'] ?? ''), $booked),

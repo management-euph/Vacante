@@ -229,6 +229,32 @@
                             <dt>{__("travel_core.bv_order_total")}</dt>
                             <dd>{$page.order.total|escape:html}</dd>
                         {/if}
+                        {* TS: paid through NETOPIA less the supplier's price, in the supplier's currency (OrderMargin). *}
+                        {if $page.order.ts}
+                            {$bv_ts = $page.order.ts}
+                            <dt>{__("travel_core.bv_ts")}</dt>
+                            <dd>
+                                {if $bv_ts.state == "ok"}
+                                    <strong class="travel-bv__ts{if $bv_ts.negative} travel-bv__ts--negative{/if}">{$bv_ts.value|escape:html}</strong>
+                                {else}
+                                    <span class="travel-obc__muted">&mdash;</span>
+                                {/if}
+                                <div class="travel-bv__ts-how">
+                                    {if $bv_ts.state == "unpaid"}
+                                        {__("travel_core.bv_ts_unpaid")}
+                                    {elseif $bv_ts.state == "no_supplier_price"}
+                                        {__("travel_core.bv_ts_no_supplier_price")}
+                                    {elseif $bv_ts.state == "no_rate"}
+                                        {__("travel_core.bv_ts_no_rate", ["[currency]" => $bv_ts.missing])}
+                                    {else}
+                                        <span>{__("travel_core.bv_ts_paid")}: {$bv_ts.paid|escape:html}{if $bv_ts.paid_converted} = {$bv_ts.paid_converted|escape:html}{/if}</span>
+                                        <span>{__("travel_core.bv_ts_supplier")}{if $bv_ts.bookings > 1} ({__("travel_core.bv_ts_n_bookings", [$bv_ts.bookings])}){/if}: {$bv_ts.supplier|escape:html}{if $bv_ts.supplier_converted} = {$bv_ts.supplier_converted|escape:html}{/if}</span>
+                                        {if $bv_ts.rates}<span>{__("travel_core.bv_ts_rates", ["[rates]" => $bv_ts.rates, "[date]" => $bv_ts.rates_date])}</span>{/if}
+                                    {/if}
+                                    {if $bv_ts.open_balance}<span>{__("travel_core.bv_ts_open_balance")}</span>{/if}
+                                </div>
+                            </dd>
+                        {/if}
                         {if $page.order.placed}
                             <dt>{__("travel_core.bv_placed")}</dt>
                             <dd>{$page.order.placed|escape:html}</dd>

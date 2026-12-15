@@ -4122,6 +4122,42 @@ msgctxt "Languages::travel_core.bv_order_total"
 msgid "Order total"
 msgstr "Total comandă"
 
+msgctxt "Languages::travel_core.bv_ts"
+msgid "TS"
+msgstr "TS"
+
+msgctxt "Languages::travel_core.bv_ts_paid"
+msgid "Paid through NETOPIA"
+msgstr "Plătit prin NETOPIA"
+
+msgctxt "Languages::travel_core.bv_ts_supplier"
+msgid "Supplier price"
+msgstr "Preț furnizor"
+
+msgctxt "Languages::travel_core.bv_ts_n_bookings"
+msgid "[n] booking|[n] bookings"
+msgstr "[n] rezervare|[n] rezervări|[n] de rezervări"
+
+msgctxt "Languages::travel_core.bv_ts_rates"
+msgid "BNR rate [rates], of [date]"
+msgstr "Curs BNR [rates], din [date]"
+
+msgctxt "Languages::travel_core.bv_ts_unpaid"
+msgid "Nothing paid through NETOPIA yet"
+msgstr "Nimic plătit încă prin NETOPIA"
+
+msgctxt "Languages::travel_core.bv_ts_no_supplier_price"
+msgid "The supplier price is not known"
+msgstr "Prețul furnizorului nu se cunoaște"
+
+msgctxt "Languages::travel_core.bv_ts_no_rate"
+msgid "No BNR rate for [currency]"
+msgstr "Lipsește cursul BNR pentru [currency]"
+
+msgctxt "Languages::travel_core.bv_ts_open_balance"
+msgid "The balance is not paid yet: TS grows once it is."
+msgstr "Soldul nu e plătit încă: TS crește după plată."
+
 msgctxt "Languages::travel_core.bv_view_storefront"
 msgid "View on storefront"
 msgstr "Vezi pe site"
