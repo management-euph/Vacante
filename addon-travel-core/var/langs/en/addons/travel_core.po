@@ -4122,6 +4122,42 @@ msgctxt "Languages::travel_core.bv_order_total"
 msgid "Order total"
 msgstr "Order total"
 
+msgctxt "Languages::travel_core.bv_ts"
+msgid "TS"
+msgstr "TS"
+
+msgctxt "Languages::travel_core.bv_ts_paid"
+msgid "Paid through NETOPIA"
+msgstr "Paid through NETOPIA"
+
+msgctxt "Languages::travel_core.bv_ts_supplier"
+msgid "Supplier price"
+msgstr "Supplier price"
+
+msgctxt "Languages::travel_core.bv_ts_n_bookings"
+msgid "[n] booking|[n] bookings"
+msgstr "[n] booking|[n] bookings"
+
+msgctxt "Languages::travel_core.bv_ts_rates"
+msgid "BNR rate [rates], of [date]"
+msgstr "BNR rate [rates], of [date]"
+
+msgctxt "Languages::travel_core.bv_ts_unpaid"
+msgid "Nothing paid through NETOPIA yet"
+msgstr "Nothing paid through NETOPIA yet"
+
+msgctxt "Languages::travel_core.bv_ts_no_supplier_price"
+msgid "The supplier price is not known"
+msgstr "The supplier price is not known"
+
+msgctxt "Languages::travel_core.bv_ts_no_rate"
+msgid "No BNR rate for [currency]"
+msgstr "No BNR rate for [currency]"
+
+msgctxt "Languages::travel_core.bv_ts_open_balance"
+msgid "The balance is not paid yet: TS grows once it is."
+msgstr "The balance is not paid yet: TS grows once it is."
+
 msgctxt "Languages::travel_core.bv_view_storefront"
 msgid "View on storefront"
 msgstr "View on storefront"

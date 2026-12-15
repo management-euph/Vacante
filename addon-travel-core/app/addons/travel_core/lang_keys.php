@@ -3314,6 +3314,44 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Order total',
         'ro' => 'Total comandă',
     ],
+    // Booking page, the order card: TS under the order's total (ViewModels\OrderMargin):
+    // what was paid through NETOPIA less the supplier's price, in the supplier's currency.
+    'travel_core.bv_ts' => [
+        'en' => 'TS',
+        'ro' => 'TS',
+    ],
+    'travel_core.bv_ts_paid' => [
+        'en' => 'Paid through NETOPIA',
+        'ro' => 'Plătit prin NETOPIA',
+    ],
+    'travel_core.bv_ts_supplier' => [
+        'en' => 'Supplier price',
+        'ro' => 'Preț furnizor',
+    ],
+    'travel_core.bv_ts_n_bookings' => [
+        'en' => '[n] booking|[n] bookings',
+        'ro' => '[n] rezervare|[n] rezervări|[n] de rezervări',
+    ],
+    'travel_core.bv_ts_rates' => [
+        'en' => 'BNR rate [rates], of [date]',
+        'ro' => 'Curs BNR [rates], din [date]',
+    ],
+    'travel_core.bv_ts_unpaid' => [
+        'en' => 'Nothing paid through NETOPIA yet',
+        'ro' => 'Nimic plătit încă prin NETOPIA',
+    ],
+    'travel_core.bv_ts_no_supplier_price' => [
+        'en' => 'The supplier price is not known',
+        'ro' => 'Prețul furnizorului nu se cunoaște',
+    ],
+    'travel_core.bv_ts_no_rate' => [
+        'en' => 'No BNR rate for [currency]',
+        'ro' => 'Lipsește cursul BNR pentru [currency]',
+    ],
+    'travel_core.bv_ts_open_balance' => [
+        'en' => 'The balance is not paid yet: TS grows once it is.',
+        'ro' => 'Soldul nu e plătit încă: TS crește după plată.',
+    ],
     'travel_core.bv_view_storefront' => [
         'en' => 'View on storefront',
         'ro' => 'Vezi pe site',

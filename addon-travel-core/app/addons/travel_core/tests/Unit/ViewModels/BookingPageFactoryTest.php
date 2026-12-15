@@ -178,7 +178,15 @@ final class BookingPageFactoryTest extends TestCase
 
         self::assertSame('full', $page['terms']['cancel']['state']);
         self::assertSame('100%', $page['terms']['lists']['cancel_steps'][0]['percent_label']);
-        self::assertSame(['id' => 19, 'total' => '$527.00', 'placed' => '29.10.2026 22:14'], $page['order']);
+        self::assertSame(['id' => 19, 'total' => '$527.00', 'placed' => '29.10.2026 22:14', 'ts' => []], $page['order']);
+    }
+
+    public function testTheOrderCarriesItsTs(): void
+    {
+        $ts = ['state' => 'ok', 'value' => '€28.00', 'negative' => false];
+        $page = self::factory()->build(self::booking(), self::card(), ['ts' => $ts] + self::order(), 'Novoton');
+
+        self::assertSame($ts, $page['order']['ts']);
     }
 
     public function testTheHistoryIsNewestFirstWithoutRepeatingAMoment(): void
