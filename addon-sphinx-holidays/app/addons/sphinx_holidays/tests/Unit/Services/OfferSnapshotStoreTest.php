@@ -155,4 +155,26 @@ final class OfferSnapshotStoreTest extends TestCase
 
         self::assertFalse(OfferSnapshotStore::isBookableWithoutVerify(self::offer(['base_price' => 0])));
     }
+
+    /**
+     * The poll (search_poll.php) trims its rows before remember(). Field
+     * case: its list lacked must_verify, so every offer a poll found made a
+     * snapshot that read "unknown" and the booking form verified it anyway.
+     */
+    public function testARowTrimmedToTheSourceFieldsMakesTheSameSnapshot(): void
+    {
+        $row = [
+            'offer_id' => 'abc', 'hotel_id' => '42', 'hotel_name' => 'Porto Bello',
+            'room_name' => 'Double Room', 'board_name' => 'All Inclusive',
+            'price' => 1452.0, 'original_price' => 1355.0, 'currency' => 'EUR',
+            'check_in' => '2027-06-07', 'check_out' => '2027-06-13',
+            'confirmation' => 'immediate', 'must_verify' => false,
+            'cancellation_fees' => ['is_free' => true], 'payment_terms' => ['due' => '2027-05-01'],
+            'rooms' => [['room_name' => 'Double Room']], 'pricing' => ['selling_price' => 1355.0],
+        ];
+        $trimmed = array_intersect_key($row, array_flip(OfferSnapshotStore::SOURCE_FIELDS));
+
+        self::assertSame(OfferSnapshotStore::snapshot($row), OfferSnapshotStore::snapshot($trimmed));
+        self::assertTrue(OfferSnapshotStore::isBookableWithoutVerify(OfferSnapshotStore::snapshot($trimmed)));
+    }
 }
