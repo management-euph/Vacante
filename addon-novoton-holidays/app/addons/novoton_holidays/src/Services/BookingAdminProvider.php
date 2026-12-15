@@ -88,11 +88,15 @@ class BookingAdminProvider implements BookingAdminProviderInterface, BookingPage
     /**
      * The booking's own page, never the list: each room as Novoton names
      * it, IdRoom (Type), for a booking no order holds yet (the order card
-     * carries its own), and the booking's exchange with Novoton under the
-     * technical details (ReservationExchange): the request, the answer,
-     * the notes, the hotel's rooms.
+     * carries its own), and under the technical details (ReservationExchange)
+     * Novoton's identifiers and the booking's exchange with Novoton: the
+     * notes, the hotel's rooms, the data, the request, the answer.
      *
-     * @return array{supplier_rooms?: list<string>, technical?: list<array{label: string, value: string, is_pre: bool}>}
+     * @return array{
+     *     supplier_rooms?: list<string>,
+     *     ids?: list<array{field: string, name: string, label: string, value: string, hint: string}>,
+     *     technical?: list<array{label: string, value: string, is_pre: bool, kind: string, name?: string, format?: string, masked?: bool, items?: list<string>, explain?: string, reason?: string}>,
+     * }
      */
     public function getPageDetails(string $providerBookingId): array
     {
@@ -101,7 +105,7 @@ class BookingAdminProvider implements BookingAdminProviderInterface, BookingPage
             return [];
         }
 
-        $details = ['technical' => $this->exchange->rows($booking)];
+        $details = ['ids' => $this->exchange->ids($booking), 'technical' => $this->exchange->rows($booking)];
         $rooms = $this->roomLabels->labels(
             TypeCoerce::toString($booking['hotel_id'] ?? ''),
             SupplierRoomLabels::roomIds($booking['rooms_data'] ?? null, TypeCoerce::toString($booking['room_id'] ?? '')),

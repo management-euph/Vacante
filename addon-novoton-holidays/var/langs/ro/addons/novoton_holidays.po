@@ -2860,6 +2860,38 @@ msgctxt "Languages::novoton_holidays.bv_request_unavailable"
 msgid "The request could not be built: [error]"
 msgstr "Cererea nu a putut fi construită: [error]"
 
+msgctxt "Languages::novoton_holidays.bv_id_status"
+msgid "Novoton status"
+msgstr "Status Novoton"
+
+msgctxt "Languages::novoton_holidays.bv_id_status_hint"
+msgid "Appears after the first answer"
+msgstr "Apare după primul răspuns"
+
+msgctxt "Languages::novoton_holidays.bv_id_invoice_id"
+msgid "Invoice ID"
+msgstr "ID factură"
+
+msgctxt "Languages::novoton_holidays.bv_id_invoice_id_hint"
+msgid "Appears when Novoton issues the invoice"
+msgstr "Apare când Novoton emite factura"
+
+msgctxt "Languages::novoton_holidays.bv_id_confirm_id"
+msgid "Confirmation ID"
+msgstr "ID confirmare"
+
+msgctxt "Languages::novoton_holidays.bv_id_confirm_id_hint"
+msgid "Appears when Novoton confirms"
+msgstr "Apare când Novoton confirmă"
+
+msgctxt "Languages::novoton_holidays.bv_reason_api_off"
+msgid "API off"
+msgstr "API dezactivat"
+
+msgctxt "Languages::novoton_holidays.bv_note_api_off"
+msgid "Sending through the API is turned off in the Novoton settings, so the booking is saved in the store only. That is why there is no answer and the identifiers are empty. Bookings made after you turn sending on go to Novoton; this one stays unsent, and Check status does not send it."
+msgstr "Trimiterea prin API este dezactivată în Setări Novoton, așa că rezervarea e salvată doar în magazin. De aceea nu există răspuns și identificatorii sunt goi. Rezervările făcute după ce pornești trimiterea pleacă spre Novoton; aceasta rămâne netrimisă, iar Verifică statusul nu o trimite."
+
 msgctxt "Languages::novoton_holidays.invalid_dob_format"
 msgid "Invalid format. Use DD/MM/YYYY"
 msgstr "Format invalid. Folosiți ZZ/LL/AAAA"

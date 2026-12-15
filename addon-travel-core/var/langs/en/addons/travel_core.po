@@ -4199,8 +4199,172 @@ msgid "Technical details"
 msgstr "Technical details"
 
 msgctxt "Languages::travel_core.bv_technical_hint"
-msgid "Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting."
-msgstr "Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting."
+msgid "Everything the supplier keeps for this booking, what was sent to it and what it answered. For troubleshooting."
+msgstr "Everything the supplier keeps for this booking, what was sent to it and what it answered. For troubleshooting."
+
+msgctxt "Languages::travel_core.bv_tech_copy_all"
+msgid "Copy all for support"
+msgstr "Copy all for support"
+
+msgctxt "Languages::travel_core.bv_tech_chip_not_sent"
+msgid "Not sent"
+msgstr "Not sent"
+
+msgctxt "Languages::travel_core.bv_tech_chip_failed"
+msgid "Sending failed"
+msgstr "Sending failed"
+
+msgctxt "Languages::travel_core.bv_tech_chip_awaiting"
+msgid "Sent, not confirmed yet"
+msgstr "Sent, not confirmed yet"
+
+msgctxt "Languages::travel_core.bv_tech_chip_no_answer"
+msgid "No answer from the supplier"
+msgstr "No answer from the supplier"
+
+msgctxt "Languages::travel_core.bv_tech_chip_answer"
+msgid "Answer received"
+msgstr "Answer received"
+
+msgctxt "Languages::travel_core.bv_tech_n_empty_ids"
+msgid "[n] identifier still empty|[n] identifiers still empty"
+msgstr "[n] identifier still empty|[n] identifiers still empty"
+
+msgctxt "Languages::travel_core.bv_tech_n_empty_fields"
+msgid "[n] field still empty|[n] fields still empty"
+msgstr "[n] field still empty|[n] fields still empty"
+
+msgctxt "Languages::travel_core.bv_tech_not_sent_title"
+msgid "The booking was not sent to [provider]"
+msgstr "The booking was not sent to [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_failed_title"
+msgid "Sending to [provider] failed"
+msgstr "Sending to [provider] failed"
+
+msgctxt "Languages::travel_core.bv_tech_note_title"
+msgid "Booking note"
+msgstr "Booking note"
+
+msgctxt "Languages::travel_core.bv_tech_note_label"
+msgid "Note"
+msgstr "Note"
+
+msgctxt "Languages::travel_core.bv_tech_ids"
+msgid "Supplier identifiers"
+msgstr "Supplier identifiers"
+
+msgctxt "Languages::travel_core.bv_tech_fields"
+msgid "Supplier fields"
+msgstr "Supplier fields"
+
+msgctxt "Languages::travel_core.bv_tech_empty_value"
+msgid "Not filled in yet"
+msgstr "Not filled in yet"
+
+msgctxt "Languages::travel_core.bv_tech_empty_hint"
+msgid "Appears after the supplier answers"
+msgstr "Appears after the supplier answers"
+
+msgctxt "Languages::travel_core.bv_tech_exchange"
+msgid "Exchange with the supplier"
+msgstr "Exchange with the supplier"
+
+msgctxt "Languages::travel_core.bv_tech_raw"
+msgid "Raw supplier data"
+msgstr "Raw supplier data"
+
+msgctxt "Languages::travel_core.bv_tech_step_data"
+msgid "Booking data"
+msgstr "Booking data"
+
+msgctxt "Languages::travel_core.bv_tech_step_request_prepared"
+msgid "Prepared request"
+msgstr "Prepared request"
+
+msgctxt "Languages::travel_core.bv_tech_step_request_sent"
+msgid "Sent request"
+msgstr "Sent request"
+
+msgctxt "Languages::travel_core.bv_tech_step_answer"
+msgid "[provider]'s answer"
+msgstr "[provider]'s answer"
+
+msgctxt "Languages::travel_core.bv_tech_panel_data"
+msgid "Booking data, as the add-on received it"
+msgstr "Booking data, as the add-on received it"
+
+msgctxt "Languages::travel_core.bv_tech_panel_request_prepared"
+msgid "Request prepared for [provider]"
+msgstr "Request prepared for [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_panel_request_sent"
+msgid "Request sent to [provider]"
+msgstr "Request sent to [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_meta_not_sent"
+msgid "not sent"
+msgstr "not sent"
+
+msgctxt "Languages::travel_core.bv_tech_meta_nothing_received"
+msgid "Nothing received"
+msgstr "Nothing received"
+
+msgctxt "Languages::travel_core.bv_tech_meta_empty"
+msgid "Empty"
+msgstr "Empty"
+
+msgctxt "Languages::travel_core.bv_tech_n_lines"
+msgid "[n] line|[n] lines"
+msgstr "[n] line|[n] lines"
+
+msgctxt "Languages::travel_core.bv_tech_wrap"
+msgid "Wrap lines"
+msgstr "Wrap lines"
+
+msgctxt "Languages::travel_core.bv_tech_download"
+msgid "Download"
+msgstr "Download"
+
+msgctxt "Languages::travel_core.bv_tech_masked"
+msgid "The username and password stay masked (*****)."
+msgstr "The username and password stay masked (*****)."
+
+msgctxt "Languages::travel_core.bv_tech_no_answer"
+msgid "No answer received"
+msgstr "No answer received"
+
+msgctxt "Languages::travel_core.bv_tech_no_answer_not_sent"
+msgid "The request did not leave for [provider]"
+msgstr "The request did not leave for [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_no_answer_text"
+msgid "The answer shows here once [provider] answers."
+msgstr "The answer shows here once [provider] answers."
+
+msgctxt "Languages::travel_core.bv_tech_nothing_kept"
+msgid "Nothing kept"
+msgstr "Nothing kept"
+
+msgctxt "Languages::travel_core.bv_tech_nothing_kept_text"
+msgid "The supplier keeps nothing here for this booking yet."
+msgstr "The supplier keeps nothing here for this booking yet."
+
+msgctxt "Languages::travel_core.bv_tech_hotel_rooms"
+msgid "Hotel rooms"
+msgstr "Hotel rooms"
+
+msgctxt "Languages::travel_core.bv_tech_n_types"
+msgid "[n] type|[n] types"
+msgstr "[n] type|[n] types"
+
+msgctxt "Languages::travel_core.bv_tech_from"
+msgid "from"
+msgstr "from"
+
+msgctxt "Languages::travel_core.bv_tech_booked"
+msgid "booked"
+msgstr "booked"
 
 msgctxt "Languages::travel_core.pdpa_m_tabs"
 msgid "Rooms searched"

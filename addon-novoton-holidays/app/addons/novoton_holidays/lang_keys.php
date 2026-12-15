@@ -950,6 +950,40 @@ return [
         'en' => 'The request could not be built: [error]',
         'ro' => 'Cererea nu a putut fi construită: [error]',
     ],
+    // Booking page, technical details: Novoton's identifiers (ReservationExchange::ids()),
+    // empty until Novoton answers, and what a note that the API was off means.
+    'novoton_holidays.bv_id_status' => [
+        'en' => 'Novoton status',
+        'ro' => 'Status Novoton',
+    ],
+    'novoton_holidays.bv_id_status_hint' => [
+        'en' => 'Appears after the first answer',
+        'ro' => 'Apare după primul răspuns',
+    ],
+    'novoton_holidays.bv_id_invoice_id' => [
+        'en' => 'Invoice ID',
+        'ro' => 'ID factură',
+    ],
+    'novoton_holidays.bv_id_invoice_id_hint' => [
+        'en' => 'Appears when Novoton issues the invoice',
+        'ro' => 'Apare când Novoton emite factura',
+    ],
+    'novoton_holidays.bv_id_confirm_id' => [
+        'en' => 'Confirmation ID',
+        'ro' => 'ID confirmare',
+    ],
+    'novoton_holidays.bv_id_confirm_id_hint' => [
+        'en' => 'Appears when Novoton confirms',
+        'ro' => 'Apare când Novoton confirmă',
+    ],
+    'novoton_holidays.bv_reason_api_off' => [
+        'en' => 'API off',
+        'ro' => 'API dezactivat',
+    ],
+    'novoton_holidays.bv_note_api_off' => [
+        'en' => 'Sending through the API is turned off in the Novoton settings, so the booking is saved in the store only. That is why there is no answer and the identifiers are empty. Bookings made after you turn sending on go to Novoton; this one stays unsent, and Check status does not send it.',
+        'ro' => 'Trimiterea prin API este dezactivată în Setări Novoton, așa că rezervarea e salvată doar în magazin. De aceea nu există răspuns și identificatorii sunt goi. Rezervările făcute după ce pornești trimiterea pleacă spre Novoton; aceasta rămâne netrimisă, iar Verifică statusul nu o trimite.',
+    ],
     // Guest form date-of-birth checks and the search button's busy label
     // (travel_core travel_i18n.tpl); never seeded before, so they rendered raw.
     'novoton_holidays.invalid_dob_format' => [

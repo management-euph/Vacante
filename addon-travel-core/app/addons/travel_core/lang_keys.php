@@ -3391,8 +3391,175 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Detalii tehnice',
     ],
     'travel_core.bv_technical_hint' => [
-        'en' => 'Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting.',
-        'ro' => 'Toate câmpurile pe care furnizorul le păstrează pentru această rezervare, ce i s-a trimis furnizorului și ce a răspuns, pentru depanare.',
+        'en' => 'Everything the supplier keeps for this booking, what was sent to it and what it answered. For troubleshooting.',
+        'ro' => 'Tot ce păstrează furnizorul pentru această rezervare, ce i s-a trimis și ce a răspuns. Pentru depanare.',
+    ],
+    // Booking page, technical details (ViewModels\BookingTechnicalPanel): its head, its note,
+    // the supplier's fields, the exchange's steps and code viewer, the hotel's rooms.
+    // [n] keys take the plural forms; [provider] is the provider's name.
+    'travel_core.bv_tech_copy_all' => [
+        'en' => 'Copy all for support',
+        'ro' => 'Copiază tot pentru suport',
+    ],
+    'travel_core.bv_tech_chip_not_sent' => [
+        'en' => 'Not sent',
+        'ro' => 'Netrimisă',
+    ],
+    'travel_core.bv_tech_chip_failed' => [
+        'en' => 'Sending failed',
+        'ro' => 'Trimitere eșuată',
+    ],
+    'travel_core.bv_tech_chip_awaiting' => [
+        'en' => 'Sent, not confirmed yet',
+        'ro' => 'Trimisă, neconfirmată încă',
+    ],
+    'travel_core.bv_tech_chip_no_answer' => [
+        'en' => 'No answer from the supplier',
+        'ro' => 'Fără răspuns de la furnizor',
+    ],
+    'travel_core.bv_tech_chip_answer' => [
+        'en' => 'Answer received',
+        'ro' => 'Răspuns primit',
+    ],
+    'travel_core.bv_tech_n_empty_ids' => [
+        'en' => '[n] identifier still empty|[n] identifiers still empty',
+        'ro' => '[n] identificator încă gol|[n] identificatori încă goi|[n] de identificatori încă goi',
+    ],
+    'travel_core.bv_tech_n_empty_fields' => [
+        'en' => '[n] field still empty|[n] fields still empty',
+        'ro' => '[n] câmp încă gol|[n] câmpuri încă goale|[n] de câmpuri încă goale',
+    ],
+    'travel_core.bv_tech_not_sent_title' => [
+        'en' => 'The booking was not sent to [provider]',
+        'ro' => 'Rezervarea nu a fost trimisă la [provider]',
+    ],
+    'travel_core.bv_tech_failed_title' => [
+        'en' => 'Sending to [provider] failed',
+        'ro' => 'Trimiterea la [provider] a eșuat',
+    ],
+    'travel_core.bv_tech_note_title' => [
+        'en' => 'Booking note',
+        'ro' => 'Nota rezervării',
+    ],
+    'travel_core.bv_tech_note_label' => [
+        'en' => 'Note',
+        'ro' => 'Notă',
+    ],
+    'travel_core.bv_tech_ids' => [
+        'en' => 'Supplier identifiers',
+        'ro' => 'Identificatori furnizor',
+    ],
+    'travel_core.bv_tech_fields' => [
+        'en' => 'Supplier fields',
+        'ro' => 'Câmpurile furnizorului',
+    ],
+    'travel_core.bv_tech_empty_value' => [
+        'en' => 'Not filled in yet',
+        'ro' => 'Încă necompletat',
+    ],
+    'travel_core.bv_tech_empty_hint' => [
+        'en' => 'Appears after the supplier answers',
+        'ro' => 'Apare după răspunsul furnizorului',
+    ],
+    'travel_core.bv_tech_exchange' => [
+        'en' => 'Exchange with the supplier',
+        'ro' => 'Schimbul cu furnizorul',
+    ],
+    'travel_core.bv_tech_raw' => [
+        'en' => 'Raw supplier data',
+        'ro' => 'Date brute de la furnizor',
+    ],
+    'travel_core.bv_tech_step_data' => [
+        'en' => 'Booking data',
+        'ro' => 'Datele rezervării',
+    ],
+    'travel_core.bv_tech_step_request_prepared' => [
+        'en' => 'Prepared request',
+        'ro' => 'Cererea pregătită',
+    ],
+    'travel_core.bv_tech_step_request_sent' => [
+        'en' => 'Sent request',
+        'ro' => 'Cererea trimisă',
+    ],
+    'travel_core.bv_tech_step_answer' => [
+        'en' => '[provider]\'s answer',
+        'ro' => 'Răspunsul [provider]',
+    ],
+    'travel_core.bv_tech_panel_data' => [
+        'en' => 'Booking data, as the add-on received it',
+        'ro' => 'Datele rezervării, așa cum le-a primit modulul',
+    ],
+    'travel_core.bv_tech_panel_request_prepared' => [
+        'en' => 'Request prepared for [provider]',
+        'ro' => 'Cererea pregătită pentru [provider]',
+    ],
+    'travel_core.bv_tech_panel_request_sent' => [
+        'en' => 'Request sent to [provider]',
+        'ro' => 'Cererea trimisă la [provider]',
+    ],
+    'travel_core.bv_tech_meta_not_sent' => [
+        'en' => 'not sent',
+        'ro' => 'netrimisă',
+    ],
+    'travel_core.bv_tech_meta_nothing_received' => [
+        'en' => 'Nothing received',
+        'ro' => 'Nimic primit',
+    ],
+    'travel_core.bv_tech_meta_empty' => [
+        'en' => 'Empty',
+        'ro' => 'Gol',
+    ],
+    'travel_core.bv_tech_n_lines' => [
+        'en' => '[n] line|[n] lines',
+        'ro' => '[n] rând|[n] rânduri|[n] de rânduri',
+    ],
+    'travel_core.bv_tech_wrap' => [
+        'en' => 'Wrap lines',
+        'ro' => 'Încadrează rândurile',
+    ],
+    'travel_core.bv_tech_download' => [
+        'en' => 'Download',
+        'ro' => 'Descarcă',
+    ],
+    'travel_core.bv_tech_masked' => [
+        'en' => 'The username and password stay masked (*****).',
+        'ro' => 'Utilizatorul și parola rămân mascate (*****).',
+    ],
+    'travel_core.bv_tech_no_answer' => [
+        'en' => 'No answer received',
+        'ro' => 'Niciun răspuns primit',
+    ],
+    'travel_core.bv_tech_no_answer_not_sent' => [
+        'en' => 'The request did not leave for [provider]',
+        'ro' => 'Cererea nu a plecat spre [provider]',
+    ],
+    'travel_core.bv_tech_no_answer_text' => [
+        'en' => 'The answer shows here once [provider] answers.',
+        'ro' => 'Răspunsul apare aici după ce [provider] răspunde.',
+    ],
+    'travel_core.bv_tech_nothing_kept' => [
+        'en' => 'Nothing kept',
+        'ro' => 'Nimic păstrat',
+    ],
+    'travel_core.bv_tech_nothing_kept_text' => [
+        'en' => 'The supplier keeps nothing here for this booking yet.',
+        'ro' => 'Furnizorul nu păstrează încă nimic aici pentru această rezervare.',
+    ],
+    'travel_core.bv_tech_hotel_rooms' => [
+        'en' => 'Hotel rooms',
+        'ro' => 'Camerele hotelului',
+    ],
+    'travel_core.bv_tech_n_types' => [
+        'en' => '[n] type|[n] types',
+        'ro' => '[n] tip|[n] tipuri|[n] de tipuri',
+    ],
+    'travel_core.bv_tech_from' => [
+        'en' => 'from',
+        'ro' => 'din',
+    ],
+    'travel_core.bv_tech_booked' => [
+        'en' => 'booked',
+        'ro' => 'rezervată',
     ],
     // Design A, several rooms (components/design_a_groups.tpl, Results\RoomGroupsBuilder,
     // pdp-design-a-rooms.js). [rooms] / [guests] / [nights] take the *_one / *_few / *_many form

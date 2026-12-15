@@ -1,9 +1,11 @@
 /**
  * Travel Core — the booking card on the admin order page
- * (components/order_booking_card.tpl): its copy buttons put the supplier
- * reference or the balance pay link on the clipboard and say so on the
- * button for two seconds. Where the clipboard is unavailable (plain-http
- * admin, old browser) the text is offered in a prompt to copy by hand.
+ * (components/order_booking_card.tpl) and the admin booking page: its copy
+ * buttons put the supplier reference, the balance pay link or the booking's
+ * technical details on the clipboard and say so on the button (in its
+ * data-ca-travel-copy-label, when it has an icon) for two seconds. Where
+ * the clipboard is unavailable (plain-http admin, old browser) the text is
+ * offered in a prompt to copy by hand.
  *
  * One listener on the document: cards that arrive later (admin AJAX
  * navigation) work without re-initialising.
@@ -51,12 +53,14 @@
         }
         event.preventDefault();
         var text = button.getAttribute('data-ca-travel-copy') || '';
-        var label = button.getAttribute('data-ca-travel-label') || button.textContent;
+        // A button with an icon says "Copied" in its label only.
+        var place = button.querySelector('[data-ca-travel-copy-label]') || button;
+        var label = button.getAttribute('data-ca-travel-label') || place.textContent;
         button.setAttribute('data-ca-travel-label', label);
         copy(text).then(function () {
-            button.textContent = button.getAttribute('data-ca-travel-copied') || label;
+            place.textContent = button.getAttribute('data-ca-travel-copied') || label;
             setTimeout(function () {
-                button.textContent = label;
+                place.textContent = label;
             }, 2000);
         }, function () {
             window.prompt('', text);

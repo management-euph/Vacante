@@ -4199,8 +4199,172 @@ msgid "Technical details"
 msgstr "Detalii tehnice"
 
 msgctxt "Languages::travel_core.bv_technical_hint"
-msgid "Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting."
-msgstr "Toate câmpurile pe care furnizorul le păstrează pentru această rezervare, ce i s-a trimis furnizorului și ce a răspuns, pentru depanare."
+msgid "Everything the supplier keeps for this booking, what was sent to it and what it answered. For troubleshooting."
+msgstr "Tot ce păstrează furnizorul pentru această rezervare, ce i s-a trimis și ce a răspuns. Pentru depanare."
+
+msgctxt "Languages::travel_core.bv_tech_copy_all"
+msgid "Copy all for support"
+msgstr "Copiază tot pentru suport"
+
+msgctxt "Languages::travel_core.bv_tech_chip_not_sent"
+msgid "Not sent"
+msgstr "Netrimisă"
+
+msgctxt "Languages::travel_core.bv_tech_chip_failed"
+msgid "Sending failed"
+msgstr "Trimitere eșuată"
+
+msgctxt "Languages::travel_core.bv_tech_chip_awaiting"
+msgid "Sent, not confirmed yet"
+msgstr "Trimisă, neconfirmată încă"
+
+msgctxt "Languages::travel_core.bv_tech_chip_no_answer"
+msgid "No answer from the supplier"
+msgstr "Fără răspuns de la furnizor"
+
+msgctxt "Languages::travel_core.bv_tech_chip_answer"
+msgid "Answer received"
+msgstr "Răspuns primit"
+
+msgctxt "Languages::travel_core.bv_tech_n_empty_ids"
+msgid "[n] identifier still empty|[n] identifiers still empty"
+msgstr "[n] identificator încă gol|[n] identificatori încă goi|[n] de identificatori încă goi"
+
+msgctxt "Languages::travel_core.bv_tech_n_empty_fields"
+msgid "[n] field still empty|[n] fields still empty"
+msgstr "[n] câmp încă gol|[n] câmpuri încă goale|[n] de câmpuri încă goale"
+
+msgctxt "Languages::travel_core.bv_tech_not_sent_title"
+msgid "The booking was not sent to [provider]"
+msgstr "Rezervarea nu a fost trimisă la [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_failed_title"
+msgid "Sending to [provider] failed"
+msgstr "Trimiterea la [provider] a eșuat"
+
+msgctxt "Languages::travel_core.bv_tech_note_title"
+msgid "Booking note"
+msgstr "Nota rezervării"
+
+msgctxt "Languages::travel_core.bv_tech_note_label"
+msgid "Note"
+msgstr "Notă"
+
+msgctxt "Languages::travel_core.bv_tech_ids"
+msgid "Supplier identifiers"
+msgstr "Identificatori furnizor"
+
+msgctxt "Languages::travel_core.bv_tech_fields"
+msgid "Supplier fields"
+msgstr "Câmpurile furnizorului"
+
+msgctxt "Languages::travel_core.bv_tech_empty_value"
+msgid "Not filled in yet"
+msgstr "Încă necompletat"
+
+msgctxt "Languages::travel_core.bv_tech_empty_hint"
+msgid "Appears after the supplier answers"
+msgstr "Apare după răspunsul furnizorului"
+
+msgctxt "Languages::travel_core.bv_tech_exchange"
+msgid "Exchange with the supplier"
+msgstr "Schimbul cu furnizorul"
+
+msgctxt "Languages::travel_core.bv_tech_raw"
+msgid "Raw supplier data"
+msgstr "Date brute de la furnizor"
+
+msgctxt "Languages::travel_core.bv_tech_step_data"
+msgid "Booking data"
+msgstr "Datele rezervării"
+
+msgctxt "Languages::travel_core.bv_tech_step_request_prepared"
+msgid "Prepared request"
+msgstr "Cererea pregătită"
+
+msgctxt "Languages::travel_core.bv_tech_step_request_sent"
+msgid "Sent request"
+msgstr "Cererea trimisă"
+
+msgctxt "Languages::travel_core.bv_tech_step_answer"
+msgid "[provider]'s answer"
+msgstr "Răspunsul [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_panel_data"
+msgid "Booking data, as the add-on received it"
+msgstr "Datele rezervării, așa cum le-a primit modulul"
+
+msgctxt "Languages::travel_core.bv_tech_panel_request_prepared"
+msgid "Request prepared for [provider]"
+msgstr "Cererea pregătită pentru [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_panel_request_sent"
+msgid "Request sent to [provider]"
+msgstr "Cererea trimisă la [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_meta_not_sent"
+msgid "not sent"
+msgstr "netrimisă"
+
+msgctxt "Languages::travel_core.bv_tech_meta_nothing_received"
+msgid "Nothing received"
+msgstr "Nimic primit"
+
+msgctxt "Languages::travel_core.bv_tech_meta_empty"
+msgid "Empty"
+msgstr "Gol"
+
+msgctxt "Languages::travel_core.bv_tech_n_lines"
+msgid "[n] line|[n] lines"
+msgstr "[n] rând|[n] rânduri|[n] de rânduri"
+
+msgctxt "Languages::travel_core.bv_tech_wrap"
+msgid "Wrap lines"
+msgstr "Încadrează rândurile"
+
+msgctxt "Languages::travel_core.bv_tech_download"
+msgid "Download"
+msgstr "Descarcă"
+
+msgctxt "Languages::travel_core.bv_tech_masked"
+msgid "The username and password stay masked (*****)."
+msgstr "Utilizatorul și parola rămân mascate (*****)."
+
+msgctxt "Languages::travel_core.bv_tech_no_answer"
+msgid "No answer received"
+msgstr "Niciun răspuns primit"
+
+msgctxt "Languages::travel_core.bv_tech_no_answer_not_sent"
+msgid "The request did not leave for [provider]"
+msgstr "Cererea nu a plecat spre [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_no_answer_text"
+msgid "The answer shows here once [provider] answers."
+msgstr "Răspunsul apare aici după ce [provider] răspunde."
+
+msgctxt "Languages::travel_core.bv_tech_nothing_kept"
+msgid "Nothing kept"
+msgstr "Nimic păstrat"
+
+msgctxt "Languages::travel_core.bv_tech_nothing_kept_text"
+msgid "The supplier keeps nothing here for this booking yet."
+msgstr "Furnizorul nu păstrează încă nimic aici pentru această rezervare."
+
+msgctxt "Languages::travel_core.bv_tech_hotel_rooms"
+msgid "Hotel rooms"
+msgstr "Camerele hotelului"
+
+msgctxt "Languages::travel_core.bv_tech_n_types"
+msgid "[n] type|[n] types"
+msgstr "[n] tip|[n] tipuri|[n] de tipuri"
+
+msgctxt "Languages::travel_core.bv_tech_from"
+msgid "from"
+msgstr "din"
+
+msgctxt "Languages::travel_core.bv_tech_booked"
+msgid "booked"
+msgstr "rezervată"
 
 msgctxt "Languages::travel_core.pdpa_m_tabs"
 msgid "Rooms searched"

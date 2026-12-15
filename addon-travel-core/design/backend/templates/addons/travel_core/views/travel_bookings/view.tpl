@@ -6,7 +6,8 @@
  * when something needs attention, key facts, the stay with each room and its
  * guests and the cancellation and payment terms (the order page's booking
  * card for this booking's order line), then the supplier's side, the order,
- * the history and the raw provider fields, folded away.
+ * the history and, across the page below them, the technical details,
+ * folded away (components/booking_technical.tpl).
  *
  * Core Smarty only inside the mainbox capture: a failing modifier or PHP
  * call there surfaces as the masked "Not matching {capture}{/capture}"
@@ -250,22 +251,10 @@
                     </ol>
                 </section>
             {/if}
-
-            {* Every raw provider field, for troubleshooting. *}
-            {if $page.technical}
-                <details class="travel-bv__card travel-bv__technical">
-                    <summary>{__("travel_core.bv_technical")}</summary>
-                    <p class="travel-bv__hint">{__("travel_core.bv_technical_hint")}</p>
-                    <dl class="travel-bv__dl">
-                        {foreach from=$page.technical item="bv_row"}
-                            <dt>{$bv_row.label|escape:html}</dt>
-                            <dd>{if $bv_row.is_pre}<pre class="travel-bv__pre">{$bv_row.value|escape:html}</pre>{elseif $bv_row.value !== ""}{$bv_row.value|escape:html}{else}&mdash;{/if}</dd>
-                        {/foreach}
-                    </dl>
-                </details>
-            {/if}
         </div>
     </div>
+
+    {include file="addons/travel_core/components/booking_technical.tpl" bv_tech=$page.technical bv_provider=$page.provider.name}
 </div>
 {/if}
 
