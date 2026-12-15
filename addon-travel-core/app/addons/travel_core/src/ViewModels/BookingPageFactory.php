@@ -27,9 +27,10 @@ use Tygh\Addons\TravelCore\TravelConstants;
  *  - key facts at a glance: dates, nights, guests, the totals;
  *  - the supplier's side (status, reference, price, and the provider's own
  *    fields that hold a value), the order, and the booking's history;
- *  - every raw provider field, folded away, for troubleshooting, with the
- *    booking's exchange with the supplier (BookingPageDetailsProviderInterface:
- *    what was sent, what came back).
+ *  - the technical details, for troubleshooting (BookingTechnicalPanel):
+ *    the supplier's fields, the booking's exchange with it
+ *    (BookingPageDetailsProviderInterface: what was sent, what came back),
+ *    the hotel's rooms as it names them.
  *
  * A booking no order holds yet (still in a cart) has no card: its stay comes
  * from its ?:travel_bookings row, without terms.
@@ -87,18 +88,25 @@ final class BookingPageFactory
         $reference = trim(TypeCoerce::toString($hasCard ? ($card['reference'] ?? '') : ($display['provider_ref'] ?? '')));
         $orderId = TypeCoerce::toInt($order['id'] ?? $booking['order_id'] ?? 0);
         $banner = $this->banner($status['code'], $booking, $card, $reference);
+        $name = $providerName !== '' ? $providerName : ucfirst($provider);
+        $stay = $this->stay($booking, $card, $details);
+        // The rooms to mark among the hotel's: the supplier's names of the booked ones.
+        $booked = [
+            ...TypeCoerce::toStringList($details['supplier_rooms'] ?? null),
+            ...TypeCoerce::toStringList(array_column(TypeCoerce::toRowList($stay['rooms'] ?? null), 'supplier_room')),
+        ];
 
         return [
             'booking_id' => $id,
             'status' => $status,
-            'provider' => ['code' => $provider, 'name' => $providerName !== '' ? $providerName : ucfirst($provider)],
+            'provider' => ['code' => $provider, 'name' => $name],
             'order_id' => $orderId,
             'created' => $this->stamp($booking['created_at'] ?? null),
             'updated' => $this->stamp($booking['updated_at'] ?? null),
             'banner' => $banner,
             'actions' => $this->actions($id, $provider, $orderId, $booking, $banner),
             'facts' => $this->facts($booking, $card, $order),
-            'stay' => $this->stay($booking, $card, $details),
+            'stay' => $stay,
             'terms' => $hasCard && !empty($card['has_terms'])
                 ? ['cancel' => TypeCoerce::toStringMap($card['cancel'] ?? null), 'lists' => TypeCoerce::toStringMap($card['terms'] ?? null)]
                 : [],
@@ -114,7 +122,7 @@ final class BookingPageFactory
                 'placed' => TypeCoerce::toString($order['placed'] ?? ''),
             ] : [],
             'history' => $this->history($booking, $order, $orderId),
-            'technical' => self::technical($display, $details),
+            'technical' => BookingTechnicalPanel::build($id, $name, $display, $details, TypeCoerce::toString($banner['kind'] ?? ''), $booked),
         ];
     }
 
@@ -426,42 +434,6 @@ final class BookingPageFactory
         }
 
         return $fields;
-    }
-
-    /**
-     * Every raw provider field, empty ones too, for troubleshooting (a list
-     * or record as pretty JSON), then the provider's own rows: the booking's
-     * exchange with the supplier.
-     *
-     * @param array<string, mixed> $display
-     * @param array<string, mixed> $details
-     * @return list<array{label: string, value: string, is_pre: bool}>
-     */
-    private static function technical(array $display, array $details): array
-    {
-        $rows = [];
-        foreach ($display as $field => $value) {
-            if ($field === 'status_label' || $field === 'provider_ref') {
-                continue;
-            }
-            $isArray = is_array($value);
-            $rows[] = [
-                'label' => self::label($field),
-                'value' => $isArray
-                    ? (string) json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
-                    : TypeCoerce::toString($value),
-                'is_pre' => $isArray,
-            ];
-        }
-        foreach (TypeCoerce::toRowList($details['technical'] ?? null) as $row) {
-            $rows[] = [
-                'label' => TypeCoerce::toString($row['label'] ?? ''),
-                'value' => TypeCoerce::toString($row['value'] ?? ''),
-                'is_pre' => !empty($row['is_pre']),
-            ];
-        }
-
-        return $rows;
     }
 
     private static function label(string $field): string
