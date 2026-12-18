@@ -16,6 +16,7 @@ if (!defined('BOOTSTRAP')) {
 }
 
 use Netopia\CsCart\Bootstrap;
+use Netopia\CsCart\Config\PaymentLinkStatuses;
 use Netopia\CsCart\Exception\KeyStorageException;
 use Netopia\CsCart\Payment\PayloadBuilder;
 use Netopia\CsCart\Session\ThreeDsSessionStore;
@@ -725,15 +726,11 @@ function fn_netopia_payments_change_order_status(
         return;
     }
 
-    // Check if this status is configured for auto payment link
+    // Check if this status is configured for auto payment link (saved as
+    // "F,D"; see Config\PaymentLinkStatuses). Paid statuses are checked
+    // below, once the order's payment method is known.
     $configuredStatuses = \Tygh\Registry::get('addons.netopia_payments.auto_payment_link_statuses');
-    if (!is_string($configuredStatuses) || $configuredStatuses === '') {
-        return;
-    }
-
-    $statuses = array_map('trim', explode(',', $configuredStatuses));
-
-    if (!in_array($status_to, $statuses, true)) {
+    if (!PaymentLinkStatuses::triggers($status_to, $configuredStatuses, [])) {
         return;
     }
 
@@ -770,6 +767,13 @@ function fn_netopia_payments_change_order_status(
         return;
     }
 
+    // Never for a paid status: Processed, Complete, or one this payment
+    // method maps a paid or refunded payment to — whatever the setting holds.
+    $locked = PaymentLinkStatuses::locked([Arr::stringKeys(Arr::array($processor_data, 'processor_params'))]);
+    if (!PaymentLinkStatuses::triggers($status_to, $configuredStatuses, $locked)) {
+        return;
+    }
+
     $service = Bootstrap::instance()->paymentLinkService(
         paymentInfoUpdater: static function (int $orderId, array $info): void {
             fn_update_order_payment_info($orderId, Arr::stringKeys($info));
@@ -800,6 +804,37 @@ function fn_netopia_payments_change_order_status(
     }
 
     fn_netopia_send_payment_link_email($order_id, $result['payment_url']);
+}
+
+/**
+ * The add-on settings' "Order statuses that trigger the payment link"
+ * checklist (settings/payment_link_statuses.tpl): the store's order statuses
+ * that can send a link, and the paid ones that never do — Processed,
+ * Complete and those any NETOPIA payment method maps a paid or refunded
+ * payment to.
+ *
+ * @param mixed $dummy Unused (Smarty modifier input)
+ * @return array{open: list<array{code: string, name: string, hint: string}>, locked: list<array{code: string, name: string}>}
+ */
+function fn_netopia_payment_link_checklist($dummy = null): array
+{
+    $paymentIds = db_get_fields(
+        'SELECT p.payment_id FROM ?:payments p '
+        . 'JOIN ?:payment_processors pp ON pp.processor_id = p.processor_id '
+        . 'WHERE pp.processor_script = ?s',
+        'netopia_payments.php',
+    );
+    $paramsList = [];
+    foreach ($paymentIds as $paymentId) {
+        if (is_numeric($paymentId)) {
+            $paramsList[] = fn_netopia_load_processor_params((int) $paymentId);
+        }
+    }
+
+    return PaymentLinkStatuses::checklist(
+        fn_get_simple_statuses(STATUSES_ORDER),
+        PaymentLinkStatuses::locked($paramsList),
+    );
 }
 
 // ---------------------------------------------------------------------------
