@@ -4,3 +4,5 @@
 /netopia_test.php
 /netopia_log.php
 /app/addons/netopia_payments/var/
+# Key files uploaded in the admin (Docker dev stores link this folder): secrets
+/app/addons/netopia_payments/keys/

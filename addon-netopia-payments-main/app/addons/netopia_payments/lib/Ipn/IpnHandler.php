@@ -223,6 +223,25 @@ final class IpnHandler
             return;
         }
 
+        $ignoreReason = $this->staleIpnReason($orderInfo, $params, $statusEnum, $currentStatus, $netopiaOrderId, $ntpId);
+        if ($ignoreReason !== null) {
+            // Acknowledged (errorType 1) so NETOPIA stops re-sending it; the
+            // order is left exactly as it is. Logged at warning so the admin
+            // Logs page shows every notification that was set aside.
+            $this->logger->warning('NETOPIA IPN ignored: ' . $ignoreReason, [
+                'order_id' => $orderId,
+                'ntp_id' => $ntpId,
+                'ntp_status' => $ntpStatus,
+                'ipn_netopia_order_id' => $netopiaOrderId,
+                'current_netopia_order_id' => Arr::string(Arr::array($orderInfo, 'payment_info'), 'netopia_order_id'),
+                'order_ntp_id' => Arr::string(Arr::array($orderInfo, 'payment_info'), 'transaction_id'),
+                'mapped_cs_status' => $csStatus,
+                'current_cs_status' => $currentStatus,
+            ]);
+            $this->respond(1, 0, 'OK (ignored: ' . $ignoreReason . ')');
+            return;
+        }
+
         $customerReason = $this->statusMessage->forCustomer($statusEnum, $netopiaMessage);
         $adminReason = $this->statusMessage->forAdmin($statusEnum, $ntpStatus, $netopiaMessage);
 
@@ -249,17 +268,96 @@ final class IpnHandler
             // `reason_text` the admin Payment Information panel keeps
             // displaying the previous attempt's failure text after a
             // successful retry.
-            ($this->paymentInfoUpdater)($orderId, [
+            $info = [
                 'transaction_id' => $ntpId,
                 'netopia_amount' => self::formatAmount($amount, $currency),
                 'order_status' => $csStatus,
                 'reason_text' => $customerReason,
                 'netopia_order_id' => $netopiaOrderId,
-            ]);
+            ];
+            if ($statusEnum?->followsPayment() === true) {
+                // A chargeback / reversal / cancellation of the payment that
+                // went through: `netopia_amount` stays the amount that was
+                // PAID (the refund basis falls back to it), not the amount
+                // this notification is about.
+                unset($info['netopia_amount']);
+            }
+            ($this->paymentInfoUpdater)($orderId, $info);
             ($this->orderStatusChanger)($orderId, $csStatus, $adminReason, true);
         }
 
         $this->respond(1, 0, 'OK');
+    }
+
+    /**
+     * Why a verified, non-refund IPN must not touch the order; null when it may.
+     *
+     * NETOPIA notifies every payment attempt separately and re-sends a
+     * notification until it is acknowledged, so one can arrive after a later
+     * attempt has already settled the order: a customer whose first card was
+     * declined pays with a second one, and the first attempt's "declined"
+     * comes in last. Applied, it would turn a paid order into a failed one
+     * and e-mail the customer that the payment failed.
+     *
+     *  - A paid (or refunded) order moves on a status that follows a payment
+     *    (cancelled, reversed, a chargeback: PaymentStatus::followsPayment)
+     *    only when it is about the transaction that paid, the order's stored
+     *    `transaction_id`. The merchant's status mapping then applies, as for
+     *    any other notification. The same status for another transaction (an
+     *    earlier attempt) is ignored.
+     *  - Otherwise a paid (or refunded) order only moves on a successful
+     *    payment: a failed or in-flight status (declined, 3-D Secure, pending)
+     *    is never applied to it, whichever transaction it is for. For the
+     *    paid transaction itself it can only be an earlier step delivered
+     *    late.
+     *  - A refunded order does not move on a "paid" either: it would undo
+     *    the refund's status. Refunds are recorded by the admin refund flow.
+     *  - A status that is not a success is applied only for the attempt the
+     *    order is waiting on (`payment_info.netopia_order_id`, written at each
+     *    payment start): an older attempt's failure says nothing about the
+     *    newer one. A success is always applied, whichever attempt it is
+     *    for: the money has moved.
+     *
+     * @param array<string, mixed> $orderInfo
+     * @param array<string, mixed> $params
+     */
+    private function staleIpnReason(
+        array $orderInfo,
+        array $params,
+        ?PaymentStatus $statusEnum,
+        string $currentStatus,
+        string $ipnNetopiaOrderId,
+        string $ipnNtpId,
+    ): ?string {
+        $isSuccess = $statusEnum?->group() === 'success';
+        $paymentInfo = Arr::array($orderInfo, 'payment_info');
+        $isSettled = in_array($currentStatus, $this->statusMapper->settledStatuses($params), true);
+
+        if ($isSettled && $statusEnum?->followsPayment() === true) {
+            $paidNtpId = Arr::string($paymentInfo, 'transaction_id');
+            if ($paidNtpId !== '' && $ipnNtpId !== '' && hash_equals($paidNtpId, $ipnNtpId)) {
+                return null;
+            }
+
+            return 'the order is already paid; this status is for another transaction than the one that paid';
+        }
+
+        if ($isSettled && !$isSuccess) {
+            return 'the order is already paid; a non-successful status would downgrade it';
+        }
+
+        $hasRefund = Arr::string($paymentInfo, 'netopia_refund_log') !== ''
+            || self::parseAmount(Arr::string($paymentInfo, 'netopia_refunded_amount')) > 0.0;
+        if ($isSettled && $hasRefund) {
+            return 'the order has refunds recorded; a payment status would undo them';
+        }
+
+        $currentAttempt = Arr::string($paymentInfo, 'netopia_order_id');
+        if (!$isSuccess && $currentAttempt !== '' && $ipnNetopiaOrderId !== '' && $ipnNetopiaOrderId !== $currentAttempt) {
+            return 'the notification is for an earlier payment attempt, not the current one';
+        }
+
+        return null;
     }
 
     private function respond(int $errorType, int $errorCode, string $message): void
