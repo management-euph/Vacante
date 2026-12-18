@@ -13,6 +13,7 @@ use Netopia\CsCart\Tests\Support\RsaTestFixtures;
 use Netopia\Payment2\Enum\PaymentStatus;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -383,9 +384,10 @@ final class IpnHandlerTransitionTest extends TestCase
         self::assertSame(1, $responses[0]['type'] ?? null, 'acknowledged so NETOPIA stops re-sending it');
     }
 
-    public function testLateCancelAndPendingDoNotDowngradeAPaidOrderEither(): void
+    public function testCancelAndPendingForAnotherTransactionDoNotDowngradeAPaidOrder(): void
     {
-        foreach ([PaymentStatus::Canceled, PaymentStatus::Opened, PaymentStatus::ThreeDAuth] as $status) {
+        // The order was paid by transaction "ntp-paid"; ipnBody() reports "ntp-42".
+        foreach ([PaymentStatus::Canceled, PaymentStatus::ChargebackInit, PaymentStatus::Opened, PaymentStatus::ThreeDAuth] as $status) {
             $finalizerCalls = [];
             $statusChangerCalls = [];
             $paymentInfoCalls = [];
@@ -395,6 +397,7 @@ final class IpnHandlerTransitionTest extends TestCase
                 finalizerCalls:     $finalizerCalls,
                 statusChangerCalls: $statusChangerCalls,
                 paymentInfoCalls:   $paymentInfoCalls,
+                paymentInfo:        ['transaction_id' => 'ntp-paid'],
             );
 
             $body = $this->ipnBody(orderId: 42, status: $status->value);
@@ -403,6 +406,137 @@ final class IpnHandlerTransitionTest extends TestCase
             self::assertSame([], $statusChangerCalls, $status->name . ' must not move a paid order');
             self::assertSame([], $paymentInfoCalls, $status->name . ' must not touch a paid order');
         }
+    }
+
+    public function testDeclinedOrPendingForThePaidTransactionItselfIsStillIgnored(): void
+    {
+        // Same transaction, but a step that comes before the payment,
+        // delivered late: it cannot undo the payment.
+        foreach ([PaymentStatus::Declined, PaymentStatus::ThreeDAuth, PaymentStatus::Pending] as $status) {
+            $finalizerCalls = [];
+            $statusChangerCalls = [];
+            $paymentInfoCalls = [];
+
+            $handler = $this->buildHandler(
+                currentOrderStatus: 'P',
+                finalizerCalls:     $finalizerCalls,
+                statusChangerCalls: $statusChangerCalls,
+                paymentInfoCalls:   $paymentInfoCalls,
+                paymentInfo:        ['transaction_id' => 'ntp-42'],
+            );
+
+            $body = $this->ipnBody(orderId: 42, status: $status->value);
+            $handler->handle($body, $this->signJwt($body));
+
+            self::assertSame([], $statusChangerCalls, $status->name . ' must not move a paid order');
+        }
+    }
+
+    /**
+     * @return iterable<string, array{PaymentStatus, string}>
+     */
+    public static function postPaymentEventsWithDefaultMapping(): iterable
+    {
+        yield 'chargeback opened -> Open' => [PaymentStatus::ChargebackInit, 'O'];
+        yield 'chargeback accepted -> Open' => [PaymentStatus::ChargebackAccept, 'O'];
+        yield 'chargeback contested -> Open' => [PaymentStatus::ChargebackRepresentment, 'O'];
+        yield 'reversed -> Cancelled' => [PaymentStatus::Reversed, 'I'];
+        yield 'cancelled -> Cancelled' => [PaymentStatus::Canceled, 'I'];
+    }
+
+    #[DataProvider('postPaymentEventsWithDefaultMapping')]
+    public function testPostPaymentEventForThePaidTransactionAppliesTheStatusMapping(PaymentStatus $status, string $expected): void
+    {
+        $finalizerCalls = [];
+        $statusChangerCalls = [];
+        $paymentInfoCalls = [];
+
+        $handler = $this->buildHandler(
+            currentOrderStatus: 'P',
+            finalizerCalls:     $finalizerCalls,
+            statusChangerCalls: $statusChangerCalls,
+            paymentInfoCalls:   $paymentInfoCalls,
+            paymentInfo:        ['transaction_id' => 'ntp-42', 'netopia_amount' => '330,91 RON'],
+        );
+
+        $body = $this->ipnBody(orderId: 42, status: $status->value);
+        $handler->handle($body, $this->signJwt($body));
+
+        self::assertCount(1, $statusChangerCalls);
+        self::assertSame($expected, $statusChangerCalls[0]['status']);
+        self::assertTrue($statusChangerCalls[0]['notify']);
+        self::assertCount(1, $paymentInfoCalls);
+        self::assertSame($expected, $paymentInfoCalls[0]['info']['order_status'] ?? null);
+        self::assertArrayNotHasKey('netopia_amount', $paymentInfoCalls[0]['info'], 'the paid amount stays as it was');
+    }
+
+    public function testChargebackUsesTheStatusTheMerchantChoseInTheSettings(): void
+    {
+        $finalizerCalls = [];
+        $statusChangerCalls = [];
+        $paymentInfoCalls = [];
+
+        $handler = $this->buildHandler(
+            currentOrderStatus: 'P',
+            finalizerCalls:     $finalizerCalls,
+            statusChangerCalls: $statusChangerCalls,
+            paymentInfoCalls:   $paymentInfoCalls,
+            paymentInfo:        ['transaction_id' => 'ntp-42'],
+            extraParams:        ['status_map_9' => 'K', 'status_map_10' => 'L'],
+        );
+
+        $body = $this->ipnBody(orderId: 42, status: PaymentStatus::ChargebackInit->value);
+        $handler->handle($body, $this->signJwt($body));
+
+        self::assertCount(1, $statusChangerCalls);
+        self::assertSame('K', $statusChangerCalls[0]['status']);
+    }
+
+    public function testChargebackAppliesToAnOrderWithRefundsRecorded(): void
+    {
+        $finalizerCalls = [];
+        $statusChangerCalls = [];
+        $paymentInfoCalls = [];
+
+        $handler = $this->buildHandler(
+            currentOrderStatus: 'P',
+            finalizerCalls:     $finalizerCalls,
+            statusChangerCalls: $statusChangerCalls,
+            paymentInfoCalls:   $paymentInfoCalls,
+            paymentInfo:        [
+                'transaction_id' => 'ntp-42',
+                'netopia_refunded_amount' => '50,00 RON',
+                'netopia_refund_log' => '[2026-12-01 10:00] 50,00 RON — partial refund (ntp-42) [admin]',
+            ],
+        );
+
+        $body = $this->ipnBody(orderId: 42, status: PaymentStatus::ChargebackAccept->value);
+        $handler->handle($body, $this->signJwt($body));
+
+        self::assertCount(1, $statusChangerCalls);
+        self::assertSame('O', $statusChangerCalls[0]['status']);
+    }
+
+    public function testChargebackOnAnUnpaidOrderFollowsTheUsualRules(): void
+    {
+        // Not a paid order: the downgrade guard does not apply, the mapping does.
+        $finalizerCalls = [];
+        $statusChangerCalls = [];
+        $paymentInfoCalls = [];
+
+        $handler = $this->buildHandler(
+            currentOrderStatus: 'F',
+            finalizerCalls:     $finalizerCalls,
+            statusChangerCalls: $statusChangerCalls,
+            paymentInfoCalls:   $paymentInfoCalls,
+            paymentInfo:        ['transaction_id' => 'ntp-other'],
+        );
+
+        $body = $this->ipnBody(orderId: 42, status: PaymentStatus::Canceled->value);
+        $handler->handle($body, $this->signJwt($body));
+
+        self::assertCount(1, $statusChangerCalls);
+        self::assertSame('I', $statusChangerCalls[0]['status']);
     }
 
     public function testDowngradeGuardFollowsTheMerchantsStatusMapping(): void

@@ -97,6 +97,22 @@ enum PaymentStatus: int
     }
 
     /**
+     * Whether NETOPIA reports this status about a payment that already went
+     * through: the payment cancelled or reversed, or a chargeback (the
+     * customer disputed it with their bank) opened, accepted or contested.
+     * The in-flight, failed and success statuses all come before or at the
+     * payment, never after it.
+     */
+    public function followsPayment(): bool
+    {
+        return match ($this) {
+            self::Canceled, self::Reversed,
+            self::ChargebackInit, self::ChargebackAccept, self::ChargebackRepresentment => true,
+            default => false,
+        };
+    }
+
+    /**
      * Whether this status indicates a successful payment.
      */
     public function isSuccessful(): bool
