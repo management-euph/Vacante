@@ -296,7 +296,8 @@ interface FeatureMapRepositoryInterface
     public function findHotelsBatchForScan(string $table, string $idCol, string $jsonCol, int $offset, int $limit): array;
 
     /**
-     * Get all CS-Cart product features with localized description.
+     * Get all CS-Cart product features (feature_id, feature_type,
+     * feature_name), each named as Products › Features names it.
      *
      * @return list<array<string, mixed>>
      */

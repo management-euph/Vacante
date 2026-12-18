@@ -89,8 +89,8 @@ final class HotelFeaturesCardViewTest extends TestCase
     {
         DbStub::reset();
         DbStub::$getArray = static fn (string $query): array => str_contains($query, 'f.feature_type <> ?s')
-            ? [['feature_id' => '2', 'feature_type' => 'N', 'description' => 'Stars', 'group_id' => '10', 'group_name' => 'Hotels']]
-            : [['feature_id' => '10', 'description' => 'Hotels']];
+            ? [['feature_id' => '2', 'feature_type' => 'N', 'feature_name' => 'Stars', 'group_id' => '10', 'group_name' => 'Hotels']]
+            : [['feature_id' => '10', 'feature_name' => 'Hotels']];
         Registry::set('addons.travel_core.feature_id_property_rating', '2');
 
         try {

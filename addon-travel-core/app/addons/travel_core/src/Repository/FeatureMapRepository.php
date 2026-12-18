@@ -6,6 +6,7 @@ namespace Tygh\Addons\TravelCore\Repository;
 
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 
 /**
  * Database-backed repository for travel_feature_map + travel_api_alias.
@@ -459,9 +460,11 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
             return [];
         }
 
+        // Named as Products › Features names them (FeatureCatalog::nameSql()).
         return self::asIntStringMap(db_get_hash_single_array(
-            'SELECT feature_id, description FROM ?:product_features_descriptions WHERE feature_id IN (?n) AND lang_code = ?s',
-            ['feature_id', 'description'],
+            'SELECT d.feature_id, ' . FeatureCatalog::nameSql('d') . ' AS feature_name'
+            . ' FROM ?:product_features_descriptions d WHERE d.feature_id IN (?n) AND d.lang_code = ?s',
+            ['feature_id', 'feature_name'],
             $featureIds,
             $langCode,
         ));
@@ -613,11 +616,12 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
     #[\Override]
     public function findAllCsCartFeatures(string $langCode): array
     {
+        // feature_name: the name Products › Features shows (FeatureCatalog::nameSql()).
         return self::asRowList(db_get_array(
-            'SELECT f.feature_id, f.feature_type, fd.description
+            'SELECT f.feature_id, f.feature_type, ' . FeatureCatalog::nameSql('fd') . ' AS feature_name
              FROM ?:product_features f
              LEFT JOIN ?:product_features_descriptions fd ON f.feature_id = fd.feature_id AND fd.lang_code = ?s
-             ORDER BY fd.description',
+             ORDER BY feature_name, f.feature_id',
             $langCode,
         ));
     }
