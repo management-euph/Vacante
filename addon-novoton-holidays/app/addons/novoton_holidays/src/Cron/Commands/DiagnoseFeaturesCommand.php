@@ -6,6 +6,7 @@ namespace Tygh\Addons\NovotonHolidays\Cron\Commands;
 
 use Tygh\Addons\NovotonHolidays\Services\Container;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 use Tygh\Addons\TravelCore\Services\FeatureMapper as CoreFeatureMapper;
 
 /**
@@ -118,7 +119,7 @@ class DiagnoseFeaturesCommand extends ReassignFeaturesCommand
         // 4. Ground truth: what the product carries NOW.
         $this->output('== product feature values after assignment ==');
         $rows = TypeCoerce::toRowList(db_get_array(
-            'SELECT pfv.feature_id, fd.description AS feature_name, vd.variant
+            'SELECT pfv.feature_id, ' . FeatureCatalog::nameSql('fd') . ' AS feature_name, vd.variant
              FROM ?:product_features_values pfv
              JOIN ?:product_features_descriptions fd
                   ON fd.feature_id = pfv.feature_id AND fd.lang_code = ?s

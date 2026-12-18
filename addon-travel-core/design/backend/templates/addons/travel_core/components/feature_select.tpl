@@ -5,6 +5,9 @@
  * the tab's group, with a link to change its group in Products › Features
  * (this page never moves a feature), or when it no longer exists.
  *
+ * Each feature reads as Products › Features names it: its admin Name and its
+ * id ("Beach access #5"), so features sharing a storefront name stay apart.
+ *
  * Params: name, selected (feature_id), optgroups, placement, label (for the
  * screen reader), group_name (the tab's group), feature_group (the chosen
  * feature's group, "" when it is in none).
@@ -20,7 +23,7 @@
         {/if}
         <optgroup label="{$optgroup_label|escape:"html"}">
             {foreach $optgroup.features as $feature_id => $feature}
-                <option value="{$feature_id}"{if $selected == $feature_id} selected="selected"{/if}>{$feature.name|default:"#`$feature_id`"|escape:"html"}</option>
+                <option value="{$feature_id}"{if $selected == $feature_id} selected="selected"{/if}>{if $feature.name}{$feature.name|escape:"html"} {/if}#{$feature_id}</option>
             {/foreach}
         </optgroup>
     {/foreach}

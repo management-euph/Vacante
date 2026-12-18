@@ -428,11 +428,14 @@ class FeatureMapper implements FeatureMapperInterface
         $featureId = is_numeric($value) ? (int) $value : 0;
 
         if ($featureId <= 0 && isset(self::LOCATION_FEATURE_NAMES[$featureType])) {
+            // By its admin Name or its storefront name: a store may give
+            // every hotel feature the same storefront name (FeatureCatalog).
             $featureId = TypeCoerce::toInt(db_get_field(
                 'SELECT fd.feature_id FROM ?:product_features_descriptions fd
                  JOIN ?:product_features f ON f.feature_id = fd.feature_id
-                 WHERE fd.description IN (?a)
+                 WHERE (fd.description IN (?a) OR ' . FeatureCatalog::nameSql('fd') . ' IN (?a))
                  ORDER BY fd.feature_id ASC LIMIT 1',
+                self::LOCATION_FEATURE_NAMES[$featureType],
                 self::LOCATION_FEATURE_NAMES[$featureType],
             ));
             if ($featureId > 0) {

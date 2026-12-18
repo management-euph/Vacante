@@ -85,6 +85,7 @@ final class FeatureGroupsWiringTest extends TestCase
         $select = self::design('components/feature_select.tpl');
         self::assertStringContainsString('<optgroup label="{$optgroup_label|escape:"html"}">', $select);
         self::assertStringContainsString('{if $placement == "outside"}', $select);
+        self::assertStringContainsString('{if $feature.name}{$feature.name|escape:"html"} {/if}#{$feature_id}</option>', $select, 'name and id, as Products › Features shows them');
         self::assertStringContainsString('{"product_features.update?feature_id=`$selected`"|fn_url}', $select, 'its group is changed in Products › Features');
     }
 }

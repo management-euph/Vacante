@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\ViewModels;
 
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 
 /**
@@ -29,7 +30,7 @@ final class PackageFeaturesWrittenView
         return (new self())->build(
             $mapped,
             TypeCoerce::toRowList(db_get_array(
-                'SELECT f.feature_id, f.feature_type, d.description FROM ?:product_features f
+                'SELECT f.feature_id, f.feature_type, ' . FeatureCatalog::nameSql('d') . ' AS description FROM ?:product_features f
                  LEFT JOIN ?:product_features_descriptions d ON d.feature_id = f.feature_id AND d.lang_code = ?s
                  WHERE f.feature_id IN (?n)',
                 $lang,
@@ -51,7 +52,7 @@ final class PackageFeaturesWrittenView
 
     /**
      * @param array<string, int> $mapped fact => feature (PackageFeatureConfig's features)
-     * @param list<array<string, mixed>> $features the mapped features (feature_id, feature_type, description)
+     * @param list<array<string, mixed>> $features the mapped features (feature_id, feature_type, description: its name, FeatureCatalog::nameSql())
      * @param list<array<string, mixed>> $values the product's values of them, in the features' order (feature_id, value, value_int, variant)
      *
      * @return list<array{field: string, feature_id: int, feature: string, missing: bool, values: list<string>, checked: bool}>
