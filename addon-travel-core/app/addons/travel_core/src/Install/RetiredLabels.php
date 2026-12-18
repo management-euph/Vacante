@@ -13,10 +13,11 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * never delete them, so a label removed from an add-on's language files
  * (lang_keys.php, the .po files, addon.xml) stays in every store that had
  * it. These went with the pages that used them (Dec 2026): the classic
- * hotel page ("Travel Core Template" and its Reserve button) and the
+ * hotel page ("Travel Core Template" and its Reserve button), the
  * suppliers' own results pages (Novoton's offer list and its multi-room
  * selection, Sphinx's offer cards, availability badge and terms pop-up,
- * Eurosite's offer list).
+ * Eurosite's offer list), and Feature Mappings' old dashboard and list
+ * (their tiles and columns, the "With selected" buttons and their notices).
  *
  * A label removed later goes on the list too, and VERSION changes, so every
  * store deletes it once. Runs from init.php in the admin area, once per
@@ -25,7 +26,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 final class RetiredLabels
 {
     /** The self-heal stamp: change it whenever NAMES grows. */
-    public const string VERSION = '1';
+    public const string VERSION = '2';
 
     /** @var list<string> */
     public const array NAMES = [
@@ -90,6 +91,42 @@ final class RetiredLabels
         'eurosite.book_now',
         'eurosite.stop_sale',
         'eurosite.total_for_rooms',
+        // Feature Mappings' old list: its "With selected" buttons and their notices.
+        'travel_core.fm_activate',
+        'travel_core.fm_deactivate',
+        'travel_core.fm_delete_confirm',
+        'travel_core.fm_mappings_activated',
+        'travel_core.fm_mappings_deactivated',
+        'travel_core.fm_mappings_deleted',
+        // Its old Re-seed Codes and Auto-resolve Variants buttons.
+        'travel_core.fm_reseed',
+        'travel_core.fm_reseed_confirm',
+        'travel_core.fm_reseeded',
+        'travel_core.fm_resolve_variants',
+        'travel_core.fm_resolve_confirm',
+        'travel_core.fm_variants_resolved',
+        // Its old dashboard: the grid's columns, chips and tiles, the list's header.
+        'travel_core.fm_col_mapped',
+        'travel_core.fm_col_no_variant',
+        'travel_core.fm_col_auto',
+        'travel_core.fm_col_cs_feature',
+        'travel_core.fm_col_provider_aliases',
+        'travel_core.fm_chip_unused',
+        'travel_core.fm_derived',
+        'travel_core.fm_auto_hint',
+        'travel_core.fm_tile_mappings',
+        'travel_core.fm_tile_mappings_hint',
+        'travel_core.fm_tile_no_variant',
+        'travel_core.fm_tile_no_variant_hint',
+        'travel_core.fm_tile_aliases',
+        'travel_core.fm_tile_raw_hint',
+        'travel_core.fm_list_count',
+        'travel_core.fm_list_assigned',
+        'travel_core.fm_list_no_variant',
+        'travel_core.fm_no_variant',
+        'travel_core.fm_not_configured',
+        'travel_core.fm_attention_no_feature',
+        'travel_core.fmh_intro',
     ];
 
     /** @param string $tablePrefix the store's table prefix (config.table_prefix) */

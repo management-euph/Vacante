@@ -119,29 +119,46 @@ interface FeatureMapRepositoryInterface
     public function batchUpdateLastUsed(array $mapIds): void;
 
     /**
-     * Get feature types that have no cscart_feature_id set.
+     * Rows of one feature by id (Feature Mappings' bulk actions): ids of
+     * another feature are left out.
      *
-     * @return string[]
+     * @param list<int> $mapIds
+     * @return list<array<string, mixed>>
      */
-    public function getFeatureTypesWithoutFeatureId(): array;
+    public function getMappingsByIds(array $mapIds, string $featureType): array;
 
     /**
-     * Bulk-set cscart_feature_id for all entries of a feature type that lack one.
+     * Every map_id matching a list condition ("Select all N values").
+     *
+     * @return list<int>
      */
-    public function bulkSetFeatureId(string $featureType, int $featureId): void;
+    public function getMapIds(string $condition): array;
+
+    /** How many rows match a list condition (travel_feature_map m). */
+    public function countMappings(string $condition): int;
 
     /**
-     * Get active mappings that need variant resolution.
-     * (No variant, has feature_id, not manually locked.)
+     * How many provider values (aliases) these rows have.
+     *
+     * @param list<int> $mapIds
+     */
+    public function countAliases(array $mapIds): int;
+
+    /**
+     * Active rows with no CS-Cart variant yet, not locked by an admin: of
+     * one feature type, or of all ('').
      *
      * @return list<array<string, mixed>>
      */
-    public function getUnresolvedMappings(): array;
+    public function getUnlinkedMappings(string $featureType = ''): array;
 
     // ── Stats / listing (admin controller) ──
 
     /**
-     * Get per-feature-type stats for the dashboard.
+     * Get per-feature-type stats for the dashboard. Its 'unmapped', as in
+     * getGlobalStats() and getTypeStatsSingle(), counts the values "Link
+     * variants" would link (getUnlinkedMappings()): active, no CS-Cart
+     * variant yet, not locked by an admin.
      *
      * @return array<string, array<string, mixed>>
      */

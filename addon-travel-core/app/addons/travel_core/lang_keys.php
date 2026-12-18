@@ -962,26 +962,6 @@ return [
         'en' => 'How each provider\'s values (stars, meals, facilities…) become CS-Cart product features. A value with no alias for its provider is never assigned.',
         'ro' => 'Cum devin valorile fiecărui furnizor (stele, masă, facilități…) caracteristici de produs în CS-Cart. O valoare fără alias pentru furnizorul ei nu este atribuită niciodată.',
     ],
-    'travel_core.fm_tile_mappings' => [
-        'en' => 'Mappings',
-        'ro' => 'Mapări',
-    ],
-    'travel_core.fm_tile_mappings_hint' => [
-        'en' => '[count] active',
-        'ro' => '[count] active',
-    ],
-    'travel_core.fm_tile_no_variant' => [
-        'en' => 'No CS-Cart variant',
-        'ro' => 'Fără variantă CS-Cart',
-    ],
-    'travel_core.fm_tile_no_variant_hint' => [
-        'en' => 'never shown on products',
-        'ro' => 'nu apar niciodată pe produse',
-    ],
-    'travel_core.fm_tile_aliases' => [
-        'en' => 'Provider aliases',
-        'ro' => 'Aliasuri furnizori',
-    ],
     'travel_core.fm_tile_aliases_hint' => [
         'en' => 'across [count] providers',
         'ro' => 'la [count] furnizori',
@@ -990,25 +970,13 @@ return [
         'en' => 'Unmapped raw values',
         'ro' => 'Valori brute nemapate',
     ],
-    'travel_core.fm_tile_raw_hint' => [
-        'en' => 'waiting for review',
-        'ro' => 'așteaptă verificarea',
-    ],
     'travel_core.fm_needs_attention' => [
         'en' => 'Needs attention',
         'ro' => 'Necesită atenție',
     ],
-    'travel_core.fm_attention_no_feature' => [
-        'en' => '[feature]: no CS-Cart feature selected; [count] values wait for a variant.',
-        'ro' => '[feature]: nicio caracteristică CS-Cart selectată; [count] valori așteaptă o variantă.',
-    ],
     'travel_core.fm_attention_choose_feature' => [
         'en' => 'Choose feature',
         'ro' => 'Alegeți caracteristica',
-    ],
-    'travel_core.fm_auto_hint' => [
-        'en' => 'Discovered from provider data',
-        'ro' => 'Descoperite din datele furnizorului',
     ],
     'travel_core.fm_batch_size' => [
         'en' => 'Hotels per batch',
@@ -1017,26 +985,6 @@ return [
     'travel_core.fm_col_feature' => [
         'en' => 'Feature',
         'ro' => 'Caracteristică',
-    ],
-    'travel_core.fm_col_mapped' => [
-        'en' => 'Mapped',
-        'ro' => 'Mapate',
-    ],
-    'travel_core.fm_col_no_variant' => [
-        'en' => 'No variant',
-        'ro' => 'Fără variantă',
-    ],
-    'travel_core.fm_col_auto' => [
-        'en' => 'Auto',
-        'ro' => 'Auto',
-    ],
-    'travel_core.fm_col_cs_feature' => [
-        'en' => 'CS-Cart feature',
-        'ro' => 'Caracteristică CS-Cart',
-    ],
-    'travel_core.fm_col_provider_aliases' => [
-        'en' => 'Provider aliases',
-        'ro' => 'Aliasuri furnizori',
     ],
     'travel_core.fm_col_values' => [
         'en' => 'Values each provider sends',
@@ -1049,18 +997,6 @@ return [
     'travel_core.fm_chip_none' => [
         'en' => '[provider]: none',
         'ro' => '[provider]: niciunul',
-    ],
-    'travel_core.fm_chip_unused' => [
-        'en' => '[provider] · not used',
-        'ro' => '[provider] · nefolosit',
-    ],
-    'travel_core.fm_derived' => [
-        'en' => 'Derived from facilities',
-        'ro' => 'Derivat din facilități',
-    ],
-    'travel_core.fm_not_configured' => [
-        'en' => 'Not configured',
-        'ro' => 'Neconfigurat',
     ],
     'travel_core.fm_raw_title' => [
         'en' => 'Raw values not mapped yet',
@@ -1081,18 +1017,6 @@ return [
     'travel_core.fm_scan' => [
         'en' => 'Scan',
         'ro' => 'Scanează',
-    ],
-    'travel_core.fm_list_count' => [
-        'en' => '[count] mappings',
-        'ro' => '[count] mapări',
-    ],
-    'travel_core.fm_list_assigned' => [
-        'en' => 'assigned to CS-Cart feature [feature]',
-        'ro' => 'atribuite caracteristicii CS-Cart [feature]',
-    ],
-    'travel_core.fm_list_no_variant' => [
-        'en' => '[count] without a CS-Cart variant',
-        'ro' => '[count] fără variantă CS-Cart',
     ],
     'travel_core.fm_list_missing_title' => [
         'en' => '[provider] has no aliases here.',
@@ -1161,10 +1085,6 @@ return [
     'travel_core.fm_variant_kept' => [
         'en' => 'Kept: automatic matching never changes it',
         'ro' => 'Păstrată: potrivirea automată nu o schimbă niciodată',
-    ],
-    'travel_core.fm_no_variant' => [
-        'en' => 'none',
-        'ro' => 'niciuna',
     ],
     'travel_core.fm_no_alias' => [
         'en' => 'no alias',
@@ -5345,10 +5265,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'CS-Cart features for hotel details',
         'ro' => 'Caracteristici CS-Cart pentru detaliile hotelurilor',
     ],
-    'travel_core.fmh_intro' => [
-        'en' => 'Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are.',
-        'ro' => 'Mutate aici din Setări › Travel Core. Fiecare detaliu al hotelului se scrie în caracteristica CS-Cart aleasă aici. Valorile, aliasurile și valorile brute de mai jos rămân neschimbate.',
-    ],
     'travel_core.fmh_group' => [
         'en' => 'Feature group for hotels',
         'ro' => 'Grupul de caracteristici pentru hoteluri',
@@ -5596,6 +5512,413 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.package_admin_features_note' => [
         'en' => 'Written by the package routes sync, as mapped on Feature Mappings › Packages.',
         'ro' => 'Scrise de sincronizarea rutelor de pachete, după maparea din Mapare Caracteristici › Pachete.',
+    ],
+
+    // Feature Mappings › Hotels: the dashboard, one hotel detail's values
+    // (the selection bar, the delete dialog) and the notices after an action
+    'travel_core.fml_count_one' => [
+        'en' => '1 value',
+        'ro' => '1 valoare',
+    ],
+    'travel_core.fml_count' => [
+        'en' => '[count] values',
+        'ro' => '[count] valori',
+    ],
+    'travel_core.fml_written_to' => [
+        'en' => 'written to the CS-Cart feature',
+        'ro' => 'scrise în caracteristica CS-Cart',
+    ],
+    'travel_core.fml_no_feature' => [
+        'en' => 'not written to hotels yet: choose its CS-Cart feature',
+        'ro' => 'încă nu se scriu la hoteluri: alegeți caracteristica CS-Cart',
+    ],
+    'travel_core.fml_fixed_title' => [
+        'en' => '[type] is a fixed list.',
+        'ro' => '[type] este o listă fixă.',
+    ],
+    'travel_core.fml_fixed_text' => [
+        'en' => 'Its standard values can\'t be deleted: disable one to stop giving it to hotels. Values added from Unmapped API Values, marked From provider data, can be deleted.',
+        'ro' => 'Valorile ei standard nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească. Valorile adăugate din Valori API Nemapate, marcate Din datele furnizorului, pot fi șterse.',
+    ],
+    'travel_core.fml_unlinked_one' => [
+        'en' => '1 value has no CS-Cart variant yet.',
+        'ro' => '1 valoare nu are încă o variantă CS-Cart.',
+    ],
+    'travel_core.fml_unlinked' => [
+        'en' => '[count] values have no CS-Cart variant yet.',
+        'ro' => '[count] valori nu au încă o variantă CS-Cart.',
+    ],
+    'travel_core.fml_unlinked_text' => [
+        'en' => 'A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first.',
+        'ro' => 'O sincronizare leagă fiecare valoare de varianta cu același nume din [feature], sau o creează, prima dată când o dă unui hotel. Legați-le acum ca să le verificați mai întâi în Produse › Caracteristici.',
+    ],
+    'travel_core.fml_link_now' => [
+        'en' => 'Link variants now',
+        'ro' => 'Leagă variantele acum',
+    ],
+    'travel_core.fml_values_of' => [
+        'en' => '[type] values',
+        'ro' => 'Valori [type]',
+    ],
+    'travel_core.fml_selected' => [
+        'en' => '[count] of [total] selected',
+        'ro' => '[count] din [total] selectate',
+    ],
+    'travel_core.fml_select_page' => [
+        'en' => 'Select all [count] on this page',
+        'ro' => 'Selectează toate cele [count] de pe pagină',
+    ],
+    'travel_core.fml_page_selected' => [
+        'en' => 'All [count] values on this page are selected.',
+        'ro' => 'Sunt selectate toate valorile de pe această pagină ([count]).',
+    ],
+    'travel_core.fml_select_matching' => [
+        'en' => 'Select all [total] values that match',
+        'ro' => 'Selectează toate valorile găsite ([total])',
+    ],
+    'travel_core.fml_matching_selected' => [
+        'en' => 'All [total] values that match are selected.',
+        'ro' => 'Sunt selectate toate valorile găsite ([total]).',
+    ],
+    'travel_core.fml_select_every' => [
+        'en' => 'Select all [total] values',
+        'ro' => 'Selectează toate valorile ([total])',
+    ],
+    'travel_core.fml_every_selected' => [
+        'en' => 'All [total] values are selected.',
+        'ro' => 'Sunt selectate toate valorile ([total]).',
+    ],
+    'travel_core.fml_clear_selection' => [
+        'en' => 'Clear selection',
+        'ro' => 'Anulează selecția',
+    ],
+    'travel_core.fml_link_count' => [
+        'en' => 'Link variants ([count])',
+        'ro' => 'Leagă variantele ([count])',
+    ],
+    'travel_core.fml_delete_count' => [
+        'en' => 'Delete [count]',
+        'ro' => 'Șterge [count]',
+    ],
+    'travel_core.fml_hint' => [
+        'en' => 'Tick values to activate, disable or delete several at once.',
+        'ro' => 'Bifați valori pentru a activa, dezactiva sau șterge mai multe deodată.',
+    ],
+    'travel_core.fml_hint_no_delete' => [
+        'en' => 'Tick values to activate or disable several at once.',
+        'ro' => 'Bifați valori pentru a activa sau dezactiva mai multe deodată.',
+    ],
+    'travel_core.fml_clear' => [
+        'en' => 'Clear',
+        'ro' => 'Deselectează',
+    ],
+    'travel_core.fml_activate' => [
+        'en' => 'Activate',
+        'ro' => 'Activează',
+    ],
+    'travel_core.fml_disable' => [
+        'en' => 'Disable',
+        'ro' => 'Dezactivează',
+    ],
+    'travel_core.fml_col_select' => [
+        'en' => 'Select',
+        'ro' => 'Selectează',
+    ],
+    'travel_core.fml_col_code' => [
+        'en' => 'Code',
+        'ro' => 'Cod',
+    ],
+    'travel_core.fml_col_variant' => [
+        'en' => 'CS-Cart variant',
+        'ro' => 'Variantă CS-Cart',
+    ],
+    'travel_core.fml_select_value' => [
+        'en' => 'Select [value]',
+        'ro' => 'Selectează [value]',
+    ],
+    'travel_core.fml_from_provider' => [
+        'en' => 'From provider data',
+        'ro' => 'Din datele furnizorului',
+    ],
+    'travel_core.fml_from_provider_hint' => [
+        'en' => 'Added from what a provider sent: not one of the standard values.',
+        'ro' => 'Adăugată din ce a trimis un furnizor: nu este una dintre valorile standard.',
+    ],
+    'travel_core.fml_not_linked' => [
+        'en' => 'Not linked yet',
+        'ro' => 'Încă nelegată',
+    ],
+    'travel_core.fml_not_linked_hint' => [
+        'en' => 'linked when a hotel first gets it',
+        'ro' => 'se leagă când un hotel o primește prima dată',
+    ],
+    'travel_core.fml_status_of' => [
+        'en' => 'Status of [value]',
+        'ro' => 'Starea valorii [value]',
+    ],
+    'travel_core.fml_edit_value' => [
+        'en' => 'Edit [value]',
+        'ro' => 'Editează [value]',
+    ],
+    'travel_core.fml_del_more' => [
+        'en' => '+ [count] more',
+        'ro' => '+ încă [count]',
+    ],
+    'travel_core.fml_del_title_one' => [
+        'en' => 'Delete 1 value from [type]?',
+        'ro' => 'Ștergeți 1 valoare din [type]?',
+    ],
+    'travel_core.fml_del_title' => [
+        'en' => 'Delete [count] values from [type]?',
+        'ro' => 'Ștergeți [count] valori din [type]?',
+    ],
+    'travel_core.fml_del_aliases_one' => [
+        'en' => '1 provider value is deleted too: [providers].',
+        'ro' => 'Se șterge și 1 valoare a unui furnizor: [providers].',
+    ],
+    'travel_core.fml_del_aliases' => [
+        'en' => '[count] provider values are deleted too: [providers].',
+        'ro' => 'Se șterg și [count] valori ale furnizorilor: [providers].',
+    ],
+    'travel_core.fml_del_aliases_every' => [
+        'en' => 'Their provider values are deleted too.',
+        'ro' => 'Se șterg și valorile lor de la furnizori.',
+    ],
+    'travel_core.fml_del_fixed_one' => [
+        'en' => 'From the next sync, what providers send for it waits in Unmapped API Values, and no hotel gets it.',
+        'ro' => 'De la următoarea sincronizare, ce trimit furnizorii pentru ea așteaptă în Valori API Nemapate și niciun hotel nu o primește.',
+    ],
+    'travel_core.fml_del_fixed' => [
+        'en' => 'From the next sync, what providers send for them waits in Unmapped API Values, and no hotel gets them.',
+        'ro' => 'De la următoarea sincronizare, ce trimit furnizorii pentru ele așteaptă în Valori API Nemapate și niciun hotel nu le primește.',
+    ],
+    'travel_core.fml_del_hotels_keep_one' => [
+        'en' => 'Hotels that have it now keep it: a sync never clears a one-value feature.',
+        'ro' => 'Hotelurile care o au acum o păstrează: sincronizarea nu golește niciodată o caracteristică cu o singură valoare.',
+    ],
+    'travel_core.fml_del_hotels_keep' => [
+        'en' => 'Hotels that have them now keep them: a sync never clears a one-value feature.',
+        'ro' => 'Hotelurile care le au acum le păstrează: sincronizarea nu golește niciodată o caracteristică cu o singură valoare.',
+    ],
+    'travel_core.fml_del_hotels_lose_one' => [
+        'en' => 'Hotels that have it can lose it at their next sync, which rewrites their checkboxes from the values still mapped.',
+        'ro' => 'Hotelurile care o au o pot pierde la următoarea sincronizare, care le rescrie căsuțele din valorile încă mapate.',
+    ],
+    'travel_core.fml_del_hotels_lose' => [
+        'en' => 'Hotels that have them can lose them at their next sync, which rewrites their checkboxes from the values still mapped.',
+        'ro' => 'Hotelurile care le au le pot pierde la următoarea sincronizare, care le rescrie căsuțele din valorile încă mapate.',
+    ],
+    'travel_core.fml_del_dynamic_one' => [
+        'en' => '[type] grows from what providers send: while a provider still sends this value, its next sync adds it back, named as that provider names it.',
+        'ro' => '[type] crește din ce trimit furnizorii: cât timp un furnizor încă trimite această valoare, următoarea sincronizare o adaugă din nou, cu numele dat de furnizor.',
+    ],
+    'travel_core.fml_del_dynamic' => [
+        'en' => '[type] grows from what providers send: while a provider still sends these values, its next sync adds them back, named as that provider names them.',
+        'ro' => '[type] crește din ce trimit furnizorii: cât timp un furnizor încă trimite aceste valori, următoarea sincronizare le adaugă din nou, cu numele date de furnizor.',
+    ],
+    'travel_core.fml_del_variants' => [
+        'en' => 'The variants in the CS-Cart feature [feature] stay.',
+        'ro' => 'Variantele din caracteristica CS-Cart [feature] rămân.',
+    ],
+    'travel_core.fml_del_final' => [
+        'en' => 'Deleting can\'t be undone.',
+        'ro' => 'Ștergerea nu poate fi anulată.',
+    ],
+    'travel_core.fml_del_kept_one' => [
+        'en' => '1 selected value stays: it is one of [type]\'s standard values, which can\'t be deleted.',
+        'ro' => '1 valoare selectată rămâne: este una dintre valorile standard ale listei [type], care nu pot fi șterse.',
+    ],
+    'travel_core.fml_del_kept' => [
+        'en' => '[count] selected values stay: they are [type]\'s standard values, which can\'t be deleted.',
+        'ro' => '[count] valori selectate rămân: sunt valori standard ale listei [type], care nu pot fi șterse.',
+    ],
+    'travel_core.fml_del_tip_one' => [
+        'en' => 'Only want to stop using it? Disable it instead: nothing is deleted, and you can turn it back on at any time.',
+        'ro' => 'Vreți doar să nu o mai folosiți? Dezactivați-o: nu se șterge nimic și o puteți reactiva oricând.',
+    ],
+    'travel_core.fml_del_tip' => [
+        'en' => 'Only want to stop using them? Disable them instead: nothing is deleted, and you can turn them back on at any time.',
+        'ro' => 'Vreți doar să nu le mai folosiți? Dezactivați-le: nu se șterge nimic și le puteți reactiva oricând.',
+    ],
+    'travel_core.fml_disable_instead' => [
+        'en' => 'Disable instead',
+        'ro' => 'Dezactivează în schimb',
+    ],
+    'travel_core.fml_del_button_one' => [
+        'en' => 'Delete 1 value',
+        'ro' => 'Șterge 1 valoare',
+    ],
+    'travel_core.fml_del_button' => [
+        'en' => 'Delete [count] values',
+        'ro' => 'Șterge [count] valori',
+    ],
+    'travel_core.fmd_maintenance' => [
+        'en' => 'Maintenance',
+        'ro' => 'Întreținere',
+    ],
+    'travel_core.fmd_link' => [
+        'en' => 'Link missing variants',
+        'ro' => 'Leagă variantele lipsă',
+    ],
+    'travel_core.fmd_link_text' => [
+        'en' => 'Every hotel detail: links each value to the CS-Cart variant with the same name, or creates it.',
+        'ro' => 'Pentru fiecare detaliu al hotelului: leagă fiecare valoare de varianta CS-Cart cu același nume, sau o creează.',
+    ],
+    'travel_core.fmd_link_confirm' => [
+        'en' => 'Link every value that has no CS-Cart variant yet to the variant with the same name, creating the ones that are missing?',
+        'ro' => 'Legați fiecare valoare fără variantă CS-Cart de varianta cu același nume, creând variantele care lipsesc?',
+    ],
+    'travel_core.fmd_restore' => [
+        'en' => 'Restore standard values',
+        'ro' => 'Restaurează valorile standard',
+    ],
+    'travel_core.fmd_restore_text' => [
+        'en' => 'Adds back any standard value that is missing, such as a deleted hotel facility. The values you have don\'t change.',
+        'ro' => 'Adaugă înapoi orice valoare standard care lipsește, de exemplu o facilitate de hotel ștearsă. Valorile existente nu se schimbă.',
+    ],
+    'travel_core.fmd_restore_confirm' => [
+        'en' => 'Add back the standard values that are missing? The values you have don\'t change.',
+        'ro' => 'Adăugați înapoi valorile standard care lipsesc? Valorile existente nu se schimbă.',
+    ],
+    'travel_core.fmd_tile_values' => [
+        'en' => 'Values',
+        'ro' => 'Valori',
+    ],
+    'travel_core.fmd_tile_values_hint' => [
+        'en' => 'in [count] hotel details',
+        'ro' => 'în [count] detalii ale hotelului',
+    ],
+    'travel_core.fmd_tile_unlinked' => [
+        'en' => 'Not linked yet',
+        'ro' => 'Încă nelegate',
+    ],
+    'travel_core.fmd_tile_unlinked_hint' => [
+        'en' => 'linked when a hotel first gets them',
+        'ro' => 'se leagă când un hotel le primește prima dată',
+    ],
+    'travel_core.fmd_tile_unlinked_none' => [
+        'en' => 'every value has a CS-Cart variant',
+        'ro' => 'fiecare valoare are o variantă CS-Cart',
+    ],
+    'travel_core.fmd_tile_aliases' => [
+        'en' => 'Provider values',
+        'ro' => 'Valori furnizori',
+    ],
+    'travel_core.fmd_tile_raw_review' => [
+        'en' => 'Review them',
+        'ro' => 'Verificați-le',
+    ],
+    'travel_core.fmd_tile_raw_none' => [
+        'en' => 'nothing to review',
+        'ro' => 'nimic de verificat',
+    ],
+    'travel_core.fmd_attention_no_feature' => [
+        'en' => '[detail] has no CS-Cart feature, so its values reach no hotel.',
+        'ro' => '[detail] nu are o caracteristică CS-Cart, deci valorile lui nu ajung la niciun hotel.',
+    ],
+    'travel_core.fmd_details_intro' => [
+        'en' => 'One row per hotel detail: the feature it is written to, its values, whether they are in CS-Cart yet, and which providers send them.',
+        'ro' => 'Un rând pentru fiecare detaliu al hotelului: caracteristica în care se scrie, valorile lui, dacă sunt deja în CS-Cart și ce furnizori le trimit.',
+    ],
+    'travel_core.fmd_col_in_cscart' => [
+        'en' => 'In CS-Cart',
+        'ro' => 'În CS-Cart',
+    ],
+    'travel_core.fmd_col_providers' => [
+        'en' => 'Providers',
+        'ro' => 'Furnizori',
+    ],
+    'travel_core.fmd_feature_for' => [
+        'en' => 'CS-Cart feature for [detail]',
+        'ro' => 'Caracteristica CS-Cart pentru [detail]',
+    ],
+    'travel_core.fmd_not_written' => [
+        'en' => 'Not written to hotels until chosen',
+        'ro' => 'Nu se scrie la hoteluri până nu alegeți una',
+    ],
+    'travel_core.fmd_unlinked' => [
+        'en' => '[count] not linked yet',
+        'ro' => '[count] încă nelegate',
+    ],
+    'travel_core.fmd_all_linked' => [
+        'en' => 'All linked',
+        'ro' => 'Toate legate',
+    ],
+    'travel_core.fmd_by_name_providers' => [
+        'en' => 'Taken by name from each provider\'s hotel data',
+        'ro' => 'Preluat după nume din datele hotelurilor fiecărui furnizor',
+    ],
+    'travel_core.fm_done_none_active' => [
+        'en' => 'The selected values were already active.',
+        'ro' => 'Valorile selectate erau deja active.',
+    ],
+    'travel_core.fm_done_activated_one' => [
+        'en' => '[value] activated.',
+        'ro' => 'Valoarea [value] a fost activată.',
+    ],
+    'travel_core.fm_done_activated' => [
+        'en' => '[count] values activated.',
+        'ro' => '[count] valori activate.',
+    ],
+    'travel_core.fm_done_none_disabled' => [
+        'en' => 'The selected values were already disabled.',
+        'ro' => 'Valorile selectate erau deja dezactivate.',
+    ],
+    'travel_core.fm_done_disabled_one' => [
+        'en' => '[value] disabled.',
+        'ro' => 'Valoarea [value] a fost dezactivată.',
+    ],
+    'travel_core.fm_done_disabled' => [
+        'en' => '[count] values disabled.',
+        'ro' => '[count] valori dezactivate.',
+    ],
+    'travel_core.fm_done_deleted_one' => [
+        'en' => '[value] deleted. Provider values deleted with it: [aliases].',
+        'ro' => 'Valoarea [value] a fost ștearsă. Valori ale furnizorilor șterse odată cu ea: [aliases].',
+    ],
+    'travel_core.fm_done_deleted' => [
+        'en' => '[count] values deleted. Provider values deleted with them: [aliases].',
+        'ro' => '[count] valori șterse. Valori ale furnizorilor șterse odată cu ele: [aliases].',
+    ],
+    'travel_core.fm_done_kept_fixed' => [
+        'en' => 'Selected values kept: [count]. [type]\'s standard values can\'t be deleted; disable them to stop giving them to hotels.',
+        'ro' => 'Valori selectate păstrate: [count]. Valorile standard ale listei [type] nu pot fi șterse; dezactivați-le ca hotelurile să nu le mai primească.',
+    ],
+    'travel_core.fm_done_link_none' => [
+        'en' => 'No value to link: the selected values have a CS-Cart variant, or are kept as they are.',
+        'ro' => 'Nicio valoare de legat: valorile selectate au o variantă CS-Cart sau sunt păstrate așa cum sunt.',
+    ],
+    'travel_core.fm_done_linked_one' => [
+        'en' => '[value] linked to its [feature] variant.',
+        'ro' => 'Valoarea [value] a fost legată de varianta ei din [feature].',
+    ],
+    'travel_core.fm_done_linked' => [
+        'en' => '[count] values linked to [feature] variants.',
+        'ro' => '[count] valori legate de variante din [feature].',
+    ],
+    'travel_core.fm_done_linked_all' => [
+        'en' => 'Values linked to CS-Cart variants: [count].',
+        'ro' => 'Valori legate de variante CS-Cart: [count].',
+    ],
+    'travel_core.fm_done_link_failed' => [
+        'en' => 'Values that could not be linked: [count]. Check the CS-Cart feature they are written to in Products › Features.',
+        'ro' => 'Valori care nu au putut fi legate: [count]. Verificați caracteristica CS-Cart în care se scriu, în Produse › Caracteristici.',
+    ],
+    'travel_core.fm_done_undo' => [
+        'en' => 'Undo',
+        'ro' => 'Anulează',
+    ],
+    'travel_core.fm_done_undone' => [
+        'en' => 'Undone. Values put back as they were: [count].',
+        'ro' => 'Anulat. Valori readuse cum erau: [count].',
+    ],
+    'travel_core.fm_done_undo_gone' => [
+        'en' => 'That change can no longer be undone.',
+        'ro' => 'Această modificare nu mai poate fi anulată.',
+    ],
+    'travel_core.fm_restored' => [
+        'en' => 'The standard values that were missing are back. The values you had didn\'t change.',
+        'ro' => 'Valorile standard care lipseau au fost adăugate înapoi. Valorile existente nu s-au schimbat.',
     ],
 
     // Admin menu keys: CS-Cart titles an admin page "__(section) :: __(item)"

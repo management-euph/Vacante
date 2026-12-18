@@ -14,13 +14,16 @@ use PHPUnit\Framework\TestCase;
  */
 final class FeatureMappingsSourcesTest extends TestCase
 {
+    /** The Hotels tab: manage.tpl (one detail's values) and its dashboard. */
     private static function template(): string
     {
-        $tpl = file_get_contents(dirname(__DIR__, 3)
-            . '/../../../design/backend/templates/addons/travel_core/views/travel_feature_mappings/manage.tpl');
+        $dir = dirname(__DIR__, 3) . '/../../../design/backend/templates/addons/travel_core/views/travel_feature_mappings/';
+        $tpl = file_get_contents($dir . 'manage.tpl');
+        $dashboard = file_get_contents($dir . 'components/dashboard.tpl');
         self::assertIsString($tpl);
+        self::assertIsString($dashboard);
 
-        return $tpl;
+        return $tpl . "\n" . $dashboard;
     }
 
     public function testNoModifierTakesTheDelimiterAsItsArgument(): void
@@ -32,8 +35,8 @@ final class FeatureMappingsSourcesTest extends TestCase
     {
         $tpl = self::template();
 
-        // Dashboard: one coverage chip per provider; list: each provider's values.
-        self::assertStringContainsString('from=$stat.coverage', $tpl);
+        // Dashboard: one chip per provider; list: each provider's values.
+        self::assertStringContainsString('from=$row.providers', $tpl);
         self::assertStringContainsString('$m.provider_values[$chip.provider]', $tpl);
     }
 

@@ -33,7 +33,6 @@ final class InlineScriptRatchetTest extends TestCase
         'addon-sphinx-holidays/design/themes/responsive/templates/addons/sphinx_holidays/hooks/index/scripts.post.tpl' => 1,
         'addon-travel-core/design/backend/templates/addons/travel_core/views/travel_booking_styles/manage.tpl' => 1,
         'addon-travel-core/design/backend/templates/addons/travel_core/views/travel_feature_mappings/edit.tpl' => 1,
-        'addon-travel-core/design/backend/templates/addons/travel_core/views/travel_feature_mappings/manage.tpl' => 1,
         'addon-travel-core/design/backend/templates/addons/travel_core/views/travel_feature_mappings/scan_progress.tpl' => 1,
         'addon-travel-core/design/themes/nova_theme/templates/addons/travel_core/components/travel_i18n.tpl' => 1,
         'addon-travel-core/design/themes/nova_theme/templates/addons/travel_core/hooks/index/scripts.post.tpl' => 1,

@@ -1846,26 +1846,6 @@ msgctxt "Languages::travel_core.fm_intro"
 msgid "How each provider's values (stars, meals, facilities…) become CS-Cart product features. A value with no alias for its provider is never assigned."
 msgstr "How each provider's values (stars, meals, facilities…) become CS-Cart product features. A value with no alias for its provider is never assigned."
 
-msgctxt "Languages::travel_core.fm_tile_mappings"
-msgid "Mappings"
-msgstr "Mappings"
-
-msgctxt "Languages::travel_core.fm_tile_mappings_hint"
-msgid "[count] active"
-msgstr "[count] active"
-
-msgctxt "Languages::travel_core.fm_tile_no_variant"
-msgid "No CS-Cart variant"
-msgstr "No CS-Cart variant"
-
-msgctxt "Languages::travel_core.fm_tile_no_variant_hint"
-msgid "never shown on products"
-msgstr "never shown on products"
-
-msgctxt "Languages::travel_core.fm_tile_aliases"
-msgid "Provider aliases"
-msgstr "Provider aliases"
-
 msgctxt "Languages::travel_core.fm_tile_aliases_hint"
 msgid "across [count] providers"
 msgstr "across [count] providers"
@@ -1874,25 +1854,13 @@ msgctxt "Languages::travel_core.fm_tile_raw"
 msgid "Unmapped raw values"
 msgstr "Unmapped raw values"
 
-msgctxt "Languages::travel_core.fm_tile_raw_hint"
-msgid "waiting for review"
-msgstr "waiting for review"
-
 msgctxt "Languages::travel_core.fm_needs_attention"
 msgid "Needs attention"
 msgstr "Needs attention"
 
-msgctxt "Languages::travel_core.fm_attention_no_feature"
-msgid "[feature]: no CS-Cart feature selected; [count] values wait for a variant."
-msgstr "[feature]: no CS-Cart feature selected; [count] values wait for a variant."
-
 msgctxt "Languages::travel_core.fm_attention_choose_feature"
 msgid "Choose feature"
 msgstr "Choose feature"
-
-msgctxt "Languages::travel_core.fm_auto_hint"
-msgid "Discovered from provider data"
-msgstr "Discovered from provider data"
 
 msgctxt "Languages::travel_core.fm_batch_size"
 msgid "Hotels per batch"
@@ -1901,26 +1869,6 @@ msgstr "Hotels per batch"
 msgctxt "Languages::travel_core.fm_col_feature"
 msgid "Feature"
 msgstr "Feature"
-
-msgctxt "Languages::travel_core.fm_col_mapped"
-msgid "Mapped"
-msgstr "Mapped"
-
-msgctxt "Languages::travel_core.fm_col_no_variant"
-msgid "No variant"
-msgstr "No variant"
-
-msgctxt "Languages::travel_core.fm_col_auto"
-msgid "Auto"
-msgstr "Auto"
-
-msgctxt "Languages::travel_core.fm_col_cs_feature"
-msgid "CS-Cart feature"
-msgstr "CS-Cart feature"
-
-msgctxt "Languages::travel_core.fm_col_provider_aliases"
-msgid "Provider aliases"
-msgstr "Provider aliases"
 
 msgctxt "Languages::travel_core.fm_col_values"
 msgid "Values each provider sends"
@@ -1933,18 +1881,6 @@ msgstr "[count] aliases"
 msgctxt "Languages::travel_core.fm_chip_none"
 msgid "[provider]: none"
 msgstr "[provider]: none"
-
-msgctxt "Languages::travel_core.fm_chip_unused"
-msgid "[provider] · not used"
-msgstr "[provider] · not used"
-
-msgctxt "Languages::travel_core.fm_derived"
-msgid "Derived from facilities"
-msgstr "Derived from facilities"
-
-msgctxt "Languages::travel_core.fm_not_configured"
-msgid "Not configured"
-msgstr "Not configured"
 
 msgctxt "Languages::travel_core.fm_raw_title"
 msgid "Raw values not mapped yet"
@@ -1965,18 +1901,6 @@ msgstr "Review [count]"
 msgctxt "Languages::travel_core.fm_scan"
 msgid "Scan"
 msgstr "Scan"
-
-msgctxt "Languages::travel_core.fm_list_count"
-msgid "[count] mappings"
-msgstr "[count] mappings"
-
-msgctxt "Languages::travel_core.fm_list_assigned"
-msgid "assigned to CS-Cart feature [feature]"
-msgstr "assigned to CS-Cart feature [feature]"
-
-msgctxt "Languages::travel_core.fm_list_no_variant"
-msgid "[count] without a CS-Cart variant"
-msgstr "[count] without a CS-Cart variant"
 
 msgctxt "Languages::travel_core.fm_list_missing_title"
 msgid "[provider] has no aliases here."
@@ -2045,10 +1969,6 @@ msgstr "Select all"
 msgctxt "Languages::travel_core.fm_variant_kept"
 msgid "Kept: automatic matching never changes it"
 msgstr "Kept: automatic matching never changes it"
-
-msgctxt "Languages::travel_core.fm_no_variant"
-msgid "none"
-msgstr "none"
 
 msgctxt "Languages::travel_core.fm_no_alias"
 msgid "no alias"
@@ -6111,10 +6031,6 @@ msgctxt "Languages::travel_core.fmh_title"
 msgid "CS-Cart features for hotel details"
 msgstr "CS-Cart features for hotel details"
 
-msgctxt "Languages::travel_core.fmh_intro"
-msgid "Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are."
-msgstr "Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are."
-
 msgctxt "Languages::travel_core.fmh_group"
 msgid "Feature group for hotels"
 msgstr "Feature group for hotels"
@@ -6362,3 +6278,407 @@ msgstr "None written"
 msgctxt "Languages::travel_core.package_admin_features_note"
 msgid "Written by the package routes sync, as mapped on Feature Mappings › Packages."
 msgstr "Written by the package routes sync, as mapped on Feature Mappings › Packages."
+
+msgctxt "Languages::travel_core.fml_count_one"
+msgid "1 value"
+msgstr "1 value"
+
+msgctxt "Languages::travel_core.fml_count"
+msgid "[count] values"
+msgstr "[count] values"
+
+msgctxt "Languages::travel_core.fml_written_to"
+msgid "written to the CS-Cart feature"
+msgstr "written to the CS-Cart feature"
+
+msgctxt "Languages::travel_core.fml_no_feature"
+msgid "not written to hotels yet: choose its CS-Cart feature"
+msgstr "not written to hotels yet: choose its CS-Cart feature"
+
+msgctxt "Languages::travel_core.fml_fixed_title"
+msgid "[type] is a fixed list."
+msgstr "[type] is a fixed list."
+
+msgctxt "Languages::travel_core.fml_fixed_text"
+msgid "Its standard values can't be deleted: disable one to stop giving it to hotels. Values added from Unmapped API Values, marked From provider data, can be deleted."
+msgstr "Its standard values can't be deleted: disable one to stop giving it to hotels. Values added from Unmapped API Values, marked From provider data, can be deleted."
+
+msgctxt "Languages::travel_core.fml_unlinked_one"
+msgid "1 value has no CS-Cart variant yet."
+msgstr "1 value has no CS-Cart variant yet."
+
+msgctxt "Languages::travel_core.fml_unlinked"
+msgid "[count] values have no CS-Cart variant yet."
+msgstr "[count] values have no CS-Cart variant yet."
+
+msgctxt "Languages::travel_core.fml_unlinked_text"
+msgid "A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first."
+msgstr "A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first."
+
+msgctxt "Languages::travel_core.fml_link_now"
+msgid "Link variants now"
+msgstr "Link variants now"
+
+msgctxt "Languages::travel_core.fml_values_of"
+msgid "[type] values"
+msgstr "[type] values"
+
+msgctxt "Languages::travel_core.fml_selected"
+msgid "[count] of [total] selected"
+msgstr "[count] of [total] selected"
+
+msgctxt "Languages::travel_core.fml_select_page"
+msgid "Select all [count] on this page"
+msgstr "Select all [count] on this page"
+
+msgctxt "Languages::travel_core.fml_page_selected"
+msgid "All [count] values on this page are selected."
+msgstr "All [count] values on this page are selected."
+
+msgctxt "Languages::travel_core.fml_select_matching"
+msgid "Select all [total] values that match"
+msgstr "Select all [total] values that match"
+
+msgctxt "Languages::travel_core.fml_matching_selected"
+msgid "All [total] values that match are selected."
+msgstr "All [total] values that match are selected."
+
+msgctxt "Languages::travel_core.fml_select_every"
+msgid "Select all [total] values"
+msgstr "Select all [total] values"
+
+msgctxt "Languages::travel_core.fml_every_selected"
+msgid "All [total] values are selected."
+msgstr "All [total] values are selected."
+
+msgctxt "Languages::travel_core.fml_clear_selection"
+msgid "Clear selection"
+msgstr "Clear selection"
+
+msgctxt "Languages::travel_core.fml_link_count"
+msgid "Link variants ([count])"
+msgstr "Link variants ([count])"
+
+msgctxt "Languages::travel_core.fml_delete_count"
+msgid "Delete [count]"
+msgstr "Delete [count]"
+
+msgctxt "Languages::travel_core.fml_hint"
+msgid "Tick values to activate, disable or delete several at once."
+msgstr "Tick values to activate, disable or delete several at once."
+
+msgctxt "Languages::travel_core.fml_hint_no_delete"
+msgid "Tick values to activate or disable several at once."
+msgstr "Tick values to activate or disable several at once."
+
+msgctxt "Languages::travel_core.fml_clear"
+msgid "Clear"
+msgstr "Clear"
+
+msgctxt "Languages::travel_core.fml_activate"
+msgid "Activate"
+msgstr "Activate"
+
+msgctxt "Languages::travel_core.fml_disable"
+msgid "Disable"
+msgstr "Disable"
+
+msgctxt "Languages::travel_core.fml_col_select"
+msgid "Select"
+msgstr "Select"
+
+msgctxt "Languages::travel_core.fml_col_code"
+msgid "Code"
+msgstr "Code"
+
+msgctxt "Languages::travel_core.fml_col_variant"
+msgid "CS-Cart variant"
+msgstr "CS-Cart variant"
+
+msgctxt "Languages::travel_core.fml_select_value"
+msgid "Select [value]"
+msgstr "Select [value]"
+
+msgctxt "Languages::travel_core.fml_from_provider"
+msgid "From provider data"
+msgstr "From provider data"
+
+msgctxt "Languages::travel_core.fml_from_provider_hint"
+msgid "Added from what a provider sent: not one of the standard values."
+msgstr "Added from what a provider sent: not one of the standard values."
+
+msgctxt "Languages::travel_core.fml_not_linked"
+msgid "Not linked yet"
+msgstr "Not linked yet"
+
+msgctxt "Languages::travel_core.fml_not_linked_hint"
+msgid "linked when a hotel first gets it"
+msgstr "linked when a hotel first gets it"
+
+msgctxt "Languages::travel_core.fml_status_of"
+msgid "Status of [value]"
+msgstr "Status of [value]"
+
+msgctxt "Languages::travel_core.fml_edit_value"
+msgid "Edit [value]"
+msgstr "Edit [value]"
+
+msgctxt "Languages::travel_core.fml_del_more"
+msgid "+ [count] more"
+msgstr "+ [count] more"
+
+msgctxt "Languages::travel_core.fml_del_title_one"
+msgid "Delete 1 value from [type]?"
+msgstr "Delete 1 value from [type]?"
+
+msgctxt "Languages::travel_core.fml_del_title"
+msgid "Delete [count] values from [type]?"
+msgstr "Delete [count] values from [type]?"
+
+msgctxt "Languages::travel_core.fml_del_aliases_one"
+msgid "1 provider value is deleted too: [providers]."
+msgstr "1 provider value is deleted too: [providers]."
+
+msgctxt "Languages::travel_core.fml_del_aliases"
+msgid "[count] provider values are deleted too: [providers]."
+msgstr "[count] provider values are deleted too: [providers]."
+
+msgctxt "Languages::travel_core.fml_del_aliases_every"
+msgid "Their provider values are deleted too."
+msgstr "Their provider values are deleted too."
+
+msgctxt "Languages::travel_core.fml_del_fixed_one"
+msgid "From the next sync, what providers send for it waits in Unmapped API Values, and no hotel gets it."
+msgstr "From the next sync, what providers send for it waits in Unmapped API Values, and no hotel gets it."
+
+msgctxt "Languages::travel_core.fml_del_fixed"
+msgid "From the next sync, what providers send for them waits in Unmapped API Values, and no hotel gets them."
+msgstr "From the next sync, what providers send for them waits in Unmapped API Values, and no hotel gets them."
+
+msgctxt "Languages::travel_core.fml_del_hotels_keep_one"
+msgid "Hotels that have it now keep it: a sync never clears a one-value feature."
+msgstr "Hotels that have it now keep it: a sync never clears a one-value feature."
+
+msgctxt "Languages::travel_core.fml_del_hotels_keep"
+msgid "Hotels that have them now keep them: a sync never clears a one-value feature."
+msgstr "Hotels that have them now keep them: a sync never clears a one-value feature."
+
+msgctxt "Languages::travel_core.fml_del_hotels_lose_one"
+msgid "Hotels that have it can lose it at their next sync, which rewrites their checkboxes from the values still mapped."
+msgstr "Hotels that have it can lose it at their next sync, which rewrites their checkboxes from the values still mapped."
+
+msgctxt "Languages::travel_core.fml_del_hotels_lose"
+msgid "Hotels that have them can lose them at their next sync, which rewrites their checkboxes from the values still mapped."
+msgstr "Hotels that have them can lose them at their next sync, which rewrites their checkboxes from the values still mapped."
+
+msgctxt "Languages::travel_core.fml_del_dynamic_one"
+msgid "[type] grows from what providers send: while a provider still sends this value, its next sync adds it back, named as that provider names it."
+msgstr "[type] grows from what providers send: while a provider still sends this value, its next sync adds it back, named as that provider names it."
+
+msgctxt "Languages::travel_core.fml_del_dynamic"
+msgid "[type] grows from what providers send: while a provider still sends these values, its next sync adds them back, named as that provider names them."
+msgstr "[type] grows from what providers send: while a provider still sends these values, its next sync adds them back, named as that provider names them."
+
+msgctxt "Languages::travel_core.fml_del_variants"
+msgid "The variants in the CS-Cart feature [feature] stay."
+msgstr "The variants in the CS-Cart feature [feature] stay."
+
+msgctxt "Languages::travel_core.fml_del_final"
+msgid "Deleting can't be undone."
+msgstr "Deleting can't be undone."
+
+msgctxt "Languages::travel_core.fml_del_kept_one"
+msgid "1 selected value stays: it is one of [type]'s standard values, which can't be deleted."
+msgstr "1 selected value stays: it is one of [type]'s standard values, which can't be deleted."
+
+msgctxt "Languages::travel_core.fml_del_kept"
+msgid "[count] selected values stay: they are [type]'s standard values, which can't be deleted."
+msgstr "[count] selected values stay: they are [type]'s standard values, which can't be deleted."
+
+msgctxt "Languages::travel_core.fml_del_tip_one"
+msgid "Only want to stop using it? Disable it instead: nothing is deleted, and you can turn it back on at any time."
+msgstr "Only want to stop using it? Disable it instead: nothing is deleted, and you can turn it back on at any time."
+
+msgctxt "Languages::travel_core.fml_del_tip"
+msgid "Only want to stop using them? Disable them instead: nothing is deleted, and you can turn them back on at any time."
+msgstr "Only want to stop using them? Disable them instead: nothing is deleted, and you can turn them back on at any time."
+
+msgctxt "Languages::travel_core.fml_disable_instead"
+msgid "Disable instead"
+msgstr "Disable instead"
+
+msgctxt "Languages::travel_core.fml_del_button_one"
+msgid "Delete 1 value"
+msgstr "Delete 1 value"
+
+msgctxt "Languages::travel_core.fml_del_button"
+msgid "Delete [count] values"
+msgstr "Delete [count] values"
+
+msgctxt "Languages::travel_core.fmd_maintenance"
+msgid "Maintenance"
+msgstr "Maintenance"
+
+msgctxt "Languages::travel_core.fmd_link"
+msgid "Link missing variants"
+msgstr "Link missing variants"
+
+msgctxt "Languages::travel_core.fmd_link_text"
+msgid "Every hotel detail: links each value to the CS-Cart variant with the same name, or creates it."
+msgstr "Every hotel detail: links each value to the CS-Cart variant with the same name, or creates it."
+
+msgctxt "Languages::travel_core.fmd_link_confirm"
+msgid "Link every value that has no CS-Cart variant yet to the variant with the same name, creating the ones that are missing?"
+msgstr "Link every value that has no CS-Cart variant yet to the variant with the same name, creating the ones that are missing?"
+
+msgctxt "Languages::travel_core.fmd_restore"
+msgid "Restore standard values"
+msgstr "Restore standard values"
+
+msgctxt "Languages::travel_core.fmd_restore_text"
+msgid "Adds back any standard value that is missing, such as a deleted hotel facility. The values you have don't change."
+msgstr "Adds back any standard value that is missing, such as a deleted hotel facility. The values you have don't change."
+
+msgctxt "Languages::travel_core.fmd_restore_confirm"
+msgid "Add back the standard values that are missing? The values you have don't change."
+msgstr "Add back the standard values that are missing? The values you have don't change."
+
+msgctxt "Languages::travel_core.fmd_tile_values"
+msgid "Values"
+msgstr "Values"
+
+msgctxt "Languages::travel_core.fmd_tile_values_hint"
+msgid "in [count] hotel details"
+msgstr "in [count] hotel details"
+
+msgctxt "Languages::travel_core.fmd_tile_unlinked"
+msgid "Not linked yet"
+msgstr "Not linked yet"
+
+msgctxt "Languages::travel_core.fmd_tile_unlinked_hint"
+msgid "linked when a hotel first gets them"
+msgstr "linked when a hotel first gets them"
+
+msgctxt "Languages::travel_core.fmd_tile_unlinked_none"
+msgid "every value has a CS-Cart variant"
+msgstr "every value has a CS-Cart variant"
+
+msgctxt "Languages::travel_core.fmd_tile_aliases"
+msgid "Provider values"
+msgstr "Provider values"
+
+msgctxt "Languages::travel_core.fmd_tile_raw_review"
+msgid "Review them"
+msgstr "Review them"
+
+msgctxt "Languages::travel_core.fmd_tile_raw_none"
+msgid "nothing to review"
+msgstr "nothing to review"
+
+msgctxt "Languages::travel_core.fmd_attention_no_feature"
+msgid "[detail] has no CS-Cart feature, so its values reach no hotel."
+msgstr "[detail] has no CS-Cart feature, so its values reach no hotel."
+
+msgctxt "Languages::travel_core.fmd_details_intro"
+msgid "One row per hotel detail: the feature it is written to, its values, whether they are in CS-Cart yet, and which providers send them."
+msgstr "One row per hotel detail: the feature it is written to, its values, whether they are in CS-Cart yet, and which providers send them."
+
+msgctxt "Languages::travel_core.fmd_col_in_cscart"
+msgid "In CS-Cart"
+msgstr "In CS-Cart"
+
+msgctxt "Languages::travel_core.fmd_col_providers"
+msgid "Providers"
+msgstr "Providers"
+
+msgctxt "Languages::travel_core.fmd_feature_for"
+msgid "CS-Cart feature for [detail]"
+msgstr "CS-Cart feature for [detail]"
+
+msgctxt "Languages::travel_core.fmd_not_written"
+msgid "Not written to hotels until chosen"
+msgstr "Not written to hotels until chosen"
+
+msgctxt "Languages::travel_core.fmd_unlinked"
+msgid "[count] not linked yet"
+msgstr "[count] not linked yet"
+
+msgctxt "Languages::travel_core.fmd_all_linked"
+msgid "All linked"
+msgstr "All linked"
+
+msgctxt "Languages::travel_core.fmd_by_name_providers"
+msgid "Taken by name from each provider's hotel data"
+msgstr "Taken by name from each provider's hotel data"
+
+msgctxt "Languages::travel_core.fm_done_none_active"
+msgid "The selected values were already active."
+msgstr "The selected values were already active."
+
+msgctxt "Languages::travel_core.fm_done_activated_one"
+msgid "[value] activated."
+msgstr "[value] activated."
+
+msgctxt "Languages::travel_core.fm_done_activated"
+msgid "[count] values activated."
+msgstr "[count] values activated."
+
+msgctxt "Languages::travel_core.fm_done_none_disabled"
+msgid "The selected values were already disabled."
+msgstr "The selected values were already disabled."
+
+msgctxt "Languages::travel_core.fm_done_disabled_one"
+msgid "[value] disabled."
+msgstr "[value] disabled."
+
+msgctxt "Languages::travel_core.fm_done_disabled"
+msgid "[count] values disabled."
+msgstr "[count] values disabled."
+
+msgctxt "Languages::travel_core.fm_done_deleted_one"
+msgid "[value] deleted. Provider values deleted with it: [aliases]."
+msgstr "[value] deleted. Provider values deleted with it: [aliases]."
+
+msgctxt "Languages::travel_core.fm_done_deleted"
+msgid "[count] values deleted. Provider values deleted with them: [aliases]."
+msgstr "[count] values deleted. Provider values deleted with them: [aliases]."
+
+msgctxt "Languages::travel_core.fm_done_kept_fixed"
+msgid "Selected values kept: [count]. [type]'s standard values can't be deleted; disable them to stop giving them to hotels."
+msgstr "Selected values kept: [count]. [type]'s standard values can't be deleted; disable them to stop giving them to hotels."
+
+msgctxt "Languages::travel_core.fm_done_link_none"
+msgid "No value to link: the selected values have a CS-Cart variant, or are kept as they are."
+msgstr "No value to link: the selected values have a CS-Cart variant, or are kept as they are."
+
+msgctxt "Languages::travel_core.fm_done_linked_one"
+msgid "[value] linked to its [feature] variant."
+msgstr "[value] linked to its [feature] variant."
+
+msgctxt "Languages::travel_core.fm_done_linked"
+msgid "[count] values linked to [feature] variants."
+msgstr "[count] values linked to [feature] variants."
+
+msgctxt "Languages::travel_core.fm_done_linked_all"
+msgid "Values linked to CS-Cart variants: [count]."
+msgstr "Values linked to CS-Cart variants: [count]."
+
+msgctxt "Languages::travel_core.fm_done_link_failed"
+msgid "Values that could not be linked: [count]. Check the CS-Cart feature they are written to in Products › Features."
+msgstr "Values that could not be linked: [count]. Check the CS-Cart feature they are written to in Products › Features."
+
+msgctxt "Languages::travel_core.fm_done_undo"
+msgid "Undo"
+msgstr "Undo"
+
+msgctxt "Languages::travel_core.fm_done_undone"
+msgid "Undone. Values put back as they were: [count]."
+msgstr "Undone. Values put back as they were: [count]."
+
+msgctxt "Languages::travel_core.fm_done_undo_gone"
+msgid "That change can no longer be undone."
+msgstr "That change can no longer be undone."
+
+msgctxt "Languages::travel_core.fm_restored"
+msgid "The standard values that were missing are back. The values you had didn't change."
+msgstr "The standard values that were missing are back. The values you had didn't change."

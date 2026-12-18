@@ -12,9 +12,13 @@ use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 /**
  * Feature Mappings › Hotels, "CS-Cart features for hotel details": one row
  * per hotel detail with the feature it is written to, where that feature
- * stands against the tab's group, its style and how its values are made.
+ * stands against the tab's group, its style, how many values it has and how
+ * many are not linked to a CS-Cart variant yet, which providers send them,
+ * and how its values are made.
  *
  * @phpstan-import-type Feature from FeatureGroupChoice
+ * @phpstan-type Chip array{provider: string, label: string, state: string, count: int}
+ * @phpstan-type Row array{type: string, setting: string, feature_id: int, placement: string, feature_group: string, style: string, values: int, unlinked: int, providers: list<Chip>, note: string}
  */
 final class HotelFeaturesCardView
 {
@@ -33,24 +37,30 @@ final class HotelFeaturesCardView
 
     /**
      * The card for the Hotels tab: the saved settings and group, the store's
-     * features, and how many mapped values each detail has.
+     * features, and each detail's values from the dashboard's per-type stats
+     * ('total', 'unmapped' and 'coverage', FeatureMappingsView::coverage()):
+     * how many, how many are not linked yet, and the providers that send them.
      *
-     * @param array<array-key, array<string, mixed>> $typeStats the dashboard's per-type stats (each with 'total')
+     * @param array<array-key, array<string, mixed>> $typeStats the dashboard's per-type stats
      *
      * @return array{
      *     group_id: int,
      *     group_name: string,
      *     groups: array<int, string>,
      *     optgroups: list<array{group_id: int, name: string, chosen: bool, features: array<int, Feature>}>,
-     *     rows: list<array{type: string, setting: string, feature_id: int, placement: string, feature_group: string, style: string, values: int, note: string}>,
+     *     rows: list<Row>,
      *     outside: int
      * }
      */
     public static function load(string $lang, array $typeStats): array
     {
         $values = [];
+        $unlinked = [];
+        $coverage = [];
         foreach ($typeStats as $type => $stat) {
             $values[(string) $type] = TypeCoerce::toInt($stat['total'] ?? 0);
+            $unlinked[(string) $type] = TypeCoerce::toInt($stat['unmapped'] ?? 0);
+            $coverage[(string) $type] = self::chips($stat['coverage'] ?? []);
         }
 
         return (new self())->build(
@@ -59,6 +69,8 @@ final class HotelFeaturesCardView
             FeatureCatalog::features($lang),
             FeatureCatalog::groups($lang),
             $values,
+            $unlinked,
+            $coverage,
         );
     }
 
@@ -68,17 +80,19 @@ final class HotelFeaturesCardView
      * @param array<int, Feature> $features FeatureCatalog::features()
      * @param array<int, string> $groups FeatureCatalog::groups()
      * @param array<string, int> $values feature type => how many mapped values it has
+     * @param array<string, int> $unlinked feature type => how many have no CS-Cart variant yet
+     * @param array<string, list<Chip>> $coverage feature type => the providers that send its values, or should
      *
      * @return array{
      *     group_id: int,
      *     group_name: string,
      *     groups: array<int, string>,
      *     optgroups: list<array{group_id: int, name: string, chosen: bool, features: array<int, Feature>}>,
-     *     rows: list<array{type: string, setting: string, feature_id: int, placement: string, feature_group: string, style: string, values: int, note: string}>,
+     *     rows: list<Row>,
      *     outside: int
      * }
      */
-    public function build(array $chosen, int $groupId, array $features, array $groups, array $values): array
+    public function build(array $chosen, int $groupId, array $features, array $groups, array $values, array $unlinked = [], array $coverage = []): array
     {
         $groupId = FeatureGroupChoice::groupOf($groupId, $groups);
 
@@ -99,6 +113,8 @@ final class HotelFeaturesCardView
                 'feature_group' => $feature['group'] ?? '',
                 'style' => $feature['style'] ?? '',
                 'values' => max(0, $values[$type] ?? 0),
+                'unlinked' => max(0, $unlinked[$type] ?? 0),
+                'providers' => $coverage[$type] ?? [],
                 'note' => self::NOTES[$type] ?? '',
             ];
         }
@@ -111,5 +127,30 @@ final class HotelFeaturesCardView
             'rows' => $rows,
             'outside' => $outside,
         ];
+    }
+
+    /**
+     * The providers worth a chip: the ones that send this detail's values,
+     * and the ones that should but send none (FeatureMappingsView::coverage()
+     * 'ok' and 'missing'). A provider that does not map it is left out.
+     *
+     * @return list<Chip>
+     */
+    private static function chips(mixed $coverage): array
+    {
+        $chips = [];
+        foreach (is_array($coverage) ? $coverage : [] as $chip) {
+            $state = is_array($chip) ? TypeCoerce::toString($chip['state'] ?? '') : '';
+            if ($state === 'ok' || $state === 'missing') {
+                $chips[] = [
+                    'provider' => TypeCoerce::toString($chip['provider'] ?? ''),
+                    'label' => TypeCoerce::toString($chip['label'] ?? ''),
+                    'state' => $state,
+                    'count' => TypeCoerce::toInt($chip['count'] ?? 0),
+                ];
+            }
+        }
+
+        return $chips;
     }
 }
