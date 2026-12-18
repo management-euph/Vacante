@@ -539,6 +539,55 @@ jobs:
           }
           echo "OK: coverage >= floor."
 
+  # ── PHPUnit (netopia_payments suite) ──
+  # The payment gateway: IPN signature checks and order transitions, refunds,
+  # key storage, payment links, the admin controllers and the permission
+  # schema. Unlike the other add-ons, its composer.json and phpunit.xml sit
+  # at the repository folder's root (addon-netopia-payments-main), next to
+  # app/, because its tests load the add-on's own autoloader from there.
+  phpunit-netopia:
+    name: PHPUnit (netopia_payments)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: addon-netopia-payments-main
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: openssl, curl, mbstring, dom, simplexml
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Install addon dependencies
+        run: composer install --no-progress --no-interaction
+
+      - name: Run PHPUnit (with coverage)
+        run: vendor/bin/phpunit --colors=always --coverage-text=coverage.txt --coverage-clover=coverage.xml
+
+      # ── Coverage floor (same ratchet as the other suites). Floor =
+      # measured coverage of lib/ at introduction (60.70% on 2026-12-18)
+      # minus a small margin. Raise the floor as coverage grows — never lower
+      # it to make a PR pass; write the missing tests instead.
+      - name: Enforce coverage floor
+        run: |
+          floor=58.0
+          pct=$(python3 -c "
+          import xml.etree.ElementTree as ET
+          m = ET.parse('coverage.xml').getroot().find('./project/metrics')
+          total = int(m.get('statements')); covered = int(m.get('coveredstatements'))
+          print(f'{covered / total * 100:.2f}' if total else '0.00')
+          ")
+          echo "netopia_payments line coverage: ${pct}% (floor: ${floor}%)"
+          awk -v p="$pct" -v f="$floor" 'BEGIN { exit !(p+0 < f+0) }' && {
+            echo "::error::Line coverage ${pct}% fell below the ${floor}% floor — add tests for the code this PR touches."
+            exit 1
+          }
+          echo "OK: coverage >= floor."
+
   # ── php -l syntax check on all PHP files ──
   lint:
     name: PHP Lint
@@ -562,6 +611,7 @@ jobs:
                addon-eurosite/app/addons/eurosite \
                Addon-euph-profile_types/app/addons/euph_profile_types \
                addon-euph-pages-in-blocks/app/addons/euph_pages_in_blocks \
+               addon-netopia-payments-main/app addon-netopia-payments-main/tests \
                dev scripts \
                -path '*/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n 50 php -l
           # The repo root's own PHP (rector.php, the php-cs-fixer configs).
@@ -626,6 +676,7 @@ jobs:
       - phpunit-eurosite
       - phpunit-euph-profile-types
       - phpunit-euph-pages-in-blocks
+      - phpunit-netopia
       - lint
       - eslint
     runs-on: ubuntu-latest

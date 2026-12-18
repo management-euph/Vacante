@@ -223,6 +223,24 @@ final class IpnHandler
             return;
         }
 
+        $ignoreReason = $this->staleIpnReason($orderInfo, $params, $statusEnum, $currentStatus, $netopiaOrderId);
+        if ($ignoreReason !== null) {
+            // Acknowledged (errorType 1) so NETOPIA stops re-sending it; the
+            // order is left exactly as it is. Logged at warning so the admin
+            // Logs page shows every notification that was set aside.
+            $this->logger->warning('NETOPIA IPN ignored: ' . $ignoreReason, [
+                'order_id' => $orderId,
+                'ntp_id' => $ntpId,
+                'ntp_status' => $ntpStatus,
+                'ipn_netopia_order_id' => $netopiaOrderId,
+                'current_netopia_order_id' => Arr::string(Arr::array($orderInfo, 'payment_info'), 'netopia_order_id'),
+                'mapped_cs_status' => $csStatus,
+                'current_cs_status' => $currentStatus,
+            ]);
+            $this->respond(1, 0, 'OK (ignored: ' . $ignoreReason . ')');
+            return;
+        }
+
         $customerReason = $this->statusMessage->forCustomer($statusEnum, $netopiaMessage);
         $adminReason = $this->statusMessage->forAdmin($statusEnum, $ntpStatus, $netopiaMessage);
 
@@ -260,6 +278,58 @@ final class IpnHandler
         }
 
         $this->respond(1, 0, 'OK');
+    }
+
+    /**
+     * Why a verified, non-refund IPN must not touch the order; null when it may.
+     *
+     * NETOPIA notifies every payment attempt separately and re-sends a
+     * notification until it is acknowledged, so one can arrive after a later
+     * attempt has already settled the order: a customer whose first card was
+     * declined pays with a second one, and the first attempt's "declined"
+     * comes in last. Applied, it would turn a paid order into a failed one
+     * and e-mail the customer that the payment failed.
+     *
+     *  - A paid (or refunded) order only moves on a successful payment: a
+     *    failed, cancelled or pending status is never applied to it.
+     *  - A refunded order is not moved at all: a late "paid" would undo the
+     *    refund's status. Refunds are recorded by the admin refund flow.
+     *  - A status that is not a success is applied only for the attempt the
+     *    order is waiting on (`payment_info.netopia_order_id`, written at each
+     *    payment start): an older attempt's failure says nothing about the
+     *    newer one. A success is always applied, whichever attempt it is
+     *    for: the money has moved.
+     *
+     * @param array<string, mixed> $orderInfo
+     * @param array<string, mixed> $params
+     */
+    private function staleIpnReason(
+        array $orderInfo,
+        array $params,
+        ?PaymentStatus $statusEnum,
+        string $currentStatus,
+        string $ipnNetopiaOrderId,
+    ): ?string {
+        $isSuccess = $statusEnum?->group() === 'success';
+        $paymentInfo = Arr::array($orderInfo, 'payment_info');
+        $isSettled = in_array($currentStatus, $this->statusMapper->settledStatuses($params), true);
+
+        if ($isSettled && !$isSuccess) {
+            return 'the order is already paid; a non-successful status would downgrade it';
+        }
+
+        $hasRefund = Arr::string($paymentInfo, 'netopia_refund_log') !== ''
+            || self::parseAmount(Arr::string($paymentInfo, 'netopia_refunded_amount')) > 0.0;
+        if ($isSettled && $hasRefund) {
+            return 'the order has refunds recorded; a payment status would undo them';
+        }
+
+        $currentAttempt = Arr::string($paymentInfo, 'netopia_order_id');
+        if (!$isSuccess && $currentAttempt !== '' && $ipnNetopiaOrderId !== '' && $ipnNetopiaOrderId !== $currentAttempt) {
+            return 'the notification is for an earlier payment attempt, not the current one';
+        }
+
+        return null;
     }
 
     private function respond(int $errorType, int $errorCode, string $message): void

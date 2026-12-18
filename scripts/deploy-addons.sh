@@ -66,9 +66,13 @@ declare -A RESPONSIVE_ONLY=([netopia_payments]=1 [euph_profile_types]=1)
 DEFAULT_ADDONS=travel_core,novoton_holidays,sphinx_holidays,fgo_invoicing
 # Never deployed from app/addons/<id>/ (as in package-addons.php). They are
 # also left alone on the store: excluded paths are not deleted there.
+# keys (here only; package-addons.php does not package netopia_payments): the
+# NETOPIA key files an admin uploads on the store
+# (app/addons/netopia_payments/keys/<payment_id>/); not in git, so --delete
+# would remove them on every deploy.
 EXCLUDES=(tests vendor composer.json composer.lock phpunit.xml phpunit-integration.xml
     .phpunit.cache .php-cs-fixer.cache .php-cs-fixer.dist.php .phpunit.result.cache
-    .gitignore node_modules)
+    .gitignore node_modules keys)
 
 die() { echo "deploy-addons: $*" >&2; exit 1; }
 
