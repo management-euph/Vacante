@@ -57,7 +57,7 @@
 
     /** A label with its [placeholders] filled in; unknown ones stay. */
     function fill(template, vars) {
-        return String(template).replace(/\[(\w+)\]/g, function (match, name) {
+        return String(template).replace(/\[(\w+)]/g, function (match, name) {
             return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match;
         });
     }
