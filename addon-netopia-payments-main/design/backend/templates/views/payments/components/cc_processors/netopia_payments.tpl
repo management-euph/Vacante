@@ -17,8 +17,9 @@
 {$np_desc = $processor_params.order_description|default:"comanda #[order_id] din [site_url]"}
 {$np_site = $config.current_host|default:$config.http_host|default:"example.ro"}
 {$np_currency = $smarty.const.CART_PRIMARY_CURRENCY|default:"RON"}
-{$np_blocked_sandbox = $np_keys.sandbox.public_key.state != "ok"}
-{$np_blocked_live = $np_keys.live.public_key.state != "ok"}
+{* An expired certificate still verifies NETOPIA's signatures (KeyInspector::usable). *}
+{$np_blocked_sandbox = $np_keys.sandbox.public_key.state != "ok" && $np_keys.sandbox.public_key.state != "expired"}
+{$np_blocked_live = $np_keys.live.public_key.state != "ok" && $np_keys.live.public_key.state != "expired"}
 
 {literal}
 <style>
@@ -84,6 +85,7 @@
 .netopia-key__top { display:flex; justify-content:space-between; gap:8px; align-items:center; }
 .netopia-key__file { font-family:Menlo,Consolas,monospace; font-size:12px; background:var(--np-soft); padding:5px 8px; border-radius:3px; display:flex; justify-content:space-between; gap:8px; align-items:center; overflow-wrap:anywhere; }
 .netopia-key__file label { margin:0; font-family:inherit; white-space:nowrap; }
+.netopia-key.is-removing .netopia-key__file span, .netopia-key.is-removing textarea { text-decoration:line-through; opacity:.6; }
 .netopia-drop { position:relative; border:1.5px dashed #c5ccd3; border-radius:4px; padding:12px; text-align:center; color:var(--np-muted); cursor:pointer; }
 .netopia-drop.is-over { border-color:var(--np-info); background:var(--np-info-bg); }
 .netopia-drop input[type=file] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
@@ -336,7 +338,7 @@
                     {elseif $k.state == "ok"}
                         <span class="netopia-pill netopia-pill--ok">{__("netopia_key_loaded")}</span>
                     {elseif $k.state == "expired"}
-                        <span class="netopia-pill netopia-pill--bad">{__("netopia_key_expired")}</span>
+                        <span class="netopia-pill netopia-pill--warn">{__("netopia_key_old_dates")}</span>
                     {elseif $k.state == "invalid"}
                         <span class="netopia-pill netopia-pill--bad">{__("netopia_key_invalid")}</span>
                     {elseif $k.required}
@@ -346,11 +348,13 @@
                     {/if}
                 </div>
 
-                {if $k.file}
+                {if $k.file || $k.source == "pasted"}
                     <div class="netopia-key__file">
-                        <span>{$k.file|escape:"html"}</span>
-                        <label><input type="checkbox" name="delete_netopia_{$k.slot}" value="1" data-np-remove /> {__("netopia_delete_key_file")}</label>
+                        <span>{if $k.file}{$k.file|escape:"html"}{else}{__("netopia_key_source_pasted")}{/if}</span>
+                        <label><input type="checkbox" name="delete_netopia_{$k.slot}" value="1" data-np-remove /> {__("netopia_remove_key")}</label>
                     </div>
+                {/if}
+                {if $k.file}
                     {if $k.wrong_mode}
                         <span class="netopia-key__warn">{__("netopia_key_in_wrong_slot", ["[file_mode]" => __("netopia_`$k.wrong_mode`"), "[slot_mode]" => __("netopia_`$m`")])}</span>
                     {/if}
@@ -364,7 +368,7 @@
                 </label>
 
                 <p class="netopia-key__note">
-                    {if $k.expires_at}{__("netopia_key_valid_until", ["[date]" => $k.expires_at|date_format:"%d.%m.%Y"])} · {/if}
+                    {if $k.state == "expired"}{__("netopia_key_dates_passed", ["[date]" => $k.expires_at|date_format:"%d.%m.%Y"])} · {elseif $k.expires_at}{__("netopia_key_valid_until", ["[date]" => $k.expires_at|date_format:"%d.%m.%Y"])} · {/if}
                     {if $k.required}{__("netopia_`$m`_public_key_description")}{else}{__("netopia_private_key_optional")}{/if}
                 </p>
 

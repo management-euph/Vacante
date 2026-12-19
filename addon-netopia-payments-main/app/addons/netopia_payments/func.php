@@ -18,6 +18,7 @@ if (!defined('BOOTSTRAP')) {
 use Netopia\CsCart\Bootstrap;
 use Netopia\CsCart\Config\PaymentLinkStatuses;
 use Netopia\CsCart\Exception\KeyStorageException;
+use Netopia\CsCart\Key\KeyFileRecords;
 use Netopia\CsCart\Payment\PayloadBuilder;
 use Netopia\CsCart\Session\ThreeDsSessionStore;
 use Netopia\CsCart\Support\Arr;
@@ -101,6 +102,34 @@ function fn_netopia_read_key_file(string $keys_dir, string $filename): string
 // ---------------------------------------------------------------------------
 
 /**
+ * Hook: before a payment method is saved. The settings form posts each key's
+ * text but not the name of its stored file, and CS-Cart replaces
+ * processor_params with what was posted: put the file names back, for the
+ * files that still hold the posted text (Key\KeyFileRecords).
+ *
+ * @param array<string, mixed> $payment_data
+ */
+function fn_netopia_payments_update_payment_pre(array &$payment_data, mixed $payment_id = 0): void
+{
+    $paymentId = is_numeric($payment_id) ? (int) $payment_id : 0;
+    if ($paymentId <= 0 || empty($payment_data['processor_id']) || !is_array($payment_data['processor_params'] ?? null)) {
+        return;
+    }
+
+    $script = db_get_field('SELECT processor_script FROM ?:payment_processors WHERE processor_id = ?i', $payment_data['processor_id']);
+    if ($script !== 'netopia_payments.php') {
+        return;
+    }
+
+    $keyStorage = Bootstrap::instance()->keyStorage;
+    $payment_data['processor_params'] = KeyFileRecords::carry(
+        Arr::stringKeys($payment_data['processor_params']),
+        fn_netopia_load_processor_params($paymentId),
+        $keyStorage->listFiles($keyStorage->dirFor($paymentId)),
+    );
+}
+
+/**
  * Hook: handle file uploads when a NETOPIA payment method is saved.
  *
  * @param array<string, mixed> $payment_data
@@ -130,6 +159,8 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
 
     /** @var array<string, string> $uploaded_signatures mode => POS signature in the name of a key uploaded now */
     $uploaded_signatures = [];
+    /** @var array<string, true> $uploaded_slots the slots a key was uploaded to now */
+    $uploaded_slots = [];
     foreach ($key_slots as $param_key => $file_input_name) {
         $raw = $_FILES[$file_input_name] ?? null;
         if (!is_array($raw) || empty($raw['name']) || ($raw['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
@@ -170,6 +201,7 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
             $params[$file_field] = $stored;
             $params[$param_key] = $content !== false ? trim($content) : '';
             $updated = true;
+            $uploaded_slots[$param_key] = true;
             $uploaded_signature = \Netopia\CsCart\Key\KeyFileName::posSignature($upload['name']);
             if ($uploaded_signature !== '') {
                 $uploaded_signatures[$slot_mode->value] = $uploaded_signature;
@@ -181,19 +213,22 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
         }
     }
 
+    // "Remove this key": the stored file, if any, and the key's text. A key
+    // uploaded in this same Save is kept.
     foreach (array_keys($key_slots) as $param_key) {
-        if (empty($_POST['delete_netopia_' . $param_key])) {
+        if (empty($_POST['delete_netopia_' . $param_key]) || isset($uploaded_slots[$param_key])) {
             continue;
         }
         $file_field = $param_key . '_file';
-        if (!empty($params[$file_field])) {
-            if (!$keyStorage->delete($keys_dir, Arr::string($params, $file_field))) {
-                fn_set_notification('W', __('warning'), __('netopia_key_delete_failed'));
-            }
-            unset($params[$file_field]);
-            $params[$param_key] = '';
-            $updated = true;
+        if (!empty($params[$file_field]) && !$keyStorage->delete($keys_dir, Arr::string($params, $file_field))) {
+            fn_set_notification('W', __('warning'), __('netopia_key_delete_failed'));
         }
+        if (!empty($params[$file_field]) || trim(Arr::string($params, $param_key)) !== '') {
+            fn_set_notification('N', __('notice'), __('netopia_key_removed', ['[key]' => __('netopia_' . $param_key)]));
+        }
+        $params[$file_field] = '';
+        $params[$param_key] = '';
+        $updated = true;
     }
 
     // Key files stored in the other mode's slot (a sandbox.* file in a live
@@ -238,6 +273,12 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
 
     if ($updated) {
         db_query('UPDATE ?:payments SET processor_params = ?s WHERE payment_id = ?i', serialize($params), $payment_id);
+    }
+
+    // Key files no slot names any more (replaced, removed, or left behind
+    // when an earlier Save dropped their names) are deleted.
+    foreach (KeyFileRecords::orphans($params, $keyStorage->listFiles($keys_dir)) as $orphan) {
+        $keyStorage->delete($keys_dir, $orphan);
     }
 
     // Post-save sanity check: the IPN verifier will refuse every callback
