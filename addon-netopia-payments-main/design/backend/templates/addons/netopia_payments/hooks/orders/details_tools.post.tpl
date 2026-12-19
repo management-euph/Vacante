@@ -29,8 +29,8 @@
 {if $netopia_refund_available}
 <li class="divider"></li>
 <li>
-    {* The refund form lives in the NETOPIA panel on the page
-       (hooks/orders/details.post.tpl); this item takes you there. *}
-    <a href="#netopia_panel">{__("netopia_refund_action")}</a>
+    {* The refund form is on the order's NETOPIA tab
+       (hooks/orders/tabs_extra.post.tpl); this item opens it. *}
+    <a href="{"orders.details?order_id=`$order_info.order_id`&selected_section=netopia"|fn_url}">{__("netopia_refund_action")}</a>
 </li>
 {/if}

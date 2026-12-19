@@ -1047,3 +1047,15 @@ msgstr "The [mode] key pasted or uploaded here can't be read and is ignored: NET
 msgctxt "Languages::netopia_public_key_optional"
 msgid "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."
 msgstr "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."
+
+msgctxt "Languages::netopia_order_tab"
+msgid "NETOPIA"
+msgstr "NETOPIA"
+
+msgctxt "Languages::netopia_order_tab_link_refund"
+msgid "Refund the payment"
+msgstr "Refund the payment"
+
+msgctxt "Languages::netopia_order_tab_link"
+msgid "Payment link"
+msgstr "Payment link"

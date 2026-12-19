@@ -1,5 +1,12 @@
 {**
- * NETOPIA Payments — the order's NETOPIA panel (hook orders:details).
+ * NETOPIA Payments — the order's NETOPIA tab (hook orders:tabs_extra).
+ *
+ * CS-Cart 4.21's order page (views/orders/details.tpl) has no orders:details
+ * hook, so a panel attached there never showed. orders:tabs_extra runs right
+ * after the page's order_info_form, inside the tab area: the refund and
+ * payment-link forms here are not nested in that form, and the tab
+ * controllers/backend/orders.post.php registers ("netopia") shows this
+ * content (id content_netopia), as CS-Cart's vendor_communication does.
  *
  * One place for the card payment: paid / refunded / still refundable on a
  * bar, the refund history, the refund form, and the payment-link actions
@@ -10,6 +17,7 @@
  * keeps its label in step with the amount typed and stops double submits.
  *}
 {if $netopia_payment_link_available}
+<div class="{if $selected_section !== "netopia"}hidden{/if}" id="content_netopia">
 {literal}
 <style>
 .netopia-order { --np-ok:#2d7d46; --np-warn:#c9a13b; --np-line:#dfe3e8; --np-soft:#f6f8fa; --np-muted:#6b7580; }
@@ -129,4 +137,5 @@
         {/if}
     {/if}
 </div>
+<!--content_netopia--></div>
 {/if}
