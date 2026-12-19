@@ -15,10 +15,14 @@ use Netopia\CsCart\Support\Sanitizer;
  *  - "Amount charged" (netopia_amount, written by the IPN) sits right under
  *    "Amount" (netopia_start_amount, written at payment start), not after
  *    the payment link lines saved in between;
- *  - CS-Cart's reason_text, labelled "Payment processor response" for every
- *    payment method, is shown as netopia_reason_text: "Netopia response",
- *    for NETOPIA orders only, with "Processor message" (NETOPIA's own code
- *    and text, netopia_processor_message) right under it;
+ *  - NETOPIA's own code and text, "Processor message" ("Expired card (19)",
+ *    netopia_processor_message), takes the place of CS-Cart's reason_text:
+ *    that is the add-on's text for the customer ("The transaction was
+ *    declined: the card has expired."), the same news in other words. An
+ *    order without NETOPIA's message (paid before the add-on kept it, or
+ *    stopped by the add-on itself) shows reason_text, labelled "Payment
+ *    processor response" for every payment method, as netopia_reason_text:
+ *    "Netopia response", for NETOPIA orders only;
  *  - the payment link is one line, cut short, opening in a new window, with
  *    a copy button (hooks/orders/payment_info_text_item.override.tpl), from
  *    link().
@@ -31,22 +35,29 @@ final class PaymentInfoDisplay
      */
     public static function arrange(array $paymentInfo): array
     {
-        // A line that follows another when both are there: key => the line it follows.
-        $follows = array_filter(
-            ['netopia_amount' => 'netopia_start_amount', 'netopia_processor_message' => 'reason_text'],
-            static fn (string $after, string $key): bool => array_key_exists($key, $paymentInfo) && array_key_exists($after, $paymentInfo),
-            ARRAY_FILTER_USE_BOTH,
-        );
+        $processorMessage = $paymentInfo['netopia_processor_message'] ?? '';
+        $hasProcessorMessage = is_string($processorMessage) && $processorMessage !== '';
+        $hasStart = array_key_exists('netopia_start_amount', $paymentInfo);
         $arranged = [];
         foreach ($paymentInfo as $key => $value) {
-            if (isset($follows[$key])) {
+            if (($key === 'netopia_amount' && $hasStart) || $key === 'netopia_processor_message') {
                 continue;
             }
-            $arranged[$key === 'reason_text' ? 'netopia_reason_text' : $key] = $value;
-            $next = array_search($key, $follows, true);
-            if (is_string($next)) {
-                $arranged[$next] = $paymentInfo[$next];
+            if ($key === 'reason_text') {
+                if ($hasProcessorMessage) {
+                    $arranged['netopia_processor_message'] = $processorMessage;
+                } else {
+                    $arranged['netopia_reason_text'] = $value;
+                }
+                continue;
             }
+            $arranged[$key] = $value;
+            if ($key === 'netopia_start_amount' && array_key_exists('netopia_amount', $paymentInfo)) {
+                $arranged['netopia_amount'] = $paymentInfo['netopia_amount'];
+            }
+        }
+        if ($hasProcessorMessage && !array_key_exists('reason_text', $paymentInfo)) {
+            $arranged['netopia_processor_message'] = $processorMessage;
         }
 
         return $arranged;

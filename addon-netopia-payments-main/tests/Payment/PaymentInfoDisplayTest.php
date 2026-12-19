@@ -57,10 +57,11 @@ final class PaymentInfoDisplayTest extends TestCase
         self::assertSame(['transaction_id', 'netopia_amount', 'netopia_reason_text'], array_keys(PaymentInfoDisplay::arrange($saved)));
     }
 
-    public function testTheProcessorMessageComesRightAfterTheResponse(): void
+    public function testNetopiasProcessorMessageTakesThePlaceOfTheResponse(): void
     {
         // The notification saves NETOPIA's code and text before CS-Cart
-        // saves the order status and reason.
+        // saves the order status and the customer's text (reason_text),
+        // which says the same in other words.
         $saved = [
             'transaction_id' => '3218600',
             'netopia_start_amount' => '228,45 USD',
@@ -70,21 +71,35 @@ final class PaymentInfoDisplayTest extends TestCase
             'reason_text' => 'The transaction was declined: the card has expired.',
         ];
 
+        $shown = PaymentInfoDisplay::arrange($saved);
+
         self::assertSame([
             'transaction_id',
             'netopia_start_amount',
             'netopia_amount',
             'order_status',
-            'netopia_reason_text',
             'netopia_processor_message',
-        ], array_keys(PaymentInfoDisplay::arrange($saved)));
+        ], array_keys($shown));
+        self::assertSame('Expired card (19)', $shown['netopia_processor_message']);
     }
 
-    public function testAProcessorMessageWithoutAResponseStaysWhereItIs(): void
+    public function testWithoutNetopiasMessageTheResponseShows(): void
+    {
+        // Cleared by a new attempt, or never saved (an order paid before the
+        // add-on kept it): the customer's text is all there is.
+        $saved = ['transaction_id' => '1', 'netopia_processor_message' => '', 'order_status' => 'O', 'reason_text' => 'Your payment is being processed.'];
+
+        $shown = PaymentInfoDisplay::arrange($saved);
+
+        self::assertSame(['transaction_id', 'order_status', 'netopia_reason_text'], array_keys($shown));
+        self::assertSame('Your payment is being processed.', $shown['netopia_reason_text']);
+    }
+
+    public function testAProcessorMessageWithoutAResponseIsStillShown(): void
     {
         $saved = ['transaction_id' => '1', 'netopia_processor_message' => 'Approved (00)', 'order_status' => 'P'];
 
-        self::assertSame(array_keys($saved), array_keys(PaymentInfoDisplay::arrange($saved)));
+        self::assertSame(['transaction_id', 'order_status', 'netopia_processor_message'], array_keys(PaymentInfoDisplay::arrange($saved)));
     }
 
     public function testTheLinkIsShownWithoutItsScheme(): void
