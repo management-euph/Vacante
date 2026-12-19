@@ -1052,13 +1052,7 @@ msgctxt "Languages::netopia_order_tab"
 msgid "NETOPIA"
 msgstr "NETOPIA"
 
-msgctxt "Languages::netopia_order_tab_link_refund"
-msgid "Refund the payment"
-msgstr "Refund the payment"
 
-msgctxt "Languages::netopia_order_tab_link"
-msgid "Payment link"
-msgstr "Payment link"
 
 msgctxt "Languages::netopia_reason_text"
 msgid "Netopia response"
@@ -1075,3 +1069,23 @@ msgstr "Copied"
 msgctxt "Languages::netopia_opens_new_window"
 msgid "opens in a new window"
 msgstr "opens in a new window"
+
+msgctxt "Languages::netopia_refund_link"
+msgid "Refund"
+msgstr "Refund"
+
+msgctxt "Languages::netopia_refund_button_converted"
+msgid "Refund [amount] ([charged] to the card)"
+msgstr "Refund [amount] ([charged] to the card)"
+
+msgctxt "Languages::netopia_refund_confirm_title_converted"
+msgid "Refund [amount] ([charged]) to the customer's card?"
+msgstr "Refund [amount] ([charged]) to the customer's card?"
+
+msgctxt "Languages::netopia_refund_amount_help_converted"
+msgid "In [currency], the currency sent to NETOPIA. The card is credited in [charged_currency], at this payment's rate: 1 [currency] = [rate] [charged_currency]."
+msgstr "In [currency], the currency sent to NETOPIA. The card is credited in [charged_currency], at this payment's rate: 1 [currency] = [rate] [charged_currency]."
+
+msgctxt "Languages::netopia_refund_history_to_card"
+msgid "To the card"
+msgstr "To the card"

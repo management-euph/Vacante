@@ -45,19 +45,31 @@
         var submit = form.querySelector('[name="dispatch[netopia_refund.process]"]');
         var remaining = parseFloat(form.getAttribute('data-np-remaining') || '0');
         var currency = form.getAttribute('data-np-currency') || '';
+        // Charged in another currency (Payment\ChargedCurrency): the card is
+        // credited amount × charged / sent, to the cent, as NETOPIA does.
+        var chargedCurrency = form.getAttribute('data-np-charged-currency') || '';
+        var chargedSent = parseFloat(form.getAttribute('data-np-charged-sent') || '0');
+        var chargedTotal = parseFloat(form.getAttribute('data-np-charged-total') || '0');
+        var converts = chargedCurrency !== '' && chargedSent > 0 && chargedTotal > 0;
         if (!input) {
             return;
         }
 
+        var convert = function (amount) {
+            return Math.round(amount * chargedTotal / chargedSent * 100) / 100;
+        };
+
         var sync = function () {
             var value = parseAmount(input.value);
             var valid = !isNaN(value) && value > 0 && value <= remaining + 0.001;
-            var shown = formatAmount(isNaN(value) ? 0 : value, currency);
+            var amount = isNaN(value) ? 0 : value;
+            var shown = formatAmount(amount, currency);
+            var charged = converts ? formatAmount(convert(amount), chargedCurrency) : '';
             if (open) {
-                open.textContent = (form.getAttribute('data-txt-button') || '').replace('{amount}', shown);
+                open.textContent = (form.getAttribute('data-txt-button') || '').replace('{amount}', shown).replace('{charged}', charged);
             }
             if (title) {
-                title.textContent = (form.getAttribute('data-txt-confirm') || '').replace('{amount}', shown);
+                title.textContent = (form.getAttribute('data-txt-confirm') || '').replace('{amount}', shown).replace('{charged}', charged);
             }
             if (text) {
                 text.textContent = form.getAttribute(value >= remaining - 0.001 ? 'data-txt-full' : 'data-txt-partial') || '';

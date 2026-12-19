@@ -11,6 +11,7 @@
  */
 
 use Netopia\CsCart\Ipn\IpnHandler;
+use Netopia\CsCart\Payment\ChargedCurrency;
 use Netopia\CsCart\Payment\PaymentInfoDisplay;
 use Netopia\CsCart\Payment\RefundBasis;
 use Netopia\CsCart\Support\Arr;
@@ -120,7 +121,34 @@ if ($mode === 'details') {
             // The order panel's bar: the refunded share of the paid amount.
             $view->assign('netopia_refund_paid', $basis->paid);
             $view->assign('netopia_refund_refunded_pct', $basis->refundedPercent());
-            $view->assign('netopia_refund_history', fn_netopia_parse_refund_log($refund_log));
+            // What the card sees, when NETOPIA charged it in another currency
+            // (Payment\ChargedCurrency): each figure also in that currency.
+            $charged = ChargedCurrency::fromPaymentInfo($payment_info);
+            $history = fn_netopia_parse_refund_log($refund_log);
+            if ($charged !== null) {
+                $view->assign('netopia_refund_charged_currency', $charged->chargedCurrency);
+                $view->assign('netopia_refund_charged_sent', $charged->sent);
+                $view->assign('netopia_refund_charged_total', $charged->charged);
+                $view->assign('netopia_refund_charged_rate', $charged->rate());
+                $view->assign('netopia_refund_paid_charged_display', $charged->format($basis->paid));
+                $view->assign('netopia_refund_already_refunded_charged_display', $charged->format($basis->alreadyRefunded));
+                $view->assign('netopia_refund_remaining_charged_display', $charged->format($refundable_remaining));
+                foreach ($history as $i => $row) {
+                    $amount = IpnHandler::parseFormattedAmount($row['amount']);
+                    $history[$i]['charged'] = $amount['currency'] === $charged->sentCurrency ? $charged->format($amount['value']) : '';
+                }
+            }
+            $view->assign('netopia_refund_history', $history);
+            // The Refund link in Payment information sits on the "Amount
+            // charged" line, the money the card gets back, or on "Amount"
+            // when NETOPIA's charge was not recorded
+            // (hooks/orders/payment_info_text_item.override.tpl).
+            if ($refundable_remaining > 0.0) {
+                $view->assign(
+                    'netopia_refund_link_key',
+                    array_key_exists('netopia_amount', $payment_info) ? 'netopia_amount' : 'netopia_start_amount',
+                );
+            }
             // The original payment's NETOPIA-side order id (the
             // `<csCartId>-<retrySuffix>` value shown in NETOPIA's merchant
             // dashboard). Same for every refund row of this order, so
