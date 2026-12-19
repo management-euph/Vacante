@@ -4,13 +4,13 @@
  *
  *  - ticking values opens the selection bar: Activate and Disable when a
  *    ticked value would change, Link variants for the ticked values with no
- *    CS-Cart variant, Delete for the ones that can be deleted (never a fixed
- *    list's standard values: FeatureMapBulk::canDelete);
+ *    CS-Cart variant, and Delete (a fixed list's page has none: none of its
+ *    values can be deleted, FeatureMapBulk::canDelete);
  *  - with the whole page ticked on a list of several pages, a strip offers
  *    every value the filters match, which the server then selects itself
  *    (select_all=Y);
- *  - Delete asks first, in a <dialog> that says what goes with the values
- *    and what stays; "Disable instead" disables the ones it would delete;
+ *  - Delete asks first, in a <dialog> that says what goes with the values;
+ *    "Disable instead" disables them;
  *  - a row's status menu changes that value alone;
  *  - the bar stays in view, below the admin's own fixed header.
  *
@@ -111,7 +111,6 @@
                 return data(row, 'status') === 'A';
             }),
             linkable: every ? number(list, 'linkable') : flagged(ticked, 'linkable').length,
-            deletable: every ? number(list, 'deletable') : flagged(ticked, 'deletable').length,
         };
     }
 
@@ -167,14 +166,7 @@
             show(link, now.linkable > 0);
         }
 
-        var remove = list.querySelector('[data-ca-fm-delete]');
-        if (remove) {
-            var removeLabel = remove.querySelector('[data-ca-fm-delete-label]') || remove;
-            removeLabel.textContent = now.deletable === now.selected
-                ? data(list, 't-delete')
-                : fill(data(list, 't-delete-some'), { count: now.deletable });
-            show(remove, now.deletable > 0);
-        }
+        show(list.querySelector('[data-ca-fm-delete]'), some);
 
         // The whole page ticked, and the list has more: every value
         var strip = list.querySelector('[data-ca-fm-strip]');
@@ -216,11 +208,10 @@
 
     /**
      * Post an action: the list form's hidden fields, bulk_action, and the
-     * values (or select_all=Y for every value the filters match);
-     * deletable_only=Y for the ones among them that can be deleted. A form of
+     * values (or select_all=Y for every value the filters match). A form of
      * its own, so a row's status menu sends that row alone.
      */
-    function post(list, action, ids, every, deletableOnly) {
+    function post(list, action, ids, every) {
         if (list.hasAttribute(BUSY) || (!every && ids.length === 0)) {
             return;
         }
@@ -251,27 +242,12 @@
                 add('map_ids[]', id);
             });
         }
-        if (deletableOnly) {
-            add('deletable_only', 'Y');
-        }
         document.body.appendChild(form);
         form.submit();
     }
 
     function act(list, action) {
         post(list, action, tickedIds(list), state(list).every);
-    }
-
-    /**
-     * The delete dialog's "Disable instead": the values it would delete, not
-     * the standard values it says stay.
-     */
-    function disableInstead(list) {
-        var now = state(list);
-        var ids = flagged(now.ticked, 'deletable').map(function (row) {
-            return box(row).value;
-        });
-        post(list, 'deactivate', ids, now.every, true);
     }
 
     /** "Eurosite 2 · Novoton 3": the provider values of the given rows. */
@@ -311,13 +287,12 @@
             return;
         }
         var now = state(list);
-        var going = now.every ? [] : flagged(now.ticked, 'deletable');
-        var count = now.deletable;
-        var kept = Math.max(0, now.selected - count);
+        var going = now.every ? [] : now.ticked;
+        var count = now.selected;
         var vars = { count: count, type: data(list, 'type') };
 
         Array.prototype.forEach.call(dialog.querySelectorAll('[data-ca-fm-one]'), function (element) {
-            if (!element.hasAttribute('data-ca-fm-aliases') && !element.hasAttribute('data-ca-fm-kept')) {
+            if (!element.hasAttribute('data-ca-fm-aliases')) {
                 wordFor(element, count, vars);
             }
         });
@@ -345,12 +320,6 @@
                 wordFor(aliases, provider.sum, { count: provider.sum, providers: provider.text });
                 show(aliases, provider.sum > 0);
             }
-        }
-
-        var keptLine = dialog.querySelector('[data-ca-fm-kept]');
-        if (keptLine) {
-            wordFor(keptLine, kept, { count: kept, type: vars.type });
-            show(keptLine, kept > 0);
         }
 
         opener = button;
@@ -426,7 +395,7 @@
 
             return;
         } else if (control.hasAttribute('data-ca-fm-instead')) {
-            disableInstead(list);
+            act(list, 'deactivate');
 
             return;
         } else if (control.hasAttribute('data-ca-fm-confirm')) {

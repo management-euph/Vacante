@@ -6300,8 +6300,8 @@ msgid "[type] is a fixed list."
 msgstr "[type] este o listă fixă."
 
 msgctxt "Languages::travel_core.fml_fixed_text"
-msgid "Its standard values can't be deleted: disable one to stop giving it to hotels. Values added from Unmapped API Values, marked From provider data, can be deleted."
-msgstr "Valorile ei standard nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească. Valorile adăugate din Valori API Nemapate, marcate Din datele furnizorului, pot fi șterse."
+msgid "Its values can't be deleted: disable one to stop giving it to hotels."
+msgstr "Valorile ei nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească."
 
 msgctxt "Languages::travel_core.fml_unlinked_one"
 msgid "1 value has no CS-Cart variant yet."
@@ -6358,10 +6358,6 @@ msgstr "Anulează selecția"
 msgctxt "Languages::travel_core.fml_link_count"
 msgid "Link variants ([count])"
 msgstr "Leagă variantele ([count])"
-
-msgctxt "Languages::travel_core.fml_delete_count"
-msgid "Delete [count]"
-msgstr "Șterge [count]"
 
 msgctxt "Languages::travel_core.fml_hint"
 msgid "Tick values to activate, disable or delete several at once."
@@ -6447,30 +6443,6 @@ msgctxt "Languages::travel_core.fml_del_aliases_every"
 msgid "Their provider values are deleted too."
 msgstr "Se șterg și valorile lor de la furnizori."
 
-msgctxt "Languages::travel_core.fml_del_fixed_one"
-msgid "From the next sync, what providers send for it waits in Unmapped API Values, and no hotel gets it."
-msgstr "De la următoarea sincronizare, ce trimit furnizorii pentru ea așteaptă în Valori API Nemapate și niciun hotel nu o primește."
-
-msgctxt "Languages::travel_core.fml_del_fixed"
-msgid "From the next sync, what providers send for them waits in Unmapped API Values, and no hotel gets them."
-msgstr "De la următoarea sincronizare, ce trimit furnizorii pentru ele așteaptă în Valori API Nemapate și niciun hotel nu le primește."
-
-msgctxt "Languages::travel_core.fml_del_hotels_keep_one"
-msgid "Hotels that have it now keep it: a sync never clears a one-value feature."
-msgstr "Hotelurile care o au acum o păstrează: sincronizarea nu golește niciodată o caracteristică cu o singură valoare."
-
-msgctxt "Languages::travel_core.fml_del_hotels_keep"
-msgid "Hotels that have them now keep them: a sync never clears a one-value feature."
-msgstr "Hotelurile care le au acum le păstrează: sincronizarea nu golește niciodată o caracteristică cu o singură valoare."
-
-msgctxt "Languages::travel_core.fml_del_hotels_lose_one"
-msgid "Hotels that have it can lose it at their next sync, which rewrites their checkboxes from the values still mapped."
-msgstr "Hotelurile care o au o pot pierde la următoarea sincronizare, care le rescrie căsuțele din valorile încă mapate."
-
-msgctxt "Languages::travel_core.fml_del_hotels_lose"
-msgid "Hotels that have them can lose them at their next sync, which rewrites their checkboxes from the values still mapped."
-msgstr "Hotelurile care le au le pot pierde la următoarea sincronizare, care le rescrie căsuțele din valorile încă mapate."
-
 msgctxt "Languages::travel_core.fml_del_dynamic_one"
 msgid "[type] grows from what providers send: while a provider still sends this value, its next sync adds it back, named as that provider names it."
 msgstr "[type] crește din ce trimit furnizorii: cât timp un furnizor încă trimite această valoare, următoarea sincronizare o adaugă din nou, cu numele dat de furnizor."
@@ -6486,14 +6458,6 @@ msgstr "Variantele din caracteristica CS-Cart [feature] rămân."
 msgctxt "Languages::travel_core.fml_del_final"
 msgid "Deleting can't be undone."
 msgstr "Ștergerea nu poate fi anulată."
-
-msgctxt "Languages::travel_core.fml_del_kept_one"
-msgid "1 selected value stays: it is one of [type]'s standard values, which can't be deleted."
-msgstr "1 valoare selectată rămâne: este una dintre valorile standard ale listei [type], care nu pot fi șterse."
-
-msgctxt "Languages::travel_core.fml_del_kept"
-msgid "[count] selected values stay: they are [type]'s standard values, which can't be deleted."
-msgstr "[count] valori selectate rămân: sunt valori standard ale listei [type], care nu pot fi șterse."
 
 msgctxt "Languages::travel_core.fml_del_tip_one"
 msgid "Only want to stop using it? Disable it instead: nothing is deleted, and you can turn it back on at any time."
@@ -6644,8 +6608,8 @@ msgid "[count] values deleted. Provider values deleted with them: [aliases]."
 msgstr "[count] valori șterse. Valori ale furnizorilor șterse odată cu ele: [aliases]."
 
 msgctxt "Languages::travel_core.fm_done_kept_fixed"
-msgid "Selected values kept: [count]. [type]'s standard values can't be deleted; disable them to stop giving them to hotels."
-msgstr "Valori selectate păstrate: [count]. Valorile standard ale listei [type] nu pot fi șterse; dezactivați-le ca hotelurile să nu le mai primească."
+msgid "Selected values kept: [count]. [type]'s values can't be deleted; disable them to stop giving them to hotels."
+msgstr "Valori selectate păstrate: [count]. Valorile listei [type] nu pot fi șterse; dezactivați-le ca hotelurile să nu le mai primească."
 
 msgctxt "Languages::travel_core.fm_done_link_none"
 msgid "No value to link: the selected values have a CS-Cart variant, or are kept as they are."

@@ -5537,8 +5537,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => '[type] este o listă fixă.',
     ],
     'travel_core.fml_fixed_text' => [
-        'en' => 'Its standard values can\'t be deleted: disable one to stop giving it to hotels. Values added from Unmapped API Values, marked From provider data, can be deleted.',
-        'ro' => 'Valorile ei standard nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească. Valorile adăugate din Valori API Nemapate, marcate Din datele furnizorului, pot fi șterse.',
+        'en' => 'Its values can\'t be deleted: disable one to stop giving it to hotels.',
+        'ro' => 'Valorile ei nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească.',
     ],
     'travel_core.fml_unlinked_one' => [
         'en' => '1 value has no CS-Cart variant yet.',
@@ -5595,10 +5595,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fml_link_count' => [
         'en' => 'Link variants ([count])',
         'ro' => 'Leagă variantele ([count])',
-    ],
-    'travel_core.fml_delete_count' => [
-        'en' => 'Delete [count]',
-        'ro' => 'Șterge [count]',
     ],
     'travel_core.fml_hint' => [
         'en' => 'Tick values to activate, disable or delete several at once.',
@@ -5684,30 +5680,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Their provider values are deleted too.',
         'ro' => 'Se șterg și valorile lor de la furnizori.',
     ],
-    'travel_core.fml_del_fixed_one' => [
-        'en' => 'From the next sync, what providers send for it waits in Unmapped API Values, and no hotel gets it.',
-        'ro' => 'De la următoarea sincronizare, ce trimit furnizorii pentru ea așteaptă în Valori API Nemapate și niciun hotel nu o primește.',
-    ],
-    'travel_core.fml_del_fixed' => [
-        'en' => 'From the next sync, what providers send for them waits in Unmapped API Values, and no hotel gets them.',
-        'ro' => 'De la următoarea sincronizare, ce trimit furnizorii pentru ele așteaptă în Valori API Nemapate și niciun hotel nu le primește.',
-    ],
-    'travel_core.fml_del_hotels_keep_one' => [
-        'en' => 'Hotels that have it now keep it: a sync never clears a one-value feature.',
-        'ro' => 'Hotelurile care o au acum o păstrează: sincronizarea nu golește niciodată o caracteristică cu o singură valoare.',
-    ],
-    'travel_core.fml_del_hotels_keep' => [
-        'en' => 'Hotels that have them now keep them: a sync never clears a one-value feature.',
-        'ro' => 'Hotelurile care le au acum le păstrează: sincronizarea nu golește niciodată o caracteristică cu o singură valoare.',
-    ],
-    'travel_core.fml_del_hotels_lose_one' => [
-        'en' => 'Hotels that have it can lose it at their next sync, which rewrites their checkboxes from the values still mapped.',
-        'ro' => 'Hotelurile care o au o pot pierde la următoarea sincronizare, care le rescrie căsuțele din valorile încă mapate.',
-    ],
-    'travel_core.fml_del_hotels_lose' => [
-        'en' => 'Hotels that have them can lose them at their next sync, which rewrites their checkboxes from the values still mapped.',
-        'ro' => 'Hotelurile care le au le pot pierde la următoarea sincronizare, care le rescrie căsuțele din valorile încă mapate.',
-    ],
     'travel_core.fml_del_dynamic_one' => [
         'en' => '[type] grows from what providers send: while a provider still sends this value, its next sync adds it back, named as that provider names it.',
         'ro' => '[type] crește din ce trimit furnizorii: cât timp un furnizor încă trimite această valoare, următoarea sincronizare o adaugă din nou, cu numele dat de furnizor.',
@@ -5723,14 +5695,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fml_del_final' => [
         'en' => 'Deleting can\'t be undone.',
         'ro' => 'Ștergerea nu poate fi anulată.',
-    ],
-    'travel_core.fml_del_kept_one' => [
-        'en' => '1 selected value stays: it is one of [type]\'s standard values, which can\'t be deleted.',
-        'ro' => '1 valoare selectată rămâne: este una dintre valorile standard ale listei [type], care nu pot fi șterse.',
-    ],
-    'travel_core.fml_del_kept' => [
-        'en' => '[count] selected values stay: they are [type]\'s standard values, which can\'t be deleted.',
-        'ro' => '[count] valori selectate rămân: sunt valori standard ale listei [type], care nu pot fi șterse.',
     ],
     'travel_core.fml_del_tip_one' => [
         'en' => 'Only want to stop using it? Disable it instead: nothing is deleted, and you can turn it back on at any time.',
@@ -5881,8 +5845,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => '[count] valori șterse. Valori ale furnizorilor șterse odată cu ele: [aliases].',
     ],
     'travel_core.fm_done_kept_fixed' => [
-        'en' => 'Selected values kept: [count]. [type]\'s standard values can\'t be deleted; disable them to stop giving them to hotels.',
-        'ro' => 'Valori selectate păstrate: [count]. Valorile standard ale listei [type] nu pot fi șterse; dezactivați-le ca hotelurile să nu le mai primească.',
+        'en' => 'Selected values kept: [count]. [type]\'s values can\'t be deleted; disable them to stop giving them to hotels.',
+        'ro' => 'Valori selectate păstrate: [count]. Valorile listei [type] nu pot fi șterse; dezactivați-le ca hotelurile să nu le mai primească.',
     ],
     'travel_core.fm_done_link_none' => [
         'en' => 'No value to link: the selected values have a CS-Cart variant, or are kept as they are.',

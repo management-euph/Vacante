@@ -16,7 +16,7 @@ final readonly class FeatureMapBulkResult
      * @param int $changed the values the action changed
      * @param int $unchanged the values it left as they were: already in that
      *                       state, already linked, or (delete) a fixed list's
-     *                       standard values
+     *                       values
      * @param int $failed (link) the values it could not link
      * @param int $aliases (delete) the provider values deleted with them
      * @param string $name the changed value's name, when it changed one

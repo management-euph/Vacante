@@ -12,8 +12,8 @@ use Tygh\Addons\TravelCore\ViewModels\FeatureMappingsListView;
 /**
  * Feature Mappings › one hotel detail's values: what each row and the
  * selection bar may offer. The bar never offers what the server refuses:
- * Delete for a fixed list's standard values, Link variants with no CS-Cart
- * feature to link to.
+ * Delete on a fixed list, Link variants with no CS-Cart feature to link
+ * to.
  */
 final class FeatureMappingsListViewTest extends TestCase
 {
@@ -40,7 +40,7 @@ final class FeatureMappingsListViewTest extends TestCase
         $repo->method('countMappings')->willReturnCallback(function (string $condition): int {
             $this->counted[] = $condition;
 
-            return str_contains($condition, "<> 'seed'") ? 1 : 2;
+            return 2;
         });
 
         return $repo;
@@ -65,7 +65,7 @@ final class FeatureMappingsListViewTest extends TestCase
     }
 
     /**
-     * @param array{id: int, name: string, style: string} $feature
+     * @param array{id: int, name: string} $feature
      * @return array<string, mixed>
      */
     private function build(FeatureMapRepositoryInterface $repo, FeatureMapListQuery $query, array $feature): array
@@ -81,17 +81,16 @@ final class FeatureMappingsListViewTest extends TestCase
         );
     }
 
-    public function testAFixedListOffersDeleteOnlyForTheValuesAnAdminAdded(): void
+    public function testAFixedListOffersNoDelete(): void
     {
         $view = $this->build(
             $this->repo([self::row(1, 'seed', 44), self::row(2, 'auto'), self::row(3, 'seed', 0, 'manual')], 3),
             new FeatureMapListQuery('stars', status: 'A'),
-            ['id' => 9, 'name' => 'Property rating', 'style' => 'N'],
+            ['id' => 9, 'name' => 'Property rating'],
         );
 
         $rows = array_column($view['mappings'], null, 'map_id');
-        self::assertFalse($rows['1']['can_delete'], 'a standard value');
-        self::assertTrue($rows['2']['can_delete']);
+        self::assertArrayNotHasKey('can_delete', $rows['2'], 'every value of a list can be deleted, or none');
         self::assertTrue($rows['2']['from_provider']);
         self::assertFalse($rows['1']['from_provider']);
         self::assertTrue($rows['1']['linked']);
@@ -103,20 +102,17 @@ final class FeatureMappingsListViewTest extends TestCase
 
         $list = $view['fm_list'];
         self::assertTrue($list['fixed']);
+        self::assertFalse($list['can_delete'], 'not even a value added from Unmapped values');
         self::assertTrue($list['filtered']);
         self::assertSame(3, $list['total']);
-        self::assertSame(1, $list['deletable'], 'of every value the filters match');
-        self::assertSame(2, $list['linkable']);
-        self::assertTrue($list['one_value'], 'a Number list: hotels keep the value they have');
+        self::assertSame(2, $list['linkable'], 'of every value the filters match');
         self::assertTrue($list['can_link']);
         self::assertSame(['feature_type' => 'stars', 'status' => 'A'], $list['params']);
         self::assertSame('travel_feature_mappings.manage?feature_type=stars', $list['reset_url']);
 
-        self::assertCount(2, $this->counted);
-        foreach ($this->counted as $condition) {
-            self::assertStringStartsWith(" AND m.feature_type = 'stars' AND m.status = 'A' AND ", $condition, 'the list\'s own filters');
-        }
-        self::assertStringContainsString("(m.variant_source IS NULL OR m.variant_source <> 'manual')", $this->counted[1]);
+        self::assertCount(1, $this->counted, 'only what Link variants would link');
+        self::assertStringStartsWith(" AND m.feature_type = 'stars' AND m.status = 'A' AND ", $this->counted[0], 'the list\'s own filters');
+        self::assertStringContainsString("(m.variant_source IS NULL OR m.variant_source <> 'manual')", $this->counted[0]);
 
         self::assertSame('travel_core.fmh_field_stars', $view['type_label'], 'the dashboard\'s name, in the admin\'s language');
         self::assertSame(['novoton' => 'Novoton', 'sphinx' => 'Sphinx'], $view['providers']);
@@ -124,23 +120,21 @@ final class FeatureMappingsListViewTest extends TestCase
         self::assertTrue($view['missing_providers'][0]['reseedable']);
     }
 
-    public function testADynamicListWithNoFeatureCanDeleteEveryValueButLinkNone(): void
+    public function testADynamicListWithNoFeatureCanDeleteButLinkNone(): void
     {
         $view = $this->build(
             $this->repo([self::row(1, 'seed', type: 'hotel_facility')], 1),
             new FeatureMapListQuery('hotel_facility'),
-            ['id' => 0, 'name' => '', 'style' => ''],
+            ['id' => 0, 'name' => ''],
         );
 
         $list = $view['fm_list'];
         self::assertFalse($list['fixed']);
+        self::assertTrue($list['can_delete'], 'it grows from what providers send');
         self::assertFalse($list['filtered']);
-        self::assertSame(1, $list['deletable']);
         self::assertSame(0, $list['linkable']);
         self::assertFalse($list['can_link'], 'no CS-Cart feature to link to');
-        self::assertFalse($list['one_value']);
         self::assertSame([], $this->counted, 'nothing to count');
-        self::assertTrue($view['mappings'][0]['can_delete']);
     }
 
     public function testPastTheLastPageShowsTheFirst(): void
@@ -148,7 +142,7 @@ final class FeatureMappingsListViewTest extends TestCase
         $view = $this->build(
             $this->repo([self::row(1, 'seed')], 3),
             new FeatureMapListQuery('stars', page: 4),
-            ['id' => 9, 'name' => 'Property rating', 'style' => 'M'],
+            ['id' => 9, 'name' => 'Property rating'],
         );
 
         self::assertCount(1, $view['mappings']);
@@ -156,6 +150,5 @@ final class FeatureMappingsListViewTest extends TestCase
         self::assertSame(3, $view['search']['total_items']);
         self::assertSame(50, $view['search']['items_per_page']);
         self::assertArrayNotHasKey('page', $view['fm_list']['params']);
-        self::assertFalse($view['fm_list']['one_value'], 'checkboxes: hotels can lose a deleted value');
     }
 }

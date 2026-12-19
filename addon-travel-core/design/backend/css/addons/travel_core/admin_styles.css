@@ -2127,20 +2127,6 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     background: #5b6573;
 }
 
-.travel-fm-dialog__list .travel-fm-dialog__kept {
-    padding: 8px 12px 8px 28px;
-    background: #fff7e6;
-    border: 1px solid #f1d49a;
-    border-radius: 6px;
-    color: #4d3200;
-}
-
-.travel-fm-dialog__list .travel-fm-dialog__kept::before {
-    top: 16px;
-    left: 12px;
-    background: #c98a00;
-}
-
 .travel-fm-dialog__tip {
     display: flex;
     align-items: flex-start;
