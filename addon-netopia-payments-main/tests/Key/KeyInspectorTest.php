@@ -56,7 +56,7 @@ final class KeyInspectorTest extends TestCase
         self::assertSame(KeyInspector::INVALID, KeyInspector::inspectPrivate('garbage'));
     }
 
-    public function testOverviewPerModeAndOnlyThePublicKeyBlocks(): void
+    public function testOverviewAndNoKeyBlocksAMode(): void
     {
         [$public] = RsaTestFixtures::generateKeyPair();
         $dir = sys_get_temp_dir() . '/netopia_inspect_' . bin2hex(random_bytes(6)) . '/';
@@ -66,14 +66,14 @@ final class KeyInspectorTest extends TestCase
 
         self::assertSame('ok', $overview['sandbox']['public_key']['state']);
         self::assertSame('pasted', $overview['sandbox']['public_key']['source']);
-        self::assertTrue($overview['sandbox']['public_key']['required']);
         self::assertSame('missing', $overview['sandbox']['private_key']['state']);
-        self::assertFalse($overview['sandbox']['private_key']['required']);
         self::assertSame('missing', $overview['live']['public_key']['state']);
 
-        // A missing private key never blocks; a missing public key does.
+        // NETOPIA's notification key is built in (Ipn\NetopiaKey): no key here is required.
+        self::assertFalse($overview['sandbox']['public_key']['required']);
+        self::assertFalse($overview['live']['public_key']['required']);
         self::assertFalse(KeyInspector::modeBlocked($overview, 'sandbox'));
-        self::assertTrue(KeyInspector::modeBlocked($overview, 'live'));
+        self::assertFalse(KeyInspector::modeBlocked($overview, 'live'));
     }
 
     public function testACertificateWithOldDatesIsUsableAndDoesNotBlock(): void

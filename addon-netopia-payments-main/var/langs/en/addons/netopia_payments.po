@@ -271,8 +271,8 @@ msgid "Show both"
 msgstr "Show both"
 
 msgctxt "Languages::netopia_keys_where"
-msgid "Download the keys from your NETOPIA account: Points of sale → Technical settings. Public key: .cer or .pem. Private key: .key."
-msgstr "Download the keys from your NETOPIA account: Points of sale → Technical settings. Public key: .cer or .pem. Private key: .key."
+msgid "No key is needed: NETOPIA's key for payment confirmations is built in. Keys you keep here (from NETOPIA: Points of sale → Technical settings) are stored, not required."
+msgstr "No key is needed: NETOPIA's key for payment confirmations is built in. Keys you keep here (from NETOPIA: Points of sale → Technical settings) are stored, not required."
 
 msgctxt "Languages::netopia_live"
 msgid "Live"
@@ -294,9 +294,6 @@ msgctxt "Languages::netopia_live_confirm_no_api_key"
 msgid "The live API key is empty: fill it in above, or payments will be refused."
 msgstr "The live API key is empty: fill it in above, or payments will be refused."
 
-msgctxt "Languages::netopia_live_confirm_no_key"
-msgid "The live public key is not uploaded yet: add it on the Keys tab, or no order will be confirmed."
-msgstr "The live public key is not uploaded yet: add it on the Keys tab, or no order will be confirmed."
 
 msgctxt "Languages::netopia_live_confirm_text"
 msgid "Customers will be charged for real once you save."
@@ -334,9 +331,6 @@ msgctxt "Languages::netopia_live_public_key"
 msgid "Live public key"
 msgstr "Live public key"
 
-msgctxt "Languages::netopia_live_public_key_description"
-msgid "The public certificate (.cer) for the live POS, downloaded from the NETOPIA admin panel."
-msgstr "The public certificate (.cer) for the live POS, downloaded from the NETOPIA admin panel."
 
 msgctxt "Languages::netopia_max_installments"
 msgid "Maximum installments"
@@ -582,9 +576,6 @@ msgctxt "Languages::netopia_private_key_optional"
 msgid "Optional: the addon does not use the private key, so it does not stop payments."
 msgstr "Optional: the addon does not use the private key, so it does not stop payments."
 
-msgctxt "Languages::netopia_public_key_missing_warning"
-msgid "No public key is set for [mode] mode: payment notifications (IPN) cannot be verified."
-msgstr "No public key is set for [mode] mode: payment notifications (IPN) cannot be verified."
 
 msgctxt "Languages::netopia_refund_action"
 msgid "Refund"
@@ -814,9 +805,6 @@ msgctxt "Languages::netopia_sandbox_public_key"
 msgid "Sandbox public key"
 msgstr "Sandbox public key"
 
-msgctxt "Languages::netopia_sandbox_public_key_description"
-msgid "The public certificate (.cer) for the sandbox POS."
-msgstr "The public certificate (.cer) for the sandbox POS."
 
 msgctxt "Languages::netopia_setup_instructions"
 msgid "Create a payment method under Administration → Payment methods with the processor \"NETOPIA Payments\", then enter the POS signature, the API key and the sandbox/live public and private keys in its Configure tab."
@@ -939,21 +927,9 @@ msgid "The POS signature has the right format."
 msgstr "The POS signature has the right format."
 
 
-msgctxt "Languages::netopia_test_public_key_expires_soon"
-msgid "The [mode] public key expires on [date]. Download a new one from NETOPIA soon."
-msgstr "The [mode] public key expires on [date]. Download a new one from NETOPIA soon."
 
-msgctxt "Languages::netopia_test_public_key_invalid"
-msgid "The [mode] public key cannot be read. Upload the .cer file from NETOPIA again."
-msgstr "The [mode] public key cannot be read. Upload the .cer file from NETOPIA again."
 
-msgctxt "Languages::netopia_test_public_key_missing"
-msgid "No [mode] public key: payment confirmations from NETOPIA cannot be verified."
-msgstr "No [mode] public key: payment confirmations from NETOPIA cannot be verified."
 
-msgctxt "Languages::netopia_test_public_key_ok"
-msgid "The [mode] public key is readable."
-msgstr "The [mode] public key is readable."
 
 msgctxt "Languages::netopia_test_ready"
 msgid "The [mode] settings are complete. A [mode] test payment confirms that NETOPIA accepts the API key."
@@ -1047,9 +1023,6 @@ msgctxt "Languages::netopia_key_dates_passed"
 msgid "Dated until [date]: fine, only NETOPIA's signature is checked"
 msgstr "Dated until [date]: fine, only NETOPIA's signature is checked"
 
-msgctxt "Languages::netopia_test_public_key_old_dates"
-msgid "The [mode] certificate is dated until [date]: fine, only NETOPIA's signature is checked, not the dates."
-msgstr "The [mode] certificate is dated until [date]: fine, only NETOPIA's signature is checked, not the dates."
 
 msgctxt "Languages::netopia_remove_key"
 msgid "Remove this key"
@@ -1062,3 +1035,15 @@ msgstr "Pasted key"
 msgctxt "Languages::netopia_key_removed"
 msgid "[key] removed."
 msgstr "[key] removed."
+
+msgctxt "Languages::netopia_test_public_key_builtin"
+msgid "Payment confirmations are checked with NETOPIA's published key, built into the add-on."
+msgstr "Payment confirmations are checked with NETOPIA's published key, built into the add-on."
+
+msgctxt "Languages::netopia_test_public_key_invalid_ignored"
+msgid "The [mode] key pasted or uploaded here can't be read and is ignored: NETOPIA's published key, built into the add-on, is used."
+msgstr "The [mode] key pasted or uploaded here can't be read and is ignored: NETOPIA's published key, built into the add-on, is used."
+
+msgctxt "Languages::netopia_public_key_optional"
+msgid "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."
+msgstr "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."

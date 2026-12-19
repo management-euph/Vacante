@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Netopia\CsCart\Tests\Ipn;
 
 use Netopia\CsCart\Ipn\IpnVerifier;
+use Netopia\CsCart\Ipn\NetopiaKey;
 use Netopia\CsCart\Tests\Support\RsaTestFixtures;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -37,6 +38,39 @@ final class IpnVerifierTest extends TestCase
         self::assertTrue($result['verified']);
         self::assertIsArray($result['payload']);
         self::assertSame('', $result['error']);
+    }
+
+    public function testATokenWithoutTypVerifies(): void
+    {
+        // "typ" is optional in a JWT, and NETOPIA's guide does not promise it.
+        $body = '{"order":{"orderID":"42"}}';
+
+        foreach ([['alg' => 'RS512'], ['typ' => 'jwt', 'alg' => 'RS512']] as $header) {
+            $token = $this->signJwt($body, self::POS_SIGNATURE, 'RS512', $header);
+            $result = (new IpnVerifier())->verify($this->publicKeyPem, self::POS_SIGNATURE, $body, $token);
+            self::assertTrue($result['verified'], (string) json_encode($header) . ': ' . $result['error']);
+        }
+    }
+
+    public function testATypOtherThanJwtIsRejected(): void
+    {
+        $body = '{"order":{"orderID":"42"}}';
+        $token = $this->signJwt($body, self::POS_SIGNATURE, 'RS512', ['typ' => 'JOSE+JSON', 'alg' => 'RS512']);
+
+        $result = (new IpnVerifier())->verify($this->publicKeyPem, self::POS_SIGNATURE, $body, $token);
+
+        self::assertFalse($result['verified']);
+        self::assertSame('Invalid JWT type', $result['error']);
+    }
+
+    public function testNetopiasPublishedKeyIsA2048BitRsaKey(): void
+    {
+        $key = openssl_pkey_get_public(NetopiaKey::PUBLIC_KEY);
+        self::assertNotFalse($key);
+        $details = openssl_pkey_get_details($key);
+        self::assertIsArray($details);
+        self::assertSame(OPENSSL_KEYTYPE_RSA, $details['type']);
+        self::assertSame(2048, $details['bits']);
     }
 
     public function testMissingTokenIsRejected(): void
@@ -101,7 +135,10 @@ final class IpnVerifierTest extends TestCase
         self::assertStringContainsString('maximum', $result['error']);
     }
 
-    private function signJwt(string $body, string $audience, string $alg): string
+    /**
+     * @param array<string, string>|null $header the JWT header; default typ JWT + alg
+     */
+    private function signJwt(string $body, string $audience, string $alg, ?array $header = null): string
     {
         $hashAlg = match ($alg) {
             'RS256' => 'sha256',
@@ -114,7 +151,7 @@ final class IpnVerifierTest extends TestCase
             default => OPENSSL_ALGO_SHA512,
         };
 
-        $header = RsaTestFixtures::base64UrlEncode((string) json_encode(['typ' => 'JWT', 'alg' => $alg]));
+        $header = RsaTestFixtures::base64UrlEncode((string) json_encode($header ?? ['typ' => 'JWT', 'alg' => $alg]));
         $payload = RsaTestFixtures::base64UrlEncode((string) json_encode([
             'iss' => 'NETOPIA Payments',
             'aud' => $audience,

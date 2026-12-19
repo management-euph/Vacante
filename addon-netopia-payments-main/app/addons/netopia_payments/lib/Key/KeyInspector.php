@@ -11,17 +11,15 @@ use Netopia\Payment2\Enum\PaymentMode;
  * Tells the admin what state each key is in, for the settings screen's key
  * cards and the "Check settings".
  *
- * EXPIRED means the certificate's own dates have passed. That does not stop
- * anything: IpnVerifier checks NETOPIA's signature with the key, never the
- * certificate's dates, and NETOPIA still hands out sandbox certificates
- * dated 2021–2022. So an expired certificate is usable(): the screens show
- * it as a warning, not as a missing key.
+ * No key here is required. NETOPIA signs its payment notifications with one
+ * key it publishes for live and sandbox alike, built into the add-on
+ * (Ipn\NetopiaKey); a public key pasted or uploaded here is only tried as
+ * well (IpnHandler). The per-POS certificate a NETOPIA account offers
+ * (sandbox.<POS>.public.cer, mobilPay) is not the key that signs API v2
+ * notifications. The private key is never read.
  *
- * Only NETOPIA's public key is used by the addon: IpnVerifier checks every
- * IPN's signature with it, so a missing, unreadable or expired public key
- * means no order is ever confirmed. The private key field is kept for
- * merchants who store it here, but no code path reads it, so it is
- * reported as optional and never blocks anything.
+ * EXPIRED means a certificate's own dates have passed. IpnVerifier checks
+ * signatures, never dates, so such a key is still usable().
  */
 final class KeyInspector
 {
@@ -132,7 +130,9 @@ final class KeyInspector
                     'state' => $inspected['state'],
                     'expires_at' => $inspected['expires_at'],
                     'expires_soon' => $inspected['expires_soon'],
-                    'required' => $public,
+                    // NETOPIA's notifications are verified with its published
+                    // key (Ipn\NetopiaKey): a key here is never required.
+                    'required' => false,
                     'wrong_mode' => KeyFileName::wrongMode(Arr::string($params, $slot . '_file'), $mode)->value ?? '',
                 ];
             }

@@ -56,8 +56,12 @@ addon-netopia-payments/
 2. In CS-Cart admin, go to **Add-ons → Manage add-ons**, find
    **NETOPIA Payments**, and click **Install**.
 3. Configure a payment method under **Administration → Payment methods**,
-   set the processor to *NETOPIA Payments*, and fill in POS Signature,
-   API key, and upload the sandbox/live public/private keys.
+   set the processor to *NETOPIA Payments*, and fill in the API key and
+   POS signature for each mode. No key file is needed: NETOPIA signs its
+   payment notifications with one public key it publishes for live and
+   sandbox alike (integration guide, section 3.4), built into the add-on
+   (`lib/Ipn/NetopiaKey.php`). The per-POS `.cer` certificate in the
+   NETOPIA account is the older mobilPay key and does not verify them.
 4. **Final activation.** Once the technical integration is complete, send
    an email to [implementare@netopia.ro](mailto:implementare@netopia.ro) to
    request final POS validation. The NETOPIA technical team will activate

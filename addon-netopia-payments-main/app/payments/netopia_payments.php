@@ -89,29 +89,8 @@ if ($missing !== []) {
     return;
 }
 
-// Pre-flight: NETOPIA signs every IPN with JWT and we verify using the
-// merchant's public key. If the key for the selected mode hasn't been
-// uploaded (or pasted), the IPN handler will reject every callback with
-// "Public key not configured" — the customer pays but the order stays stuck
-// in "Open" because no IPN can finalise it. Fail fast here so the admin
-// sees the problem on the first test order instead of after customers
-// complain about stuck orders.
-$paymentId = Arr::int($order_info, 'payment_id');
-$publicKeyForMode = Bootstrap::instance()->keyStorage->load($params, 'public_key', $paymentId, $paymentMode);
-if ($publicKeyForMode === '') {
-    Bootstrap::instance()->logger->error(
-        'NETOPIA checkout aborted: public key not configured for ' . $paymentMode->value
-        . ' mode — upload or paste the ' . $paymentMode->value . '_public_key in the payment method settings',
-        ['order_id' => $order_id, 'payment_id' => $paymentId, 'mode' => $paymentMode->value],
-    );
-    $pp_response = [
-        'order_status' => 'F',
-        'reason_text' => 'NETOPIA Payments is not fully configured: the ' . $paymentMode->value
-            . ' public key is missing. IPN callbacks cannot be verified without it, so orders '
-            . 'would otherwise remain stuck in "Open" after payment.',
-    ];
-    return;
-}
+// No public key is needed to take a payment: NETOPIA's notifications are
+// verified with the key NETOPIA publishes (Ipn\NetopiaKey), built in.
 
 $installments = 1;
 if (!empty($params['allow_installments']) && $params['allow_installments'] === 'Y') {

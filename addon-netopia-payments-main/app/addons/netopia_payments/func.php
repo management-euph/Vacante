@@ -280,20 +280,6 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
     foreach (KeyFileRecords::orphans($params, $keyStorage->listFiles($keys_dir)) as $orphan) {
         $keyStorage->delete($keys_dir, $orphan);
     }
-
-    // Post-save sanity check: the IPN verifier will refuse every callback
-    // from NETOPIA unless the selected mode has a public key uploaded or
-    // pasted. Without this notice merchants only discover the issue after
-    // a test order gets stuck in "Open" with no feedback in the admin.
-    $selectedMode = PaymentMode::fromMixed($params['mode'] ?? null);
-    $publicKeyForMode = $keyStorage->load($params, 'public_key', $payment_id, $selectedMode);
-    if ($publicKeyForMode === '') {
-        fn_set_notification(
-            'W',
-            __('warning'),
-            __('netopia_public_key_missing_warning', ['[mode]' => $selectedMode->value]),
-        );
-    }
 }
 
 /**
@@ -448,10 +434,10 @@ function fn_netopia_handle_ipn(): void
             ? $_SERVER['REMOTE_ADDR']
             : 'unknown';
         Bootstrap::instance()->logger->warning(
-            'NETOPIA IPN rejected: missing Verification-Token header',
+            'NETOPIA IPN rejected: no token in the Verification-Token or Authorization header',
             ['remote_ip' => $remoteIp],
         );
-        fn_netopia_ipn_response(2, 1, 'Missing Verification-Token header');
+        fn_netopia_ipn_response(2, 1, 'Missing Verification-Token or Authorization header');
     }
 
     $handler = Bootstrap::instance()->ipnHandler(
@@ -585,21 +571,34 @@ function fn_netopia_ipn_response(int $error_type, int $error_code, string $messa
 }
 
 /**
- * Extract the Verification-Token from HTTP headers.
+ * The IPN's JWT, from the Verification-Token header, or else from the
+ * Authorization header, where NETOPIA's integration guide (section 3.4) says
+ * it is sent: "Authorization: Token" — a "Bearer " or "Token " word before it
+ * is dropped. null when neither header is there.
  */
 function fn_netopia_extract_verification_token(): ?string
 {
+    $headers = [];
     if (function_exists('getallheaders')) {
         foreach (getallheaders() as $name => $value) {
-            if (strcasecmp($name, 'Verification-Token') === 0) {
-                return is_string($value) ? $value : '';
-            }
+            $headers[strtolower((string) $name)] = is_string($value) ? $value : '';
+        }
+    }
+    foreach (['HTTP_VERIFICATION_TOKEN' => 'verification-token', 'HTTP_AUTHORIZATION' => 'authorization', 'REDIRECT_HTTP_AUTHORIZATION' => 'authorization'] as $server => $name) {
+        if (!isset($headers[$name]) && is_string($_SERVER[$server] ?? null)) {
+            $headers[$name] = $_SERVER[$server];
         }
     }
 
-    $token = $_SERVER['HTTP_VERIFICATION_TOKEN'] ?? null;
+    if (isset($headers['verification-token']) && trim($headers['verification-token']) !== '') {
+        return trim($headers['verification-token']);
+    }
+    if (isset($headers['authorization'])) {
+        $token = trim((string) preg_replace('/^(?:Bearer|Token)\s+/i', '', trim($headers['authorization'])));
+        return $token !== '' ? $token : null;
+    }
 
-    return is_string($token) ? $token : null;
+    return isset($headers['verification-token']) ? '' : null;
 }
 
 // ---------------------------------------------------------------------------
