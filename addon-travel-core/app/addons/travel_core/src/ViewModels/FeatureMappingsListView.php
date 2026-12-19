@@ -96,7 +96,7 @@ final class FeatureMappingsListView
                 'total_items' => $total,
             ],
             'type_stats' => $repo->getTypeStatsSingle($type),
-            'type_label' => FeatureMappingsView::TYPE_LABELS[$type] ?? $type,
+            'type_label' => FeatureMappingsView::typeLabel($type),
             'configured_feature_id' => $feature['id'],
             'configured_feature_name' => $feature['name'],
             'providers' => $providers,

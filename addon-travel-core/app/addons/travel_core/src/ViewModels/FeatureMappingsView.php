@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\TravelCore\ViewModels;
 
+use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\AliasCoverage;
+use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 
 /**
  * View data for the Feature Mappings admin pages (dashboard, per-type list,
@@ -24,23 +26,30 @@ use Tygh\Addons\TravelCore\Services\AliasCoverage;
  */
 final class FeatureMappingsView
 {
-    /** Human-readable feature type names (admin UI, English as before). */
-    public const array TYPE_LABELS = [
-        'hotel_facility' => 'Hotel Facilities',
-        'room_facility' => 'Room Facilities',
-        'beach_access' => 'Beach Access',
-        'board' => 'Board / Meals',
-        'resort' => 'Resorts & Cities',
-        'stars' => 'Star Rating',
-        'property_type' => 'Property Type',
-        'travel_group' => 'Travel Group',
-        'room_type' => 'Room Type',
-        'region' => 'Region',
-        'city' => 'City',
-    ];
-
     /** Derived at runtime from facilities (TravelGroupResolver), never aliased. */
     public const string DERIVED_TYPE = 'travel_group';
+
+    /**
+     * Every hotel detail's name in the admin's language, as the dashboard
+     * shows it (travel_core.fmh_field_<type>), in the dashboard's order.
+     *
+     * @return array<string, string> feature type => name
+     */
+    public static function typeLabels(): array
+    {
+        $labels = [];
+        foreach (array_keys(HotelFeatureSettings::FIELDS) as $type) {
+            $labels[$type] = TypeCoerce::toString(__('travel_core.fmh_field_' . $type));
+        }
+
+        return $labels;
+    }
+
+    /** One hotel detail's name, as typeLabels(); anything else as it is. */
+    public static function typeLabel(string $type): string
+    {
+        return array_key_exists($type, HotelFeatureSettings::FIELDS) ? TypeCoerce::toString(__('travel_core.fmh_field_' . $type)) : $type;
+    }
 
     /**
      * Every provider worth a column: the registered ones plus any alias

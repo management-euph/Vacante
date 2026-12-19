@@ -118,7 +118,7 @@ final class FeatureMappingsListViewTest extends TestCase
         }
         self::assertStringContainsString("(m.variant_source IS NULL OR m.variant_source <> 'manual')", $this->counted[1]);
 
-        self::assertSame('Star Rating', $view['type_label']);
+        self::assertSame('travel_core.fmh_field_stars', $view['type_label'], 'the dashboard\'s name, in the admin\'s language');
         self::assertSame(['novoton' => 'Novoton', 'sphinx' => 'Sphinx'], $view['providers']);
         self::assertSame(['sphinx'], array_column($view['missing_providers'], 'provider'), 'Sphinx sends no stars');
         self::assertTrue($view['missing_providers'][0]['reseedable']);
