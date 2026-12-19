@@ -14,6 +14,22 @@ namespace Tygh {
         /** @var array<string, mixed> */
         public static array $app = [];
     }
+
+    final class Registry
+    {
+        /** @var array<string, mixed> */
+        public static array $values = [];
+
+        public static function get(string $key): mixed
+        {
+            return self::$values[$key] ?? null;
+        }
+
+        public static function set(string $key, mixed $value): void
+        {
+            self::$values[$key] = $value;
+        }
+    }
 }
 
 namespace {

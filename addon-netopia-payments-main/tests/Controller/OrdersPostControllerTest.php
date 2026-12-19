@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
+use Tygh\Registry;
 use Tygh\Tygh;
 
 /**
@@ -27,6 +28,7 @@ final class OrdersPostControllerTest extends TestCase
         ControllerRunner::boot();
         $this->view = new FakeView();
         Tygh::$app = ['view' => $this->view];
+        Registry::$values = [];
     }
 
     /**
@@ -41,6 +43,15 @@ final class OrdersPostControllerTest extends TestCase
             'payment_info' => ['transaction_id' => 'ntp-payment-1'] + $paymentInfo,
         ]);
         ControllerRunner::run('orders.post.php', 'details', 'GET');
+    }
+
+    public function testANetopiaOrderGetsTheNetopiaTab(): void
+    {
+        // CS-Cart 4.21's order page has no orders:details hook: the refund
+        // and payment-link panel is a tab (hooks/orders/tabs_extra.post.tpl).
+        $this->renderPanel(['netopia_start_amount' => '91,00 USD']);
+
+        self::assertSame(['title' => 'netopia_order_tab', 'js' => true], Registry::get('navigation.tabs.netopia'));
     }
 
     public function testFxOrderPanelIsInTheStartCurrency(): void

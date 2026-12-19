@@ -4,7 +4,8 @@
  * NETOPIA Payments — Post-controller hook for orders.
  *
  * Adds the $netopia_payment_link_available flag to the order details template
- * so the "Send payment link" button is shown for NETOPIA orders.
+ * so the "Send payment link" button is shown for NETOPIA orders, and the
+ * order's NETOPIA tab (refunds and payment links).
  *
  * @package NetopiaPayments
  */
@@ -12,6 +13,7 @@
 use Netopia\CsCart\Ipn\IpnHandler;
 use Netopia\CsCart\Payment\RefundBasis;
 use Netopia\CsCart\Support\Arr;
+use Tygh\Registry;
 use Tygh\Tygh;
 
 if (!defined('BOOTSTRAP')) {
@@ -38,6 +40,12 @@ if ($mode === 'details') {
 
     if (!empty($processor) && $processor['processor_script'] === 'netopia_payments.php') {
         $view->assign('netopia_payment_link_available', true);
+        // The order's NETOPIA tab (refunds, payment links), next to General:
+        // hooks/orders/tabs_extra.post.tpl renders its content.
+        Registry::set('navigation.tabs.netopia', [
+            'title' => __('netopia_order_tab'),
+            'js' => true,
+        ]);
         // The panel offers a payment link only while the order is unpaid.
         $view->assign(
             'netopia_payment_link_allowed',

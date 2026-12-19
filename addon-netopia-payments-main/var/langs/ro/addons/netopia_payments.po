@@ -1047,3 +1047,15 @@ msgstr "Cheia [mode] lipită sau încărcată aici nu poate fi citită și este 
 msgctxt "Languages::netopia_public_key_optional"
 msgid "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."
 msgstr "Opțional: confirmările de plată NETOPIA sunt verificate cu cheia publicată de NETOPIA, inclusă în modul. Adaugă o cheie aici doar dacă NETOPIA îți dă alta."
+
+msgctxt "Languages::netopia_order_tab"
+msgid "NETOPIA"
+msgstr "NETOPIA"
+
+msgctxt "Languages::netopia_order_tab_link_refund"
+msgid "Refund the payment"
+msgstr "Rambursează plata"
+
+msgctxt "Languages::netopia_order_tab_link"
+msgid "Payment link"
+msgstr "Link de plată"

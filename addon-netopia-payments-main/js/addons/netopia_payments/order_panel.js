@@ -1,4 +1,4 @@
-// NETOPIA Payments — the order page's NETOPIA panel (hooks/orders/details.post.tpl).
+// NETOPIA Payments — the order page's NETOPIA tab (hooks/orders/tabs_extra.post.tpl).
 //
 // The refund form asks before it sends: its submit button sits inside a
 // <details> ("Refund 1.850,00 RON" → "Refund 1.850,00 RON to the card?").
