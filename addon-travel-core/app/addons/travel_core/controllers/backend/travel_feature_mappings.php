@@ -4,8 +4,9 @@ declare(strict_types=1);
  * Travel Core - Feature Mappings Controller
  *
  * Admin controller for managing the travel_feature_map + travel_api_alias tables.
- * Supports listing, editing, activating/deactivating, re-seeding,
- * auto-resolving variants, and managing aliases.
+ * Supports listing, editing, the lists' bulk actions (FeatureMapBulk) with
+ * Undo, restoring the standard values, linking CS-Cart variants, and
+ * managing aliases.
  *
  * @package TravelCore
  */
@@ -13,11 +14,19 @@ declare(strict_types=1);
 use Tygh\Tygh;
 use Tygh\Registry;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
+use Tygh\Addons\TravelCore\Helpers\SessionAccessor;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\FeatureCatalog;
+use Tygh\Addons\TravelCore\Services\FeatureMapBulk;
+use Tygh\Addons\TravelCore\Services\FeatureMapBulkResult;
+use Tygh\Addons\TravelCore\Services\FeatureMapListQuery;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\FeatureMapUndo;
 use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
 use Tygh\Addons\TravelCore\TravelConstants;
+use Tygh\Addons\TravelCore\ViewModels\FeatureMapBulkNotice;
+use Tygh\Addons\TravelCore\ViewModels\FeatureMappingsListView;
 use Tygh\Addons\TravelCore\ViewModels\FeatureMappingsView;
 use Tygh\Addons\TravelCore\ViewModels\HotelFeaturesCardView;
 use Tygh\Addons\TravelCore\ViewModels\UnmappedValuesView;
@@ -84,28 +93,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage' . $redirectParams];
     }
 
-    // Bulk update (toggle status, delete)
-    if ($mode === 'bulk_update') {
-        $action = RequestCoerce::string($_REQUEST, 'dispatch_extra');
-        $ids = RequestCoerce::intList($_REQUEST, 'map_ids');
+    $bulk = new FeatureMapBulk($repo, FeatureMapper::getVariantResolver());
 
-        if (!empty($ids)) {
-
-            if ($action === 'activate') {
-                $repo->bulkUpdateStatus($ids, 'A');
-                fn_set_notification('N', __('notice'), __('travel_core.fm_mappings_activated', ['[count]' => count($ids)]));
-            } elseif ($action === 'deactivate') {
-                $repo->bulkUpdateStatus($ids, 'D');
-                fn_set_notification('N', __('notice'), __('travel_core.fm_mappings_deactivated', ['[count]' => count($ids)]));
-            } elseif ($action === 'delete') {
-                $repo->deleteMappings($ids);
-                fn_set_notification('N', __('notice'), __('travel_core.fm_mappings_deleted', ['[count]' => count($ids)]));
-            }
-            FeatureMapper::clearCache();
+    // A bulk action's notices, with Undo when it can be undone
+    $notify = static function (FeatureMapBulkResult $result, FeatureMapListQuery $back) use ($repo): void {
+        $undoHref = $result->undo === [] ? '' : TypeCoerce::toString(fn_url('travel_feature_mappings.undo?' . http_build_query(
+            ['token' => (new FeatureMapUndo(new SessionAccessor()))->remember($result->undo)] + $back->params(),
+        )));
+        $featureId = $back->featureType !== '' ? FeatureMapper::getFeatureId($back->featureType) : 0;
+        $featureName = $featureId > 0 ? $repo->getFeatureNames([$featureId], TypeCoerce::toString(DESCR_SL))[$featureId] ?? '' : '';
+        foreach (FeatureMapBulkNotice::messages($result, FeatureMappingsView::TYPE_LABELS[$back->featureType] ?? '', $featureName, $undoHref) as [$type, $message]) {
+            fn_set_notification($type, $type === 'W' ? __('warning') : __('notice'), $message);
         }
+    };
 
-        $redirectParams = !empty($_REQUEST['feature_type']) ? '&feature_type=' . urlencode(TypeCoerce::toString($_REQUEST['feature_type'])) : '';
-        return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage' . $redirectParams];
+    // Bulk actions on one feature's values: the ticked ones, or every value
+    // the list's filters match ("Select all N values")
+    if ($mode === 'bulk_update') {
+        $query = FeatureMapListQuery::fromRequest($_REQUEST);
+        if (in_array($query->featureType, $validFeatureTypes, true)) {
+            $result = $bulk->applyRequest($_REQUEST, $query);
+            FeatureMapper::clearCache();
+            $notify($result, $query);
+        }
+        return [CONTROLLER_STATUS_REDIRECT, $query->url()];
+    }
+
+    // Undo the last bulk action (its notice's link)
+    if ($mode === 'undo') {
+        $rows = (new FeatureMapUndo(new SessionAccessor()))->take(RequestCoerce::string($_REQUEST, 'token'));
+        if ($rows !== null) {
+            $restored = $bulk->restore($rows);
+            FeatureMapper::clearCache();
+            fn_set_notification('N', __('notice'), __('travel_core.fm_done_undone', ['[count]' => $restored]));
+        } else {
+            fn_set_notification('W', __('warning'), __('travel_core.fm_done_undo_gone'));
+        }
+        return [CONTROLLER_STATUS_REDIRECT, FeatureMapListQuery::fromRequest($_REQUEST)->url()];
     }
 
     // "CS-Cart features for hotel details": the addon's feature_id_* settings
@@ -115,107 +139,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage'];
     }
 
-    // Re-seed canonical codes
+    // Restore standard values: the ones that are missing
     if ($mode === 'reseed') {
         fn_travel_core_seed_feature_map();
-        fn_set_notification('N', __('notice'), __('travel_core.fm_reseeded'));
+        fn_set_notification('N', __('notice'), __('travel_core.fm_restored'));
         return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage'];
     }
 
-    // Auto-resolve unmapped variants by name-matching + auto-create
+    // Link variants: every active value with no CS-Cart variant yet, of one
+    // feature (its list) or of all (the dashboard), as a sync links it
     if ($mode === 'resolve_variants') {
-
-        // Step 1: Auto-populate cscart_feature_id from addon settings for entries that don't have one
-        $featureTypes = $repo->getFeatureTypesWithoutFeatureId();
-        foreach ($featureTypes as $ft) {
-            $fid = FeatureMapper::getFeatureId($ft);
-            if ($fid > 0) {
-                $repo->bulkSetFeatureId($ft, $fid);
-            }
+        $query = FeatureMapListQuery::fromRequest($_REQUEST);
+        if (!in_array($query->featureType, $validFeatureTypes, true)) {
+            $query = new FeatureMapListQuery('');
         }
-
-        // Step 2: Query entries that have a feature_id but no variant yet
-        // Exclude manually locked mappings (variant_source='manual')
-        $unmapped = $repo->getUnresolvedMappings();
-
-        $resolved = 0;
-        $created = 0;
-        $failed = 0;
-
-        // Group unmapped rows by cscart_feature_id for batch lookup
-        $byFeature = [];
-        foreach ($unmapped as $mapping) {
-            $fid = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
-            if ($fid > 0) {
-                $byFeature[$fid][] = $mapping;
-            } else {
-                $failed++;
-            }
-        }
-
-        // Batch-load variant names per feature_id
-        foreach ($byFeature as $featureId => $mappings) {
-            $variantNameToIdRaw = db_get_hash_single_array(
-                "SELECT vd.variant, v.variant_id
-                 FROM ?:product_feature_variants v
-                 JOIN ?:product_feature_variant_descriptions vd ON v.variant_id = vd.variant_id
-                 WHERE v.feature_id = ?i AND vd.lang_code = 'en'",
-                ['variant', 'variant_id'],
-                $featureId
-            );
-            /** @var array<string, int> $variantNameToId */
-            $variantNameToId = [];
-            foreach (TypeCoerce::toStringMap($variantNameToIdRaw) as $vName => $vId) {
-                $variantNameToId[$vName] = TypeCoerce::toInt($vId);
-            }
-
-            foreach ($mappings as $mapping) {
-                $mappingMap = TypeCoerce::toStringMap($mapping);
-                $nameEn = trim(TypeCoerce::toString($mappingMap['display_name_en'] ?? ''));
-                if ($nameEn === '') {
-                    $failed++;
-                    continue;
-                }
-
-                $variantId = \Tygh\Addons\TravelCore\Services\VariantResolver::matchName($nameEn, $variantNameToId);
-
-                if (!empty($variantId)) {
-                    FeatureMapper::updateVariantId(TypeCoerce::toInt($mappingMap['map_id'] ?? 0), TypeCoerce::toInt($variantId), 'auto');
-                    $resolved++;
-                } else {
-                    // Auto-create the variant
-                    $nameRo = trim(TypeCoerce::toString($mappingMap['display_name_ro'] ?? '')) ?: $nameEn;
-                    $languages = $repo->getActiveLanguageCodes();
-                    if (empty($languages)) {
-                        $languages = ['en'];
-                    }
-
-                    $newVariantId = $repo->createFeatureVariant($featureId);
-
-                    if ($newVariantId > 0) {
-                        $nameByLang = [];
-                        foreach ($languages as $langCode) {
-                            $nameByLang[$langCode] = ($langCode === 'ro') ? $nameRo : $nameEn;
-                        }
-                        $repo->insertFeatureVariantDescriptions($newVariantId, $nameByLang);
-                        FeatureMapper::updateVariantId(TypeCoerce::toInt($mappingMap['map_id'] ?? 0), $newVariantId, 'auto');
-                        // Add to local cache so subsequent mappings can match
-                        $variantNameToId[$nameEn] = $newVariantId;
-                        $created++;
-                    } else {
-                        $failed++;
-                    }
-                }
-            }
-        }
-
+        $result = $bulk->linkMissing($query->featureType);
         FeatureMapper::clearCache();
-        fn_set_notification('N', __('notice'), __('travel_core.fm_variants_resolved', [
-            '[resolved]' => $resolved + $created,
-            '[failed]' => $failed,
-        ]));
-
-        return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage'];
+        $notify($result, $query);
+        return [CONTROLLER_STATUS_REDIRECT, $query->url()];
     }
 
     // Add alias
@@ -403,9 +344,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // ── GET: Manage (dashboard or paginated list) ──
 if ($mode === 'manage') {
     $featureTypeFilter = RequestCoerce::string($_REQUEST, 'feature_type');
-    $statusFilter = RequestCoerce::string($_REQUEST, 'status');
-    $sourceFilter = RequestCoerce::string($_REQUEST, 'mapping_source');
-    $searchQuery = trim(RequestCoerce::string($_REQUEST, 'q'));
 
     // ── Dashboard mode (no feature_type selected) ──
     if (empty($featureTypeFilter) || !in_array($featureTypeFilter, $validFeatureTypes, true)) {
@@ -454,108 +392,21 @@ if ($mode === 'manage') {
         $view->assign('hotel_card', HotelFeaturesCardView::load(TypeCoerce::toString(DESCR_SL), $typeStats));
     } else {
         // ── List mode (feature_type selected, paginated) ──
-
-        // Pagination params (CS-Cart standard)
-        $page = max(1, RequestCoerce::int($_REQUEST, 'page', 1));
-        $itemsPerPage = RequestCoerce::int($_REQUEST, 'items_per_page');
-        if ($itemsPerPage <= 0) {
-            $itemsPerPage = TypeCoerce::toInt(Registry::get('settings.Appearance.admin_elements_per_page')) ?: 25;
-        }
-        $itemsPerPage = min($itemsPerPage, 250); // Cap at 250
-
-        // Build WHERE condition using db_quote() (CS-Cart standard pattern)
-        $condition = db_quote(" AND m.feature_type = ?s", $featureTypeFilter);
-
-        if ($statusFilter === 'A' || $statusFilter === 'D') {
-            $condition .= db_quote(" AND m.status = ?s", $statusFilter);
-        }
-
-        if ($sourceFilter !== '' && in_array($sourceFilter, ['seed', 'auto', 'manual'], true)) {
-            $condition .= db_quote(" AND m.mapping_source = ?s", $sourceFilter);
-        }
-
-        if ($searchQuery !== '') {
-            $like = '%' . addcslashes($searchQuery, '%_\\') . '%';
-            $condition .= db_quote(
-                " AND (m.canonical_code LIKE ?l OR m.display_name_en LIKE ?l OR m.display_name_ro LIKE ?l"
-                . " OR EXISTS (SELECT 1 FROM ?:travel_api_alias sa WHERE sa.map_id = m.map_id AND sa.api_value LIKE ?l))",
-                $like, $like, $like, $like
-            );
-        }
-
-        // Provider filter: "novoton" = has a Novoton alias, "!novoton" = has none
-        $providerFilter = FeatureMappingsView::parseProviderFilter(RequestCoerce::string($_REQUEST, 'provider'));
-        if ($providerFilter !== null) {
-            $condition .= db_quote(
-                ' AND ' . ($providerFilter['negate'] ? 'NOT ' : '') . 'EXISTS (SELECT 1 FROM ?:travel_api_alias pa WHERE pa.map_id = m.map_id AND pa.api_source = ?s)',
-                $providerFilter['provider']
-            );
-        }
-
-        // Offset
-        $offset = ($page - 1) * $itemsPerPage;
-
-        // Fetch paginated data via repository
-        $paginatedResult = $repo->getPaginatedMappings($condition, $offset, $itemsPerPage);
-        $mappings = $paginatedResult['items'];
-        $totalItems = $paginatedResult['total'];
-
-        if ($offset >= $totalItems && $totalItems > 0) {
-            $page = 1;
-            $offset = 0;
-            $paginatedResult = $repo->getPaginatedMappings($condition, $offset, $itemsPerPage);
-            $mappings = $paginatedResult['items'];
-        }
-
-        // Variant + feature names, and each provider's values, for display
         $lang = TypeCoerce::toString(DESCR_SL);
-        $idsOf = static fn (string $col): array => array_values(array_filter(array_unique(array_map(static fn ($v): int => TypeCoerce::toInt($v), array_column($mappings, $col)))));
-        $variantNames = $repo->getVariantNames($idsOf('cscart_variant_id'), $lang);
-        $featureNames = $repo->getFeatureNames($idsOf('cscart_feature_id'), $lang);
-        $valuesByMap = FeatureMappingsView::groupAliases($repo->getAliasesForMappings($idsOf('map_id')));
-        foreach ($mappings as &$m) {
-            $m['variant_name'] = $variantNames[TypeCoerce::toInt($m['cscart_variant_id'] ?? 0)] ?? '';
-            $m['feature_name'] = $featureNames[TypeCoerce::toInt($m['cscart_feature_id'] ?? 0)] ?? '';
-            $m['provider_values'] = $valuesByMap[TypeCoerce::toInt($m['map_id'] ?? 0)] ?? [];
+        $featureId = FeatureMapper::getFeatureId($featureTypeFilter);
+        $feature = FeatureCatalog::features($lang)[$featureId] ?? null;
+        $listVars = FeatureMappingsListView::build(
+            $repo,
+            FeatureMapListQuery::fromRequest($_REQUEST),
+            $lang,
+            array_map(static fn (array $p): string => $p['label'], TravelProviderRegistry::all()),
+            static fn (string $provider): bool => fn_travel_core_self_heal_known($provider . '_aliases'),
+            TypeCoerce::toInt(Registry::get('settings.Appearance.admin_elements_per_page')) ?: 25,
+            ['id' => $featureId, 'name' => $feature['name'] ?? '', 'style' => $feature['style'] ?? ''],
+        );
+        foreach ($listVars as $name => $value) {
+            $view->assign($name, $value);
         }
-        unset($m);
-
-        // Type-level stats for header
-        $typeStats = $repo->getTypeStatsSingle($featureTypeFilter);
-
-        // Providers whose values never reach this type (banner + re-seed)
-        $aliasCounts = $repo->getAliasCountsBySource();
-        $providers = FeatureMappingsView::providers(array_map(static fn (array $p): string => $p['label'], TravelProviderRegistry::all()), $aliasCounts);
-        $coverage = FeatureMappingsView::coverage($providers, $aliasCounts, $featureTypeFilter);
-        $missing = FeatureMappingsView::missing($coverage);
-        foreach ($missing as &$gap) {
-            $gap['reseedable'] = fn_travel_core_self_heal_known($gap['provider'] . '_aliases');
-        }
-        unset($gap);
-
-        // CS-Cart pagination: assign $search with standard keys
-        $search = [
-            'feature_type'   => $featureTypeFilter,
-            'status'         => $statusFilter,
-            'mapping_source' => $sourceFilter,
-            'provider'       => RequestCoerce::string($_REQUEST, 'provider'),
-            'q'              => $searchQuery,
-            'page'           => $page,
-            'items_per_page' => $itemsPerPage,
-            'total_items'    => $totalItems,
-        ];
-
-        $configuredFeatureId = FeatureMapper::getFeatureId($featureTypeFilter);
-        $view->assign('view_mode', 'list');
-        $view->assign('mappings', $mappings);
-        $view->assign('search', $search);
-        $view->assign('type_stats', $typeStats);
-        $view->assign('type_label', FeatureMappingsView::TYPE_LABELS[$featureTypeFilter]);
-        $view->assign('configured_feature_id', $configuredFeatureId);
-        $view->assign('configured_feature_name', $repo->getFeatureNames([$configuredFeatureId], $lang)[$configuredFeatureId] ?? '');
-        $view->assign('providers', $providers);
-        $view->assign('coverage', $coverage);
-        $view->assign('missing_providers', $missing);
         $view->assign('feature_types', $validFeatureTypes);
     }
 }

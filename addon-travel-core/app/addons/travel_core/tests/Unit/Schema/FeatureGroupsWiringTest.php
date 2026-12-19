@@ -62,8 +62,10 @@ final class FeatureGroupsWiringTest extends TestCase
         self::assertStringContainsString('self::save(self::normalize(', $settings, 'only features and groups the store has');
         self::assertStringContainsString('$settings->updateValue($setting, ', $settings, 'the same settings, so nothing is migrated');
 
-        $page = self::design('views/travel_feature_mappings/manage.tpl');
-        self::assertStringContainsString('<div class="travel-fm-card" id="hotel_features">', $page);
+        // The dashboard (manage.tpl without feature_type) is its own file
+        $page = self::design('views/travel_feature_mappings/components/dashboard.tpl');
+        self::assertStringContainsString('{include file="addons/travel_core/views/travel_feature_mappings/components/dashboard.tpl"}', self::design('views/travel_feature_mappings/manage.tpl'));
+        self::assertStringContainsString('<section class="travel-fm-details" id="hotel_features" aria-labelledby="fmh_title">', $page);
         self::assertStringContainsString('{"travel_feature_mappings.update_features"|fn_url}', $page);
         self::assertStringContainsString('name="hotel_features[group_id]"', $page);
         self::assertStringContainsString('name="hotel_features[features][`$row.type`]"', $page);
@@ -80,7 +82,7 @@ final class FeatureGroupsWiringTest extends TestCase
 
         $component = 'addons/travel_core/components/feature_select.tpl';
         self::assertStringContainsString('{include file="' . $component . '"', self::design('views/travel_circuit_features/manage.tpl'));
-        self::assertStringContainsString('{include file="' . $component . '"', self::design('views/travel_feature_mappings/manage.tpl'));
+        self::assertStringContainsString('{include file="' . $component . '"', self::design('views/travel_feature_mappings/components/dashboard.tpl'));
 
         $select = self::design('components/feature_select.tpl');
         self::assertStringContainsString('<optgroup label="{$optgroup_label|escape:"html"}">', $select);
