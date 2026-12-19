@@ -17,7 +17,9 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * suppliers' own results pages (Novoton's offer list and its multi-room
  * selection, Sphinx's offer cards, availability badge and terms pop-up,
  * Eurosite's offer list), and Feature Mappings' old dashboard and list
- * (their tiles and columns, the "With selected" buttons and their notices).
+ * (their tiles and columns, the "With selected" buttons and their notices),
+ * then the delete dialog's lines about a fixed list, whose values can't be
+ * deleted any more.
  *
  * A label removed later goes on the list too, and VERSION changes, so every
  * store deletes it once. Runs from init.php in the admin area, once per
@@ -26,7 +28,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 final class RetiredLabels
 {
     /** The self-heal stamp: change it whenever NAMES grows. */
-    public const string VERSION = '2';
+    public const string VERSION = '3';
 
     /** @var list<string> */
     public const array NAMES = [
@@ -127,6 +129,16 @@ final class RetiredLabels
         'travel_core.fm_not_configured',
         'travel_core.fm_attention_no_feature',
         'travel_core.fmh_intro',
+        // A fixed list's Delete: its "Delete [count]" button and its dialog's lines.
+        'travel_core.fml_delete_count',
+        'travel_core.fml_del_fixed_one',
+        'travel_core.fml_del_fixed',
+        'travel_core.fml_del_hotels_keep_one',
+        'travel_core.fml_del_hotels_keep',
+        'travel_core.fml_del_hotels_lose_one',
+        'travel_core.fml_del_hotels_lose',
+        'travel_core.fml_del_kept_one',
+        'travel_core.fml_del_kept',
     ];
 
     /** @param string $tablePrefix the store's table prefix (config.table_prefix) */

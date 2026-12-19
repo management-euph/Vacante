@@ -11,22 +11,37 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 let posted = [];
 
 /**
- * A fixed list (Star Rating) of 40 values, 3 on this page: a standard value
- * that is linked, one an admin added (deletable, not linked yet) and a
- * disabled standard value (not linked yet). Over every page, 2 can be
- * deleted and 12 linked.
+ * A list that grows from what providers send (Hotel facilities) of 40
+ * values, 3 on this page: one that is linked, one not linked yet and a
+ * disabled one not linked yet. Over every page, 12 can be linked. A fixed
+ * list ({ fixed: true }) has no Delete: neither the button nor its dialog.
  */
-function page({ total = 40 } = {}) {
+function page({ total = 40, fixed = false } = {}) {
+    const remove = fixed ? '' : '<button type="button" id="delete" data-ca-fm-delete hidden><svg></svg>Delete</button>';
+    const dialog = fixed ? '' : `
+            <dialog id="dialog" data-ca-fm-dialog data-ca-fm-t-more="+ [count] more">
+                <h3 id="title" data-ca-fm-one="Delete 1 value from [type]?" data-ca-fm-many="Delete [count] values from [type]?"></h3>
+                <p id="values" data-ca-fm-values></p>
+                <ul>
+                    <li id="aliases" data-ca-fm-aliases data-ca-fm-one="1 provider value is deleted too: [providers]."
+                        data-ca-fm-many="[count] provider values are deleted too: [providers]." data-ca-fm-every="Their provider values are deleted too."></li>
+                    <li id="grows" data-ca-fm-one="[type] grows from what providers send: a provider still sending it adds it back."
+                        data-ca-fm-many="[type] grows from what providers send: a provider still sending them adds them back."></li>
+                </ul>
+                <span id="tip" data-ca-fm-one="Disable it instead." data-ca-fm-many="Disable them instead."></span>
+                <button type="button" id="cancel" data-ca-fm-cancel>Cancel</button>
+                <button type="button" id="instead" data-ca-fm-instead>Disable instead</button>
+                <button type="button" id="confirm" data-ca-fm-confirm data-ca-fm-one="Delete 1 value" data-ca-fm-many="Delete [count] values"></button>
+            </dialog>`;
     document.body.innerHTML = `
         <form action="admin.php?dispatch=travel_feature_mappings.bulk_update" method="post" class="travel-fm-list"
-              data-ca-fm-list data-ca-fm-type="Star Rating" data-ca-fm-total="${total}" data-ca-fm-deletable="2" data-ca-fm-linkable="12"
+              data-ca-fm-list data-ca-fm-type="${fixed ? 'Stars / classification' : 'Hotel facilities'}" data-ca-fm-total="${total}" data-ca-fm-linkable="12"
               data-ca-fm-t-none="Select all" data-ca-fm-t-selected="[count] of [total] selected"
               data-ca-fm-t-page="Select all [count] on this page" data-ca-fm-t-page-done="All [count] values on this page are selected."
               data-ca-fm-t-every="Select all [total] values" data-ca-fm-t-every-done="All [total] values are selected."
-              data-ca-fm-t-every-clear="Clear selection" data-ca-fm-t-link="Link variants ([count])"
-              data-ca-fm-t-delete="Delete" data-ca-fm-t-delete-some="Delete [count]">
+              data-ca-fm-t-every-clear="Clear selection" data-ca-fm-t-link="Link variants ([count])">
             <input type="hidden" name="security_hash" value="hash">
-            <input type="hidden" name="feature_type" value="stars">
+            <input type="hidden" name="feature_type" value="${fixed ? 'stars' : 'hotel_facility'}">
             <input type="hidden" name="page" value="2">
             <div class="travel-fm-bar" data-ca-fm-bar>
                 <label><input type="checkbox" id="all" data-ca-fm-all><span id="label" data-ca-fm-label>Select all</span></label>
@@ -37,7 +52,7 @@ function page({ total = 40 } = {}) {
                     <button type="button" id="activate" data-ca-fm-do="activate">Activate</button>
                     <button type="button" id="disable" data-ca-fm-do="deactivate">Disable</button>
                     <button type="button" id="link" data-ca-fm-do="link" hidden><svg></svg><span data-ca-fm-link-label></span></button>
-                    <button type="button" id="delete" data-ca-fm-delete hidden><svg></svg><span id="delete-label" data-ca-fm-delete-label>Delete</span></button>
+                    ${remove}
                 </div>
             </div>
             <div id="strip" data-ca-fm-strip hidden>
@@ -45,37 +60,22 @@ function page({ total = 40 } = {}) {
                 <button type="button" id="strip-button" data-ca-fm-strip-button></button>
             </div>
             <table><tbody>
-                <tr id="r5" data-ca-fm-row data-ca-fm-status="A" data-ca-fm-linkable="N" data-ca-fm-deletable="N" data-ca-fm-name="5 Stars">
+                <tr id="r5" data-ca-fm-row data-ca-fm-status="A" data-ca-fm-linkable="N" data-ca-fm-name="Pool">
                     <td><input type="checkbox" name="map_ids[]" value="5" data-ca-fm-check></td>
                     <td><div data-ca-fm-provider="Novoton" data-ca-fm-count="2"></div><div data-ca-fm-provider="Sphinx" data-ca-fm-count="1"></div></td>
                     <td><select id="status5" data-ca-fm-status><option value="A" selected>Active</option><option value="D">Disabled</option></select></td>
                 </tr>
-                <tr id="r7" data-ca-fm-row data-ca-fm-status="A" data-ca-fm-linkable="Y" data-ca-fm-deletable="Y" data-ca-fm-name="Superior">
+                <tr id="r7" data-ca-fm-row data-ca-fm-status="A" data-ca-fm-linkable="Y" data-ca-fm-name="Spa">
                     <td><input type="checkbox" name="map_ids[]" value="7" data-ca-fm-check></td>
                     <td><div data-ca-fm-provider="Novoton" data-ca-fm-count="3"></div><div data-ca-fm-provider="Sphinx" data-ca-fm-count="1"></div></td>
                     <td><select id="status7" data-ca-fm-status><option value="A" selected>Active</option><option value="D">Disabled</option></select></td>
                 </tr>
-                <tr id="r9" data-ca-fm-row data-ca-fm-status="D" data-ca-fm-linkable="Y" data-ca-fm-deletable="N" data-ca-fm-name="1 Star">
+                <tr id="r9" data-ca-fm-row data-ca-fm-status="D" data-ca-fm-linkable="Y" data-ca-fm-name="Sauna">
                     <td><input type="checkbox" name="map_ids[]" value="9" data-ca-fm-check></td>
                     <td></td>
                     <td><select id="status9" data-ca-fm-status><option value="A">Active</option><option value="D" selected>Disabled</option></select></td>
                 </tr>
-            </tbody></table>
-            <dialog id="dialog" data-ca-fm-dialog data-ca-fm-t-more="+ [count] more">
-                <h3 id="title" data-ca-fm-one="Delete 1 value from [type]?" data-ca-fm-many="Delete [count] values from [type]?"></h3>
-                <p id="values" data-ca-fm-values></p>
-                <ul>
-                    <li id="aliases" data-ca-fm-aliases data-ca-fm-one="1 provider value is deleted too: [providers]."
-                        data-ca-fm-many="[count] provider values are deleted too: [providers]." data-ca-fm-every="Their provider values are deleted too."></li>
-                    <li id="hotels" data-ca-fm-one="Hotels that have it now keep it." data-ca-fm-many="Hotels that have them now keep them."></li>
-                    <li id="kept" data-ca-fm-kept hidden data-ca-fm-one="1 selected value stays: one of Star Rating's standard values."
-                        data-ca-fm-many="[count] selected values stay: Star Rating's standard values."></li>
-                </ul>
-                <span id="tip" data-ca-fm-one="Disable it instead." data-ca-fm-many="Disable them instead."></span>
-                <button type="button" id="cancel" data-ca-fm-cancel>Cancel</button>
-                <button type="button" id="instead" data-ca-fm-instead>Disable instead</button>
-                <button type="button" id="confirm" data-ca-fm-confirm data-ca-fm-one="Delete 1 value" data-ca-fm-many="Delete [count] values"></button>
-            </dialog>
+            </tbody></table>${dialog}
         </form>`;
     // As the browser does once the page is shown (feature-mappings.js renderAll)
     window.dispatchEvent(new Event('pageshow'));
@@ -141,26 +141,34 @@ describe('the selection bar', () => {
         expect($('activate').disabled).toBe(true);
         expect($('disable').disabled).toBe(false);
         expect(shown('link')).toBe(false);
-        expect(shown('delete')).toBe(false);
+        expect(shown('delete')).toBe(true);
         expect($('r5').classList.contains('is-selected')).toBe(true);
     });
 
-    it('never offers Delete for a fixed list\'s standard values', () => {
+    it('links only the ticked values with no CS-Cart variant', () => {
         tick(5, 9);
-        expect(shown('delete')).toBe(false);
         expect($('activate').disabled).toBe(false);
         expect($('link').textContent).toBe('Link variants (1)');
 
         tick(7);
-        expect(shown('delete')).toBe(true);
-        expect($('delete-label').textContent).toBe('Delete 1');
         expect($('link').textContent).toBe('Link variants (2)');
     });
 
-    it('says plain Delete when every ticked value can go', () => {
-        tick(7);
+    it('offers no Delete on a fixed list', () => {
+        page({ fixed: true });
+        tick(5, 7);
 
-        expect($('delete-label').textContent).toBe('Delete');
+        expect(shown('actions')).toBe(true);
+        expect(document.querySelector('[data-ca-fm-delete]')).toBeNull();
+        expect($('disable').disabled).toBe(false);
+        expect($('link').textContent).toBe('Link variants (1)');
+
+        $('all').click();
+        $('strip-button').click();
+        expect($('label').textContent).toBe('40 of 40 selected');
+        $('disable').click();
+
+        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'stars', page: '2', bulk_action: 'deactivate', select_all: 'Y' });
     });
 
     it('selects the whole page, then every value the filters match', () => {
@@ -179,7 +187,7 @@ describe('the selection bar', () => {
         expect($('strip-text').textContent).toBe('All 40 values are selected.');
         expect($('strip-button').textContent).toBe('Clear selection');
         expect($('link').textContent).toBe('Link variants (12)');
-        expect($('delete-label').textContent).toBe('Delete 2');
+        expect(shown('delete')).toBe(true);
         expect($('activate').disabled).toBe(false);
 
         $('strip-button').click();
@@ -213,6 +221,7 @@ describe('the selection bar', () => {
         $('clear').click();
 
         expect(shown('actions')).toBe(false);
+        expect(shown('delete')).toBe(false);
         expect($('all').checked).toBe(false);
         expect($('all').indeterminate).toBe(false);
     });
@@ -226,7 +235,7 @@ describe('what an action posts', () => {
         expect(lastPost()).toEqual({
             action: 'admin.php?dispatch=travel_feature_mappings.bulk_update',
             method: 'post',
-            fields: { security_hash: 'hash', feature_type: 'stars', page: '2', bulk_action: 'deactivate', 'map_ids[]': ['5', '7'] },
+            fields: { security_hash: 'hash', feature_type: 'hotel_facility', page: '2', bulk_action: 'deactivate', 'map_ids[]': ['5', '7'] },
         });
     });
 
@@ -235,7 +244,7 @@ describe('what an action posts', () => {
         $('strip-button').click();
         $('link').click();
 
-        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'stars', page: '2', bulk_action: 'link', select_all: 'Y' });
+        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'hotel_facility', page: '2', bulk_action: 'link', select_all: 'Y' });
     });
 
     it('posts once', () => {
@@ -252,7 +261,7 @@ describe('what an action posts', () => {
         $('status9').value = 'A';
         $('status9').dispatchEvent(new Event('change', { bubbles: true }));
 
-        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'stars', page: '2', bulk_action: 'activate', 'map_ids[]': ['9'] });
+        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'hotel_facility', page: '2', bulk_action: 'activate', 'map_ids[]': ['9'] });
     });
 
     it('lets the page be used again when the browser brings it back', () => {
@@ -270,17 +279,27 @@ describe('what an action posts', () => {
 });
 
 describe('the delete dialog', () => {
-    it('says what goes and what stays', () => {
+    it('says what goes with the values', () => {
         tick(5, 7);
         $('delete').click();
 
         expect($('dialog').hasAttribute('open')).toBe(true);
-        expect($('title').textContent).toBe('Delete 1 value from Star Rating?');
-        expect($('values').textContent).toBe('Superior');
+        expect($('title').textContent).toBe('Delete 2 values from Hotel facilities?');
+        expect($('values').textContent).toBe('Pool, Spa');
+        expect($('aliases').textContent).toBe('7 provider values are deleted too: Novoton 5 · Sphinx 2.');
+        expect($('grows').textContent).toBe('Hotel facilities grows from what providers send: a provider still sending them adds them back.');
+        expect($('tip').textContent).toBe('Disable them instead.');
+        expect($('confirm').textContent).toBe('Delete 2 values');
+    });
+
+    it('speaks of one value as one', () => {
+        tick(7);
+        $('delete').click();
+
+        expect($('title').textContent).toBe('Delete 1 value from Hotel facilities?');
+        expect($('values').textContent).toBe('Spa');
         expect($('aliases').textContent).toBe('4 provider values are deleted too: Novoton 3 · Sphinx 1.');
-        expect($('hotels').textContent).toBe('Hotels that have it now keep it.');
-        expect(shown('kept')).toBe(true);
-        expect($('kept').textContent).toBe('1 selected value stays: one of Star Rating\'s standard values.');
+        expect($('grows').textContent).toBe('Hotel facilities grows from what providers send: a provider still sending it adds it back.');
         expect($('tip').textContent).toBe('Disable it instead.');
         expect($('confirm').textContent).toBe('Delete 1 value');
     });
@@ -288,16 +307,15 @@ describe('the delete dialog', () => {
     it('lists a few names and counts the rest', () => {
         const body = document.querySelector('tbody');
         for (let id = 20; id < 28; id++) {
-            body.insertAdjacentHTML('beforeend', `<tr id="r${id}" data-ca-fm-row data-ca-fm-status="A" data-ca-fm-linkable="N" data-ca-fm-deletable="Y" data-ca-fm-name="Value ${id}">
+            body.insertAdjacentHTML('beforeend', `<tr id="r${id}" data-ca-fm-row data-ca-fm-status="A" data-ca-fm-linkable="N" data-ca-fm-name="Value ${id}">
                 <td><input type="checkbox" name="map_ids[]" value="${id}" data-ca-fm-check></td></tr>`);
         }
         tick(20, 21, 22, 23, 24, 25, 26, 27);
         $('delete').click();
 
-        expect($('title').textContent).toBe('Delete 8 values from Star Rating?');
+        expect($('title').textContent).toBe('Delete 8 values from Hotel facilities?');
         expect($('values').textContent).toBe('Value 20, Value 21, Value 22, Value 23, Value 24, Value 25, + 2 more');
         expect(shown('aliases')).toBe(false);
-        expect(shown('kept')).toBe(false);
     });
 
     it('speaks of every value when every value is selected', () => {
@@ -305,51 +323,37 @@ describe('the delete dialog', () => {
         $('strip-button').click();
         $('delete').click();
 
-        expect($('title').textContent).toBe('Delete 2 values from Star Rating?');
+        expect($('title').textContent).toBe('Delete 40 values from Hotel facilities?');
         expect(shown('values')).toBe(false);
         expect($('aliases').textContent).toBe('Their provider values are deleted too.');
-        expect($('kept').textContent).toBe('38 selected values stay: Star Rating\'s standard values.');
+        expect($('confirm').textContent).toBe('Delete 40 values');
     });
 
-    it('deletes once confirmed, sending the selection for the server to filter', () => {
+    it('deletes once confirmed', () => {
         tick(5, 7);
         $('delete').click();
         expect(posted).toHaveLength(0);
 
         $('confirm').click();
 
-        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'stars', page: '2', bulk_action: 'delete', 'map_ids[]': ['5', '7'] });
+        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'hotel_facility', page: '2', bulk_action: 'delete', 'map_ids[]': ['5', '7'] });
     });
 
-    it('disables instead the values it would delete, not the ones that stay', () => {
+    it('disables the ticked values instead', () => {
         tick(5, 7);
         $('delete').click();
         $('instead').click();
 
-        expect(lastPost().fields).toEqual({
-            security_hash: 'hash',
-            feature_type: 'stars',
-            page: '2',
-            bulk_action: 'deactivate',
-            'map_ids[]': ['7'],
-            deletable_only: 'Y',
-        });
+        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'hotel_facility', page: '2', bulk_action: 'deactivate', 'map_ids[]': ['5', '7'] });
     });
 
-    it('disables instead every value the filters match that it would delete', () => {
+    it('disables instead every value the filters match', () => {
         $('all').click();
         $('strip-button').click();
         $('delete').click();
         $('instead').click();
 
-        expect(lastPost().fields).toEqual({
-            security_hash: 'hash',
-            feature_type: 'stars',
-            page: '2',
-            bulk_action: 'deactivate',
-            select_all: 'Y',
-            deletable_only: 'Y',
-        });
+        expect(lastPost().fields).toEqual({ security_hash: 'hash', feature_type: 'hotel_facility', page: '2', bulk_action: 'deactivate', select_all: 'Y' });
     });
 
     it('closes on Cancel and on Escape, back to Delete', () => {

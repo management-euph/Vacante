@@ -402,7 +402,7 @@ if ($mode === 'manage') {
             array_map(static fn (array $p): string => $p['label'], TravelProviderRegistry::all()),
             static fn (string $provider): bool => fn_travel_core_self_heal_known($provider . '_aliases'),
             TypeCoerce::toInt(Registry::get('settings.Appearance.admin_elements_per_page')) ?: 25,
-            ['id' => $featureId, 'name' => $feature['name'] ?? '', 'style' => $feature['style'] ?? ''],
+            ['id' => $featureId, 'name' => $feature['name'] ?? ''],
         );
         foreach ($listVars as $name => $value) {
             $view->assign($name, $value);

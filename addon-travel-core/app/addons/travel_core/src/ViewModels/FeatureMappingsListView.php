@@ -14,19 +14,16 @@ use Tygh\Addons\TravelCore\Services\FeatureMapListQuery;
  * with feature_type): the page of values with each provider's values, the
  * providers that send none, and what the selection bar may offer.
  *
- * The bar never offers what the server would refuse: Delete only for values
- * that can be deleted (FeatureMapBulk::canDelete), Link variants only once
- * the feature is written to a CS-Cart feature.
+ * The bar never offers what the server would refuse: Delete on a fixed list
+ * (FeatureMapBulk::canDelete), Link variants before the feature is written
+ * to a CS-Cart feature.
  */
 final class FeatureMappingsListView
 {
-    /** A CS-Cart feature of these styles holds one value per product. */
-    private const array ONE_VALUE_STYLES = ['S', 'N', 'E'];
-
     /**
      * @param array<string, string> $registered the providers (TravelProviderRegistry) name => label
      * @param callable(string): bool $reseedable whether a provider's aliases can be re-seeded
-     * @param array{id: int, name: string, style: string} $feature the CS-Cart feature its values are written to
+     * @param array{id: int, name: string} $feature the CS-Cart feature its values are written to
      * @return array<string, mixed> the template's variables
      */
     public static function build(
@@ -63,7 +60,6 @@ final class FeatureMappingsListView
             $m['provider_values'] = $valuesByMap[TypeCoerce::toInt($m['map_id'] ?? 0)] ?? [];
             $m['linked'] = TypeCoerce::toInt($m['cscart_variant_id'] ?? 0) > 0;
             $m['can_link'] = FeatureMapBulk::canLink($m);
-            $m['can_delete'] = FeatureMapBulk::canDelete($m);
             $m['from_provider'] = TypeCoerce::toString($m['mapping_source'] ?? '') === 'auto';
         }
         unset($m);
@@ -78,7 +74,6 @@ final class FeatureMappingsListView
         }
         unset($gap);
 
-        $fixed = FeatureMapBulk::isFixedList($type);
         $shown = new FeatureMapListQuery($type, $query->q, $query->status, $query->mappingSource, $query->provider, $page, $query->itemsPerPage);
 
         return [
@@ -103,17 +98,16 @@ final class FeatureMappingsListView
             'coverage' => $coverage,
             'missing_providers' => $missing,
             'fm_list' => [
-                'fixed' => $fixed,
+                'fixed' => FeatureMapBulk::isFixedList($type),
+                'can_delete' => FeatureMapBulk::canDelete($type),
                 'filtered' => $query->hasFilters(),
                 'total' => $total,
                 // Of every value the filters match ("Select all N values"):
-                // the ones Delete would delete, and Link variants would link
-                'deletable' => $fixed ? $repo->countMappings($condition . " AND m.mapping_source <> 'seed'") : $total,
+                // the ones Link variants would link
                 'linkable' => $feature['id'] > 0 ? $repo->countMappings(
                     $condition . ' AND (m.cscart_variant_id IS NULL OR m.cscart_variant_id = 0)'
                     . " AND (m.variant_source IS NULL OR m.variant_source <> 'manual')",
                 ) : 0,
-                'one_value' => in_array($feature['style'], self::ONE_VALUE_STYLES, true),
                 'can_link' => $feature['id'] > 0,
                 'params' => $shown->params(),
                 'reset_url' => 'travel_feature_mappings.manage?feature_type=' . rawurlencode($type),

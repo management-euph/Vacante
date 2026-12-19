@@ -11,19 +11,19 @@ use Tygh\Addons\TravelCore\ViewModels\FeatureMapBulkNotice;
 
 /**
  * The notices after one of Feature Mappings' bulk actions: what changed and
- * its Undo, and a warning for what stayed (a fixed list's standard values,
- * values that could not be linked).
+ * its Undo, and a warning for what stayed (a fixed list's values, which
+ * can't be deleted; values that could not be linked).
  */
 final class FeatureMapBulkNoticeTest extends TestCase
 {
     /**
      * @return list<array{0: 'N'|'W', 1: string}>
      */
-    private static function messages(FeatureMapBulkResult $result, string $feature = 'Meals', string $undoHref = ''): array
+    private static function messages(FeatureMapBulkResult $result, string $feature = 'Meals', string $undoHref = '', string $type = 'Meal Plan'): array
     {
         return FeatureMapBulkNotice::messages(
             $result,
-            'Meal Plan',
+            $type,
             $feature,
             $undoHref,
             // "key{[name]=value,...}": which label, with what
@@ -69,22 +69,21 @@ final class FeatureMapBulkNoticeTest extends TestCase
         self::assertSame('', FeatureMapBulkNotice::doneKey(new FeatureMapBulkResult('drop')));
     }
 
-    public function testDeletingFromAFixedListWarnsAboutTheStandardValuesItKept(): void
+    public function testDeletingSaysHowManyWithTheirProviderValues(): void
     {
-        $result = new FeatureMapBulkResult(FeatureMapBulk::DELETE, selected: 5, changed: 2, unchanged: 3, aliases: 6);
+        $result = new FeatureMapBulkResult(FeatureMapBulk::DELETE, selected: 2, changed: 2, aliases: 6);
 
-        $messages = self::messages($result, undoHref: 'unused');
-
-        self::assertSame(['N', 'W'], array_column($messages, 0));
-        self::assertSame('travel_core.fm_done_deleted{[count]=2,[value]=,[type]=Meal Plan,[feature]=Meals,[aliases]=6}', $messages[0][1], 'a delete has no Undo');
-        self::assertSame('travel_core.fm_done_kept_fixed{[count]=3,[value]=,[type]=Meal Plan,[feature]=Meals,[aliases]=6}', $messages[1][1]);
+        self::assertSame([[
+            'N',
+            'travel_core.fm_done_deleted{[count]=2,[value]=,[type]=Hotel facilities,[feature]=Facilities,[aliases]=6}',
+        ]], self::messages($result, 'Facilities', 'unused', 'Hotel facilities'), 'a delete has no Undo');
     }
 
-    public function testDeletingOnlyStandardValuesOnlyWarns(): void
+    public function testDeletingFromAFixedListOnlyWarns(): void
     {
         $messages = self::messages(new FeatureMapBulkResult(FeatureMapBulk::DELETE, selected: 2, unchanged: 2));
 
-        self::assertSame(['W'], array_column($messages, 0));
+        self::assertSame(['W'], array_column($messages, 0), 'nothing was deleted');
         self::assertStringStartsWith('travel_core.fm_done_kept_fixed{[count]=2,', $messages[0][1]);
     }
 

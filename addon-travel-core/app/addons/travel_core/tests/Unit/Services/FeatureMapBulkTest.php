@@ -13,8 +13,8 @@ use Tygh\Addons\TravelCore\Services\FeatureMapper;
 
 /**
  * Feature Mappings' bulk actions (the list's selection bar, a row's status
- * menu, Link variants) and their Undo. A fixed list keeps its standard
- * values: Delete leaves them, whatever the page sent.
+ * menu, Link variants) and their Undo. A fixed list keeps every value:
+ * Delete deletes none of them, whatever the page sent.
  */
 final class FeatureMapBulkTest extends TestCase
 {
@@ -64,13 +64,14 @@ final class FeatureMapBulkTest extends TestCase
         }
     }
 
-    public function testOnlyAFixedListsStandardValuesCantBeDeleted(): void
+    public function testNoValueOfAFixedListCanBeDeleted(): void
     {
-        self::assertFalse(FeatureMapBulk::canDelete(self::row(1, 'stars')));
-        self::assertFalse(FeatureMapBulk::canDelete(['feature_type' => 'board']), 'no source: a seeded row');
-        self::assertTrue(FeatureMapBulk::canDelete(self::row(2, 'stars', 'auto')), 'added from Unmapped values');
-        self::assertTrue(FeatureMapBulk::canDelete(self::row(3, 'board', 'manual')));
-        self::assertTrue(FeatureMapBulk::canDelete(self::row(4, 'hotel_facility')), 'a dynamic list');
+        foreach (['stars', 'board', 'room_type', 'property_type', 'travel_group'] as $type) {
+            self::assertFalse(FeatureMapBulk::canDelete($type), $type);
+        }
+        foreach (['hotel_facility', 'room_facility', 'resort', 'region', 'city', 'beach_access'] as $type) {
+            self::assertTrue(FeatureMapBulk::canDelete($type), $type . ': grows from what providers send');
+        }
     }
 
     public function testLinkVariantsSkipsLinkedAndLockedValues(): void
@@ -81,46 +82,48 @@ final class FeatureMapBulkTest extends TestCase
         self::assertFalse(FeatureMapBulk::canLink(self::row(1, 'stars', 'seed', 'A', 0, 'manual')), '"Keep this variant" with none');
     }
 
-    public function testDeleteLeavesAFixedListsStandardValues(): void
+    public function testDeleteOnAFixedListDeletesNothing(): void
     {
-        $repo = self::repo($this, [self::row(1, 'stars'), self::row(2, 'stars', 'auto'), self::row(3, 'stars')]);
-        $repo->expects(self::once())->method('countAliases')->with([2])->willReturn(4);
-        $repo->expects(self::once())->method('deleteMappings')->with([2]);
+        foreach (FeatureMapper::STRICT_FEATURE_TYPES as $type) {
+            $repo = self::repo($this, [self::row(1, $type), self::row(2, $type, 'auto'), self::row(3, $type, 'manual')]);
+            $repo->expects(self::never())->method('countAliases');
+            $repo->expects(self::never())->method('deleteMappings');
 
-        $result = (new FeatureMapBulk($repo, $this->resolver()))->apply(FeatureMapBulk::DELETE, [1, 2, 3], 'stars');
+            $result = (new FeatureMapBulk($repo, $this->resolver()))->apply(FeatureMapBulk::DELETE, [1, 2, 3], $type);
 
-        self::assertSame(FeatureMapBulk::DELETE, $result->action);
-        self::assertSame(3, $result->selected);
-        self::assertSame(1, $result->changed);
-        self::assertSame(2, $result->unchanged, 'the standard values stay');
-        self::assertSame(4, $result->aliases);
-        self::assertSame('Value 2', $result->name);
-        self::assertSame([], $result->undo, 'a delete has no Undo');
+            self::assertSame(FeatureMapBulk::DELETE, $result->action, $type);
+            self::assertSame(3, $result->selected, $type);
+            self::assertSame(0, $result->changed, $type);
+            self::assertSame(3, $result->unchanged, $type . ': added from Unmapped values or not, every value stays');
+        }
     }
 
     public function testDeleteOnADynamicListDeletesEveryValue(): void
     {
         $repo = self::repo($this, [self::row(5, 'hotel_facility'), self::row(6, 'hotel_facility', 'auto')]);
-        $repo->method('countAliases')->willReturn(7);
+        $repo->expects(self::once())->method('countAliases')->with([5, 6])->willReturn(7);
         $repo->expects(self::once())->method('deleteMappings')->with([5, 6]);
 
         $result = (new FeatureMapBulk($repo, $this->resolver()))->apply(FeatureMapBulk::DELETE, [5, 6], 'hotel_facility');
 
+        self::assertSame(FeatureMapBulk::DELETE, $result->action);
+        self::assertSame(2, $result->selected);
         self::assertSame(2, $result->changed);
         self::assertSame(0, $result->unchanged);
+        self::assertSame(7, $result->aliases, 'their provider values go with them');
         self::assertSame('', $result->name, 'several');
+        self::assertSame([], $result->undo, 'a delete has no Undo');
     }
 
-    public function testDeleteWithOnlyStandardValuesTouchesNothing(): void
+    public function testDeletingOneValueNamesIt(): void
     {
-        $repo = self::repo($this, [self::row(1, 'board'), self::row(2, 'board')]);
-        $repo->expects(self::never())->method('countAliases');
-        $repo->expects(self::never())->method('deleteMappings');
+        $repo = self::repo($this, [self::row(8, 'resort', 'auto')]);
+        $repo->expects(self::once())->method('deleteMappings')->with([8]);
 
-        $result = (new FeatureMapBulk($repo, $this->resolver()))->apply(FeatureMapBulk::DELETE, [1, 2], 'board');
+        $result = (new FeatureMapBulk($repo, $this->resolver()))->apply(FeatureMapBulk::DELETE, [8], 'resort');
 
-        self::assertSame(0, $result->changed);
-        self::assertSame(2, $result->unchanged);
+        self::assertSame(1, $result->changed);
+        self::assertSame('Value 8', $result->name);
     }
 
     public function testNoValuesOrNoFeatureReadsNothing(): void
@@ -194,16 +197,16 @@ final class FeatureMapBulkTest extends TestCase
         );
 
         self::assertSame(FeatureMapBulk::DEACTIVATE, $result->action);
-        self::assertSame(2, $result->changed, 'the bar\'s Disable: standard values too');
+        self::assertSame(2, $result->changed, 'every ticked value');
     }
 
     public function testSelectAllTakesEveryValueTheListsFiltersMatch(): void
     {
-        $query = new FeatureMapListQuery('stars', status: 'A');
+        $query = new FeatureMapListQuery('hotel_facility', status: 'A');
         $repo = $this->createMock(FeatureMapRepositoryInterface::class);
         $repo->expects(self::once())->method('getMapIds')->with($query->condition())->willReturn([4, 5]);
-        $repo->expects(self::once())->method('getMappingsByIds')->with([4, 5], 'stars')->willReturn([self::row(4, 'stars', 'auto'), self::row(5, 'stars')]);
-        $repo->expects(self::once())->method('deleteMappings')->with([4]);
+        $repo->expects(self::once())->method('getMappingsByIds')->with([4, 5], 'hotel_facility')->willReturn([self::row(4, 'hotel_facility', 'auto'), self::row(5, 'hotel_facility')]);
+        $repo->expects(self::once())->method('deleteMappings')->with([4, 5]);
 
         $result = (new FeatureMapBulk($repo, $this->resolver()))->applyRequest(
             ['bulk_action' => 'delete', 'select_all' => 'Y', 'map_ids' => ['9']],
@@ -211,33 +214,6 @@ final class FeatureMapBulkTest extends TestCase
         );
 
         self::assertSame(2, $result->selected, 'not the ticked values: every one the filters match');
-        self::assertSame(1, $result->changed);
-        self::assertSame(1, $result->unchanged, 'the standard value stays');
-    }
-
-    public function testDisableInsteadDisablesOnlyTheValuesTheDeleteDialogIsAbout(): void
-    {
-        $repo = self::repo($this, [self::row(1, 'stars'), self::row(2, 'stars', 'auto'), self::row(3, 'stars', 'manual', 'D')]);
-        $repo->expects(self::once())->method('bulkUpdateStatus')->with([2], 'D');
-
-        $result = (new FeatureMapBulk($repo, $this->resolver()))->applyRequest(
-            ['bulk_action' => 'deactivate', 'map_ids' => ['1', '2', '3'], 'deletable_only' => 'Y'],
-            new FeatureMapListQuery('stars'),
-        );
-
-        self::assertSame(2, $result->selected, 'not the standard value the dialog says stays');
-        self::assertSame(1, $result->changed);
-        self::assertSame(1, $result->unchanged, 'already disabled');
-        self::assertSame([2 => ['status' => 'A']], $result->undo);
-    }
-
-    public function testDisableInsteadOnADynamicListDisablesEveryTickedValue(): void
-    {
-        $repo = self::repo($this, [self::row(5, 'hotel_facility'), self::row(6, 'hotel_facility', 'auto')]);
-        $repo->expects(self::once())->method('bulkUpdateStatus')->with([5, 6], 'D');
-
-        $result = (new FeatureMapBulk($repo, $this->resolver()))->apply(FeatureMapBulk::DEACTIVATE, [5, 6], 'hotel_facility', deletableOnly: true);
-
         self::assertSame(2, $result->changed);
     }
 

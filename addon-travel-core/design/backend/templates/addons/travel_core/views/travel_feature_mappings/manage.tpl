@@ -11,8 +11,9 @@
  *     action posts travel_feature_mappings.bulk_update.
  *
  * A fixed list (stars, meal plan, room type, property type, travel group:
- * FeatureMapBulk::isFixedList) keeps its standard values: the bar never
- * offers Delete for them, and the server refuses it too.
+ * FeatureMapBulk::isFixedList) keeps every value: its page has no Delete,
+ * and the server refuses it too. Disabling a value stops giving it to
+ * hotels.
  *}
 
 {capture name="mainbox"}
@@ -53,7 +54,7 @@
         </p>
     </div>
 
-    {* A fixed list keeps its standard values (FeatureMapBulk::canDelete) *}
+    {* A fixed list keeps every value (FeatureMapBulk::canDelete) *}
     {if $fm_list.fixed}
         <div class="travel-fm-note" role="note">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -151,7 +152,6 @@
           data-ca-fm-list
           data-ca-fm-type="{$type_label|escape:'html'}"
           data-ca-fm-total="{$fm_list.total}"
-          data-ca-fm-deletable="{$fm_list.deletable}"
           data-ca-fm-linkable="{$fm_list.linkable}"
           data-ca-fm-t-none="{__("travel_core.fm_select_all")|escape:'html'}"
           data-ca-fm-t-selected="{__("travel_core.fml_selected")|escape:'html'}"
@@ -165,9 +165,7 @@
           data-ca-fm-t-every-done="{__("travel_core.fml_every_selected")|escape:'html'}"
           {/if}
           data-ca-fm-t-every-clear="{__("travel_core.fml_clear_selection")|escape:'html'}"
-          data-ca-fm-t-link="{__("travel_core.fml_link_count")|escape:'html'}"
-          data-ca-fm-t-delete="{__("delete")|escape:'html'}"
-          data-ca-fm-t-delete-some="{__("travel_core.fml_delete_count")|escape:'html'}">
+          data-ca-fm-t-link="{__("travel_core.fml_link_count")|escape:'html'}">
         <input type="hidden" name="security_hash" value="{$security_hash}">
         {foreach $fm_list.params as $fm_param => $fm_value}
             <input type="hidden" name="{$fm_param}" value="{$fm_value|escape:'html'}">
@@ -181,7 +179,7 @@
                 <input type="checkbox" data-ca-fm-all>
                 <span data-ca-fm-label aria-live="polite">{__("travel_core.fm_select_all")}</span>
             </label>
-            <span class="travel-fm-bar__hint" data-ca-fm-idle>{if $fm_list.deletable > 0}{__("travel_core.fml_hint")}{else}{__("travel_core.fml_hint_no_delete")}{/if}</span>
+            <span class="travel-fm-bar__hint" data-ca-fm-idle>{if $fm_list.can_delete}{__("travel_core.fml_hint")}{else}{__("travel_core.fml_hint_no_delete")}{/if}</span>
             <div class="travel-fm-bar__actions" data-ca-fm-actions hidden>
                 <button type="button" class="travel-fm-textbtn" data-ca-fm-page hidden></button>
                 <button type="button" class="travel-fm-textbtn" data-ca-fm-clear>{__("travel_core.fml_clear")}</button>
@@ -200,11 +198,13 @@
                         <span data-ca-fm-link-label></span>
                     </button>
                 {/if}
-                <span class="travel-fm-bar__fill"></span>
-                <button type="button" class="travel-fm-btn travel-fm-btn--danger" data-ca-fm-delete hidden>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                    <span data-ca-fm-delete-label>{__("delete")}</span>
-                </button>
+                {if $fm_list.can_delete}
+                    <span class="travel-fm-bar__fill"></span>
+                    <button type="button" class="travel-fm-btn travel-fm-btn--danger" data-ca-fm-delete hidden>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                        {__("delete")}
+                    </button>
+                {/if}
             </div>
         </div>
 
@@ -235,7 +235,6 @@
                     <tr class="travel-fm-row{if $m.status != 'A'} is-off{/if}" data-ca-fm-row
                         data-ca-fm-status="{if $m.status == 'A'}A{else}D{/if}"
                         data-ca-fm-linkable="{if $m.can_link}Y{else}N{/if}"
-                        data-ca-fm-deletable="{if $m.can_delete}Y{else}N{/if}"
                         data-ca-fm-name="{$fm_name|escape:'html'}">
                         <td class="travel-fm-list__check">
                             <label class="travel-fm-check">
@@ -317,9 +316,11 @@
             </table>
         </div>
 
-        {* Delete asks first: what goes with the values, what stays.
-           feature-mappings.js fills it from the ticked rows: the one or
-           many form of each line, [count], [type] and [providers]. *}
+        {* Delete asks first: what goes with the values, and that a provider
+           still sending one adds it back. feature-mappings.js fills it from
+           the ticked rows: the one or many form of each line, [count],
+           [type] and [providers]. *}
+        {if $fm_list.can_delete}
         <dialog class="travel-fm-dialog" data-ca-fm-dialog aria-labelledby="fm_delete_title" aria-describedby="fm_delete_values"
                 data-ca-fm-t-more="{__("travel_core.fml_del_more")|escape:'html'}">
             <div class="travel-fm-dialog__head">
@@ -334,20 +335,8 @@
                     data-ca-fm-one="{__("travel_core.fml_del_aliases_one")|escape:'html'}"
                     data-ca-fm-many="{__("travel_core.fml_del_aliases")|escape:'html'}"
                     data-ca-fm-every="{__("travel_core.fml_del_aliases_every")|escape:'html'}"></li>
-                {if $fm_list.fixed}
-                    <li data-ca-fm-one="{__("travel_core.fml_del_fixed_one")|escape:'html'}" data-ca-fm-many="{__("travel_core.fml_del_fixed")|escape:'html'}"></li>
-                    {if $fm_list.one_value}
-                        <li data-ca-fm-one="{__("travel_core.fml_del_hotels_keep_one")|escape:'html'}" data-ca-fm-many="{__("travel_core.fml_del_hotels_keep")|escape:'html'}"></li>
-                    {else}
-                        <li data-ca-fm-one="{__("travel_core.fml_del_hotels_lose_one")|escape:'html'}" data-ca-fm-many="{__("travel_core.fml_del_hotels_lose")|escape:'html'}"></li>
-                    {/if}
-                {else}
-                    <li data-ca-fm-one="{__("travel_core.fml_del_dynamic_one")|escape:'html'}" data-ca-fm-many="{__("travel_core.fml_del_dynamic")|escape:'html'}"></li>
-                {/if}
+                <li data-ca-fm-one="{__("travel_core.fml_del_dynamic_one")|escape:'html'}" data-ca-fm-many="{__("travel_core.fml_del_dynamic")|escape:'html'}"></li>
                 <li>{if $configured_feature_id > 0}{__("travel_core.fml_del_variants", ["[feature]" => $fm_feature|escape:'html'])} {/if}{__("travel_core.fml_del_final")}</li>
-                <li class="travel-fm-dialog__kept" data-ca-fm-kept hidden
-                    data-ca-fm-one="{__("travel_core.fml_del_kept_one", ["[type]" => $type_label])|escape:'html'}"
-                    data-ca-fm-many="{__("travel_core.fml_del_kept", ["[type]" => $type_label])|escape:'html'}"></li>
             </ul>
             <div class="travel-fm-dialog__tip">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -361,6 +350,7 @@
                         data-ca-fm-many="{__("travel_core.fml_del_button")|escape:'html'}"></button>
             </div>
         </dialog>
+        {/if}
     </form>
 
     {else}

@@ -16,8 +16,8 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * A fixed list (FeatureMapper::STRICT_FEATURE_TYPES: stars, meal plan, room
  * type, property type, travel group) never grows from what providers send:
  * its standard values are seeded and every provider's values are mapped to
- * them. Those can't be deleted (disabling one stops giving it to hotels);
- * a value an admin added to the list from Unmapped values can.
+ * them. None of its values can be deleted, not even one added from
+ * Unmapped values: disabling one stops giving it to hotels.
  *
  * Linking does what a sync does the first time it gives a hotel a value
  * (VariantResolver): the CS-Cart variant with the same name, or a new one.
@@ -44,15 +44,10 @@ final class FeatureMapBulk
         return in_array($featureType, FeatureMapper::STRICT_FEATURE_TYPES, true);
     }
 
-    /**
-     * Every value can be deleted but a fixed list's standard ones.
-     *
-     * @param array<string, mixed> $row a travel_feature_map row
-     */
-    public static function canDelete(array $row): bool
+    /** Values can be deleted from every list but a fixed one. */
+    public static function canDelete(string $featureType): bool
     {
-        return !self::isFixedList(TypeCoerce::toString($row['feature_type'] ?? ''))
-            || TypeCoerce::toString($row['mapping_source'] ?? 'seed') !== 'seed';
+        return !self::isFixedList($featureType);
     }
 
     /**
@@ -71,8 +66,6 @@ final class FeatureMapBulk
     /**
      * An action as the list posts it: bulk_action and the ticked values
      * (map_ids[]), or select_all=Y for every value the list's filters match.
-     * With deletable_only=Y (the delete dialog's "Disable instead") it acts
-     * on the ones among them that can be deleted: the ones that dialog is about.
      *
      * @param array<array-key, mixed> $request
      */
@@ -82,29 +75,20 @@ final class FeatureMapBulk
             ? $this->repo->getMapIds($query->condition())
             : RequestCoerce::intList($request, 'map_ids');
 
-        return $this->apply(
-            RequestCoerce::string($request, 'bulk_action'),
-            $mapIds,
-            $query->featureType,
-            RequestCoerce::string($request, 'deletable_only') === 'Y',
-        );
+        return $this->apply(RequestCoerce::string($request, 'bulk_action'), $mapIds, $query->featureType);
     }
 
     /**
      * @param list<int> $mapIds the values asked for; only the feature's own are touched
-     * @param bool $deletableOnly only the ones among them that can be deleted
      */
-    public function apply(string $action, array $mapIds, string $featureType, bool $deletableOnly = false): FeatureMapBulkResult
+    public function apply(string $action, array $mapIds, string $featureType): FeatureMapBulkResult
     {
         $rows = $mapIds === [] || $featureType === '' ? [] : $this->repo->getMappingsByIds($mapIds, $featureType);
-        if ($deletableOnly) {
-            $rows = array_values(array_filter($rows, self::canDelete(...)));
-        }
 
         return match ($action) {
             self::ACTIVATE => $this->setStatus($rows, 'A', $action),
             self::DEACTIVATE => $this->setStatus($rows, 'D', $action),
-            self::DELETE => $this->delete($rows),
+            self::DELETE => $this->delete($rows, $featureType),
             self::LINK => $this->link($rows),
             default => new FeatureMapBulkResult($action),
         };
@@ -176,15 +160,20 @@ final class FeatureMapBulk
     }
 
     /**
+     * Deletes the values with their provider values; on a fixed list, none:
+     * they all count as left as they were.
+     *
      * @param list<array<string, mixed>> $rows
      */
-    private function delete(array $rows): FeatureMapBulkResult
+    private function delete(array $rows, string $featureType): FeatureMapBulkResult
     {
         $ids = [];
-        foreach ($rows as $row) {
-            $mapId = TypeCoerce::toInt($row['map_id'] ?? 0);
-            if ($mapId > 0 && self::canDelete($row)) {
-                $ids[] = $mapId;
+        if (self::canDelete($featureType)) {
+            foreach ($rows as $row) {
+                $mapId = TypeCoerce::toInt($row['map_id'] ?? 0);
+                if ($mapId > 0) {
+                    $ids[] = $mapId;
+                }
             }
         }
         $aliases = 0;

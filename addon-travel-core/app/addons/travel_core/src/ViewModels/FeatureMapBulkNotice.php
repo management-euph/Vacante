@@ -11,8 +11,8 @@ use Tygh\Addons\TravelCore\Services\FeatureMapBulkResult;
 /**
  * The notices after one of Feature Mappings' bulk actions: what changed,
  * with an Undo link when it can be undone, and a warning for what was left
- * as it was (a fixed list's standard values, values that could not be
- * linked).
+ * as it was (a fixed list's values, which can't be deleted; values that
+ * could not be linked).
  *
  * Messages are HTML (CS-Cart shows a notice's message as is): the names in
  * them are escaped here.
