@@ -189,6 +189,63 @@ final class IpnHandlerTransitionTest extends TestCase
         self::assertSame('F', $finalizerCalls[0]['response']['order_status']);
     }
 
+    public function testExpiredCardNamesTheReasonAndKeepsNetopiasCodeAndText(): void
+    {
+        // The sandbox card 9900 5416 3143 7790: NETOPIA's page says
+        // "Expired card"; the notification carries its code and text.
+        $finalizerCalls = [];
+        $statusChangerCalls = [];
+        $paymentInfoCalls = [];
+
+        $handler = $this->buildHandler(
+            currentOrderStatus: 'O',
+            finalizerCalls:     $finalizerCalls,
+            statusChangerCalls: $statusChangerCalls,
+            paymentInfoCalls:   $paymentInfoCalls,
+        );
+
+        $body = (string) json_encode([
+            'order' => ['orderID' => '42-1713600000123456'],
+            'payment' => [
+                'ntpID' => 'ntp-42',
+                'status' => 12,
+                'amount' => 330.91,
+                'currency' => 'RON',
+                'code' => '19',
+                'message' => 'Expired card',
+            ],
+        ]);
+        $handler->handle($body, $this->signJwt($body));
+
+        self::assertSame('netopia_customer_msg_declined_expired_card', $finalizerCalls[0]['response']['reason_text'] ?? null);
+        self::assertSame('F', $finalizerCalls[0]['response']['order_status'] ?? null);
+        self::assertSame('Expired card (19)', $paymentInfoCalls[0]['info']['netopia_processor_message'] ?? null);
+    }
+
+    public function testAPaidRetryReplacesTheEarlierAttemptsProcessorMessage(): void
+    {
+        $finalizerCalls = [];
+        $statusChangerCalls = [];
+        $paymentInfoCalls = [];
+
+        $handler = $this->buildHandler(
+            currentOrderStatus: 'F',
+            finalizerCalls:     $finalizerCalls,
+            statusChangerCalls: $statusChangerCalls,
+            paymentInfoCalls:   $paymentInfoCalls,
+            paymentInfo:        ['netopia_processor_message' => 'Expired card (19)'],
+        );
+
+        $body = (string) json_encode([
+            'order' => ['orderID' => '42-1713600000123456'],
+            'payment' => ['ntpID' => 'ntp-42', 'status' => 3, 'amount' => 330.91, 'currency' => 'RON', 'code' => '00', 'message' => 'Approved'],
+        ]);
+        $handler->handle($body, $this->signJwt($body));
+
+        self::assertSame('Approved (00)', $paymentInfoCalls[0]['info']['netopia_processor_message'] ?? null);
+        self::assertStringContainsString('NETOPIA: Approved (00)', $statusChangerCalls[0]['reason'] ?? '');
+    }
+
     public function testIpnResolvesCsCartOrderIdFromSuffixedNetopiaOrderId(): void
     {
         // NETOPIA rejects re-use of orderID, so PayloadBuilder appends a

@@ -4,8 +4,8 @@
    order page (views/orders/details.tpl, inside the order's form). CS-Cart
    uses an override's output in place of the default only when it is not
    empty, so every other value is left as CS-Cart shows it: this outputs
-   nothing unless the line is a NETOPIA order's payment link or the amount
-   it can still be refunded from.
+   nothing unless the line is a NETOPIA order's payment link, the amount it
+   can still be refunded from, or NETOPIA's processor message.
 
    One line, cut with … (the full link in the tooltip), opening in a new
    window; the copy button (type="button", never submits the order's form)
@@ -15,7 +15,10 @@
    "Amount charged", the money the card gets back ("Amount" when NETOPIA's
    charge was not recorded), gets a Refund link to the order's NETOPIA tab
    while some of it can still be refunded ($netopia_refund_link_key,
-   controllers/backend/orders.post.php). *}
+   controllers/backend/orders.post.php).
+
+   "Processor message" is NETOPIA's own code and text ("Expired card (19)",
+   Status\ProcessorResponse), escaped: it comes from NETOPIA, not the store. *}
 {if $key == "netopia_payment_link" && $netopia_payment_link_view.safe}
 {script src="js/addons/netopia_payments/order_panel.js"}
 <span class="netopia-pi-link" style="display:flex; align-items:center; gap:6px; min-width:0; max-width:100%;">
@@ -37,4 +40,6 @@
     <a class="btn btn-small" href="{"orders.details?order_id=`$order_info.order_id`&selected_section=netopia"|fn_url}">{__("netopia_refund_link")}</a>
 </span>
 {/if}
+{elseif $key == "netopia_processor_message"}
+<bdi>{$item|escape}</bdi>
 {/if}

@@ -107,6 +107,8 @@ final class PaymentLinkService
                 'transaction_id' => $ntpId,
                 'netopia_order_id' => $netopiaOrderId,
                 'netopia_start_amount' => IpnHandler::formatAmount($startAmount, $startCurrency),
+                // A new link: an earlier attempt's "Expired card" is not its.
+                'netopia_processor_message' => '',
             ]);
 
             return ['success' => true, 'payment_url' => $paymentUrl, 'error' => ''];

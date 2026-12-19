@@ -8,6 +8,7 @@ use Closure;
 use Netopia\CsCart\Http\ApiClient;
 use Netopia\CsCart\Payment\PayloadBuilder;
 use Netopia\CsCart\Session\ThreeDsSessionStore;
+use Netopia\CsCart\Status\ProcessorResponse;
 use Netopia\CsCart\Status\StatusMapper;
 use Netopia\CsCart\Status\StatusMessage;
 use Netopia\CsCart\Support\Arr;
@@ -133,14 +134,15 @@ final class ThreeDsReturnHandler
         $verifyNtp = Arr::string($payment, 'ntpID', $ntpId);
 
         $status = PaymentStatus::tryFrom($ntpStatus);
-        $netopiaMessage = Arr::string($errorBlock, 'message');
+        $processorResponse = ProcessorResponse::fromBlock($errorBlock);
 
         ($this->paymentInfoUpdater)($orderId, [
             'transaction_id' => $verifyNtp,
+            'netopia_processor_message' => $processorResponse->text(),
         ]);
 
         $csStatus = $this->statusMapper->map($ntpStatus, $params);
-        $reason = $this->statusMessage->forCustomer($status, $netopiaMessage);
+        $reason = $this->statusMessage->forCustomer($status, $processorResponse->message, $processorResponse->code);
 
         ($this->paymentFinalizer)($orderId, [
             'order_status' => $csStatus,

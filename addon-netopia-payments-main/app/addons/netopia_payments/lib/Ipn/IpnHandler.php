@@ -6,6 +6,7 @@ namespace Netopia\CsCart\Ipn;
 
 use Closure;
 use Netopia\CsCart\Key\KeyStorage;
+use Netopia\CsCart\Status\ProcessorResponse;
 use Netopia\CsCart\Status\StatusMapper;
 use Netopia\CsCart\Status\StatusMessage;
 use Netopia\CsCart\Support\Arr;
@@ -157,7 +158,7 @@ final class IpnHandler
             'order_id' => $orderId,
             'payload' => self::redactPayloadForLog($payload),
         ]);
-        $netopiaMessage = Arr::string($payment, 'message');
+        $processorResponse = ProcessorResponse::fromBlock($payment);
         // Pulled from the JWT-verified payload (not the pre-verification
         // $orderRaw used for routing). Persisted below so the admin
         // "Payment ID" field reflects whichever attempt NETOPIA just
@@ -243,8 +244,8 @@ final class IpnHandler
             return;
         }
 
-        $customerReason = $this->statusMessage->forCustomer($statusEnum, $netopiaMessage);
-        $adminReason = $this->statusMessage->forAdmin($statusEnum, $ntpStatus, $netopiaMessage);
+        $customerReason = $this->statusMessage->forCustomer($statusEnum, $processorResponse->message, $processorResponse->code);
+        $adminReason = $this->statusMessage->forAdmin($statusEnum, $ntpStatus, $processorResponse->message, $processorResponse->code);
 
         // First-time finalisation goes through fn_finish_payment so CS-Cart
         // runs its full post-checkout pipeline (profit, point credit, etc.).
@@ -257,6 +258,7 @@ final class IpnHandler
                 'transaction_id' => $ntpId,
                 'netopia_amount' => self::formatAmount($amount, $currency),
                 'netopia_order_id' => $netopiaOrderId,
+                'netopia_processor_message' => $processorResponse->text(),
             ]);
             ($this->paymentFinalizer)($orderId, [
                 'order_status' => $csStatus,
@@ -275,6 +277,7 @@ final class IpnHandler
                 'order_status' => $csStatus,
                 'reason_text' => $customerReason,
                 'netopia_order_id' => $netopiaOrderId,
+                'netopia_processor_message' => $processorResponse->text(),
             ];
             if ($statusEnum?->followsPayment() === true) {
                 // A chargeback / reversal / cancellation of the payment that
