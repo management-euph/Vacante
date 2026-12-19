@@ -17,9 +17,10 @@
 {$np_desc = $processor_params.order_description|default:"comanda #[order_id] din [site_url]"}
 {$np_site = $config.current_host|default:$config.http_host|default:"example.ro"}
 {$np_currency = $smarty.const.CART_PRIMARY_CURRENCY|default:"RON"}
-{* An expired certificate still verifies NETOPIA's signatures (KeyInspector::usable). *}
-{$np_blocked_sandbox = $np_keys.sandbox.public_key.state != "ok" && $np_keys.sandbox.public_key.state != "expired"}
-{$np_blocked_live = $np_keys.live.public_key.state != "ok" && $np_keys.live.public_key.state != "expired"}
+{* No key blocks a mode: NETOPIA's notifications are verified with its
+   published key, built into the add-on (Ipn\NetopiaKey). *}
+{$np_blocked_sandbox = false}
+{$np_blocked_live = false}
 
 {literal}
 <style>
@@ -165,7 +166,6 @@
                     <b>{__("netopia_live_confirm_title")}</b>
                     <div class="muted">{__("netopia_live_confirm_text")}</div>
                     <p class="muted" data-np-live-creds-missing hidden><span class="netopia-pill netopia-pill--bad">{__("netopia_key_missing")}</span> {__("netopia_live_confirm_no_api_key")}</p>
-                    <p class="muted" data-np-live-keys-missing {if !$np_blocked_live}hidden{/if}><span class="netopia-pill netopia-pill--bad">{__("netopia_key_missing")}</span> {__("netopia_live_confirm_no_key")}</p>
                     <button type="button" class="btn btn-primary" data-np-live-yes>{__("netopia_live_confirm_yes")}</button>
                     <button type="button" class="btn" data-np-live-no>{__("netopia_live_confirm_no")}</button>
                 </div>
@@ -369,7 +369,7 @@
 
                 <p class="netopia-key__note">
                     {if $k.state == "expired"}{__("netopia_key_dates_passed", ["[date]" => $k.expires_at|date_format:"%d.%m.%Y"])} · {elseif $k.expires_at}{__("netopia_key_valid_until", ["[date]" => $k.expires_at|date_format:"%d.%m.%Y"])} · {/if}
-                    {if $k.required}{__("netopia_`$m`_public_key_description")}{else}{__("netopia_private_key_optional")}{/if}
+                    {if $t == "public_key"}{__("netopia_public_key_optional")}{else}{__("netopia_private_key_optional")}{/if}
                 </p>
 
                 <details {if $k.source == "pasted"}open{/if}>

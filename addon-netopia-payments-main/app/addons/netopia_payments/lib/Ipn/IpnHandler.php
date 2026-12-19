@@ -45,6 +45,7 @@ final class IpnHandler
      * @param OrderStatusChanger  $orderStatusChanger
      * @param Responder           $responder
      * @param LoggerInterface     $logger              receives the IPN audit trail
+     * @param list<string>        $builtInKeys         public keys always tried first: NETOPIA's published key
      */
     public function __construct(
         private readonly IpnVerifier $verifier,
@@ -58,6 +59,7 @@ final class IpnHandler
         private readonly Closure $orderStatusChanger,
         private readonly Closure $responder,
         private readonly LoggerInterface $logger = new NullLogger(),
+        private readonly array $builtInKeys = [NetopiaKey::PUBLIC_KEY],
     ) {
     }
 
@@ -101,40 +103,39 @@ final class IpnHandler
             return;
         }
 
+        // NETOPIA's published key first (NetopiaKey), then a key pasted or
+        // uploaded in the payment method, should NETOPIA have handed the
+        // merchant another one. The notification is trusted when one of
+        // them verifies its signature.
         $mode = PaymentMode::fromMixed($params['mode'] ?? null);
-        $publicKey = $this->keyStorage->load($params, 'public_key', $paymentId, $mode);
-        if ($publicKey === '') {
-            // NETOPIA will keep retrying the IPN as long as this returns a
-            // non-OK response, which means the order stays in its pre-IPN
-            // status (typically "Open") for the merchant. Escalate to `error`
-            // so the admin's log panel surfaces the misconfiguration instead
-            // of just a warning buried in the log stream.
-            $this->logger->error(
-                'NETOPIA IPN rejected: public key not configured — order status will not advance until a '
-                . $mode->value . '_public_key is uploaded or pasted in the payment method settings',
-                [
-                    'order_id' => $orderId,
-                    'payment_id' => $paymentId,
-                    'mode' => $mode->value,
-                ],
+        $keys = array_values(array_unique(array_filter(
+            [...$this->builtInKeys, $this->keyStorage->load($params, 'public_key', $paymentId, $mode)],
+            static fn (string $key): bool => trim($key) !== '',
+        )));
+
+        $result = ['verified' => false, 'payload' => null, 'error' => 'No public key to verify with'];
+        $errors = [];
+        foreach ($keys as $publicKey) {
+            $result = $this->verifier->verify(
+                publicKeyPem:        $publicKey,
+                posSignature:        Arr::string($params, 'pos_signature'),
+                rawPostBody:         $rawPostBody,
+                verificationToken:   $verificationToken,
             );
-            $this->respond(2, 5, 'Public key not configured for ' . $mode->value . ' mode');
-            return;
+            if ($result['verified']) {
+                break;
+            }
+            $errors[] = $result['error'];
         }
 
-        $result = $this->verifier->verify(
-            publicKeyPem:        $publicKey,
-            posSignature:        Arr::string($params, 'pos_signature'),
-            rawPostBody:         $rawPostBody,
-            verificationToken:   $verificationToken,
-        );
-
         if (!$result['verified']) {
+            $error = implode('; ', array_unique($errors)) ?: $result['error'];
             $this->logger->warning('NETOPIA IPN verification failed', [
                 'order_id' => $orderId,
-                'error' => $result['error'],
+                'mode' => $mode->value,
+                'error' => $error,
             ]);
-            $this->respond(2, 6, 'IPN verification failed: ' . $result['error']);
+            $this->respond(2, 6, 'IPN verification failed: ' . $error);
             return;
         }
 

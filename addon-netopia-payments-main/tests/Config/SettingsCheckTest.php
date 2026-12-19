@@ -26,7 +26,7 @@ final class SettingsCheckTest extends TestCase
         self::assertSame(['[mode]' => 'live'], $result['checks'][0]['params']);
     }
 
-    public function testACertificateWithOldDatesIsAWarningNotABlock(): void
+    public function testAnOldDatedCertificateChangesNothing(): void
     {
         $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
         self::assertNotFalse($key);
@@ -39,10 +39,10 @@ final class SettingsCheckTest extends TestCase
         // Seen a year after its dates ended, like NETOPIA's 2021-2022 sandbox certificate today.
         $result = SettingsCheck::run('ApiKey_sb', 'ApiKey_live', 'AB12-CD34-EF56-GH78-IJ90', PaymentMode::Sandbox, $cert, time() + 400 * 86400);
 
+        // NETOPIA's published key is what verifies notifications.
         self::assertTrue($result['ready']);
-        self::assertSame('warn', $result['checks'][2]['state']);
-        self::assertSame('netopia_test_public_key_old_dates', $result['checks'][2]['lang_key']);
-        self::assertArrayHasKey('[date]', $result['checks'][2]['params']);
+        self::assertSame('ok', $result['checks'][2]['state']);
+        self::assertSame('netopia_test_public_key_builtin', $result['checks'][2]['lang_key']);
     }
 
     public function testTheSameKeyInBothModesIsFlagged(): void
@@ -62,9 +62,18 @@ final class SettingsCheckTest extends TestCase
 
         self::assertFalse($result['ready']);
         self::assertSame(
-            ['netopia_test_api_key_missing', 'netopia_test_pos_missing', 'netopia_test_public_key_missing'],
+            ['netopia_test_api_key_missing', 'netopia_test_pos_missing', 'netopia_test_public_key_builtin'],
             array_column($result['checks'], 'lang_key'),
         );
+        self::assertSame(['bad', 'bad', 'ok'], array_column($result['checks'], 'state'), 'no public key is needed');
+    }
+
+    public function testNoPublicKeyIsNeeded(): void
+    {
+        $result = SettingsCheck::run('ApiKey_sb', 'ApiKey_live', 'AB12-CD34-EF56-GH78-IJ90', PaymentMode::Sandbox, '', time());
+
+        self::assertTrue($result['ready']);
+        self::assertSame(['ok', 'ok', 'ok'], array_column($result['checks'], 'state'));
     }
 
     public function testPosSignatureFormatIsAWarning(): void
@@ -77,11 +86,12 @@ final class SettingsCheckTest extends TestCase
         self::assertSame('netopia_test_pos_format', $result['checks'][1]['lang_key']);
     }
 
-    public function testUnreadablePublicKeyBlocks(): void
+    public function testAnUnreadableExtraKeyIsAWarning(): void
     {
         $result = SettingsCheck::run('k', '', 'AB12-CD34-EF56-GH78-IJ90', PaymentMode::Sandbox, 'garbage', time());
 
-        self::assertFalse($result['ready']);
-        self::assertSame('netopia_test_public_key_invalid', $result['checks'][2]['lang_key']);
+        self::assertTrue($result['ready'], 'it is ignored: the built-in key is used');
+        self::assertSame('warn', $result['checks'][2]['state']);
+        self::assertSame('netopia_test_public_key_invalid_ignored', $result['checks'][2]['lang_key']);
     }
 }

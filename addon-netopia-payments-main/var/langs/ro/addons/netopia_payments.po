@@ -271,8 +271,8 @@ msgid "Show both"
 msgstr "Arată ambele"
 
 msgctxt "Languages::netopia_keys_where"
-msgid "Download the keys from your NETOPIA account: Points of sale → Technical settings. Public key: .cer or .pem. Private key: .key."
-msgstr "Descărcați cheile din contul NETOPIA: Puncte de vânzare → Setări tehnice. Cheia publică: .cer sau .pem. Cheia privată: .key."
+msgid "No key is needed: NETOPIA's key for payment confirmations is built in. Keys you keep here (from NETOPIA: Points of sale → Technical settings) are stored, not required."
+msgstr "Nu este nevoie de nicio cheie: cheia NETOPIA pentru confirmările de plată este inclusă în modul. Cheile păstrate aici (din NETOPIA: Puncte de vânzare → Setări tehnice) sunt doar stocate, nu sunt necesare."
 
 msgctxt "Languages::netopia_live"
 msgid "Live"
@@ -294,9 +294,6 @@ msgctxt "Languages::netopia_live_confirm_no_api_key"
 msgid "The live API key is empty: fill it in above, or payments will be refused."
 msgstr "Cheia API live este goală: completați-o mai sus, altfel plățile vor fi refuzate."
 
-msgctxt "Languages::netopia_live_confirm_no_key"
-msgid "The live public key is not uploaded yet: add it on the Keys tab, or no order will be confirmed."
-msgstr "Cheia publică live nu este încărcată: adăugați-o în tabul Chei, altfel nicio comandă nu va fi confirmată."
 
 msgctxt "Languages::netopia_live_confirm_text"
 msgid "Customers will be charged for real once you save."
@@ -334,9 +331,6 @@ msgctxt "Languages::netopia_live_public_key"
 msgid "Live public key"
 msgstr "Cheie publică live"
 
-msgctxt "Languages::netopia_live_public_key_description"
-msgid "The public certificate (.cer) for the live POS, downloaded from the NETOPIA admin panel."
-msgstr "Certificatul public (.cer) pentru POS-ul live, descărcat din panoul NETOPIA."
 
 msgctxt "Languages::netopia_max_installments"
 msgid "Maximum installments"
@@ -582,9 +576,6 @@ msgctxt "Languages::netopia_private_key_optional"
 msgid "Optional: the addon does not use the private key, so it does not stop payments."
 msgstr "Opțională: modulul nu folosește cheia privată, deci lipsa ei nu oprește plățile."
 
-msgctxt "Languages::netopia_public_key_missing_warning"
-msgid "No public key is set for [mode] mode: payment notifications (IPN) cannot be verified."
-msgstr "Nu este setată cheia publică pentru modul [mode]: notificările de plată (IPN) nu pot fi verificate."
 
 msgctxt "Languages::netopia_refund_action"
 msgid "Refund"
@@ -814,9 +805,6 @@ msgctxt "Languages::netopia_sandbox_public_key"
 msgid "Sandbox public key"
 msgstr "Cheie publică sandbox"
 
-msgctxt "Languages::netopia_sandbox_public_key_description"
-msgid "The public certificate (.cer) for the sandbox POS."
-msgstr "Certificatul public (.cer) pentru POS-ul sandbox."
 
 msgctxt "Languages::netopia_setup_instructions"
 msgid "Create a payment method under Administration → Payment methods with the processor \"NETOPIA Payments\", then enter the POS signature, the API key and the sandbox/live public and private keys in its Configure tab."
@@ -939,21 +927,9 @@ msgid "The POS signature has the right format."
 msgstr "Semnătura POS are formatul corect."
 
 
-msgctxt "Languages::netopia_test_public_key_expires_soon"
-msgid "The [mode] public key expires on [date]. Download a new one from NETOPIA soon."
-msgstr "Cheia publică [mode] expiră pe [date]. Descărcați curând una nouă din NETOPIA."
 
-msgctxt "Languages::netopia_test_public_key_invalid"
-msgid "The [mode] public key cannot be read. Upload the .cer file from NETOPIA again."
-msgstr "Cheia publică [mode] nu poate fi citită. Încărcați din nou fișierul .cer din NETOPIA."
 
-msgctxt "Languages::netopia_test_public_key_missing"
-msgid "No [mode] public key: payment confirmations from NETOPIA cannot be verified."
-msgstr "Nu există cheie publică [mode]: confirmările de plată NETOPIA nu pot fi verificate."
 
-msgctxt "Languages::netopia_test_public_key_ok"
-msgid "The [mode] public key is readable."
-msgstr "Cheia publică [mode] poate fi citită."
 
 msgctxt "Languages::netopia_test_ready"
 msgid "The [mode] settings are complete. A [mode] test payment confirms that NETOPIA accepts the API key."
@@ -1047,9 +1023,6 @@ msgctxt "Languages::netopia_key_dates_passed"
 msgid "Dated until [date]: fine, only NETOPIA's signature is checked"
 msgstr "Datat până la [date]: e în regulă, se verifică doar semnătura NETOPIA"
 
-msgctxt "Languages::netopia_test_public_key_old_dates"
-msgid "The [mode] certificate is dated until [date]: fine, only NETOPIA's signature is checked, not the dates."
-msgstr "Certificatul [mode] este datat până la [date]: e în regulă, se verifică doar semnătura NETOPIA, nu datele."
 
 msgctxt "Languages::netopia_remove_key"
 msgid "Remove this key"
@@ -1062,3 +1035,15 @@ msgstr "Cheie lipită"
 msgctxt "Languages::netopia_key_removed"
 msgid "[key] removed."
 msgstr "[key]: cheia a fost ștearsă."
+
+msgctxt "Languages::netopia_test_public_key_builtin"
+msgid "Payment confirmations are checked with NETOPIA's published key, built into the add-on."
+msgstr "Confirmările de plată sunt verificate cu cheia publicată de NETOPIA, inclusă în modul."
+
+msgctxt "Languages::netopia_test_public_key_invalid_ignored"
+msgid "The [mode] key pasted or uploaded here can't be read and is ignored: NETOPIA's published key, built into the add-on, is used."
+msgstr "Cheia [mode] lipită sau încărcată aici nu poate fi citită și este ignorată: se folosește cheia publicată de NETOPIA, inclusă în modul."
+
+msgctxt "Languages::netopia_public_key_optional"
+msgid "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."
+msgstr "Opțional: confirmările de plată NETOPIA sunt verificate cu cheia publicată de NETOPIA, inclusă în modul. Adaugă o cheie aici doar dacă NETOPIA îți dă alta."
