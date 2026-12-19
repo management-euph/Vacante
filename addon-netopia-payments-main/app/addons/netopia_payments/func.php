@@ -161,6 +161,8 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
     $uploaded_signatures = [];
     /** @var array<string, true> $uploaded_slots the slots a key was uploaded to now */
     $uploaded_slots = [];
+    /** @var list<string> $saved_files "Live public key: live.….public.cer", one per file saved now */
+    $saved_files = [];
     foreach ($key_slots as $param_key => $file_input_name) {
         $raw = $_FILES[$file_input_name] ?? null;
         if (!is_array($raw) || empty($raw['name']) || ($raw['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
@@ -207,10 +209,14 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
                 $uploaded_signatures[$slot_mode->value] = $uploaded_signature;
             }
 
-            fn_set_notification('N', __('notice'), __('netopia_key_uploaded', ['[key]' => $param_key]));
+            $saved_files[] = __('netopia_' . $param_key) . ': ' . htmlspecialchars($stored, ENT_QUOTES, 'UTF-8');
         } catch (KeyStorageException $e) {
             fn_set_notification('W', __('warning'), $e->getMessage());
         }
+    }
+    if ($saved_files !== []) {
+        // One message for the Save, naming each file and the key it is.
+        fn_set_notification('N', __('notice'), __('netopia_key_files_saved', ['[files]' => implode(' · ', $saved_files)]));
     }
 
     // "Remove this key": the stored file, if any, and the key's text. A key

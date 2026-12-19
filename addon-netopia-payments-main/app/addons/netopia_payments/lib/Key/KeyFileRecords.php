@@ -25,6 +25,12 @@ use Netopia\CsCart\Support\Arr;
  * file is found by its name, as posted or as saved, or else by its content,
  * which re-links a file whose name an earlier Save already dropped.
  *
+ * A key is the same key whatever its line endings and spaces (sameKey()):
+ * a browser posts the paste box with Windows line endings (CRLF), NETOPIA's
+ * files have plain ones (LF). Compared as they were, every Save after an
+ * upload took the posted text for a new key, dropped the file's name (the
+ * card read "Pasted key") and deleted the file as an orphan.
+ *
  * Pure: works on params and on the directory's files, passed in as
  * name => content.
  */
@@ -51,7 +57,7 @@ final class KeyFileRecords
                     ...array_map('strval', array_keys($files)),
                 ], static fn (string $name): bool => $name !== '' && $name !== '.')));
                 foreach ($candidates as $name) {
-                    if (!isset($taken[$name]) && isset($files[$name]) && trim($files[$name]) === $text) {
+                    if (!isset($taken[$name]) && isset($files[$name]) && self::sameKey($files[$name], $text)) {
                         $match = $name;
                         break;
                     }
@@ -86,7 +92,7 @@ final class KeyFileRecords
             if ($name !== '') {
                 $usedNames[$name] = true;
             }
-            $text = trim(Arr::string($params, $slot));
+            $text = self::normalized(Arr::string($params, $slot));
             if ($text !== '') {
                 $usedTexts[$text] = true;
             }
@@ -95,11 +101,28 @@ final class KeyFileRecords
         $orphans = [];
         foreach ($files as $name => $content) {
             $name = (string) $name;
-            if (!isset($usedNames[$name]) && !isset($usedTexts[trim($content)])) {
+            if (!isset($usedNames[$name]) && !isset($usedTexts[self::normalized($content)])) {
                 $orphans[] = $name;
             }
         }
 
         return $orphans;
+    }
+
+    /**
+     * Whether two texts hold the same key: equal once line endings and other
+     * spaces are left out (a key's base64 lines mean the same however they
+     * are broken). Two empty texts are not a key.
+     */
+    public static function sameKey(string $a, string $b): bool
+    {
+        $a = self::normalized($a);
+
+        return $a !== '' && $a === self::normalized($b);
+    }
+
+    private static function normalized(string $text): string
+    {
+        return (string) preg_replace('/\s+/', '', $text);
     }
 }

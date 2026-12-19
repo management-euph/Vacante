@@ -119,4 +119,36 @@ final class KeyFileRecordsTest extends TestCase
 
         self::assertSame(['sandbox.AAAA-BBBB-CCCC-DDDD-EEEEprivate.key'], KeyFileRecords::orphans($params, self::FILES));
     }
+
+    public function testABrowsersLineEndingsDoNotDropTheFile(): void
+    {
+        // A browser posts the paste box with Windows line endings; NETOPIA's
+        // files have plain ones. Both are the same key.
+        $posted = [
+            'sandbox_public_key' => str_replace("\n", "\r\n", self::PUB),
+            'sandbox_private_key' => str_replace("\n", "\r\n", self::PRIV),
+        ];
+
+        $carried = KeyFileRecords::carry($posted, self::SAVED, self::FILES);
+
+        self::assertSame('sandbox.AAAA-BBBB-CCCC-DDDD-EEEE.public.cer', $carried['sandbox_public_key_file']);
+        self::assertSame('sandbox.AAAA-BBBB-CCCC-DDDD-EEEEprivate.key', $carried['sandbox_private_key_file']);
+        self::assertSame([], KeyFileRecords::orphans($carried, self::FILES));
+    }
+
+    public function testAFileWhoseNameWasLostIsKeptWhateverItsLineEndings(): void
+    {
+        $params = ['sandbox_public_key' => str_replace("\n", "\r\n", self::PUB), 'sandbox_private_key' => self::PRIV];
+
+        self::assertSame([], KeyFileRecords::orphans($params, self::FILES));
+    }
+
+    public function testTheSameKeyIsTheSameWhateverItsSpacing(): void
+    {
+        self::assertTrue(KeyFileRecords::sameKey(self::PUB, str_replace("\n", "\r\n", self::PUB) . "\r\n"));
+        self::assertTrue(KeyFileRecords::sameKey(self::PUB, "  " . str_replace("\n", "\n\n", self::PUB)));
+        self::assertFalse(KeyFileRecords::sameKey(self::PUB, self::PRIV));
+        self::assertFalse(KeyFileRecords::sameKey('', ''), 'two empty texts are not a key');
+        self::assertFalse(KeyFileRecords::sameKey(" \r\n", ''));
+    }
 }

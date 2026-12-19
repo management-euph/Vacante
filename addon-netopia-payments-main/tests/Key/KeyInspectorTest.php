@@ -93,6 +93,28 @@ final class KeyInspectorTest extends TestCase
         self::assertFalse(KeyInspector::usable(KeyInspector::INVALID));
     }
 
+    public function testTheCardSaysWhenItsFileWasSaved(): void
+    {
+        [$public] = RsaTestFixtures::generateKeyPair();
+        $root = sys_get_temp_dir() . '/netopia_inspect_' . bin2hex(random_bytes(6)) . '/';
+        mkdir($root . '5', 0o750, true);
+        $name = 'live.AAAA-BBBB-CCCC-DDDD-EEEE.public.cer';
+        file_put_contents($root . '5/' . $name, $public);
+        touch($root . '5/' . $name, 1797714000);
+        $inspector = new KeyInspector(new KeyStorage($root));
+
+        $overview = $inspector->overview(['live_public_key' => $public, 'live_public_key_file' => $name, 'sandbox_public_key' => $public], 5, time());
+
+        self::assertSame($name, $overview['live']['public_key']['file']);
+        self::assertSame(1797714000, $overview['live']['public_key']['saved_at']);
+        self::assertSame(0, $overview['sandbox']['public_key']['saved_at'], 'a pasted key has no file');
+        self::assertSame(0, $overview['live']['private_key']['saved_at']);
+
+        unlink($root . '5/' . $name);
+        rmdir($root . '5');
+        rmdir($root);
+    }
+
     public function testSourcePrefersTheUploadedFile(): void
     {
         self::assertSame('file', KeyInspector::source(['live_public_key_file' => 'a.cer', 'live_public_key' => 'x'], 'live_public_key'));

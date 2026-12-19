@@ -79,6 +79,24 @@ final class PaymentSaveHooksTest extends TestCase
         self::assertFileExists($this->keysDir . self::PUB_FILE);
     }
 
+    public function testASaveFromABrowserKeepsTheFilesAndTheirNames(): void
+    {
+        // A browser posts the paste boxes with Windows line endings (CRLF);
+        // the files have plain ones. This Save used to drop the names and
+        // delete the files.
+        $this->store($this->uploaded());
+        $posted = $this->posted();
+        $posted['sandbox_public_key'] = str_replace("\n", "\r\n", self::PUB);
+        $posted['sandbox_private_key'] = str_replace("\n", "\r\n", self::PRIV);
+
+        $params = $this->save($posted);
+
+        self::assertSame(self::PUB_FILE, $params['sandbox_public_key_file'] ?? null);
+        self::assertSame(self::PRIV_FILE, $params['sandbox_private_key_file'] ?? null);
+        self::assertFileExists($this->keysDir . self::PUB_FILE);
+        self::assertFileExists($this->keysDir . self::PRIV_FILE);
+    }
+
     public function testAStoreWhoseFileNamesAnEarlierSaveDroppedGetsThemBack(): void
     {
         // What the bug left: the texts, no file names, the files still on disk.

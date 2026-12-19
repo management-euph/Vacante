@@ -159,6 +159,20 @@ final class KeyStorage
     }
 
     /**
+     * When a key file was saved (its modification time, a Unix timestamp);
+     * 0 when there is no such file. Basename only, as readFile().
+     */
+    public function savedAt(string $dir, string $filename): int
+    {
+        if ($filename === '') {
+            return 0;
+        }
+        $filePath = $dir . basename($filename);
+
+        return is_file($filePath) ? (int) filemtime($filePath) : 0;
+    }
+
+    /**
      * The key files stored in a directory, name => content (trimmed); not
      * the .htaccess and index.html that secure it, nor anything too large to
      * be a key. [] when the directory does not exist.
