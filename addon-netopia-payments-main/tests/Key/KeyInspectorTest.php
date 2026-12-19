@@ -76,6 +76,23 @@ final class KeyInspectorTest extends TestCase
         self::assertTrue(KeyInspector::modeBlocked($overview, 'live'));
     }
 
+    public function testACertificateWithOldDatesIsUsableAndDoesNotBlock(): void
+    {
+        // NETOPIA's sandbox certificate is dated 2021-2022. The IPN check
+        // uses the key's signature, never the dates, so it still works.
+        $cert = self::certificate(30);
+        $dir = sys_get_temp_dir() . '/netopia_inspect_' . bin2hex(random_bytes(6)) . '/';
+        $inspector = new KeyInspector(new KeyStorage($dir));
+
+        $overview = $inspector->overview(['sandbox_public_key' => $cert], 5, time() + 400 * 86400);
+
+        self::assertSame(KeyInspector::EXPIRED, $overview['sandbox']['public_key']['state']);
+        self::assertTrue(KeyInspector::usable(KeyInspector::EXPIRED));
+        self::assertFalse(KeyInspector::modeBlocked($overview, 'sandbox'));
+        self::assertFalse(KeyInspector::usable(KeyInspector::MISSING));
+        self::assertFalse(KeyInspector::usable(KeyInspector::INVALID));
+    }
+
     public function testSourcePrefersTheUploadedFile(): void
     {
         self::assertSame('file', KeyInspector::source(['live_public_key_file' => 'a.cer', 'live_public_key' => 'x'], 'live_public_key'));

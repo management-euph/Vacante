@@ -144,9 +144,6 @@ msgctxt "Languages::netopia_customer_msg_refunded"
 msgid "Your payment has been refunded."
 msgstr "Your payment has been refunded."
 
-msgctxt "Languages::netopia_delete_key_file"
-msgid "Delete key file"
-msgstr "Delete key file"
 
 msgctxt "Languages::netopia_email_order_id_label"
 msgid "Order"
@@ -212,9 +209,6 @@ msgctxt "Languages::netopia_key_drop_replace"
 msgid "Drop a new file here to replace it"
 msgstr "Drop a new file here to replace it"
 
-msgctxt "Languages::netopia_key_expired"
-msgid "Expired"
-msgstr "Expired"
 
 msgctxt "Languages::netopia_key_expires_soon"
 msgid "Expires soon"
@@ -944,9 +938,6 @@ msgctxt "Languages::netopia_test_pos_ok"
 msgid "The POS signature has the right format."
 msgstr "The POS signature has the right format."
 
-msgctxt "Languages::netopia_test_public_key_expired"
-msgid "The [mode] public key expired on [date]. Download a new one from NETOPIA."
-msgstr "The [mode] public key expired on [date]. Download a new one from NETOPIA."
 
 msgctxt "Languages::netopia_test_public_key_expires_soon"
 msgid "The [mode] public key expires on [date]. Download a new one from NETOPIA soon."
@@ -1047,3 +1038,27 @@ msgstr "The order was cancelled. Rarely a reason to ask for payment."
 msgctxt "Languages::netopia_pls_hint_n"
 msgid "Checkout was not finished."
 msgstr "Checkout was not finished."
+
+msgctxt "Languages::netopia_key_old_dates"
+msgid "Loaded · old dates"
+msgstr "Loaded · old dates"
+
+msgctxt "Languages::netopia_key_dates_passed"
+msgid "Certificate dated until [date]. Only NETOPIA's signature is checked, not these dates, so the key works as long as it is the one in your NETOPIA account (NETOPIA's sandbox certificate carries old dates)"
+msgstr "Certificate dated until [date]. Only NETOPIA's signature is checked, not these dates, so the key works as long as it is the one in your NETOPIA account (NETOPIA's sandbox certificate carries old dates)"
+
+msgctxt "Languages::netopia_test_public_key_old_dates"
+msgid "The [mode] public key's certificate is dated until [date]. Only NETOPIA's signature is checked, not the dates: it works if this is the key from your NETOPIA account."
+msgstr "The [mode] public key's certificate is dated until [date]. Only NETOPIA's signature is checked, not the dates: it works if this is the key from your NETOPIA account."
+
+msgctxt "Languages::netopia_remove_key"
+msgid "Remove this key"
+msgstr "Remove this key"
+
+msgctxt "Languages::netopia_key_source_pasted"
+msgid "Pasted key"
+msgstr "Pasted key"
+
+msgctxt "Languages::netopia_key_removed"
+msgid "[key] removed."
+msgstr "[key] removed."

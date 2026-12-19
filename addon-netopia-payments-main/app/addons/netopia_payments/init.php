@@ -16,6 +16,7 @@ if (!defined('BOOTSTRAP')) {
 require_once __DIR__ . '/autoload.php';
 
 fn_register_hooks(
+    'update_payment_pre',
     'update_payment_post',
     'change_order_status',
 );

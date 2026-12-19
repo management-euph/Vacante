@@ -11,6 +11,12 @@ use Netopia\Payment2\Enum\PaymentMode;
  * Tells the admin what state each key is in, for the settings screen's key
  * cards and the "Check settings".
  *
+ * EXPIRED means the certificate's own dates have passed. That does not stop
+ * anything: IpnVerifier checks NETOPIA's signature with the key, never the
+ * certificate's dates, and NETOPIA still hands out sandbox certificates
+ * dated 2021–2022. So an expired certificate is usable(): the screens show
+ * it as a warning, not as a missing key.
+ *
  * Only NETOPIA's public key is used by the addon: IpnVerifier checks every
  * IPN's signature with it, so a missing, unreadable or expired public key
  * means no order is ever confirmed. The private key field is kept for
@@ -62,6 +68,14 @@ final class KeyInspector
             'expires_at' => $expiresAt,
             'expires_soon' => $expiresAt > 0 && $expiresAt - $now < self::EXPIRY_WARNING_DAYS * 86400,
         ];
+    }
+
+    /**
+     * Whether a public key in this state verifies NETOPIA's notifications.
+     */
+    public static function usable(string $state): bool
+    {
+        return $state === self::OK || $state === self::EXPIRED;
     }
 
     public static function inspectPrivate(string $pem): string
@@ -135,7 +149,7 @@ final class KeyInspector
     public static function modeBlocked(array $overview, string $mode): bool
     {
         foreach ($overview[$mode] ?? [] as $key) {
-            if ($key['required'] && $key['state'] !== self::OK) {
+            if ($key['required'] && !self::usable($key['state'])) {
                 return true;
             }
         }

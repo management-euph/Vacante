@@ -20,8 +20,10 @@ use Netopia\Payment2\Enum\PaymentMode;
  *
  *  - api_key        filled in; a warning when it equals the other mode's key
  *  - pos_signature  filled in and in the XXXX-XXXX-XXXX-XXXX-XXXX form
- *  - public_key     readable and not expired (KeyInspector). IPN signatures
- *                   are verified with it, so without it no order is confirmed.
+ *  - public_key     readable (KeyInspector). IPN signatures are verified
+ *                   with it, so without it no order is confirmed. A
+ *                   certificate whose dates have passed is a warning only:
+ *                   the signature is checked, never the dates.
  *
  * Results carry language keys and placeholders; the controller translates.
  */
@@ -92,7 +94,8 @@ final class SettingsCheck
         return match ($key['state']) {
             KeyInspector::MISSING => self::result('public_key', 'bad', 'netopia_test_public_key_missing', $modeParam),
             KeyInspector::INVALID => self::result('public_key', 'bad', 'netopia_test_public_key_invalid', $modeParam),
-            KeyInspector::EXPIRED => self::result('public_key', 'bad', 'netopia_test_public_key_expired', $modeParam + ['[date]' => gmdate('d.m.Y', $key['expires_at'])]),
+            // Only the signature is checked, never the certificate's dates.
+            KeyInspector::EXPIRED => self::result('public_key', 'warn', 'netopia_test_public_key_old_dates', $modeParam + ['[date]' => gmdate('d.m.Y', $key['expires_at'])]),
             default => $key['expires_soon']
                 ? self::result('public_key', 'warn', 'netopia_test_public_key_expires_soon', $modeParam + ['[date]' => gmdate('d.m.Y', $key['expires_at'])])
                 : self::result('public_key', 'ok', 'netopia_test_public_key_ok', $modeParam),

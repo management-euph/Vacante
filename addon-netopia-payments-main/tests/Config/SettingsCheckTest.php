@@ -26,6 +26,25 @@ final class SettingsCheckTest extends TestCase
         self::assertSame(['[mode]' => 'live'], $result['checks'][0]['params']);
     }
 
+    public function testACertificateWithOldDatesIsAWarningNotABlock(): void
+    {
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        self::assertNotFalse($key);
+        $csr = openssl_csr_new(['commonName' => 'netopia-sandbox'], $key);
+        self::assertNotFalse($csr);
+        $x509 = openssl_csr_sign($csr, null, $key, 30);
+        self::assertNotFalse($x509);
+        openssl_x509_export($x509, $cert);
+
+        // Seen a year after its dates ended, like NETOPIA's 2021-2022 sandbox certificate today.
+        $result = SettingsCheck::run('ApiKey_sb', 'ApiKey_live', 'AB12-CD34-EF56-GH78-IJ90', PaymentMode::Sandbox, $cert, time() + 400 * 86400);
+
+        self::assertTrue($result['ready']);
+        self::assertSame('warn', $result['checks'][2]['state']);
+        self::assertSame('netopia_test_public_key_old_dates', $result['checks'][2]['lang_key']);
+        self::assertArrayHasKey('[date]', $result['checks'][2]['params']);
+    }
+
     public function testTheSameKeyInBothModesIsFlagged(): void
     {
         [$public] = RsaTestFixtures::generateKeyPair();
