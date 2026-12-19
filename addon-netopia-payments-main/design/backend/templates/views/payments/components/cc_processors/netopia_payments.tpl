@@ -350,7 +350,7 @@
 
                 {if $k.file || $k.source == "pasted"}
                     <div class="netopia-key__file">
-                        <span>{if $k.file}{$k.file|escape:"html"}{else}{__("netopia_key_source_pasted")}{/if}</span>
+                        <span>{if $k.file}{$k.file|escape:"html"}{if $k.saved_at} <span class="muted">· {__("netopia_key_saved_at", ["[date]" => $k.saved_at|date_format:"%d.%m.%Y %H:%M"])}</span>{/if}{else}{__("netopia_key_source_pasted")}{/if}</span>
                         <label><input type="checkbox" name="delete_netopia_{$k.slot}" value="1" data-np-remove /> {__("netopia_remove_key")}</label>
                     </div>
                 {/if}

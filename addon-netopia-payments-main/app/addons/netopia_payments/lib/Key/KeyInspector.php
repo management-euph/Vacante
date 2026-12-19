@@ -106,10 +106,11 @@ final class KeyInspector
      * `wrong_mode` is the mode the stored file's name is for when that is not
      * the slot's mode (a sandbox.* file in a live slot): '' when it fits.
      * Files stored before uploads were checked (KeyFileName) can still sit in
-     * the wrong slot, and the card says so.
+     * the wrong slot, and the card says so. `saved_at` is when the slot's
+     * file was saved (0: no file).
      *
      * @param array<string, mixed> $params the saved processor_params
-     * @return array<string, array<string, array{slot: string, file: string, source: string, state: string, expires_at: int, expires_soon: bool, required: bool, wrong_mode: string}>>
+     * @return array<string, array<string, array{slot: string, file: string, saved_at: int, source: string, state: string, expires_at: int, expires_soon: bool, required: bool, wrong_mode: string}>>
      */
     public function overview(array $params, int $paymentId, int $now): array
     {
@@ -123,9 +124,11 @@ final class KeyInspector
                     ? self::inspectPublic($pem, $now)
                     : ['state' => self::inspectPrivate($pem), 'expires_at' => 0, 'expires_soon' => false];
 
+                $file = Arr::string($params, $slot . '_file');
                 $overview[$mode->value][$type] = [
                     'slot' => $slot,
-                    'file' => Arr::string($params, $slot . '_file'),
+                    'file' => $file,
+                    'saved_at' => $this->storage->savedAt($this->storage->dirFor($paymentId), $file),
                     'source' => self::source($params, $slot),
                     'state' => $inspected['state'],
                     'expires_at' => $inspected['expires_at'],
@@ -133,7 +136,7 @@ final class KeyInspector
                     // NETOPIA's notifications are verified with its published
                     // key (Ipn\NetopiaKey): a key here is never required.
                     'required' => false,
-                    'wrong_mode' => KeyFileName::wrongMode(Arr::string($params, $slot . '_file'), $mode)->value ?? '',
+                    'wrong_mode' => KeyFileName::wrongMode($file, $mode)->value ?? '',
                 ];
             }
         }

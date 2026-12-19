@@ -262,9 +262,13 @@ msgctxt "Languages::netopia_key_remove_marked"
 msgid "Removed when you save"
 msgstr "Removed when you save"
 
-msgctxt "Languages::netopia_key_uploaded"
-msgid "Key file uploaded: [key]"
-msgstr "Key file uploaded: [key]"
+msgctxt "Languages::netopia_key_files_saved"
+msgid "Key files saved: [files]"
+msgstr "Key files saved: [files]"
+
+msgctxt "Languages::netopia_key_saved_at"
+msgid "saved [date]"
+msgstr "saved [date]"
 
 msgctxt "Languages::netopia_key_valid_until"
 msgid "Valid until [date]"
