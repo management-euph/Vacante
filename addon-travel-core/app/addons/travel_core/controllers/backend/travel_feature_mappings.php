@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         )));
         $featureId = $back->featureType !== '' ? FeatureMapper::getFeatureId($back->featureType) : 0;
         $featureName = $featureId > 0 ? $repo->getFeatureNames([$featureId], TypeCoerce::toString(DESCR_SL))[$featureId] ?? '' : '';
-        foreach (FeatureMapBulkNotice::messages($result, FeatureMappingsView::TYPE_LABELS[$back->featureType] ?? '', $featureName, $undoHref) as [$type, $message]) {
+        foreach (FeatureMapBulkNotice::messages($result, FeatureMappingsView::typeLabel($back->featureType), $featureName, $undoHref) as [$type, $message]) {
             fn_set_notification($type, $type === 'W' ? __('warning') : __('notice'), $message);
         }
     };
@@ -382,7 +382,7 @@ if ($mode === 'manage') {
 
         $view->assign('view_mode', 'dashboard');
         $view->assign('type_stats', $typeStats);
-        $view->assign('type_labels', FeatureMappingsView::TYPE_LABELS);
+        $view->assign('type_labels', FeatureMappingsView::typeLabels());
         $view->assign('alias_providers', count(array_filter($aliasCounts, static fn (array $c): bool => array_sum($c) > 0)));
         $view->assign('unmapped_count', $unmappedCount);
         $view->assign('mapping_stats', $stats);
@@ -467,7 +467,7 @@ if ($mode === 'edit') {
     $mappingType = TypeCoerce::toString($mapping['feature_type'] ?? '');
 
     $view->assign('alias_cards', FeatureMappingsView::aliasCards($providers, $aliasCounts, $mappingType, $aliases));
-    $view->assign('type_label', FeatureMappingsView::TYPE_LABELS[$mappingType] ?? $mappingType);
+    $view->assign('type_label', FeatureMappingsView::typeLabel($mappingType));
     $view->assign('created_by_key', FeatureMappingsView::createdByKey(TypeCoerce::toString($mapping['mapping_source'] ?? '')));
     $view->assign('mapping', $mapping);
     $view->assign('all_features', $allFeatures);
