@@ -57,6 +57,36 @@ final class PaymentInfoDisplayTest extends TestCase
         self::assertSame(['transaction_id', 'netopia_amount', 'netopia_reason_text'], array_keys(PaymentInfoDisplay::arrange($saved)));
     }
 
+    public function testTheProcessorMessageComesRightAfterTheResponse(): void
+    {
+        // The notification saves NETOPIA's code and text before CS-Cart
+        // saves the order status and reason.
+        $saved = [
+            'transaction_id' => '3218600',
+            'netopia_start_amount' => '228,45 USD',
+            'netopia_processor_message' => 'Expired card (19)',
+            'netopia_amount' => '1.140,19 RON',
+            'order_status' => 'F',
+            'reason_text' => 'The transaction was declined: the card has expired.',
+        ];
+
+        self::assertSame([
+            'transaction_id',
+            'netopia_start_amount',
+            'netopia_amount',
+            'order_status',
+            'netopia_reason_text',
+            'netopia_processor_message',
+        ], array_keys(PaymentInfoDisplay::arrange($saved)));
+    }
+
+    public function testAProcessorMessageWithoutAResponseStaysWhereItIs(): void
+    {
+        $saved = ['transaction_id' => '1', 'netopia_processor_message' => 'Approved (00)', 'order_status' => 'P'];
+
+        self::assertSame(array_keys($saved), array_keys(PaymentInfoDisplay::arrange($saved)));
+    }
+
     public function testTheLinkIsShownWithoutItsScheme(): void
     {
         $link = PaymentInfoDisplay::link(' https://secure-sandbox.netopia-payments.com/ui/card?p=BxeyTe0f-RNCA6a-1ZQCp48 ');

@@ -128,9 +128,25 @@ msgctxt "Languages::netopia_customer_msg_declined"
 msgid "The transaction was declined by the bank."
 msgstr "The transaction was declined by the bank."
 
+msgctxt "Languages::netopia_customer_msg_declined_3ds"
+msgid "The transaction was declined: the card's 3-D Secure check failed."
+msgstr "The transaction was declined: the card's 3-D Secure check failed."
+
+msgctxt "Languages::netopia_customer_msg_declined_cvv"
+msgid "The transaction was declined: the CVV code is wrong."
+msgstr "The transaction was declined: the CVV code is wrong."
+
+msgctxt "Languages::netopia_customer_msg_declined_expired_card"
+msgid "The transaction was declined: the card has expired."
+msgstr "The transaction was declined: the card has expired."
+
 msgctxt "Languages::netopia_customer_msg_declined_insufficient_funds"
 msgid "The transaction was declined: insufficient funds."
 msgstr "The transaction was declined: insufficient funds."
+
+msgctxt "Languages::netopia_customer_msg_declined_invalid_card"
+msgid "The transaction was declined: the card number is not valid."
+msgstr "The transaction was declined: the card number is not valid."
 
 msgctxt "Languages::netopia_customer_msg_error"
 msgid "The payment could not be processed. Please try again or choose another payment method."
@@ -1057,6 +1073,10 @@ msgstr "NETOPIA"
 msgctxt "Languages::netopia_reason_text"
 msgid "Netopia response"
 msgstr "Netopia response"
+
+msgctxt "Languages::netopia_processor_message"
+msgid "Processor message"
+msgstr "Processor message"
 
 msgctxt "Languages::netopia_copy_link"
 msgid "Copy payment link"

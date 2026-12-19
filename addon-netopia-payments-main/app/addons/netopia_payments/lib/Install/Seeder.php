@@ -40,6 +40,7 @@ final class Seeder
             'netopia_refund_log' => 'Refund history',
             'netopia_order_id' => 'Payment ID',
             'netopia_reason_text' => 'Netopia response',
+            'netopia_processor_message' => 'Processor message',
         ],
         'ro' => [
             'netopia_payment_link' => 'Link plată',
@@ -50,6 +51,7 @@ final class Seeder
             'netopia_refund_log' => 'Istoric rambursări',
             'netopia_order_id' => 'ID plată',
             'netopia_reason_text' => 'Răspuns Netopia',
+            'netopia_processor_message' => 'Mesaj procesator',
         ],
     ];
 
