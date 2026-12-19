@@ -1044,12 +1044,12 @@ msgid "Loaded · old dates"
 msgstr "Loaded · old dates"
 
 msgctxt "Languages::netopia_key_dates_passed"
-msgid "Certificate dated until [date]. Only NETOPIA's signature is checked, not these dates, so the key works as long as it is the one in your NETOPIA account (NETOPIA's sandbox certificate carries old dates)"
-msgstr "Certificate dated until [date]. Only NETOPIA's signature is checked, not these dates, so the key works as long as it is the one in your NETOPIA account (NETOPIA's sandbox certificate carries old dates)"
+msgid "Dated until [date]: fine, only NETOPIA's signature is checked"
+msgstr "Dated until [date]: fine, only NETOPIA's signature is checked"
 
 msgctxt "Languages::netopia_test_public_key_old_dates"
-msgid "The [mode] public key's certificate is dated until [date]. Only NETOPIA's signature is checked, not the dates: it works if this is the key from your NETOPIA account."
-msgstr "The [mode] public key's certificate is dated until [date]. Only NETOPIA's signature is checked, not the dates: it works if this is the key from your NETOPIA account."
+msgid "The [mode] certificate is dated until [date]: fine, only NETOPIA's signature is checked, not the dates."
+msgstr "The [mode] certificate is dated until [date]: fine, only NETOPIA's signature is checked, not the dates."
 
 msgctxt "Languages::netopia_remove_key"
 msgid "Remove this key"
