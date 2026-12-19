@@ -32,22 +32,24 @@ final class Seeder
     /** @var array<string, array<string, string>> */
     public const array LABELS = [
         'en' => [
-            'netopia_payment_link' => 'Payment Link',
+            'netopia_payment_link' => 'Payment link',
             'netopia_payment_link_at' => 'Payment link time',
-            'netopia_start_amount' => 'Amount paid (sent to NETOPIA)',
-            'netopia_amount' => 'Amount charged by NETOPIA',
-            'netopia_refunded_amount' => 'Refunded Amount',
-            'netopia_refund_log' => 'Refund History',
+            'netopia_start_amount' => 'Amount',
+            'netopia_amount' => 'Amount charged',
+            'netopia_refunded_amount' => 'Refunded amount',
+            'netopia_refund_log' => 'Refund history',
             'netopia_order_id' => 'Payment ID',
+            'netopia_reason_text' => 'Netopia response',
         ],
         'ro' => [
             'netopia_payment_link' => 'Link plată',
             'netopia_payment_link_at' => 'Oră link plată',
-            'netopia_start_amount' => 'Sumă plătită (trimisă la NETOPIA)',
-            'netopia_amount' => 'Sumă încasată de NETOPIA',
+            'netopia_start_amount' => 'Sumă',
+            'netopia_amount' => 'Sumă încasată',
             'netopia_refunded_amount' => 'Sumă rambursată',
-            'netopia_refund_log' => 'Istoric returnări',
+            'netopia_refund_log' => 'Istoric rambursări',
             'netopia_order_id' => 'ID plată',
+            'netopia_reason_text' => 'Răspuns Netopia',
         ],
     ];
 

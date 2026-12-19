@@ -100,7 +100,7 @@ namespace {
     function fn_netopia_parse_refund_log(string $log): array
     {
         CsCartStubState::record(__FUNCTION__, [$log]);
-        return [];
+        return CsCartStubState::$refundHistory;
     }
 
     /**
