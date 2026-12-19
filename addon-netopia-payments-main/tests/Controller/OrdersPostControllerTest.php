@@ -54,6 +54,29 @@ final class OrdersPostControllerTest extends TestCase
         self::assertSame(['title' => 'netopia_order_tab', 'js' => true], Registry::get('navigation.tabs.netopia'));
     }
 
+    public function testPaymentInformationReadsAsOnTheMockup(): void
+    {
+        $this->renderPanel([
+            'netopia_start_amount' => '228,45 USD',
+            'netopia_payment_link' => 'https://secure-sandbox.netopia-payments.com/ui/card?p=BxeyTe0f-RNCA6a-1ZQCp48',
+            'netopia_payment_link_at' => '19.12.2026 08:45:12',
+            'netopia_amount' => '1.140,19 RON',
+            'reason_text' => 'Your payment was approved. Thank you!',
+        ]);
+
+        $vars = $this->view->vars;
+        $info = $vars['order_info']['payment_info'];
+        $keys = array_keys($info);
+        self::assertSame(array_search('netopia_start_amount', $keys, true) + 1, array_search('netopia_amount', $keys, true), 'Amount charged right under Amount');
+        self::assertArrayNotHasKey('reason_text', $info);
+        self::assertSame('Your payment was approved. Thank you!', $info['netopia_reason_text']);
+        self::assertSame([
+            'url' => 'https://secure-sandbox.netopia-payments.com/ui/card?p=BxeyTe0f-RNCA6a-1ZQCp48',
+            'text' => 'secure-sandbox.netopia-payments.com/ui/card?p=BxeyTe0f-RNCA6a-1ZQCp48',
+            'safe' => true,
+        ], $vars['netopia_payment_link_view']);
+    }
+
     public function testFxOrderPanelIsInTheStartCurrency(): void
     {
         $this->renderPanel([

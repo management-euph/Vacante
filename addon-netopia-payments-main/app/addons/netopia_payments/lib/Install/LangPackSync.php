@@ -81,6 +81,15 @@ final class LangPackSync
             'ro' => 'Total comandă',
         ],
         // 2026-12: the old-dates note on a key card, said in fewer words.
+        // 2026-12: the order page's Payment information, said in fewer words.
+        'netopia_start_amount' => [
+            'en' => 'Amount paid (sent to NETOPIA)',
+            'ro' => 'Sumă plătită (trimisă la NETOPIA)',
+        ],
+        'netopia_amount' => [
+            'en' => 'Amount charged by NETOPIA',
+            'ro' => 'Sumă încasată de NETOPIA',
+        ],
         // 2026-12: no key has to be downloaded: NETOPIA's notification key is built in.
         'netopia_keys_where' => [
             'en' => 'Download the keys from your NETOPIA account: Points of sale → Technical settings. Public key: .cer or .pem. Private key: .key.',

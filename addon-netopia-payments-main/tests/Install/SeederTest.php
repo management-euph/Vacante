@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Netopia\CsCart\Tests\Install;
 
 use Closure;
+use Netopia\CsCart\Install\LangPackSync;
 use Netopia\CsCart\Install\Seeder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -61,8 +62,9 @@ final class SeederTest extends TestCase
         $tuples = $seen['params'][2];
         self::assertIsArray($tuples);
         self::assertCount((int) self::labelCount(), $tuples);
-        self::assertContains("ro\x1Fnetopia_amount\x1FSumă încasată de NETOPIA", $tuples);
-        self::assertContains("en\x1Fnetopia_start_amount\x1FAmount paid (sent to NETOPIA)", $tuples);
+        self::assertContains("ro\x1Fnetopia_amount\x1FSumă încasată", $tuples);
+        self::assertContains("en\x1Fnetopia_start_amount\x1FAmount", $tuples);
+        self::assertContains("en\x1Fnetopia_reason_text\x1FNetopia response", $tuples);
     }
 
     private static function labelCount(): string
@@ -88,14 +90,16 @@ final class SeederTest extends TestCase
         self::assertCount(1, $labelWrites, 'label seeding is a single atomic REPLACE');
 
         $params = $labelWrites[0]['params'];
-        self::assertContains('Payment Link', $params);
-        self::assertContains('Amount charged by NETOPIA', $params);
-        self::assertContains('Amount paid (sent to NETOPIA)', $params);
+        self::assertContains('Payment link', $params);
+        self::assertContains('Amount charged', $params);
+        self::assertContains('Amount', $params);
         self::assertContains('Payment link time', $params);
+        self::assertContains('Netopia response', $params);
         self::assertContains('Link plată', $params);
-        self::assertContains('Sumă încasată de NETOPIA', $params);
-        self::assertContains('Sumă plătită (trimisă la NETOPIA)', $params);
+        self::assertContains('Sumă încasată', $params);
+        self::assertContains('Sumă', $params);
         self::assertContains('Oră link plată', $params);
+        self::assertContains('Răspuns Netopia', $params);
 
         // Row names must match the payment_info field keys verbatim — CS-Cart
         // 4.19 resolves labels by direct lookup.
@@ -197,5 +201,17 @@ final class SeederTest extends TestCase
             },
             dbGetField: $getFieldReply ?? static fn (): string|false => false,
         );
+    }
+
+    public function testTheSeededLabelsAreTheLanguageFilesTexts(): void
+    {
+        // The Seeder rewrites the stored labels whenever they differ from its
+        // list, so a label that differs from the .po would win over it.
+        foreach (Seeder::LABELS as $lang => $labels) {
+            $po = LangPackSync::parse((string) file_get_contents(__DIR__ . "/../../var/langs/{$lang}/addons/netopia_payments.po"));
+            foreach ($labels as $name => $text) {
+                self::assertSame($po[$name] ?? null, $text, "{$lang} {$name}");
+            }
+        }
     }
 }

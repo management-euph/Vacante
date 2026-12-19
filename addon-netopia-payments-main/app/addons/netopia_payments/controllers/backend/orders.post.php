@@ -11,6 +11,7 @@
  */
 
 use Netopia\CsCart\Ipn\IpnHandler;
+use Netopia\CsCart\Payment\PaymentInfoDisplay;
 use Netopia\CsCart\Payment\RefundBasis;
 use Netopia\CsCart\Support\Arr;
 use Tygh\Registry;
@@ -142,7 +143,15 @@ if ($mode === 'details') {
             // it), but it's hidden from the sidebar render path.
             unset($payment_info['netopia_refund_log']);
             $order_info['payment_info'] = $payment_info;
-            $view->assign('order_info', $order_info);
         }
+
+        // Payment information, as it reads on this page (nothing saved
+        // changes): "Amount charged" under "Amount", "Netopia response",
+        // and the payment link on one line with a copy button
+        // (Payment\PaymentInfoDisplay, hooks/orders/payment_info_text_item.override.tpl).
+        $shown_info = is_array($order_info['payment_info'] ?? null) ? $order_info['payment_info'] : [];
+        $view->assign('netopia_payment_link_view', PaymentInfoDisplay::link($shown_info['netopia_payment_link'] ?? ''));
+        $order_info['payment_info'] = PaymentInfoDisplay::arrange($shown_info);
+        $view->assign('order_info', $order_info);
     }
 }

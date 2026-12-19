@@ -6,6 +6,11 @@
 // refund is full or partial, refuses an amount over what is left, and
 // disables the submit after the first click (a second POST would be a
 // second refund attempt; RefundAttemptStore is the server-side guard).
+//
+// It also copies the payment link from Payment information
+// (hooks/orders/payment_info_text_item.override.tpl): one listener on the
+// page for every [data-np-copy] button; the button says "Copied" for two
+// seconds and a polite status line tells screen readers.
 (function () {
     // "1850", "1850.5", "1.850,50", "1850,50" → 1850.5; NaN when not a number.
     function parseAmount(raw) {
@@ -117,7 +122,84 @@
         Array.prototype.slice.call(scope.querySelectorAll('form.netopia-order__refund')).forEach(setup);
     }
 
-    window.NetopiaOrderPanel = { init: init, parseAmount: parseAmount, formatAmount: formatAmount };
+    // The clipboard API where the page may use it; else a hidden textarea
+    // and the older copy command. Resolves true when the text was copied.
+    function copyText(text) {
+        function fallback() {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.top = '-1000px';
+            document.body.appendChild(area);
+            area.select();
+            var ok;
+            try {
+                ok = document.execCommand('copy');
+            } catch (e) {
+                ok = false;
+            }
+            document.body.removeChild(area);
+            return ok;
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            return navigator.clipboard.writeText(text).then(function () {
+                return true;
+            }, function () {
+                return fallback();
+            });
+        }
+        return Promise.resolve(fallback());
+    }
+
+    function showCopied(button) {
+        var icon = button.querySelector('[data-np-copy-icon]');
+        var done = button.querySelector('[data-np-copy-done]');
+        var wrap = button.parentNode;
+        var status = wrap ? wrap.querySelector('[data-np-copy-status]') : null;
+        var copied = button.getAttribute('data-np-copied-label') || 'Copied';
+        if (icon) {
+            icon.hidden = true;
+        }
+        if (done) {
+            done.hidden = false;
+        }
+        button.setAttribute('aria-label', copied);
+        if (status) {
+            status.textContent = copied;
+        }
+        clearTimeout(button.npCopyTimer);
+        button.npCopyTimer = setTimeout(function () {
+            if (icon) {
+                icon.hidden = false;
+            }
+            if (done) {
+                done.hidden = true;
+            }
+            button.setAttribute('aria-label', button.getAttribute('data-np-copy-label') || '');
+            if (status) {
+                status.textContent = '';
+            }
+        }, 2000);
+    }
+
+    if (!window.NetopiaOrderPanelCopyBound) {
+        window.NetopiaOrderPanelCopyBound = true;
+        document.addEventListener('click', function (e) {
+            var button = e.target && e.target.closest ? e.target.closest('[data-np-copy]') : null;
+            if (!button) {
+                return;
+            }
+            e.preventDefault();
+            copyText(button.getAttribute('data-np-copy') || '').then(function (ok) {
+                if (ok) {
+                    showCopied(button);
+                }
+            });
+        });
+    }
+
+    window.NetopiaOrderPanel = { init: init, parseAmount: parseAmount, formatAmount: formatAmount, copyText: copyText };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {

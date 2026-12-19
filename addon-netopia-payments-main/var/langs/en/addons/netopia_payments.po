@@ -65,8 +65,8 @@ msgid "Let customers pay in installments"
 msgstr "Let customers pay in installments"
 
 msgctxt "Languages::netopia_amount"
-msgid "Amount charged by NETOPIA"
-msgstr "Amount charged by NETOPIA"
+msgid "Amount charged"
+msgstr "Amount charged"
 
 msgctxt "Languages::netopia_api_key"
 msgid "API key"
@@ -815,8 +815,8 @@ msgid "Show"
 msgstr "Show"
 
 msgctxt "Languages::netopia_start_amount"
-msgid "Amount paid (sent to NETOPIA)"
-msgstr "Amount paid (sent to NETOPIA)"
+msgid "Amount"
+msgstr "Amount"
 
 msgctxt "Languages::netopia_status_changed_hint"
 msgid "Rows you changed from the default are marked on the left."
@@ -1059,3 +1059,19 @@ msgstr "Refund the payment"
 msgctxt "Languages::netopia_order_tab_link"
 msgid "Payment link"
 msgstr "Payment link"
+
+msgctxt "Languages::netopia_reason_text"
+msgid "Netopia response"
+msgstr "Netopia response"
+
+msgctxt "Languages::netopia_copy_link"
+msgid "Copy payment link"
+msgstr "Copy payment link"
+
+msgctxt "Languages::netopia_copied"
+msgid "Copied"
+msgstr "Copied"
+
+msgctxt "Languages::netopia_opens_new_window"
+msgid "opens in a new window"
+msgstr "opens in a new window"
