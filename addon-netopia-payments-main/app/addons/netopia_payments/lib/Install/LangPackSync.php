@@ -81,6 +81,11 @@ final class LangPackSync
             'ro' => 'Total comandă',
         ],
         // 2026-12: the old-dates note on a key card, said in fewer words.
+        // 2026-12: the refund form's whole-amount button says Total.
+        'netopia_refund_all' => [
+            'en' => 'All',
+            'ro' => 'Tot',
+        ],
         // 2026-12: the order page's Payment information, said in fewer words.
         'netopia_start_amount' => [
             'en' => 'Amount paid (sent to NETOPIA)',

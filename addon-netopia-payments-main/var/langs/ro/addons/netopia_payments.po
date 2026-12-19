@@ -586,8 +586,8 @@ msgid "Refund of [amount] issued from the admin panel."
 msgstr "Rambursare de [amount] emisă din panoul de administrare."
 
 msgctxt "Languages::netopia_refund_all"
-msgid "All"
-msgstr "Tot"
+msgid "Total"
+msgstr "Total"
 
 msgctxt "Languages::netopia_refund_already_failed"
 msgid "This refund has already failed; start a new one."
