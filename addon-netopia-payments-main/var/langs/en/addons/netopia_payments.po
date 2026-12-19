@@ -991,3 +991,59 @@ msgstr "Order currency"
 msgctxt "Languages::netopia_primary_currency"
 msgid "Primary currency"
 msgstr "Primary currency"
+
+msgctxt "Languages::netopia_pls_or"
+msgid "or"
+msgstr "or"
+
+msgctxt "Languages::netopia_pls_what_happens"
+msgid "What happens:"
+msgstr "What happens:"
+
+msgctxt "Languages::netopia_pls_summary_off"
+msgid "No payment link is sent automatically. You can still send one from the order page."
+msgstr "No payment link is sent automatically. You can still send one from the order page."
+
+msgctxt "Languages::netopia_pls_summary_none"
+msgid "No status is ticked, so no payment link will be sent. Tick at least one, or turn off automatic payment links."
+msgstr "No status is ticked, so no payment link will be sent. Tick at least one, or turn off automatic payment links."
+
+msgctxt "Languages::netopia_pls_summary_email"
+msgid "When an order paid with NETOPIA moves to [statuses], a new payment link is created and emailed to the customer."
+msgstr "When an order paid with NETOPIA moves to [statuses], a new payment link is created and emailed to the customer."
+
+msgctxt "Languages::netopia_pls_summary_no_email"
+msgid "When an order paid with NETOPIA moves to [statuses], a new payment link is created. It is not emailed: send it from the order page."
+msgstr "When an order paid with NETOPIA moves to [statuses], a new payment link is created. It is not emailed: send it from the order page."
+
+msgctxt "Languages::netopia_pls_locked_title"
+msgid "Paid: never sends a link"
+msgstr "Paid: never sends a link"
+
+msgctxt "Languages::netopia_pls_email_template"
+msgid "The email uses the payment retry email template."
+msgstr "The email uses the payment retry email template."
+
+msgctxt "Languages::netopia_pls_edit_template"
+msgid "Edit the template"
+msgstr "Edit the template"
+
+msgctxt "Languages::netopia_pls_hint_f"
+msgid "NETOPIA declined the card, or the payment failed."
+msgstr "NETOPIA declined the card, or the payment failed."
+
+msgctxt "Languages::netopia_pls_hint_d"
+msgid "You or an anti-fraud check declined the order."
+msgstr "You or an anti-fraud check declined the order."
+
+msgctxt "Languages::netopia_pls_hint_o"
+msgid "Still waiting for payment, for example when the customer left the payment page."
+msgstr "Still waiting for payment, for example when the customer left the payment page."
+
+msgctxt "Languages::netopia_pls_hint_i"
+msgid "The order was cancelled. Rarely a reason to ask for payment."
+msgstr "The order was cancelled. Rarely a reason to ask for payment."
+
+msgctxt "Languages::netopia_pls_hint_n"
+msgid "Checkout was not finished."
+msgstr "Checkout was not finished."

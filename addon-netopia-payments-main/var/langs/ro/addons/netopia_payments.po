@@ -991,3 +991,59 @@ msgstr "Moneda comenzii"
 msgctxt "Languages::netopia_primary_currency"
 msgid "Primary currency"
 msgstr "Moneda principală"
+
+msgctxt "Languages::netopia_pls_or"
+msgid "or"
+msgstr "sau"
+
+msgctxt "Languages::netopia_pls_what_happens"
+msgid "What happens:"
+msgstr "Ce se întâmplă:"
+
+msgctxt "Languages::netopia_pls_summary_off"
+msgid "No payment link is sent automatically. You can still send one from the order page."
+msgstr "Nu se trimite automat niciun link de plată. Poți trimite unul din pagina comenzii."
+
+msgctxt "Languages::netopia_pls_summary_none"
+msgid "No status is ticked, so no payment link will be sent. Tick at least one, or turn off automatic payment links."
+msgstr "Nu este bifat niciun status, deci nu se va trimite niciun link de plată. Bifează cel puțin unul sau dezactivează linkurile de plată automate."
+
+msgctxt "Languages::netopia_pls_summary_email"
+msgid "When an order paid with NETOPIA moves to [statuses], a new payment link is created and emailed to the customer."
+msgstr "Când o comandă plătită prin NETOPIA trece în [statuses], se creează un nou link de plată și i se trimite clientului pe email."
+
+msgctxt "Languages::netopia_pls_summary_no_email"
+msgid "When an order paid with NETOPIA moves to [statuses], a new payment link is created. It is not emailed: send it from the order page."
+msgstr "Când o comandă plătită prin NETOPIA trece în [statuses], se creează un nou link de plată. Nu se trimite pe email: trimite-l din pagina comenzii."
+
+msgctxt "Languages::netopia_pls_locked_title"
+msgid "Paid: never sends a link"
+msgstr "Plătite: nu trimit niciodată un link"
+
+msgctxt "Languages::netopia_pls_email_template"
+msgid "The email uses the payment retry email template."
+msgstr "Emailul folosește șablonul de email pentru reîncercarea plății."
+
+msgctxt "Languages::netopia_pls_edit_template"
+msgid "Edit the template"
+msgstr "Editează șablonul"
+
+msgctxt "Languages::netopia_pls_hint_f"
+msgid "NETOPIA declined the card, or the payment failed."
+msgstr "NETOPIA a refuzat cardul sau plata a eșuat."
+
+msgctxt "Languages::netopia_pls_hint_d"
+msgid "You or an anti-fraud check declined the order."
+msgstr "Comanda a fost refuzată de tine sau de o verificare antifraudă."
+
+msgctxt "Languages::netopia_pls_hint_o"
+msgid "Still waiting for payment, for example when the customer left the payment page."
+msgstr "Încă se așteaptă plata, de exemplu când clientul a părăsit pagina de plată."
+
+msgctxt "Languages::netopia_pls_hint_i"
+msgid "The order was cancelled. Rarely a reason to ask for payment."
+msgstr "Comanda a fost anulată. Rareori un motiv să ceri plata."
+
+msgctxt "Languages::netopia_pls_hint_n"
+msgid "Checkout was not finished."
+msgstr "Comanda nu a fost finalizată."
