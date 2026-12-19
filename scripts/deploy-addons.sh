@@ -29,8 +29,10 @@
 #                   travel_core,novoton_holidays,sphinx_holidays,fgo_invoicing;
 #                   add eurosite where the store has it installed)
 #   --port N        SSH port
-#   --clear-cache   after deploying, delete the store's compiled templates
-#                   (var/cache/templates); otherwise use Admin -> Clear cache
+#   --clear-cache   after deploying, clear the store's cache as Admin -> Clear
+#                   cache does (var/cache/templates, registry, misc): new
+#                   templates, and new ?ver= links so browsers load the new
+#                   JS and CSS; otherwise use Admin -> Clear cache
 #   --backup        before deploying, save the add-on folders (tar) and the
 #                   database (mysqldump, credentials read from the store's own
 #                   config.local.php) to ~/deploy-backups/<store>/ on the
@@ -354,8 +356,45 @@ if [ "$go" -eq 1 ]; then
     echo "Done: $updated file(s) copied, $deleted deleted."
     on_store "mkdir -p ~/$(q "$backups") && chmod 700 ~/deploy-backups ~/$(q "$backups") && echo $(q "$(date -u '+%Y-%m-%d %H:%M:%S UTC')  $(git -C "$repo" rev-parse --short HEAD)  $addons  copied=$updated deleted=$deleted") >> ~/$(q "$backups")/deploy.log"
     if [ "$clear_cache" -eq 1 ]; then
-        on_store "rm -rf $(q "$root/var/cache/templates")"
-        echo "Compiled templates cleared (var/cache/templates)."
+        # What Admin -> Clear cache (fn_clear_cache) empties with CS-Cart's
+        # file cache: the compiled templates, the registry (which holds the
+        # ?ver= key on every JS and CSS link, so browsers keep old add-on
+        # scripts until it changes) and misc (the CSS/JS bundles). CS-Cart
+        # rebuilds them on the next request.
+        on_store_script "$root" <<'CACHE' || echo "warning: the cache was not fully cleared: open admin.php?cc while logged in to the admin" >&2
+set -uo pipefail
+root=$1
+empty() { [ ! -d "$1" ] || find "$1" -mindepth 1 -delete 2>/dev/null || true; }
+left=''
+for dir in templates registry misc; do
+    empty "$root/var/cache/$dir"
+    if [ -d "$root/var/cache/$dir" ] && [ -n "$(find "$root/var/cache/$dir" -mindepth 1 -print -quit)" ]; then
+        left="$left $dir"
+    fi
+done
+# Another cache backend (redis, database...) keeps the registry elsewhere.
+backend=''
+if command -v php >/dev/null && [ -f "$root/config.local.php" ]; then
+    backend=$(cd "$root" && php -r '
+        error_reporting(0);
+        define("BOOTSTRAP", true); define("AREA", "A"); define("DIR_ROOT", getcwd());
+        $config = [];
+        try { include "config.local.php"; } catch (\Throwable $e) { $config = []; }
+        $b = $config["cache_backend"] ?? null;
+        if (!is_string($b) && preg_match_all("/^\s*\\\$config\[\s*[\x27\"]cache_backend[\x27\"]\s*\]\s*=\s*[\x27\"]([a-z_]+)[\x27\"]/m", (string) file_get_contents("config.local.php"), $m)) {
+            $b = end($m[1]);
+        }
+        echo is_string($b) ? $b : "";' 2>/dev/null || true)
+fi
+if [ -n "$left" ]; then
+    echo "Cache partly cleared: files left in var/cache (${left# }; permissions?). Open admin.php?cc while logged in to the admin."
+    exit 1
+elif [ -n "$backend" ] && [ "$backend" != file ]; then
+    echo "Compiled templates cleared. The cache backend is '$backend', not 'file': open admin.php?cc while logged in to the admin to clear the rest."
+else
+    echo "Cache cleared, as Admin -> Clear cache does (var/cache/templates, registry, misc)."
+fi
+CACHE
     else
         echo "Now clear the cache: Admin -> Settings -> Clear cache (or rerun with --clear-cache)."
     fi

@@ -80,6 +80,16 @@ final class LangPackSync
             'en' => 'Order total',
             'ro' => 'Total comandă',
         ],
+        // 2026-12: the old-dates note on a key card, and the "Check settings"
+        // line for it, said in fewer words.
+        'netopia_key_dates_passed' => [
+            'en' => "Certificate dated until [date]. Only NETOPIA's signature is checked, not these dates, so the key works as long as it is the one in your NETOPIA account (NETOPIA's sandbox certificate carries old dates)",
+            'ro' => 'Certificat datat până la [date]. Se verifică doar semnătura NETOPIA, nu aceste date, deci cheia funcționează cât timp este cea din contul tău NETOPIA (certificatul NETOPIA pentru sandbox are date vechi)',
+        ],
+        'netopia_test_public_key_old_dates' => [
+            'en' => "The [mode] public key's certificate is dated until [date]. Only NETOPIA's signature is checked, not the dates: it works if this is the key from your NETOPIA account.",
+            'ro' => 'Certificatul cheii publice [mode] este datat până la [date]. Se verifică doar semnătura NETOPIA, nu datele: funcționează dacă aceasta este cheia din contul tău NETOPIA.',
+        ],
     ];
 
     /**

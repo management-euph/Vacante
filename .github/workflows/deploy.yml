@@ -99,7 +99,7 @@ jobs:
             echo "## ${{ inputs.go && 'Deployed' || 'Dry run' }}: $(git log -1 --format='%h %s')"
             echo
             echo '```'
-            grep -E '^(Done|Dry run|== |   \*deleting|  (add-on files|database):)' deploy.txt | head -200
+            grep -E '^(Done|Dry run|Cache |Compiled templates|warning: |== |   \*deleting|  (add-on files|database):)' deploy.txt | head -200
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
