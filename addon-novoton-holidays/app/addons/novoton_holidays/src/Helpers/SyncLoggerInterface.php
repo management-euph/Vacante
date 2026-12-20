@@ -86,11 +86,12 @@ interface SyncLoggerInterface
     /**
      * Log to database sync_log table.
      *
-     * @param string|null $status Status: 'completed', 'failed', 'in_progress'
+     * @param string|null $status Status: 'completed', 'failed', 'running'
      * @param array<string, mixed> $extra Additional data
+     * @param string $error What made the run fail
      * @return int|false Log ID or false on failure
      */
-    public function logToDatabase(?string $status = 'completed', array $extra = []): int|false;
+    public function logToDatabase(?string $status = 'completed', array $extra = [], string $error = ''): int|false;
 
     /**
      * Send email report.
@@ -113,6 +114,14 @@ interface SyncLoggerInterface
      * @return array<string, mixed> Result with log_id and email_sent
      */
     public function complete(bool $sendEmail = true, string $country = '', array $extra = []): array;
+
+    /**
+     * End a run the cron URL or the admin's Run started: its one sync-log row.
+     *
+     * @param array<string, mixed> $result CronDispatcher::dispatch()
+     * @return array<string, mixed>
+     */
+    public function finish(array $result): array;
 
     /**
      * Get all collected messages.

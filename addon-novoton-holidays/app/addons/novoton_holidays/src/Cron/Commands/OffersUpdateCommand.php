@@ -83,6 +83,12 @@ class OffersUpdateCommand extends AbstractCronCommand
             $this->output("New hotels waiting for a root category: {$totals['waiting']}");
         }
 
+        // One sync-log row for the run, every country's products in it, and
+        // the countries Novoton did not answer for as failed. (A row per
+        // country, and a 'product_import' row beside each, listed one run
+        // as many.)
+        $this->logToSyncTable('offers_update', $totals['added_to_cart'], count($failed));
+
         $this->sendReport('offers_update', [
             'added' => $totals['added_to_cart'], 'updated' => $totals['new_hotels'], 'duration' => $this->getDuration() . 's',
         ], implode(', ', $countries));
@@ -107,7 +113,8 @@ class OffersUpdateCommand extends AbstractCronCommand
         $syncRepo = Container::getInstance()->syncLogRepository();
         // A durable baseline per country (OffersUpdateBaseline): the
         // product_import log row it used to need was trimmed away by the
-        // nightly cleanup, after which the job never ran again.
+        // nightly cleanup, after which the job never ran again. No run writes
+        // that row now; one still in the log is a country's first fallback.
         $since = OffersUpdateBaseline::resolve(
             OffersUpdateBaseline::get($country),
             $syncRepo->getLastSyncDate('product_import'),
@@ -300,14 +307,7 @@ class OffersUpdateCommand extends AbstractCronCommand
 
         $this->output('');
 
-        $this->logToSyncTable('offers_update', $added_to_cart);
         OffersUpdateBaseline::advance($country, $askedAt);
-
-        // The log row stays for the dashboard; the baseline no longer reads it.
-        $syncRepo->create('product_import', [
-            'updated' => $added_to_cart,
-            'status' => 'completed',
-        ]);
 
         $stats['new_hotels'] = $new_hotels;
         $stats['added_to_cart'] = $added_to_cart;

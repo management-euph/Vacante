@@ -75,6 +75,8 @@ class CronDispatcher implements CronDispatcherInterface
                 return [
                     'success' => false,
                     'busy' => true,
+                    // No run: the runner's SyncLogger::finish() leaves no row for it.
+                    'run' => false,
                     'error' => "Mode '{$mode}' is already running. Try again later, or use &status=1 to check progress.",
                 ];
             }
@@ -102,9 +104,10 @@ class CronDispatcher implements CronDispatcherInterface
             });
 
             // Recorded for Travel Core -> Tools (started, finished, ok, error).
-            // Read-only status/reset/debug requests are not runs, so they are not.
+            // Read-only status/reset/debug requests are not runs, so they are
+            // not, and leave no sync-log row either ('run' => false).
             return $isReadOnly
-                ? $command->execute()
+                ? ['run' => false] + $command->execute()
                 : CronRunLog::record('novoton_holidays', $mode, static fn (): array => $command->execute());
         } finally {
             $lock?->release();

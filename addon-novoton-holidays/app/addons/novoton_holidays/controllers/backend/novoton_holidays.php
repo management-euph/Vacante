@@ -119,11 +119,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $logger = new \Tygh\Addons\NovotonHolidays\Helpers\SyncLogger($job);
         $logger->outputHeader($job);
         try {
+            // One sync-log row for the run, as from the cron URL: SyncLogger::finish().
             $dispatcher = new \Tygh\Addons\NovotonHolidays\Cron\CronDispatcher(_nvt_api(), $logger);
-            $result = $dispatcher->dispatch($job, $params);
-            $logger->complete(TypeCoerce::toBool($result['success'] ?? true));
+            $logger->finish($dispatcher->dispatch($job, $params));
         } catch (\Throwable $e) {
             $logger->output('ERROR: ' . $e->getMessage());
+            $logger->finish(['success' => false, 'error' => $e->getMessage()]);
         }
         $logger->outputFooter();
         exit;
