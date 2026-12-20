@@ -20,6 +20,16 @@ class SyncLogRepository implements SyncLogRepositoryInterface
 {
     use RowNarrowingTrait;
 
+    /** The ages a delete by hand offers (days): rows older than one of these, or all of them. */
+    public const array CLEAR_AGES = [7, 14, 30];
+
+    /**
+     * A 'running' row younger than this may be a run still going (PriceInfoSync
+     * writes its row when it starts): a delete by hand leaves it. Older, it is
+     * a run that died (CronJobPlan::STALL_AFTER calls a job stalled then).
+     */
+    private const int RUNNING_GRACE_HOURS = 6;
+
     /**
      * Find log by ID
      * @return array<string, mixed>|null
@@ -205,12 +215,7 @@ class SyncLogRepository implements SyncLogRepositoryInterface
      */
     public function prune(int $keepDays = 14): int
     {
-        $keep = TypeCoerce::toIntList(db_get_fields(
-            "SELECT MAX(log_id) FROM ?:novoton_sync_log WHERE status = 'completed' GROUP BY sync_type
-             UNION
-             SELECT MAX(log_id) FROM ?:novoton_sync_log WHERE status = 'completed'
-               AND notes LIKE '%\"sync_type\":\"full\"%' GROUP BY sync_type",
-        ));
+        $keep = $this->lastRunIds();
 
         if ($keep === []) {
             return TypeCoerce::toInt(db_query(
@@ -224,6 +229,86 @@ class SyncLogRepository implements SyncLogRepositoryInterface
             max(1, $keepDays),
             $keep,
         ));
+    }
+
+    /**
+     * How many rows clear() would delete, for each choice the dashboard
+     * offers: 'older_<days>' for each of CLEAR_AGES, and 'all', each with
+     * the failed runs kept and without. Counted with clear()'s own condition,
+     * so the number the admin is shown is the number deleted.
+     *
+     * @return array<string, array{keep_failed: int, with_failed: int}>
+     */
+    public function clearCounts(): array
+    {
+        $keep = $this->lastRunIds();
+        $counts = [];
+        foreach ([...self::CLEAR_AGES, null] as $days) {
+            $counts[$days === null ? 'all' : 'older_' . $days] = [
+                'keep_failed' => TypeCoerce::toInt(db_get_field('SELECT COUNT(*) FROM ?:novoton_sync_log ?p', self::clearWhere($keep, $days, true))),
+                'with_failed' => TypeCoerce::toInt(db_get_field('SELECT COUNT(*) FROM ?:novoton_sync_log ?p', self::clearWhere($keep, $days, false))),
+            ];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Delete log rows by hand (the dashboard's "Delete logs…"): those older
+     * than $olderThanDays, or every row when it is null. Never each sync
+     * type's last finished run nor its last full run, which the batched
+     * syncs resume from (prune() keeps them too: without them the syncs
+     * start again from the first hotel); never a run that may still be
+     * going; and the failed runs, with their error, only when $keepFailed
+     * is false.
+     *
+     * @return int Number of rows deleted
+     */
+    public function clear(?int $olderThanDays, bool $keepFailed): int
+    {
+        return TypeCoerce::toInt(db_query(
+            'DELETE FROM ?:novoton_sync_log ?p',
+            self::clearWhere($this->lastRunIds(), $olderThanDays, $keepFailed),
+        ));
+    }
+
+    /**
+     * The rows nothing deletes: each sync type's last finished run and its
+     * last finished full run.
+     *
+     * @return list<int>
+     */
+    private function lastRunIds(): array
+    {
+        return TypeCoerce::toIntList(db_get_fields(
+            "SELECT MAX(log_id) FROM ?:novoton_sync_log WHERE status = 'completed' GROUP BY sync_type
+             UNION
+             SELECT MAX(log_id) FROM ?:novoton_sync_log WHERE status = 'completed'
+               AND notes LIKE '%\"sync_type\":\"full\"%' GROUP BY sync_type",
+        ));
+    }
+
+    /**
+     * clear()'s WHERE clause, shared with clearCounts().
+     *
+     * @param list<int> $keep lastRunIds()
+     */
+    private static function clearWhere(array $keep, ?int $olderThanDays, bool $keepFailed): string
+    {
+        $conditions = [
+            db_quote("NOT (status = 'running' AND sync_date >= DATE_SUB(NOW(), INTERVAL ?i HOUR))", self::RUNNING_GRACE_HOURS),
+        ];
+        if ($keep !== []) {
+            $conditions[] = db_quote('log_id NOT IN (?n)', $keep);
+        }
+        if ($olderThanDays !== null) {
+            $conditions[] = db_quote('sync_date < DATE_SUB(NOW(), INTERVAL ?i DAY)', max(1, $olderThanDays));
+        }
+        if ($keepFailed) {
+            $conditions[] = "status <> 'failed'";
+        }
+
+        return 'WHERE ' . implode(' AND ', $conditions);
     }
 
     /**

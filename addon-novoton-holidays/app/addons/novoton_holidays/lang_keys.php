@@ -571,6 +571,75 @@ return [
         'en' => 'No sync runs recorded.',
         'ro' => 'Nicio sincronizare înregistrată.',
     ],
+    // The activity card's "Delete logs…" dialog (components/activity.tpl, Services\SyncLogClearView).
+    'novoton_holidays.dash_logs_clear_open' => [
+        'en' => 'Delete logs…',
+        'ro' => 'Șterge jurnalele…',
+    ],
+    'novoton_holidays.dash_logs_clear_title' => [
+        'en' => 'Delete the sync logs',
+        'ro' => 'Șterge jurnalele de sincronizare',
+    ],
+    'novoton_holidays.dash_logs_clear_intro' => [
+        'en' => 'Only the rows of this table. The jobs and their schedule stay as they are.',
+        'ro' => 'Doar rândurile din acest tabel. Joburile și programul lor rămân neschimbate.',
+    ],
+    'novoton_holidays.dash_logs_clear_what' => [
+        'en' => 'What to delete',
+        'ro' => 'Ce se șterge',
+    ],
+    'novoton_holidays.dash_logs_clear_older' => [
+        'en' => 'Rows older than',
+        'ro' => 'Rândurile mai vechi de',
+    ],
+    'novoton_holidays.dash_logs_clear_age' => [
+        'en' => 'Age',
+        'ro' => 'Vechime',
+    ],
+    'novoton_holidays.dash_logs_clear_days' => [
+        'en' => '[n] {day|days}',
+        'ro' => '[n] {zi|zile|de zile}',
+    ],
+    'novoton_holidays.dash_logs_clear_all' => [
+        'en' => 'All, except the last run of each job',
+        'ro' => 'Toate, în afară de ultima rulare a fiecărui job',
+    ],
+    'novoton_holidays.dash_logs_clear_keep_failed' => [
+        'en' => 'Keep the failed runs, with their error',
+        'ro' => 'Păstrează rulările eșuate, cu motivul erorii',
+    ],
+    'novoton_holidays.dash_logs_clear_kept' => [
+        'en' => 'Each job\'s last finished run always stays: the batched syncs carry on from it. Without it, they would start again from the first hotel.',
+        'ro' => 'Ultima rulare terminată a fiecărui job rămâne mereu: sincronizările pe loturi continuă de la ea. Fără ea, ar reîncepe de la primul hotel.',
+    ],
+    'novoton_holidays.dash_logs_clear_line' => [
+        'en' => 'Rows to delete: [n] of [total].',
+        'ro' => 'Rânduri de șters: [n] din [total].',
+    ],
+    'novoton_holidays.dash_logs_clear_none' => [
+        'en' => 'Nothing to delete with these choices.',
+        'ro' => 'Nimic de șters cu aceste opțiuni.',
+    ],
+    'novoton_holidays.dash_logs_clear_submit' => [
+        'en' => 'Delete [n] {row|rows}',
+        'ro' => 'Șterge [n] {rând|rânduri|de rânduri}',
+    ],
+    'novoton_holidays.dash_logs_clear_submit_none' => [
+        'en' => 'Delete',
+        'ro' => 'Șterge',
+    ],
+    'novoton_holidays.dash_logs_clear_cancel' => [
+        'en' => 'Cancel',
+        'ro' => 'Anulează',
+    ],
+    'novoton_holidays.dash_logs_cleared' => [
+        'en' => 'Sync log: [n] {row|rows} deleted.',
+        'ro' => 'Jurnal de sincronizare: [n] {rând șters|rânduri șterse|de rânduri șterse}.',
+    ],
+    'novoton_holidays.dash_logs_clear_invalid' => [
+        'en' => 'Choose what to delete: nothing was deleted.',
+        'ro' => 'Alege ce să ștergi: nu s-a șters nimic.',
+    ],
     'novoton_holidays.dash_col_date' => [
         'en' => 'Date',
         'ro' => 'Data',

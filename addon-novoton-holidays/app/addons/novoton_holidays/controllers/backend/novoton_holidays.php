@@ -128,6 +128,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $logger->outputFooter();
         exit;
     }
+
+    /**
+     * Mode: delete_logs — the activity card's "Delete logs…".
+     *
+     * Deletes sync-log rows older than the age chosen, or all of them, never
+     * each sync's last finished run nor its last full run (the batched syncs
+     * resume from them), never a run that may still be going, and the failed
+     * runs only when the box is unticked (SyncLogRepository::clear()). A POST:
+     * CS-Cart checks its security_hash. Only the dialog's own choices are
+     * taken; anything else deletes nothing.
+     */
+    if ($mode === 'delete_logs') {
+        if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
+            return [CONTROLLER_STATUS_DENIED];
+        }
+
+        $scope = RequestCoerce::string($_REQUEST, 'scope');
+        $days = RequestCoerce::int($_REQUEST, 'days');
+        if ($scope === 'all') {
+            $older_than = null;
+        } elseif ($scope === 'older' && in_array($days, \Tygh\Addons\NovotonHolidays\Repository\SyncLogRepository::CLEAR_AGES, true)) {
+            $older_than = $days;
+        } else {
+            fn_set_notification('E', __('error'), __('novoton_holidays.dash_logs_clear_invalid'));
+
+            return [CONTROLLER_STATUS_REDIRECT, 'novoton_holidays.manage'];
+        }
+
+        $deleted = Container::getInstance()->syncLogRepository()->clear($older_than, RequestCoerce::string($_REQUEST, 'keep_failed') === 'Y');
+        fn_set_notification('N', __('notice'), \Tygh\Addons\TravelCore\Services\DestinationPicker::plurals(
+            TypeCoerce::toString(__('novoton_holidays.dash_logs_cleared', ['[n]' => $deleted])),
+        ));
+
+        return [CONTROLLER_STATUS_REDIRECT, 'novoton_holidays.manage'];
+    }
 }
 
 /**
@@ -398,7 +433,18 @@ if ($mode === 'manage' || empty($mode)) {
         'activity' => $activity_status,
     ]);
     $view->assign('novoton_activity_failed', $syncLogRepo->count('', 'failed'));
-    $view->assign('novoton_activity_all', $activity_status === '' ? $activity['total'] : $syncLogRepo->count());
+    $activity_all = TypeCoerce::toInt($activity_status === '' ? $activity['total'] : $syncLogRepo->count());
+    $view->assign('novoton_activity_all', $activity_all);
+
+    // "Delete logs…": how many rows each of its choices deletes, in words.
+    if ($activity_all > 0) {
+        $view->assign('novoton_logs_clear', \Tygh\Addons\NovotonHolidays\Services\SyncLogClearView::build(
+            $syncLogRepo->clearCounts(),
+            $activity_all,
+            /** @param array<string, int|string> $params */
+            static fn (string $key, array $params): string => \Tygh\Addons\TravelCore\Services\DestinationPicker::plurals(TypeCoerce::toString(__($key, $params))),
+        ));
+    }
 
     // Through the ConfigProvider, not the raw settings array: the cron key
     // lives in Travel Core now, so a direct read of novoton's own settings

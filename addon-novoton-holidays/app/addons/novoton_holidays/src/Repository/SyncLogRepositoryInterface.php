@@ -43,4 +43,12 @@ interface SyncLogRepositoryInterface
     public function findPaginated(int $page = 1, int $per_page = 10, string $type = '', string $status = ''): array;
     /** Delete rows older than $keepDays, keeping each sync type's last completed (and last full) run. */
     public function prune(int $keepDays = 14): int;
+    /**
+     * How many rows clear() would delete ('older_<days>' and 'all'), keeping the failed runs or not.
+     *
+     * @return array<string, array{keep_failed: int, with_failed: int}>
+     */
+    public function clearCounts(): array;
+    /** Delete rows by hand: older than $olderThanDays (null: any age), keeping what prune() keeps, runs still going, and the failed runs when asked. */
+    public function clear(?int $olderThanDays, bool $keepFailed): int;
 }
