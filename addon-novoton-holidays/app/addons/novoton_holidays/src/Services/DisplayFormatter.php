@@ -43,6 +43,9 @@ final class DisplayFormatter
      * name with the raw provider code in parens, the same format the search
      * card shows.
      *
+     * A name the supplier spells out ("Accommodation only", lower-case
+     * letters) has no code to show: "Doar cazare".
+     *
      * Unknown codes return the RAW code BARE (no parens): booking_form.php
      * detects "formatter didn't change it" via strict equality to trigger its
      * board_name fallback, and "XYZ (XYZ)" would be noise.
@@ -80,6 +83,8 @@ final class DisplayFormatter
             'ROOMONLY' => 'Doar Cameră',
             'SC' => 'Self Catering',
             'SELFCATERING' => 'Self Catering',
+            'BO' => 'Doar cazare',
+            'ACCOMMODATIONONLY' => 'Doar cazare',
         ];
 
         $key = strtoupper(str_replace(' ', '', $raw));
@@ -89,7 +94,13 @@ final class DisplayFormatter
             return $raw;
         }
 
-        return $name === $raw ? $name : $name . ' (' . $raw . ')';
+        // A code ("HB +") follows the name as sent; a name the supplier
+        // spells out ("Accommodation only") has none: plain "Doar cazare".
+        if ($name === $raw || preg_match('/\p{Ll}/u', $raw) === 1) {
+            return $name;
+        }
+
+        return $name . ' (' . $raw . ')';
     }
 
     /**
@@ -136,9 +147,20 @@ final class DisplayFormatter
     }
 
     /**
-     * Localize recurring English phrases in the provider "remark" free-text
-     * ("MIN 2 NIGHTS STAY in …" → "Minim 2 nopți de cazare în perioada …"),
-     * leaving the rest (package names, dates) intact. RO storefront only.
+     * Localize recurring English phrases in the provider "remark" free-text,
+     * leaving the rest (package names, percentages, dates) intact. RO
+     * storefront only. The phrases Novoton's contracts use:
+     *   "MIN 2 NIGHTS STAY in …"        → "Minim 2 nopți de cazare în perioada …"
+     *   "-10% Early Booking discount till 28.02.2027 -- PAYMENT till 05.03.2027 -- STAY in 30.04.2027 - 30.09.2027"
+     *     → "-10% reducere Early Booking pentru rezervări până la 28.02.2027 -- plata până la 05.03.2027
+     *        -- sejur în perioada 30.04.2027 - 30.09.2027"
+     *   "-10% Discount till …"           → "-10% reducere pentru rezervări până la …"
+     *   "Arrival in …" / "ARRIVAL …"     → "sosire în perioada …"
+     *   "7-13 nights: 1 night FREE (first night)" → "7-13 nopți: 1 noapte gratuită (prima noapte)"
+     *   "Early Booking discount & Extras are CUMULATIVE!" → "Reducerea Early Booking și extra-ofertele se cumulează!"
+     * and the Important note of an Early Booking rate:
+     *   "Changes of names and period are not accepted. This is valid only for reservations with EB"
+     *     → "Nu se acceptă modificări de nume sau de perioadă. Valabil doar pentru rezervările cu Early Booking."
      *
      * @param string $lang RESOLVED storefront language (see resolveLang())
      */
@@ -148,9 +170,35 @@ final class DisplayFormatter
             return $remark;
         }
 
-        return (string) preg_replace(
-            '/\bMIN\s+(\d+)\s+NIGHTS?\s+STAY\s+in\b/i',
-            'Minim $1 nopți de cazare în perioada',
+        // Most specific first: "MIN 2 NIGHTS STAY in" before "STAY in",
+        // "Early Booking discount till" before "Discount till". A phrase
+        // with a date is translated only when the date follows it, so
+        // "payment at arrival" in a hotel's own words stays as it is.
+        $phrases = [
+            '/\bMIN\s+(\d+)\s+NIGHTS?\s+STAY\s+in\b/i' => 'Minim $1 nopți de cazare în perioada',
+            '/\bEarly\s+Booking\s+discount\s*(?:&amp;|&|and)\s*Extras\s+are\s+CUMULATIVE\b/i' => 'Reducerea Early Booking și extra-ofertele se cumulează',
+            '/\bEarly\s+Booking\s+discount\s+till(?=\s+\d)/i' => 'reducere Early Booking pentru rezervări până la',
+            '/\bDiscount\s+till(?=\s+\d)/i' => 'reducere pentru rezervări până la',
+            '/\bPAYMENT\s+till(?=\s+\d)/i' => 'plata până la',
+            '/\bSTAY\s+in(?=\s+\d)/i' => 'sejur în perioada',
+            '/\bARRIVAL(?:\s+in)?(?=\s+\d)/i' => 'sosire în perioada',
+            // The Important note of an Early Booking rate
+            '/\bChanges\s+of\s+names?\s+and\s+(?:the\s+)?periods?\s+are\s+not\s+accepted\b\.?/i' => 'Nu se acceptă modificări de nume sau de perioadă.',
+            '/\bThis\s+is\s+valid\s+only\s+for\s+reservations\s+with\s+(?:EB|Early\s+Booking)\b\.?/i' => 'Valabil doar pentru rezervările cu Early Booking.',
+        ];
+        $remark = (string) preg_replace(array_keys($phrases), array_values($phrases), $remark);
+
+        // "7-13 nights: 1 night FREE (first night)", "14-20 nights: 2 nights FREE (last nights)"
+        return (string) preg_replace_callback(
+            '/\b(\d+(?:\s*-\s*\d+)?)\s+nights:\s*(\d+)\s+nights?\s+FREE\s*\(\s*(first|last)\s+nights?\s*\)/i',
+            static function (array $m): string {
+                $first = strtolower($m[3]) === 'first';
+                $free = $m[2] === '1'
+                    ? '1 noapte gratuită (' . ($first ? 'prima noapte' : 'ultima noapte') . ')'
+                    : $m[2] . ' nopți gratuite (' . ($first ? 'primele nopți' : 'ultimele nopți') . ')';
+
+                return $m[1] . ' nopți: ' . $free;
+            },
             $remark,
         );
     }

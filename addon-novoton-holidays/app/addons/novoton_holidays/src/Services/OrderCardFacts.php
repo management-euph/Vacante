@@ -18,7 +18,11 @@ use Tygh\Addons\TravelCore\TravelConstants;
  *  - the offer's own remarks ("remark", "important") the line carries;
  *  - the package the hotel was sold in ("ADMIRAL ***** +BEACH");
  *  - each room as Novoton names it, IdRoom and Type
- *    ("QUAT 2+2 FRENCH BALCONY (QUATRIPLE)"), for the admin card.
+ *    ("QUAT 2+2 FRENCH BALCONY (QUATRIPLE)"), for the admin card;
+ *  - each room's board as Novoton sells it, for the admin card: the code of
+ *    the meal served ("BO", "BB" for "BO + BB"), or the package when the
+ *    plan comes spelled out with no code ("Accommodation only" on the
+ *    "Q-B2B Rate"), so the admin reads "Doar cazare (Q-B2B Rate)".
  */
 final class OrderCardFacts
 {
@@ -53,8 +57,44 @@ final class OrderCardFacts
         if ($rooms !== []) {
             $facts['supplier_rooms'] = $rooms;
         }
+        $boards = self::supplierBoards($extra);
+        if (array_filter($boards, static fn (string $b): bool => $b !== '') !== []) {
+            $facts['supplier_boards'] = $boards;
+        }
 
         return $facts;
+    }
+
+    /**
+     * Each room's board as Novoton sells it, in room order: the code of the
+     * meal served (the supplement's when there is one: "BO" + "BB" is "BB"),
+     * else — a plan spelled out with no code, "Accommodation only" — the
+     * room's package ("Q-B2B Rate"); '' when neither is known.
+     *
+     * @param array<string, mixed> $extra an order line's extra
+     * @return list<string>
+     */
+    public static function supplierBoards(array $extra): array
+    {
+        $roomsData = $extra['rooms_data'] ?? null;
+        if (is_string($roomsData)) {
+            $roomsData = json_decode($roomsData, true);
+        }
+        $rooms = TypeCoerce::toRowList($roomsData);
+        if ($rooms === []) {
+            $rooms = [[]];
+        }
+
+        return array_map(static function (array $room) use ($extra): string {
+            $ext = trim(TypeCoerce::toString($room['ext_board_id'] ?? ($room === [] ? $extra['ext_board_id'] ?? '' : '')));
+            $code = $ext !== '' ? $ext : trim(TypeCoerce::toString($room['board_id'] ?? $extra['board_id'] ?? ''));
+            if ($code === '' || preg_match('/\p{Ll}/u', $code) !== 1) {
+                return $code;
+            }
+            $package = trim(TypeCoerce::toString($room['package_name'] ?? ''));
+
+            return $package !== '' ? $package : trim(TypeCoerce::toString($extra['package_name'] ?? ''));
+        }, $rooms);
     }
 
     /**

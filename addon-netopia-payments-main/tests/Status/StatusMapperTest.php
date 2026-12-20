@@ -80,4 +80,29 @@ final class StatusMapperTest extends TestCase
             self::assertSame($case->group(), $definitions[$case->value]['group']);
         }
     }
+
+    public function testSettledStatusesDefaultToPaidAndFullRefund(): void
+    {
+        self::assertSame(['P', 'B'], (new StatusMapper())->settledStatuses());
+    }
+
+    public function testSettledStatusesFollowTheMerchantsMapping(): void
+    {
+        $settled = (new StatusMapper())->settledStatuses([
+            'status_map_3' => 'C',
+            'status_map_5' => 'P',
+            'status_map_8_partial' => 'A',
+            'status_map_8_full' => 'E',
+        ]);
+
+        self::assertSame(['C', 'P', 'A', 'E'], $settled);
+    }
+
+    public function testSettledStatusesNeverIncludeTheStatusesAnUnpaidOrderWaitsIn(): void
+    {
+        $settled = (new StatusMapper())->settledStatuses(['status_map_3' => 'O', 'status_map_5' => 'N']);
+
+        self::assertNotContains('O', $settled);
+        self::assertNotContains('N', $settled);
+    }
 }

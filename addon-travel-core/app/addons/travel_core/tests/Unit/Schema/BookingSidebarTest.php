@@ -56,8 +56,7 @@ final class BookingSidebarTest extends TestCase
 
     /**
      * Brief: stars ABOVE the name, availability badge right-aligned on the
-     * SAME row as the stars. (hotel_header.tpl puts stars after the name
-     * inside the h1, which is why the booking form no longer includes it.)
+     * SAME row as the stars.
      */
     public function testStarsSitAboveTheNameWithTheBadgeOnTheirRow(): void
     {
@@ -577,7 +576,9 @@ final class BookingSidebarTest extends TestCase
         self::assertStringContainsString('--nvt-success-strong', $rule);
 
         $partial = self::timelinePartial();
-        self::assertStringContainsString('travel_core.today', $partial);
+        // No "Today" tag on the step in force: the reader is looking at it today.
+        self::assertStringNotContainsString('travel_core.today', $partial);
+        self::assertStringNotContainsString('travel-timeline__tag', $partial);
         self::assertStringContainsString('travel_core.timeline_free', $partial);
 
         // Novoton only learns its terms from the price re-check: the endpoint
@@ -736,7 +737,8 @@ final class BookingSidebarTest extends TestCase
 
     /**
      * User ruling: "we get rid of left bordered/highlighted line on the form".
-     * The child card keeps only its warm background.
+     * A child's card, white like the adults', turns warm only once its date
+     * of birth changes the age, still with no bar.
      */
     public function testGuestCardsHaveNoLeftAccentBar(): void
     {
@@ -747,7 +749,7 @@ final class BookingSidebarTest extends TestCase
         $rule = substr($css, $start, (int) strpos($css, '}', $start) - $start);
         self::assertStringNotContainsString('border-left', $rule);
 
-        $childStart = strpos($css, '.travel-booking-page .guest-entry-child {');
+        $childStart = strpos($css, '.travel-booking-page .guest-entry-child.is-age-changed {');
         self::assertNotFalse($childStart);
         $childRule = substr($css, $childStart, (int) strpos($css, '}', $childStart) - $childStart);
         self::assertStringNotContainsString('border-left', $childRule);

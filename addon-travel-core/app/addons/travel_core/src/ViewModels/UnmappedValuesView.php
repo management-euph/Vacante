@@ -171,13 +171,14 @@ final class UnmappedValuesView
         }
 
         $summaryRows = $repo->getUnmappedSummary();
+        $typeLabels = FeatureMappingsView::typeLabels();
 
         return [
             'unmapped_values' => $items,
             'link_options' => self::linkOptions($repo->findMappingsOfTypes(array_values(array_unique($linkTypes)))),
-            'unmapped_summary' => self::summary($summaryRows, $providers, FeatureMappingsView::TYPE_LABELS),
+            'unmapped_summary' => self::summary($summaryRows, $providers, $typeLabels),
             'unmapped_providers' => self::filterProviders($summaryRows, $providers, $filters['api_source']),
-            'type_labels' => FeatureMappingsView::TYPE_LABELS,
+            'type_labels' => $typeLabels,
             'return_url' => self::returnUrl(['page' => $page] + $filters),
             'search' => [
                 'api_source' => $filters['api_source'],

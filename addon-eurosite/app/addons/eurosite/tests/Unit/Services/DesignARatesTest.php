@@ -13,13 +13,15 @@ use Tygh\Addons\TravelCore\Services\MoneyFormatter;
 
 /**
  * Eurosite's offers for one hotel → the Design A room cards' rates
- * (board 13b), for a one-room search: one room at one meal plan per offer,
- * the cart line's price, the reduction with the offer's own text, IM / OR,
- * stop sale left out, the terms loaded when opened.
+ * (board 13b): one room at one meal plan per offer, the cart line's price,
+ * the reduction with the offer's own text, IM / OR, stop sale left out, the
+ * terms loaded when opened. Several rooms: the offer has a room per room
+ * searched, a card per combination of rooms, each listed with its guests.
  */
 final class DesignARatesTest extends TestCase
 {
-    private static function mapper(float $coefficient = 1.0): DesignARates
+    /** @param list<array{adults: int, children_ages: list<int>}> $occupancy */
+    private static function mapper(float $coefficient = 1.0, array $occupancy = []): DesignARates
     {
         return new DesignARates(
             static fn (string $currency): float => $currency === 'EUR' ? $coefficient : 0.0,
@@ -27,6 +29,7 @@ final class DesignARatesTest extends TestCase
             'Avans 30% la rezervare',
             292,
             'Fără masă',
+            $occupancy,
         );
     }
 
@@ -153,6 +156,46 @@ final class DesignARatesTest extends TestCase
         self::assertSame('/index.php?dispatch=eurosite_booking.booking_form?offer_key=aa02&return_product_id=292', $bb->bookUrl);
         self::assertSame('/index.php?dispatch=eurosite_booking.offer_terms?offer_key=aa02&design=a', $bb->termsUrl);
         self::assertSame(['', false, false], [$bb->freeCancellationUntil, $bb->freeCancellation, $bb->nonRefundable], 'no terms in the search');
+    }
+
+    public function testSeveralRoomsAreACardPerCombinationOfRooms(): void
+    {
+        $bb = [['type' => '2', 'code' => '11', 'name' => 'Mic dejun', 'price' => '0']];
+        $hb = [['type' => '2', 'code' => '12', 'name' => 'Demipensiune', 'price' => '0']];
+        $double = ['code' => '40', 'gcode' => 'DB', 'name' => 'Double Room', 'quantity' => '1', 'price' => '0'];
+        $family = ['code' => '41', 'gcode' => 'DB', 'name' => 'Family Room Sea View', 'quantity' => '1', 'price' => '0'];
+        $occupancy = [['adults' => 2, 'children_ages' => []], ['adults' => 2, 'children_ages' => [5, 9]]];
+
+        $rates = self::mapper(1.0, $occupancy)->rates([
+            ['offer' => self::offer('40', 'Double Room', $bb, 1290.0, ['rooms' => [$double, $family]]), 'key' => 'cc01'],
+            ['offer' => self::offer('40', 'Double Room', $hb, 1490.0, ['rooms' => [$double, $family]]), 'key' => 'cc02'],
+            ['offer' => self::offer('40', 'Double Room', $bb, 1190.0, ['rooms' => [$double, ['code' => '40', 'name' => ''] + $double]]), 'key' => 'cc03'],
+        ]);
+
+        self::assertCount(3, $rates);
+        [$mixedBb, $mixedHb, $doubles] = $rates;
+        self::assertSame(['set|double room|family room sea view', 'Double Room + Family Room Sea View'], [$mixedBb->roomKey, $mixedBb->roomName]);
+        self::assertSame($mixedBb->roomKey, $mixedHb->roomKey, 'the same rooms at another meal plan: the same card');
+        self::assertSame(['set|double room|double room', '2 × Double Room'], [$doubles->roomKey, $doubles->roomName], 'a room without a name takes the first\'s');
+        self::assertSame([
+            ['name' => 'Double Room', 'adults' => 2, 'children' => 0],
+            ['name' => 'Family Room Sea View', 'adults' => 2, 'children' => 2],
+        ], $mixedBb->roomLines, 'each room with its guests, in the order searched');
+        self::assertSame(1290.0, $mixedBb->price, 'one price for the whole party');
+        self::assertSame('/index.php?dispatch=eurosite_booking.booking_form?offer_key=cc01&return_product_id=292', $mixedBb->bookUrl, 'the snapshot keeps the rooms');
+
+        $money = new MoneyFormatter(['symbol' => '€', 'after' => 'Y', 'decimals' => 0, 'decimals_separator' => ',', 'thousands_separator' => '.']);
+        $view = (new RoomResultsBuilder($money, static fn (string $iso): string => $iso))->build($rates, 7, 4, 2);
+        self::assertSame(RoomResultsBuilder::WORD_ROOM_SETS, $view['room_word'], '"combinații de camere"');
+        self::assertSame(['2 × Double Room', 'Double Room + Family Room Sea View'], array_column($view['rooms'], 'title'), 'cheapest first');
+        self::assertSame([2, 2], [$view['rooms'][1]['set'][1]['adults'], $view['rooms'][1]['set'][1]['children']]);
+    }
+
+    public function testOneRoomListsNoRooms(): void
+    {
+        $rates = self::mapper(1.0, [['adults' => 2, 'children_ages' => [7]]])->rates(self::condor());
+
+        self::assertSame([[], 'Double Room'], [$rates[0]->roomLines, $rates[0]->roomName]);
     }
 
     public function testPricesAreOnTheCartLinesScale(): void

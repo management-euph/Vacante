@@ -23,6 +23,9 @@ final class DisplayFormatterTest extends TestCase
         self::assertSame('All Inclusive (ALL INCL)', DisplayFormatter::boardLabel('ALL INCL'));
         self::assertSame('Ultra All Inclusive (UAI)', DisplayFormatter::boardLabel('UAI'));
         self::assertSame('Mic Dejun Inclus (BB)', DisplayFormatter::boardLabel('BB'));
+        self::assertSame('Doar cazare (BO)', DisplayFormatter::boardLabel('BO'));
+        self::assertSame('Doar cazare', DisplayFormatter::boardLabel('Accommodation only'), 'a spelled-out name has no code');
+        self::assertSame('Demipensiune', DisplayFormatter::boardLabel('Half Board'));
     }
 
     public function testBoardLabelReturnsUnknownCodesBareForTheFallbackDetection(): void
@@ -49,7 +52,54 @@ final class DisplayFormatterTest extends TestCase
         self::assertSame('Spa on site', DisplayFormatter::moreInfoLabel('Spa on site', 'ro'), 'unknown phrases pass through');
     }
 
-    public function testFormatRemarkTranslatesTheMinimumStayPatternOnly(): void
+    public function testFormatRemarkTranslatesTheContractPhrases(): void
+    {
+        self::assertSame(
+            '-10% reducere Early Booking pentru rezervări până la 28.02.2027 -- plata până la 05.03.2027 -- sejur în perioada 30.04.2027 - 30.09.2027',
+            DisplayFormatter::formatRemark('-10% Early Booking discount till 28.02.2027 -- PAYMENT till 05.03.2027 -- STAY in 30.04.2027 - 30.09.2027', 'ro'),
+        );
+        self::assertSame(
+            '-15% reducere pentru rezervări până la 20.06.2026 -- sejur în perioada 06.06.2026 - 20.06.2026',
+            DisplayFormatter::formatRemark('-15% Discount till 20.06.2026 -- STAY in 06.06.2026 - 20.06.2026', 'ro'),
+        );
+        self::assertSame(
+            '-14.5% reducere pentru rezervări până la 31.07.2026 -- sosire în perioada 15.07.2026 - 25.08.2026',
+            DisplayFormatter::formatRemark('-14.5% Discount till 31.07.2026 -- Arrival in 15.07.2026 - 25.08.2026', 'ro'),
+        );
+        self::assertSame(
+            "7-13 nopți: 1 noapte gratuită (prima noapte) -- sosire în perioada 07.05.2026 - 10.06.2026\n"
+            . '14-20 nopți: 2 nopți gratuite (ultimele nopți) -- sosire în perioada 14.09.2026 - 30.09.2026',
+            DisplayFormatter::formatRemark(
+                "7-13 nights: 1 night FREE (first night) -- ARRIVAL 07.05.2026 - 10.06.2026\n"
+                . '14-20 nights: 2 nights FREE (last nights) -- ARRIVAL 14.09.2026 - 30.09.2026',
+                'ro',
+            ),
+        );
+        self::assertSame(
+            'Reducerea Early Booking și extra-ofertele se cumulează!',
+            DisplayFormatter::formatRemark('Early Booking discount &amp; Extras are CUMULATIVE!', 'ro'),
+        );
+        self::assertSame(
+            'Nu se acceptă modificări de nume sau de perioadă. Valabil doar pentru rezervările cu Early Booking.',
+            DisplayFormatter::formatRemark('Changes of names and period are not accepted. This is valid only for reservations with EB', 'ro'),
+            'the Important note of an Early Booking rate',
+        );
+        self::assertSame(
+            'Changes of names and period are not accepted. This is valid only for reservations with EB',
+            DisplayFormatter::formatRemark('Changes of names and period are not accepted. This is valid only for reservations with EB', 'en'),
+        );
+        self::assertSame(
+            'Payment at arrival; late stay in the room on request',
+            DisplayFormatter::formatRemark('Payment at arrival; late stay in the room on request', 'ro'),
+            'the phrases are translated only with their dates',
+        );
+        self::assertSame(
+            '-10% Early Booking discount till 28.02.2027',
+            DisplayFormatter::formatRemark('-10% Early Booking discount till 28.02.2027', 'en'),
+        );
+    }
+
+    public function testFormatRemarkTranslatesTheMinimumStay(): void
     {
         self::assertSame(
             'Minim 2 nopți de cazare în perioada 25.04.2026 - 24.05.2026',

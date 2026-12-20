@@ -88,7 +88,7 @@ final class CartBookingCardFactory
         $perNight = BookingSidebarFactory::perNight($this->money->toDisplay($stayTotal), $nights);
 
         $roomsData = self::rows($extra['rooms_data'] ?? null);
-        $guests = self::guests($extra['guests_data'] ?? null);
+        $guests = self::guests($extra['guests_data'] ?? null, TypeCoerce::toString($extra['check_in'] ?? ''));
         [$adults, $children] = self::occupancy($extra, $roomsData);
         $childrenAges = self::childrenAges($extra['children_ages'] ?? null);
         if ($children === 0 && $childrenAges !== '') {
@@ -284,11 +284,13 @@ final class CartBookingCardFactory
      * list), in the order entered. The name is the provider's own display
      * name, else "last first", else empty (the template numbers it). The
      * title is the guest's code (Services\GuestTitle; '' when none), for the
-     * displays that print it before the name in their own language.
+     * displays that print it before the name in their own language. The age
+     * is self::guestAge(): a child's, or anyone's with a date of birth.
      *
+     * @param string $checkIn the stay's check-in (Y-m-d), the day ages are counted on
      * @return list<array{name: string, is_holder: bool, is_child: bool, age: int, room: int, title: string}>
      */
-    public static function guests(mixed $guestsData): array
+    public static function guests(mixed $guestsData, string $checkIn = ''): array
     {
         if (is_string($guestsData)) {
             $guestsData = json_decode($guestsData, true);
@@ -311,18 +313,70 @@ final class CartBookingCardFactory
             if ($name === '') {
                 $name = trim(TypeCoerce::toString($g['last_name'] ?? '') . ' ' . TypeCoerce::toString($g['first_name'] ?? ''));
             }
-            $age = TypeCoerce::toInt($g['age'] ?? 0);
             $out[] = [
                 'name' => $name,
                 'is_holder' => !empty($g['is_holder']),
                 'is_child' => strtolower(TypeCoerce::toString($g['type'] ?? '')) === 'child',
-                'age' => $age > 0 && $age < 18 ? $age : 0,
+                'age' => self::guestAge($g, $checkIn),
                 'room' => max(0, TypeCoerce::toInt($g['room'] ?? 0)),
                 'title' => GuestTitle::ofGuest($g),
             ];
         }
 
         return $out;
+    }
+
+    /**
+     * A guest's age to show, 0 when there is none to trust: with a date of
+     * birth (birthday, dob or birth_date: Y-m-d, d/m/Y, d.m.Y or d-m-Y), the
+     * age on the check-in day (else the stored age); without one, only a
+     * child's stored age — an adult's is a stand-in the booking form sends
+     * when no date was given (novoton: 30), never a real age.
+     *
+     * @param array<string, mixed> $guest
+     */
+    public static function guestAge(array $guest, string $checkIn = ''): int
+    {
+        $stored = TypeCoerce::toInt($guest['age'] ?? 0);
+        $born = self::birthDateOf($guest);
+        if ($born === null) {
+            return $stored > 0 && $stored < 18 ? $stored : 0;
+        }
+        $day = substr(trim($checkIn), 0, 10); // a DATETIME column's date
+        $stay = \DateTimeImmutable::createFromFormat('!Y-m-d', $day);
+        if ($stay === false || $stay->format('Y-m-d') !== $day) {
+            return max(0, $stored);
+        }
+
+        return $born > $stay ? 0 : $born->diff($stay)->y;
+    }
+
+    /**
+     * @param array<string, mixed> $guest
+     */
+    private static function birthDateOf(array $guest): ?\DateTimeImmutable
+    {
+        foreach (['birthday', 'dob', 'birth_date'] as $key) {
+            $date = self::birthDate(TypeCoerce::toString($guest[$key] ?? ''));
+            if ($date !== null) {
+                return $date;
+            }
+        }
+
+        return null;
+    }
+
+    private static function birthDate(string $value): ?\DateTimeImmutable
+    {
+        $value = trim($value);
+        foreach (['!Y-m-d', '!d/m/Y', '!d.m.Y', '!d-m-Y'] as $format) {
+            $date = \DateTimeImmutable::createFromFormat($format, $value);
+            if ($date !== false && $date->format(ltrim($format, '!')) === $value) {
+                return $date;
+            }
+        }
+
+        return null;
     }
 
     /**

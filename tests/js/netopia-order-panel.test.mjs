@@ -14,7 +14,7 @@ const MARKUP = `
       data-txt-button="Refund {amount}" data-txt-confirm="Refund {amount} to the card?"
       data-txt-full="Refunded in full" data-txt-partial="Refunded in part" data-txt-too-much="Too much">
   <input type="text" name="amount" id="netopia_refund_amount" value="1850.00">
-  <button type="button" data-np-refund-all>All</button>
+  <button type="button" data-np-refund-all>Total</button>
   <p data-np-refund-error hidden></p>
   <details data-np-refund-review>
     <summary data-np-refund-open>Refund</summary>
@@ -69,7 +69,7 @@ describe('netopia order panel', () => {
         expect(e.defaultPrevented).toBe(true);
     });
 
-    it('"All" fills what is left', () => {
+    it('"Total" fills what is left', () => {
         $('[data-np-refund-all]').click();
         expect($('#netopia_refund_amount').value).toBe('1850.00');
         expect($('[data-np-refund-error]').hidden).toBe(true);

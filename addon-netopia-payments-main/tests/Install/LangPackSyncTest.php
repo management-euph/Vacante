@@ -146,4 +146,17 @@ final class LangPackSyncTest extends TestCase
             . "msgctxt \"Languages::netopia_quote\"\nmsgid \"Say \\\"hi\\\"\"\nmsgstr \"Say \\\"hi\\\"\"\n\n"
             . "msgctxt \"Languages::netopia_long\"\nmsgid \"\"\n\"First part, \"\n\"second part\"\nmsgstr \"\"\n\"First part, \"\n\"second part\"\n";
     }
+
+    public function testEveryReplacedTextIsAShippedVariableWhoseWordingChanged(): void
+    {
+        // A typo in REPLACED would leave stores on the old wording for good.
+        foreach (['en', 'ro'] as $lang) {
+            $shipped = LangPackSync::parse((string) file_get_contents(__DIR__ . "/../../var/langs/{$lang}/addons/netopia_payments.po"));
+            foreach (LangPackSync::REPLACED as $name => $old) {
+                self::assertArrayHasKey($name, $shipped, "{$name} is not in the {$lang} .po");
+                self::assertArrayHasKey($lang, $old, "{$name} has no old {$lang} text");
+                self::assertNotSame($old[$lang], $shipped[$name], "{$name} ({$lang}): the old text is still the shipped one");
+            }
+        }
+    }
 }

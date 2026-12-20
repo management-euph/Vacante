@@ -988,16 +988,11 @@
         <item lang="ro" id="travel_core.edit_guest_details"><![CDATA[Editează detalii turiști]]></item>
         <!-- BARE key by CS-Cart convention: labels the Appearance "Product
              detailed page view" entry for blocks/product_templates/
-             travelcore_template.tpl. Value must stay IDENTICAL to the
-             lang_keys.php entry (addon.xml wins at seed time). -->
-        <item lang="en" id="travelcore_template"><![CDATA[Travel Core Template]]></item>
-        <item lang="ro" id="travelcore_template"><![CDATA[Travel Core Template]]></item>
-        <!-- Same convention for blocks/product_templates/travelcore_design_a.tpl
-             (hotel page Design A). Value IDENTICAL to lang_keys.php. -->
+             travelcore_design_a.tpl (the hotel page, Design A). Value must
+             stay IDENTICAL to the lang_keys.php entry (addon.xml wins at
+             seed time). -->
         <item lang="en" id="travelcore_design_a"><![CDATA[Travel Core · Design A]]></item>
         <item lang="ro" id="travelcore_design_a"><![CDATA[Travel Core · Design A]]></item>
-        <item lang="en" id="travel_core.reserve_now"><![CDATA[Reserve]]></item>
-        <item lang="ro" id="travel_core.reserve_now"><![CDATA[Rezervați acum]]></item>
         <!-- Exchange rates -->
         <item lang="en" id="travel_core.exchange_rates"><![CDATA[Exchange Rates]]></item>
         <item lang="ro" id="travel_core.exchange_rates"><![CDATA[Cursuri Valutare]]></item>
@@ -1044,32 +1039,8 @@
         <item lang="ro" id="travel_core.fm_mapping_updated"><![CDATA[Maparea a fost actualizată cu succes]]></item>
         <item lang="en" id="travel_core.fm_mapping_not_found"><![CDATA[Mapping not found]]></item>
         <item lang="ro" id="travel_core.fm_mapping_not_found"><![CDATA[Maparea nu a fost găsită]]></item>
-        <item lang="en" id="travel_core.fm_mappings_activated"><![CDATA[[count] mapping(s) activated]]></item>
-        <item lang="ro" id="travel_core.fm_mappings_activated"><![CDATA[[count] mapare/mapări activate]]></item>
-        <item lang="en" id="travel_core.fm_mappings_deactivated"><![CDATA[[count] mapping(s) deactivated]]></item>
-        <item lang="ro" id="travel_core.fm_mappings_deactivated"><![CDATA[[count] mapare/mapări dezactivate]]></item>
-        <item lang="en" id="travel_core.fm_mappings_deleted"><![CDATA[[count] mapping(s) deleted]]></item>
-        <item lang="ro" id="travel_core.fm_mappings_deleted"><![CDATA[[count] mapare/mapări șterse]]></item>
-        <item lang="en" id="travel_core.fm_reseeded"><![CDATA[Canonical codes re-seeded successfully]]></item>
-        <item lang="ro" id="travel_core.fm_reseeded"><![CDATA[Codurile canonice au fost re-populate cu succes]]></item>
-        <item lang="en" id="travel_core.fm_reseed"><![CDATA[Re-seed Codes]]></item>
-        <item lang="ro" id="travel_core.fm_reseed"><![CDATA[Re-populare Coduri]]></item>
-        <item lang="en" id="travel_core.fm_reseed_confirm"><![CDATA[Re-seed canonical codes? This will add any missing entries without affecting existing ones.]]></item>
-        <item lang="ro" id="travel_core.fm_reseed_confirm"><![CDATA[Re-populare coduri canonice? Se adaugă intrările lipsă fără a afecta cele existente.]]></item>
-        <item lang="en" id="travel_core.fm_resolve_variants"><![CDATA[Auto-resolve Variants]]></item>
-        <item lang="ro" id="travel_core.fm_resolve_variants"><![CDATA[Rezolvare automată variante]]></item>
-        <item lang="en" id="travel_core.fm_resolve_confirm"><![CDATA[Auto-match unmapped entries to CS-Cart variants by name?]]></item>
-        <item lang="ro" id="travel_core.fm_resolve_confirm"><![CDATA[Potrivire automată a intrărilor nemapate cu variantele CS-Cart după nume?]]></item>
-        <item lang="en" id="travel_core.fm_variants_resolved"><![CDATA[Variants resolved: [resolved], failed: [failed]]]></item>
-        <item lang="ro" id="travel_core.fm_variants_resolved"><![CDATA[Variante rezolvate: [resolved], eșuate: [failed]]]></item>
         <item lang="en" id="travel_core.fm_with_selected"><![CDATA[With selected:]]></item>
         <item lang="ro" id="travel_core.fm_with_selected"><![CDATA[Cu cele selectate:]]></item>
-        <item lang="en" id="travel_core.fm_activate"><![CDATA[Activate]]></item>
-        <item lang="ro" id="travel_core.fm_activate"><![CDATA[Activare]]></item>
-        <item lang="en" id="travel_core.fm_deactivate"><![CDATA[Deactivate]]></item>
-        <item lang="ro" id="travel_core.fm_deactivate"><![CDATA[Dezactivare]]></item>
-        <item lang="en" id="travel_core.fm_delete_confirm"><![CDATA[Delete selected mappings and their aliases? This cannot be undone.]]></item>
-        <item lang="ro" id="travel_core.fm_delete_confirm"><![CDATA[Ștergeți mapările selectate și alias-urile lor? Această acțiune nu poate fi anulată.]]></item>
         <item lang="en" id="travel_core.fm_api_source"><![CDATA[API Source]]></item>
         <item lang="ro" id="travel_core.fm_api_source"><![CDATA[Sursă API]]></item>
         <item lang="en" id="travel_core.fm_api_value"><![CDATA[API Value]]></item>

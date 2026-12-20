@@ -32,22 +32,26 @@ final class Seeder
     /** @var array<string, array<string, string>> */
     public const array LABELS = [
         'en' => [
-            'netopia_payment_link' => 'Payment Link',
+            'netopia_payment_link' => 'Payment link',
             'netopia_payment_link_at' => 'Payment link time',
-            'netopia_start_amount' => 'Charged Amount',
-            'netopia_amount' => 'Amount',
-            'netopia_refunded_amount' => 'Refunded Amount',
-            'netopia_refund_log' => 'Refund History',
+            'netopia_start_amount' => 'Amount',
+            'netopia_amount' => 'Amount charged',
+            'netopia_refunded_amount' => 'Refunded amount',
+            'netopia_refund_log' => 'Refund history',
             'netopia_order_id' => 'Payment ID',
+            'netopia_reason_text' => 'Netopia response',
+            'netopia_processor_message' => 'Processor message',
         ],
         'ro' => [
             'netopia_payment_link' => 'Link plată',
             'netopia_payment_link_at' => 'Oră link plată',
-            'netopia_start_amount' => 'Sumă plătită',
-            'netopia_amount' => 'Sumă',
+            'netopia_start_amount' => 'Sumă',
+            'netopia_amount' => 'Sumă încasată',
             'netopia_refunded_amount' => 'Sumă rambursată',
-            'netopia_refund_log' => 'Istoric returnări',
+            'netopia_refund_log' => 'Istoric rambursări',
             'netopia_order_id' => 'ID plată',
+            'netopia_reason_text' => 'Răspuns Netopia',
+            'netopia_processor_message' => 'Mesaj procesator',
         ],
     ];
 
@@ -116,13 +120,27 @@ final class Seeder
         $this->seedLabels();
     }
 
+    /**
+     * Every label stored with its current value — one query. A renamed
+     * label ("Sumă" → "Sumă încasată de NETOPIA") reads as missing, so an
+     * installed store picks the new wording up without a reinstall.
+     */
     private function labelsPresent(): bool
     {
-        $row = ($this->dbGetField)(
-            'SELECT value FROM ?:language_values WHERE name = ?s LIMIT 1',
-            self::MARKER_LABEL,
+        $expected = [];
+        foreach (self::LABELS as $langCode => $labels) {
+            foreach ($labels as $name => $value) {
+                $expected[] = $langCode . "\x1F" . $name . "\x1F" . $value;
+            }
+        }
+        $count = ($this->dbGetField)(
+            'SELECT COUNT(*) FROM ?:language_values WHERE CONCAT(lang_code, ?s, name, ?s, value) IN (?a)',
+            "\x1F",
+            "\x1F",
+            $expected,
         );
-        return $row !== false && $row !== '';
+
+        return $count !== false && (int) $count === count($expected);
     }
 
     private function seedLabels(): void

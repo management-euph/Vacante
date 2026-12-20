@@ -74,6 +74,31 @@ final class StatusMapper
     }
 
     /**
+     * The CS-Cart statuses an order holds once NETOPIA has taken the money:
+     * the ones Paid (3) and Confirmed (5) map to, and the partial / full
+     * refund statuses. Open and Incomplete are left out even when an admin
+     * maps a paid status to them: those are the statuses an order waits in
+     * BEFORE it is paid, and they must stay open to a declined payment.
+     *
+     * @param array<string, mixed> $processorParams
+     * @return list<string>
+     */
+    public function settledStatuses(array $processorParams = []): array
+    {
+        $statuses = [
+            $this->map(PaymentStatus::Paid->value, $processorParams),
+            $this->map(PaymentStatus::Confirmed->value, $processorParams),
+            $this->mapRefund($processorParams, true),
+            $this->mapRefund($processorParams, false),
+        ];
+
+        return array_values(array_unique(array_filter(
+            $statuses,
+            static fn (string $status): bool => !in_array($status, ['', 'O', 'N'], true),
+        )));
+    }
+
+    /**
      * Return the status definitions used by the admin status-mapping UI.
      *
      * @return array<int, array{label: string, default: string, group: string}>

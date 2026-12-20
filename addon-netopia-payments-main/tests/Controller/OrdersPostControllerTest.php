@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
+use Tygh\Registry;
 use Tygh\Tygh;
 
 /**
@@ -27,6 +28,7 @@ final class OrdersPostControllerTest extends TestCase
         ControllerRunner::boot();
         $this->view = new FakeView();
         Tygh::$app = ['view' => $this->view];
+        Registry::$values = [];
     }
 
     /**
@@ -41,6 +43,81 @@ final class OrdersPostControllerTest extends TestCase
             'payment_info' => ['transaction_id' => 'ntp-payment-1'] + $paymentInfo,
         ]);
         ControllerRunner::run('orders.post.php', 'details', 'GET');
+    }
+
+    public function testANetopiaOrderGetsTheNetopiaTab(): void
+    {
+        // CS-Cart 4.21's order page has no orders:details hook: the refund
+        // and payment-link panel is a tab (hooks/orders/tabs_extra.post.tpl).
+        $this->renderPanel(['netopia_start_amount' => '91,00 USD']);
+
+        self::assertSame(['title' => 'netopia_order_tab', 'js' => true], Registry::get('navigation.tabs.netopia'));
+    }
+
+    public function testPaymentInformationReadsAsOnTheMockup(): void
+    {
+        $this->renderPanel([
+            'netopia_start_amount' => '228,45 USD',
+            'netopia_payment_link' => 'https://secure-sandbox.netopia-payments.com/ui/card?p=BxeyTe0f-RNCA6a-1ZQCp48',
+            'netopia_payment_link_at' => '19.12.2026 08:45:12',
+            'netopia_amount' => '1.140,19 RON',
+            'reason_text' => 'Your payment was approved. Thank you!',
+        ]);
+
+        $vars = $this->view->vars;
+        $info = $vars['order_info']['payment_info'];
+        $keys = array_keys($info);
+        self::assertSame(array_search('netopia_start_amount', $keys, true) + 1, array_search('netopia_amount', $keys, true), 'Amount charged right under Amount');
+        self::assertArrayNotHasKey('reason_text', $info);
+        self::assertSame('Your payment was approved. Thank you!', $info['netopia_reason_text']);
+        self::assertSame([
+            'url' => 'https://secure-sandbox.netopia-payments.com/ui/card?p=BxeyTe0f-RNCA6a-1ZQCp48',
+            'text' => 'secure-sandbox.netopia-payments.com/ui/card?p=BxeyTe0f-RNCA6a-1ZQCp48',
+            'safe' => true,
+        ], $vars['netopia_payment_link_view']);
+    }
+
+    public function testAConvertedOrderShowsWhatTheCardGetsAndRefundSitsOnAmountCharged(): void
+    {
+        // Dev store order #100 after a 28,45 USD refund (NETOPIA: 141,99 RON
+        // credited, 998,20 RON left).
+        CsCartStubState::$refundHistory = [
+            ['date' => '19.12.2026 19:22', 'amount' => '28,45 USD', 'kind' => 'partial', 'ntp_id' => '3218525', 'origin' => 'admin'],
+        ];
+        $this->renderPanel([
+            'netopia_start_amount' => '228,45 USD',
+            'netopia_amount' => '1.140,19 RON',
+            'netopia_refunded_amount' => '28,45 USD',
+            'netopia_refund_log' => '[2026-12-19 19:22] 28,45 USD — partial refund (3218525) [admin]',
+        ]);
+
+        $vars = $this->view->vars;
+        self::assertSame('RON', $vars['netopia_refund_charged_currency']);
+        self::assertSame('1.140,19 RON', $vars['netopia_refund_paid_charged_display']);
+        self::assertSame('141,99 RON', $vars['netopia_refund_already_refunded_charged_display']);
+        self::assertSame('998,20 RON', $vars['netopia_refund_remaining_charged_display']);
+        self::assertSame('4,9910', $vars['netopia_refund_charged_rate']);
+        self::assertSame('141,99 RON', $vars['netopia_refund_history'][0]['charged']);
+        self::assertSame('netopia_amount', $vars['netopia_refund_link_key']);
+    }
+
+    public function testASameCurrencyOrderShowsOneCurrency(): void
+    {
+        $this->renderPanel(['netopia_start_amount' => '500,00 RON', 'netopia_amount' => '500,00 RON']);
+
+        self::assertArrayNotHasKey('netopia_refund_charged_currency', $this->view->vars);
+        self::assertSame('netopia_amount', $this->view->vars['netopia_refund_link_key']);
+    }
+
+    public function testAFullyRefundedOrderHasNoRefundLink(): void
+    {
+        $this->renderPanel([
+            'netopia_start_amount' => '228,45 USD',
+            'netopia_amount' => '1.140,19 RON',
+            'netopia_refunded_amount' => '228,45 USD',
+        ]);
+
+        self::assertArrayNotHasKey('netopia_refund_link_key', $this->view->vars);
     }
 
     public function testFxOrderPanelIsInTheStartCurrency(): void

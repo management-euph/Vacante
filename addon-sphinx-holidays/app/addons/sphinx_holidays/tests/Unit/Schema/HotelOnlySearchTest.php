@@ -26,7 +26,8 @@ final class HotelOnlySearchTest extends TestCase
         $guard = strpos($search, "if (\$hotelRow === null) {\n        return [CONTROLLER_STATUS_NO_PAGE];");
 
         self::assertNotFalse($guard);
-        self::assertLessThan((int) strpos($search, 'fn_travel_core_render_booking_engine('), $guard, 'refused before any work');
+        self::assertLessThan((int) strpos($search, '$api->cacheHotels('), $guard, 'refused before any search');
+        self::assertLessThan((int) strpos($search, '$api->searchHotels('), $guard, 'refused before any search');
         self::assertStringNotContainsString("} elseif (\$destination_id > 0) {", $search);
     }
 

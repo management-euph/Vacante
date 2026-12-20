@@ -7,11 +7,13 @@ namespace Tygh\Addons\TravelCore\Tests\Unit\Schema;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins the search-results stylesheet: the two theme copies must stay
- * byte-identical (ThemeMirrorTest only walks .tpl files — CSS had no mirror
- * guard), the terms link renders on its OWN line under the instant-
- * confirmation badge, and the terms-modal timeline classes exist for
- * renderTimeline() in the sphinx search template.
+ * Pins the search-results stylesheet: what the hotel page shows under its
+ * search bar besides the room cards (a supplier's live search still running,
+ * no rooms), and the booking page's map pin. The two theme copies stay
+ * byte-identical (ThemeMirrorTest only walks .tpl files), nothing of the
+ * suppliers' old results pages is left (their offer cards, the hotel header
+ * strip, the terms pop-up and its timeline), and every class it styles is
+ * still drawn by a template or a script.
  */
 final class SearchResultsCssTest extends TestCase
 {
@@ -29,83 +31,77 @@ final class SearchResultsCssTest extends TestCase
         self::assertSame(self::css('responsive'), self::css('nova_theme'));
     }
 
-    public function testTermsLinkSitsOnItsOwnLineHuggingItsText(): void
+    public function testTheBookingPagesMapLinkHasAPin(): void
     {
-        $css = self::css('responsive');
-
-        $rule = self::extractRule($css, '.travel-search-results-page .travel-terms-link');
-        // block = own line under the badge; fit-content = the dashed
-        // underline hugs the text instead of spanning the column.
-        self::assertStringContainsString('display: block', $rule);
-        self::assertStringContainsString('width: fit-content', $rule);
-        self::assertStringNotContainsString('inline-block', $rule);
+        // Map-pin before the booking page's "show map" link: a masked inline
+        // SVG tinted with currentColor (no external request).
+        $rule = self::extractRule(self::css('responsive'), '.travel-booking-page .travel-hotel-map-link::before');
+        self::assertStringContainsString('background-color: currentColor', $rule);
+        self::assertStringContainsString('mask: url("data:image/svg+xml,', $rule);
     }
 
-    public function testTimelineClassesExistForTheTermsModal(): void
+    public function testALiveSearchAndNoRoomsAreStyled(): void
     {
         $css = self::css('responsive');
 
         foreach ([
-            '.travel-terms-timeline__heading',
-            '.travel-terms-timeline__node',
-            '.travel-terms-timeline__row',
-            '.travel-terms-timeline__row--cancel',
-            '.travel-terms-timeline__tag--nonref',
+            '.travel-search-results-page .travel-loading-message',
+            '.travel-search-results-page .travel-spinner',
+            '.travel-search-results-page .travel-from-price',
+            '.travel-search-results-page .travel-no-results',
+            '.travel-search-results-page .travel-alt-date-chip',
+            '.travel-search-results-page .travel-request-box',
         ] as $selector) {
-            self::assertStringContainsString($selector, $css);
+            self::assertMatchesRegularExpression('/^' . preg_quote($selector, '/') . '\\s*[,{]/m', $css, $selector);
+        }
+        $still = self::extractRule($css, '@media (prefers-reduced-motion: reduce)');
+        self::assertStringContainsString('.travel-search-results-page .travel-spinner', $still);
+        self::assertStringContainsString('animation: none', $still, 'no spinning for reduced motion');
+    }
+
+    public function testTheOldResultsPagesAreGone(): void
+    {
+        $css = self::css('responsive');
+
+        foreach ([
+            '.travel-offer-card', '.travel-hotel-header', '.travel-hotel-location', '.travel-availability-',
+            '.travel-terms-link', '.travel-terms-timeline', '.travel-terms-modal', 'skeleton', 'shimmer',
+            '.sphinx-loading-message',
+        ] as $old) {
+            self::assertStringNotContainsString($old, $css, $old);
         }
     }
 
-    public function testHotelHeaderTypographyDefersToTheListingNameClass(): void
+    public function testEveryClassItStylesIsStillDrawn(): void
     {
-        $css = self::css('responsive');
+        preg_match_all('/\.([a-z][a-z0-9_-]*)/', (string) preg_replace('~/\*.*?\*/|url\([^)]*\)~s', '', self::css('responsive')), $found);
+        $classes = array_values(array_unique($found[1]));
+        self::assertNotEmpty($classes);
 
-        $rule = self::extractRule($css, '.travel-search-results-page .travel-hotel-header h1');
-        self::assertStringContainsString('margin: 0', $rule);
-        foreach (['font-size', 'font-weight', 'color'] as $prop) {
-            self::assertStringNotContainsString(
-                $prop,
-                $rule,
-                "{$prop} must come from ty-product-list__item-name/product-title (listing parity), not this rule",
-            );
+        $markup = self::markup();
+        foreach ($classes as $class) {
+            self::assertMatchesRegularExpression('/(?<![\w-])' . preg_quote($class, '/') . '(?![\w-])/', $markup, $class . ': styled, drawn nowhere');
         }
     }
 
-    public function testLocationLineAndMapLinkMatchThePdpSpec(): void
+    /** Every add-on's templates and scripts (the bundles aside). */
+    private static function markup(): string
     {
-        $css = self::css('responsive');
+        $markup = '';
+        $repo = dirname(__DIR__, 7);
+        $dirs = array_merge((array) glob($repo . '/addon-*/design/themes', GLOB_ONLYDIR), (array) glob($repo . '/addon-*/js', GLOB_ONLYDIR));
+        self::assertNotEmpty($dirs);
+        foreach ($dirs as $dir) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator((string) $dir, \FilesystemIterator::SKIP_DOTS));
+            foreach ($files as $file) {
+                $path = $file instanceof \SplFileInfo ? $file->getPathname() : '';
+                if (preg_match('/\.(tpl|js)$/', $path) === 1 && preg_match('/react19-bundle|react-vendor|\.min\.js$/', $path) !== 1) {
+                    $markup .= (string) file_get_contents($path) . "\n";
+                }
+            }
+        }
 
-        // 14px / 1.4 / normal / 4px gap; darkened to #444 for accessible
-        // contrast (was #666 — the address is primary info, not a muted note).
-        $rule = self::extractRule($css, '.travel-search-results-page .travel-hotel-location');
-        self::assertStringContainsString('margin: 4px 0 0', $rule);
-        self::assertStringContainsString('font-size: 14px', $rule);
-        self::assertStringContainsString('line-height: 1.4', $rule);
-        self::assertStringContainsString('font-weight: normal', $rule);
-        self::assertStringContainsString('color: #444', $rule);
-
-        $mapRule = self::extractRule($css, '.travel-search-results-page .travel-hotel-map-link');
-        self::assertStringContainsString('font-size: 13px', $mapRule);
-        self::assertStringNotContainsString(
-            'margin-left',
-            $mapRule,
-            'spacing comes from the " - " separator in the markup, like the PDP',
-        );
-    }
-
-    public function testMapLinkHasAPinIconAndBadgeSplitsIntoTwoLines(): void
-    {
-        $css = self::css('responsive');
-
-        // Map-pin before the "show map" link: a masked inline SVG tinted with
-        // currentColor (no external request), attached via ::before.
-        self::assertStringContainsString('.travel-hotel-map-link::before', $css);
-        self::assertStringContainsString('mask:', $css);
-
-        // The availability count splits into two stacked bullet lines.
-        $details = self::extractRule($css, '.travel-search-results-page .travel-availability-details');
-        self::assertStringContainsString('flex-direction: column', $details);
-        self::assertStringContainsString('.travel-availability-line', $css);
+        return $markup;
     }
 
     /** The body of the FIRST css block whose selector line contains $selector. */

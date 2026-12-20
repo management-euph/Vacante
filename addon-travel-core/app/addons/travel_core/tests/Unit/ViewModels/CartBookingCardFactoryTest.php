@@ -360,4 +360,28 @@ final class CartBookingCardFactoryTest extends TestCase
 
         self::assertSame($row, CartBookingCardFactory::withCartExtra($row, '5', $cartLines));
     }
+
+    /**
+     * An adult's stored age is the booking form's stand-in when no date of
+     * birth was given (novoton: 30): shown only when a date of birth backs
+     * it, counted on the check-in day.
+     */
+    public function testAnAdultsAgeShowsOnlyFromADateOfBirth(): void
+    {
+        self::assertSame(0, CartBookingCardFactory::guestAge(['type' => 'adult', 'age' => 30], '2027-06-07'), 'stand-in age');
+        self::assertSame(16, CartBookingCardFactory::guestAge(['type' => 'child', 'age' => 16], '2027-06-07'));
+        self::assertSame(41, CartBookingCardFactory::guestAge(['type' => 'adult', 'age' => 30, 'birthday' => '1985-06-08'], '2027-06-07'), 'day before the birthday');
+        self::assertSame(42, CartBookingCardFactory::guestAge(['type' => 'adult', 'birthday' => '1985-06-07'], '2027-06-07'), 'on the birthday');
+        self::assertSame(42, CartBookingCardFactory::guestAge(['type' => 'adult', 'dob' => '07/06/1985'], '2027-06-07 00:00:00'));
+        self::assertSame(42, CartBookingCardFactory::guestAge(['type' => 'adult', 'birth_date' => '07.06.1985'], '2027-06-07'));
+        self::assertSame(40, CartBookingCardFactory::guestAge(['type' => 'adult', 'age' => 40, 'birthday' => '1985-06-07'], ''), 'no check-in: the stored age');
+        self::assertSame(0, CartBookingCardFactory::guestAge(['type' => 'adult', 'age' => 30, 'birthday' => '31/02/1985'], '2027-06-07'), 'not a date');
+
+        $guests = CartBookingCardFactory::guests([
+            ['first_name' => 'Ion', 'last_name' => 'Popescu', 'type' => 'adult', 'age' => 30],
+            ['first_name' => 'Maria', 'last_name' => 'Popescu', 'type' => 'adult', 'age' => 41, 'birthday' => '1985-06-08'],
+            ['first_name' => 'Andrei', 'last_name' => 'Popescu', 'type' => 'child', 'age' => 16],
+        ], '2027-06-07');
+        self::assertSame([0, 41, 16], array_column($guests, 'age'));
+    }
 }

@@ -189,7 +189,7 @@ final class JobsCardTemplateTest extends TestCase
                 ++$folds;
             }
         }
-        self::assertSame(8, $folds, 'the folds checked');
+        self::assertSame(7, $folds, 'the folds checked');
         self::assertSame(2, $words, 'the order booking card\'s');
 
         // A country of the Destinations picker: aria-expanded turns the arrow.

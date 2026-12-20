@@ -125,7 +125,7 @@
                     <div>
                         <strong>{if $tobc_room.name}{$tobc_room.name|escape:html}{else}{__("travel_core.room")}{/if}</strong>
                         {if $tobc_room.code && !$tobc_room.supplier_room}<span class="travel-obc__muted">{$tobc_room.code|escape:html}</span>{/if}
-                        {if $tobc_room.board} &middot; {$tobc_room.board|escape:html}{/if}
+                        {if $tobc_room.board} &middot; {$tobc_room.board|escape:html}{if $tobc_room.supplier_board} ({$tobc_room.supplier_board|escape:html}){/if}{/if}
                         {if $tobc_room.adults} &middot; {__("travel_core.n_adults", [$tobc_room.adults])}{/if}{if $tobc_room.children}, {__("travel_core.n_children", [$tobc_room.children])}{if $tobc_room.children_ages} ({$tobc_room.children_ages|escape:html}){/if}{/if}
                     </div>
                     {* The room as the supplier names it (admin only): novoton's IdRoom (Type). *}
@@ -173,7 +173,7 @@
                     <summary><span class="travel-obc__toggle-open">{__("travel_core.obc_show_schedule")}</span><span class="travel-obc__toggle-close">{__("travel_core.obc_hide_schedule")}</span></summary>
                     <div class="travel-obc__steps">
                         {foreach from=$tobc.terms.cancel_steps item="tobc_step"}
-                            <span>{if $tobc_step.is_no_show}{__("travel_core.no_show")}{elseif $tobc_step.from_label && $tobc_step.to_label}{$tobc_step.from_label|escape:html} &ndash; {$tobc_step.to_label|escape:html}{elseif $tobc_step.to_label}{__("travel_core.due_by", ["[date]" => $tobc_step.to_label])}{elseif $tobc_step.from_label}{__("travel_core.obc_from_date", ["[date]" => $tobc_step.from_label])}{else}{__("travel_core.until_check_in")}{/if}{if $tobc_step.is_current} &middot; {__("travel_core.today")}{/if}</span>
+                            <span>{if $tobc_step.is_no_show}{__("travel_core.no_show")}{elseif $tobc_step.from_label && $tobc_step.to_label}{$tobc_step.from_label|escape:html} &ndash; {$tobc_step.to_label|escape:html}{elseif $tobc_step.to_label}{__("travel_core.due_by", ["[date]" => $tobc_step.to_label])}{elseif $tobc_step.from_label}{__("travel_core.obc_from_date", ["[date]" => $tobc_step.from_label])}{else}{__("travel_core.until_check_in")}{/if}</span>
                             <span class="travel-obc__step-value">{if $tobc_step.kind == "free"}{__("travel_core.timeline_free")}{else}{$tobc_step.percent_label|escape:html}{if $tobc_step.percent_label && $tobc_step.amount_label} &middot; {/if}{$tobc_step.amount_label|escape:html}{/if}</span>
                         {/foreach}
                         {foreach from=$tobc.terms.cancel_lines item="tobc_line"}

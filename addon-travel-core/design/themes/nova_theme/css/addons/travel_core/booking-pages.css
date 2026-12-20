@@ -46,9 +46,8 @@
 }
 .travel-booking-page .travel-hotel-location {
     flex-basis: 100%;
-    /* The shared hotel_header component emits name + location together, so
-       the location precedes the availability pill in the DOM; order pushes
-       it below the pill row (h1 + pill on line 1, location on line 2). */
+    /* In a flex row, order puts the location below the pill row
+       (h1 + pill on line 1, location on line 2). */
     order: 10;
     margin: 4px 0 0;
     font-size: 14px;
@@ -518,15 +517,36 @@
     font-weight: normal;
     font-size: 13px;
 }
-/* DOB age info/warning band + validation error (JS toggles display) */
-.travel-booking-page .travel-dob-info {
-    padding: 8px 12px;
-    margin-bottom: 10px;
-    border-radius: 4px;
+/* Under a child's row, before a date of birth is typed: what another age
+   at check-in would mean. Hidden while the notice below speaks. */
+.travel-booking-page .travel-guest-dob-hint {
+    margin: 6px 0 0;
+    color: var(--nvt-text-light, #666);
     font-size: 13px;
+    line-height: 1.4;
 }
-/* .dob-validation-error (novoton's child-DOB message) shares the field
-   error look — see the invalid-state block below. */
+/* Under a child's row, once its date of birth gives another age at
+   check-in than the one searched: what that means, in amber, the card
+   turning amber too (.is-age-changed). booking-form-validation.js
+   updateChildAgeNotice fills it; empty, it is not there. */
+.travel-booking-page .travel-child-age-notice {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    background: var(--nvt-warning-light, #fff8e6);
+    border: 1px solid var(--nvt-border-child, #f0e0c0);
+    border-radius: 4px;
+    color: var(--nvt-warning-dark, #856404);
+    font-size: 13px;
+    line-height: 1.4;
+}
+.travel-booking-page .travel-child-age-notice:empty {
+    display: none;
+}
+.travel-booking-page .travel-child-age-notice a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
 
 /* ── Booking summary (flat box) ───────────────────────────────────────── */
 .travel-booking-page .travel-booking-summary,
@@ -650,8 +670,10 @@
 /* ── Guest cards + field grid ─────────────────────────────────────────── */
 /* Plain bordered cards. The blue/amber LEFT ACCENT BAR was removed with the
    2-column redesign (user ruling: "we get rid of left bordered/highlighted
-   line on the form") — the child card keeps only its warm background, which
-   is what actually distinguishes it. */
+   line on the form"). A child's card is white like the adults' until its
+   date of birth gives another age at check-in than the one searched: amber
+   then signals the price recalculated or the offer searched again
+   (.is-age-changed, booking-form-validation.js updateChildAgeNotice). */
 .travel-booking-page .guest-entry {
     padding: 15px;
     margin-bottom: 10px;
@@ -659,7 +681,7 @@
     border: 1px solid var(--nvt-field-border, #e0e7ef);
     border-radius: 6px;
 }
-.travel-booking-page .guest-entry-child {
+.travel-booking-page .guest-entry-child.is-age-changed {
     background: var(--nvt-surface-child, #fffbf0);
     border-color: var(--nvt-border-child, #f0e0c0);
 }
@@ -742,12 +764,10 @@
     margin-bottom: 10px;
     color: var(--nvt-primary, #003580);
 }
-.travel-booking-page .travel-guest-label--child {
-    color: var(--nvt-warning-dark, #856404);
-}
+/* "(13 ani la check-in)": the age searched, readable beside the name. */
 .travel-booking-page .travel-guest-age-note {
     font-weight: normal;
-    color: var(--nvt-text-disabled, #999);
+    color: var(--nvt-text-light, #666);
 }
 .travel-booking-page .travel-guest-grid {
     display: flex;
@@ -860,8 +880,7 @@
     border-color: #d32f2f;
     box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.22);
 }
-.travel-booking-page .travel-field-error-message,
-.travel-booking-page .dob-validation-error {
+.travel-booking-page .travel-field-error-message {
     display: flex;
     align-items: flex-start;
     gap: 5px;
@@ -1555,116 +1574,9 @@
     .travel-ccard-guests__edit { position: static; height: auto; padding: 0 16px 12px; }
 }
 
-/* ── Travel Core product template (blocks/product_templates/travelcore_template.tpl) ──
-   Row 1: full-width, left-aligned header (hotel name + location line).
-   Row 2: .travel-pdp-columns — OUR flex container that owns the
-   image-left / info-right layout, because the theme's wrapper rules only
-   style its DIRECT children (grid or floats depending on theme) and were
-   misplacing the gallery once the header became the first child. The
-   grid-column / flex / float resets make both rows behave under any of
-   those layout models. */
-.travel-pdp-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    width: 100%;
-    flex-basis: 100%;
-    grid-column: 1 / -1;
-    float: none;
-    clear: both;
-    text-align: left;
-    margin: 0 0 16px;
-}
-.travel-pdp-header__main {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-.travel-pdp-header .ty-product-block-title {
-    margin: 0 0 2px;
-    padding: 0;
-    text-align: left;
-}
-/* Product code, right-aligned on the title line (stock sku capture markup:
-   .ty-control-group with a label + value span — flattened inline here). */
-.travel-pdp-header__code {
-    flex: 0 0 auto;
-    margin-left: auto;
-    text-align: right;
-    white-space: nowrap;
-    color: #666;
-    font-size: 13px;
-}
-.travel-pdp-header__code .ty-control-group,
-.travel-pdp-header__code .ty-control-group__label,
-.travel-pdp-header__code .ty-control-group__item {
-    display: inline;
-    margin: 0;
-    padding: 0;
-    font-size: 13px;
-    color: #666;
-}
-.travel-pdp-header__code .ty-control-group__item {
-    font-weight: 400;
-    color: #1a1a1a;
-    margin-left: 4px;
-}
-.travel-pdp-columns {
-    display: flex;
-    align-items: flex-start;
-    gap: 24px;
-    width: 100%;
-    flex: 0 0 100%;
-    grid-column: 1 / -1;
-}
-.travel-pdp-columns > .ty-product-block__img-wrapper {
-    /* The theme's width rule targets the wrapper's DIRECT children only, so
-       as a grandchild the gallery lost its width cap and expanded to the
-       images' natural size (crushing the info column to a sliver). The
-       custom property INHERITS from the wrapper's inline style, so we apply
-       it ourselves; 400px covers stores with the thumbnail setting unset. */
-    flex: 0 0 var(--ty-product-block-image-width, 400px);
-    width: var(--ty-product-block-image-width, 400px);
-    min-width: 0;
-    float: none;
-    margin: 0;
-    max-width: 100%;
-    overflow: hidden;
-}
-.travel-pdp-columns > .ty-product-block__left {
-    flex: 1 1 0;
-    min-width: 0;
-    float: none;
-    margin-left: 0;
-}
-@media (max-width: 767px) {
-    .travel-pdp-columns {
-        flex-direction: column;
-    }
-    .travel-pdp-columns > .ty-product-block__img-wrapper {
-        width: 100%;
-    }
-}
-/* Hotel PDPs: the Reserve anchor replaces the stock add-to-cart submit
-   (scoped to the modifier the template sets only for hotel products —
-   wishlist/compare in the same capture stay visible). The container goes
-   flex-column with a gap: theme button rules can override child margins,
-   but they cannot cancel the parent's gap. */
-.travel-pdp-reserve-mode {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-.travel-pdp-reserve-mode .ty-btn__add-to-cart {
-    display: none;
-}
-.travel-pdp-reserve-btn {
-    display: block;
-    width: 100%;
-    text-align: center;
-}
-/* Anchor target of the Reserve button — land clear of sticky headers. */
+/* The hotel page's search bar (components/booking_form_mount.tpl): its links
+   (#travel-booking-root: "Book now", "Change search") land clear of sticky
+   headers. */
 #travel-booking-root {
     scroll-margin-top: 90px;
 }
@@ -1916,11 +1828,6 @@ body.travel-conditions-open {
 :is(.travel-booking-page, .travel-ccard) .travel-timeline__note { margin: -6px 0 14px; font-size: 12px; color: #6b7280; }
 :is(.travel-booking-page, .travel-ccard) .travel-timeline__what strong { font-weight: 700; }
 :is(.travel-booking-page, .travel-ccard) .travel-timeline__step--free .travel-timeline__what { color: #15803d; font-weight: 600; }
-:is(.travel-booking-page, .travel-ccard) .travel-timeline__tag {
-    display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; vertical-align: 1px;
-    color: #92400e; background: #fef3c7; border-radius: 3px; padding: 1px 6px;
-}
-:is(.travel-booking-page, .travel-ccard) .travel-timeline__step--free .travel-timeline__tag { color: #166534; background: #dcfce7; }
 :is(.travel-booking-page, .travel-ccard) .travel-bsidebar-payment { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 8px; padding: 10px 12px; }
 :is(.travel-booking-page, .travel-ccard) .travel-bsidebar-payment__title { display: block; font-size: 13px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
 :is(.travel-booking-page, .travel-ccard) .travel-bsidebar-payment ul { margin: 0; padding-left: 16px; font-size: 14px; color: #1f2937; }

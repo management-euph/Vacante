@@ -135,7 +135,7 @@
     <form id="unmapped_bulk" action="{"travel_feature_mappings.dismiss_unmapped"|fn_url}" method="post" class="well well-small" style="margin-top: 10px;">
         <input type="hidden" name="security_hash" value="{$security_hash}">
         {$smarty.capture.unmapped_filters nofilter}
-        <strong>{__("travel_core.fm_with_selected")}:</strong>
+        <strong>{__("travel_core.fm_with_selected")}</strong>
         <button type="submit" class="btn btn-mini" onclick="return confirm('{__("travel_core.fm_unmapped_dismiss_confirm")|escape:'javascript'}');">{__("travel_core.fm_unmapped_dismiss")}</button>
         <span class="muted" style="margin-left: 8px;">{__("travel_core.fm_unmapped_dismiss_hint")}</span>
     </form>

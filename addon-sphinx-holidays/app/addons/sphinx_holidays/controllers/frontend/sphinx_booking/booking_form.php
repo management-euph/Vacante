@@ -106,30 +106,20 @@ try {
             fn_set_notification('W', __('warning'),
                 __('sphinx_holidays.offer_no_longer_available', ['[default]' => 'This offer is no longer available. Please search again.']));
         }
-        // refresh=1 → the next search bypasses + evicts the cached result set,
-        // so the customer lands on a LIVE re-search instead of the same stale
-        // offers — only meaningful for a genuine expiry. With a known product
-        // the customer came from (or belongs on) the product page, where the
-        // booking engine auto-runs the search inline; the headerless
-        // standalone results page is only the fallback for searches with no
-        // product context.
-        $redirectParams = [
+        // Back to the hotel page with the stay, where its booking engine
+        // searches again. refresh=1 → that search bypasses + evicts the
+        // cached result set, so the customer gets a LIVE re-search instead
+        // of the same stale offers — only meaningful for a genuine expiry.
+        return [CONTROLLER_STATUS_REDIRECT, \Tygh\Addons\SphinxHolidays\Services\HotelPageUrl::forHotel($hotel_id, $product_id, [
             'check_in' => RequestCoerce::string($_REQUEST, 'check_in'),
             'check_out' => RequestCoerce::string($_REQUEST, 'check_out'),
             'adults' => RequestCoerce::int($_REQUEST, 'adults', 2),
             'children' => RequestCoerce::int($_REQUEST, 'children'),
-        ];
-        if (!$verifyOutage) {
-            $redirectParams['refresh'] = 1;
-        }
-        if ($product_id > 0) {
-            return [CONTROLLER_STATUS_REDIRECT, 'products.view?' . http_build_query(
-                ['product_id' => $product_id] + $redirectParams,
-            )];
-        }
-        return [CONTROLLER_STATUS_REDIRECT, 'sphinx_booking.search?' . http_build_query(
-            ['hotel_id' => $hotel_id, 'product_id' => $product_id] + $redirectParams,
-        )];
+            'children_ages' => RequestCoerce::string($_REQUEST, 'children_ages'),
+            'rooms' => max(1, RequestCoerce::int($_REQUEST, 'rooms', 1)),
+            'rooms_data' => RequestCoerce::string($_REQUEST, 'rooms_data'),
+            'refresh' => $verifyOutage ? '' : '1',
+        ])];
     }
 
     // Read offer fields from the unwrapped payload — the live verify endpoint
@@ -231,16 +221,6 @@ try {
         'board_name'   => $boardName,
         'price'        => $verifiedPrice,
     ]];
-
-    // Shared hotel-identity header component (travel_core
-    // components/hotel_header.tpl) — same variable name and shape on all
-    // four provider surfaces. The factory VM's name comes from the SEO DTO
-    // (verify-name with row-name fallback); bare header when no hotel row.
-    $view->assign('travel_hotel_header', ($bfHeaderVm ?? HotelHeaderFactory::bare(
-        $hotelName,
-        0,
-        TypeCoerce::toInt($product_id),
-    ))->toViewArray());
 
     $bfBookingData = [
         'offer_id' => $offer_id,

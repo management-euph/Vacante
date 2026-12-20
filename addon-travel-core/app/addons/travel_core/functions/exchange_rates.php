@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use Tygh\Registry;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\BnrRates;
 use Tygh\Addons\TravelCore\TravelConstants;
 
 if (!defined('BOOTSTRAP')) { exit('Access denied'); }
@@ -20,9 +21,10 @@ if (!defined('BOOTSTRAP')) { exit('Access denied'); }
 /**
  * Fetch exchange rates XML from BNR (National Bank of Romania)
  *
+ * @param int $timeout seconds (a page waiting for the rates asks for less)
  * @return string|false XML content or false on failure
  */
-function fn_travel_core_fetch_bnr_rates(): string|false
+function fn_travel_core_fetch_bnr_rates(int $timeout = 30): string|false
 {
     $url = TravelConstants::BNR_RATES_URL;
 
@@ -30,7 +32,7 @@ function fn_travel_core_fetch_bnr_rates(): string|false
     curl_setopt_array($ch, [
         CURLOPT_URL => $url,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 30,
+        CURLOPT_TIMEOUT => $timeout,
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_SSLVERSION => CURL_SSLVERSION_TLSv1_2,
@@ -344,6 +346,14 @@ function fn_travel_core_update_exchange_rates(float $commission = 0.0, bool $ret
         return $return_details ? $result : false;
     }
     $result['bnr_rates'] = $bnr_rates;
+
+    // BNR's own rates, before the commission, for the figures the admin reads
+    // in another currency (the booking page's TS).
+    $kept = fn_travel_core_parse_bnr_xml($xml, BnrRates::CURRENCIES, true);
+    (new BnrRates())->keep(
+        TypeCoerce::toString($kept['publishing_date'] ?? ''),
+        array_map(TypeCoerce::toFloat(...), TypeCoerce::toStringMap($kept['rates'] ?? null)),
+    );
 
     // Step 3: Calculate coefficients relative to the store's primary currency
     $primary = defined('CART_PRIMARY_CURRENCY')

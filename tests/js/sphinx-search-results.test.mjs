@@ -1,131 +1,107 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 /**
- * Behavioral tests for the sphinx search-results module
- * (addon-sphinx-holidays/js/addons/sphinx_holidays/search-results.js) —
- * the REAL file the storefront loads, extracted from search.tpl's inline
- * scripts. Covers the badge rooms/offers line (singular/plural), the
- * raw-lang-key guard (lbl), amount/percent formatting and the terms-modal
- * render branches.
+ * Sphinx on the hotel page (addon-sphinx-holidays/js/addons/sphinx_holidays/
+ * search-results.js, the real file the storefront loads): the room cards
+ * come from the server, a search still running fills them from its polls
+ * (travel_core pdp-design-a.js), and at the end travel:live-done says
+ * whether any room was shown. None: this shows Sphinx's no-results block
+ * with the nearby dates the last poll found, each a link to the hotel page
+ * with those dates.
  */
 beforeAll(async () => {
-    // The modal markup must exist before import: the module binds its close
-    // handlers at DOM-ready and renderTerms writes into the modal body.
-    document.body.innerHTML = `
-        <div id="sphinx-terms-modal" style="display: none;">
-            <div id="sphinx-terms-modal-body"></div>
-        </div>`;
-    window.__sphinxConfig = {
-        labels: {
-            room: 'cameră', rooms: 'camere', offer: 'ofertă', offers: 'oferte',
-            freeCancellation: 'Anulare gratuită',
-            freeCancellationUntil: 'Anulare gratuită înainte de',
-            paymentTerms: 'Termeni de plată',
-            cancellationPolicy: '_sphinx_holidays.cancellation_policy',
-            noTermsInfo: 'Nu există condiții specifice pentru această ofertă.',
-        },
-    };
     await import('../../addon-sphinx-holidays/js/addons/sphinx_holidays/search-results.js');
 });
 
-describe('badgeRoomsLine', () => {
-    it('uses singular labels for exactly one room / one offer', () => {
-        const labels = window.__sphinxConfig.labels;
-        expect(window.SphinxSearch.badgeRoomsLine(1, 1, labels)).toBe('1 cameră (1 ofertă)');
-    });
-
-    it('uses plural labels otherwise', () => {
-        const labels = window.__sphinxConfig.labels;
-        expect(window.SphinxSearch.badgeRoomsLine(2, 5, labels)).toBe('2 camere (5 oferte)');
-    });
-
-    it('falls back to english defaults without labels', () => {
-        expect(window.SphinxSearch.badgeRoomsLine(1, 2, undefined)).toBe('1 room (2 offers)');
-    });
+beforeEach(() => {
+    window.history.replaceState(null, '', '/index.php?dispatch=products.view&product_id=112&check_in=2027-07-10&check_out=2027-07-17&adults=2');
 });
 
-describe('lbl (raw-lang-key guard)', () => {
-    it('returns the fallback for empty or "_"-prefixed values', () => {
-        const { lbl } = window.SphinxSearch.terms;
-        expect(lbl('', 'fb')).toBe('fb');
-        expect(lbl('_sphinx_holidays.terms_due_by', 'fb')).toBe('fb');
-        expect(lbl(null, 'fb')).toBe('fb');
-        expect(lbl('Real label', 'fb')).toBe('Real label');
-    });
-});
+function page() {
+    document.body.innerHTML = `
+        <div class="travel-search-results-page sphinx-search-results">
+            <div class="travel-search-form-wrapper"></div>
+            <div class="travel-pdpa-live" data-travel-live></div>
+            <div class="travel-no-results sphinx-no-results" id="sphinx-no-results" hidden
+                 data-alt-heading="Încercați date apropiate:" data-alt-from="de la">
+                <p>Nu există disponibilitate.</p>
+                <div id="sphinx-alt-dates" class="travel-alt-dates" hidden></div>
+            </div>
+        </div>`;
+    return document.querySelector('[data-travel-live]');
+}
 
-describe('formatting helpers', () => {
-    it('fmtAmount drops trailing zeros on whole amounts and appends the currency', () => {
-        const { fmtAmount } = window.SphinxSearch.terms;
-        expect(fmtAmount('890', 'EUR')).toBe('890 EUR');
-        expect(fmtAmount(12.5, 'EUR')).toBe('12.50 EUR');
-        expect(fmtAmount(0, '')).toBe('0');
-    });
+function done(live, detail) {
+    live.dispatchEvent(new CustomEvent('travel:live-done', { bubbles: true, detail }));
+}
 
-    it('fmtPct rounds to one decimal and trims whole numbers', () => {
-        const { fmtPct } = window.SphinxSearch.terms;
-        expect(fmtPct('100')).toContain('100');
-        expect(fmtPct('33.33')).toContain('33.3');
-    });
-});
+const noResults = () => document.getElementById('sphinx-no-results');
+const altDates = () => document.getElementById('sphinx-alt-dates');
 
-describe('renderTerms', () => {
-    function modalBodyAfter(data) {
-        window.SphinxSearch.terms.renderTerms(data);
-        return document.getElementById('sphinx-terms-modal-body').innerHTML;
-    }
+describe('a live search that ended', () => {
+    it('with rooms shown leaves the no-results block hidden', () => {
+        done(page(), { shown: true, data: { alternatives: [{ check_in: '2027-07-11', check_out: '2027-07-18', price: 900, currency: 'EUR' }] } });
 
-    it('renders the free-cancellation banner when is_free with no deadline', () => {
-        const html = modalBodyAfter({ is_free: true });
-        expect(html).toContain('travel-terms-modal__free');
-        expect(html).toContain('Anulare gratuită');
+        expect(noResults().hidden).toBe(true);
+        expect(altDates().hidden).toBe(true);
     });
 
-    it('renders "before <date>" when free_until is present', () => {
-        const html = modalBodyAfter({ free_until: '2026-08-01' });
-        expect(html).toContain('Anulare gratuită înainte de');
-        expect(html).toContain('2026-08-01');
+    it('with no room shows the no-results block', () => {
+        done(page(), { shown: false, data: { alternatives: [] } });
+
+        expect(noResults().hidden).toBe(false);
+        // No nearby dates found: none offered.
+        expect(altDates().hidden).toBe(true);
+        expect(altDates().children).toHaveLength(0);
     });
 
-    it('renders structured rules as a timeline and never a raw lang key', () => {
-        const html = modalBodyAfter({
-            schedule_total: '890',
-            currency: 'EUR',
-            cancellation_rules: [{ since: '2026-08-01', percent: 100 }],
-        });
-        expect(html).toContain('travel-terms-timeline');
-        // cancellationPolicy label is a raw "_"-key in the fixture — the lbl()
-        // guard must swap in the Romanian fallback.
-        expect(html).not.toContain('_sphinx_holidays.cancellation_policy');
-        expect(html).toContain('Politica de anulare');
+    it('with no answer at all still shows the no-results block', () => {
+        done(page(), { shown: false });
+
+        expect(noResults().hidden).toBe(false);
+        expect(altDates().hidden).toBe(true);
     });
 
-    it('falls back to the no-terms message when the payload is empty', () => {
-        const html = modalBodyAfter({});
-        expect(html).toContain('Nu există condiții specifice');
+    it('offers the nearby dates as links to the hotel page with those dates', () => {
+        done(page(), { shown: false, data: { alternatives: [
+            { check_in: '2027-07-11', check_out: '2027-07-18', price: 912.4, currency: 'EUR' },
+            { check_in: '2027-07-12', check_out: '2027-07-19', price: 0, currency: 'EUR' },
+            { check_in: '', check_out: '2027-07-19' },
+            null,
+        ] } });
+
+        expect(altDates().hidden).toBe(false);
+        expect(altDates().querySelector('strong').textContent).toBe('Încercați date apropiate:');
+        const chips = [...altDates().querySelectorAll('.travel-alt-date-list > a.travel-alt-date-chip')];
+        expect(chips.map((a) => a.textContent)).toEqual(['11.07 – 18.07 · de la 912 €', '12.07 – 19.07']);
+
+        const url = new URL(chips[0].href);
+        expect(url.pathname).toBe('/index.php');
+        expect(url.searchParams.get('dispatch')).toBe('products.view');
+        expect(url.searchParams.get('product_id')).toBe('112');
+        expect(url.searchParams.get('adults')).toBe('2');
+        expect([url.searchParams.get('check_in'), url.searchParams.get('check_out')]).toEqual(['2027-07-11', '2027-07-18']);
     });
-});
 
-describe('a Design A page whose live room cards end empty', () => {
-    it('shows the no-results block with the nearby dates the last poll found', () => {
-        document.body.insertAdjacentHTML('beforeend', `
-            <div data-travel-live id="live"></div>
-            <div id="sphinx-no-results" style="display: none;" data-alt-heading="Încearcă alte date:" data-alt-from="de la">
-                <div id="sphinx-alt-dates" style="display: none;"></div>
-            </div>`);
-        const live = document.getElementById('live');
-        const noResults = document.getElementById('sphinx-no-results');
+    it('writes the dates as text, never as markup', () => {
+        done(page(), { shown: false, data: { alternatives: [{ check_in: '2027-07-11', check_out: '<img src=x onerror=alert(1)>', price: 0 }] } });
 
-        live.dispatchEvent(new CustomEvent('travel:live-done', { bubbles: true, detail: { shown: true, data: {} } }));
-        expect(noResults.style.display).toBe('none');
+        expect(altDates().querySelector('img')).toBeNull();
+        expect(altDates().querySelector('a').textContent).toContain('<img src=x');
+    });
 
-        live.dispatchEvent(new CustomEvent('travel:live-done', {
-            bubbles: true,
-            detail: { shown: false, data: { alternatives: [{ check_in: '2027-07-12', check_out: '2027-07-19', price: 980, currency: 'EUR' }] } },
-        }));
-        expect(noResults.style.display).toBe('');
-        const chip = document.querySelector('#sphinx-alt-dates .travel-alt-date-chip');
-        expect(chip.textContent).toBe('12.07 – 19.07 · de la 980 €');
-        expect(new URL(chip.href).searchParams.get('check_in')).toBe('2027-07-12');
+    it('replaces the dates an earlier search found', () => {
+        const live = page();
+        done(live, { shown: false, data: { alternatives: [{ check_in: '2027-07-11', check_out: '2027-07-18', price: 0 }] } });
+        done(live, { shown: false, data: { alternatives: [{ check_in: '2027-08-01', check_out: '2027-08-08', price: 0 }] } });
+
+        expect([...altDates().querySelectorAll('a')].map((a) => a.textContent)).toEqual(['01.08 – 08.08']);
+        expect(altDates().querySelectorAll('strong')).toHaveLength(1);
+    });
+
+    it('does nothing on a page without the block', () => {
+        document.body.innerHTML = '<div data-travel-live></div>';
+
+        expect(() => done(document.querySelector('[data-travel-live]'), { shown: false })).not.toThrow();
     });
 });

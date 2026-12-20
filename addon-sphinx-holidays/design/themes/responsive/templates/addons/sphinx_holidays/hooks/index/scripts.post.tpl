@@ -1,15 +1,18 @@
 {**
  * Sphinx Holidays - JavaScript Connection Hook
  *
- * Sets provider-specific config ONLY on Sphinx pages to avoid
- * overwriting Novoton config (both hooks run on every page).
- * Shared JS (utils, multiroom, dob-validation, booking-form-validation)
+ * Sets provider-specific config ONLY on Sphinx's own pages (sphinx_*,
+ * the booking form among them) to avoid overwriting Novoton config (both
+ * hooks run on every page). A hotel page needs none: the engine gets its
+ * supplier from travel_booking.booking_config, and the config only feeds
+ * the booking form's date-of-birth checks (dob-validation.js,
+ * booking-form-validation.js).
+ * Shared JS (utils, dob-validation, booking-form-validation)
  * is loaded by travel_core's hooks/index/scripts.post.tpl.
  *}
 
-{* Only set provider config on Sphinx pages or Sphinx hotel product pages — avoids overwriting Novoton config *}
 {$_sph_dispatch = $smarty.request.dispatch|default:''}
-{if $_sph_dispatch|substr:0:7 == 'sphinx_' || ($_sph_dispatch|substr:0:9 == 'products.' && $is_sphinx_hotel)}
+{if $_sph_dispatch|substr:0:7 == 'sphinx_'}
 <script>
 window.TravelBookingConfig = window.TravelBookingConfig || {};
 window.TravelBookingConfig.provider = 'sphinx';
@@ -19,10 +22,9 @@ window.TravelBookingConfig.ajaxRecalcDispatch = 'sphinx_booking.ajax_recalculate
 </script>
 {/if}
 
-{* Product pages get the poll + terms-modal behavior too: the booking engine
-   swaps sphinx offers INLINE into the PDP and re-arms polling via the
-   travel:results-swapped event this file listens for. Results pages keep
-   loading it via their own {script} tag — CS-Cart dedupes the asset. *}
+{* The hotel page shows Sphinx's results under its search bar: a live
+   search that ends with no room shows the no-results block and the nearby
+   dates (search-results.js, on travel:live-done). *}
 {if $_sph_dispatch|substr:0:9 == 'products.'}
     {script src="js/addons/sphinx_holidays/search-results.js"}
 {/if}

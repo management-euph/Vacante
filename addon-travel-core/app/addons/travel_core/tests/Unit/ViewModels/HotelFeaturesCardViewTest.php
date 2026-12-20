@@ -74,6 +74,34 @@ final class HotelFeaturesCardViewTest extends TestCase
         self::assertSame('', $notes['board']);
     }
 
+    public function testEachDetailSaysWhatIsNotLinkedYetAndWhichProvidersSendIt(): void
+    {
+        DbStub::reset();
+        try {
+            $card = HotelFeaturesCardView::load('en', [
+                'stars' => ['total' => '5', 'unmapped' => '2', 'coverage' => [
+                    ['provider' => 'novoton', 'label' => 'Novoton', 'state' => 'ok', 'count' => 7],
+                    ['provider' => 'sphinx', 'label' => 'Sphinx', 'state' => 'missing', 'count' => 0],
+                    ['provider' => 'eurosite', 'label' => 'Eurosite', 'state' => 'unused', 'count' => 0],
+                    'broken',
+                ]],
+                'board' => ['total' => 8, 'unmapped' => -1],
+            ]);
+        } finally {
+            DbStub::reset();
+        }
+
+        $rows = array_column($card['rows'], null, 'type');
+        self::assertSame(2, $rows['stars']['unlinked']);
+        self::assertSame([
+            ['provider' => 'novoton', 'label' => 'Novoton', 'state' => 'ok', 'count' => 7],
+            ['provider' => 'sphinx', 'label' => 'Sphinx', 'state' => 'missing', 'count' => 0],
+        ], $rows['stars']['providers'], 'not a provider that maps no such detail');
+        self::assertSame(0, $rows['board']['unlinked']);
+        self::assertSame([], $rows['board']['providers']);
+        self::assertSame(0, $rows['resort']['unlinked'], 'no values yet');
+    }
+
     public function testWithoutAGroupNothingIsFlaggedAndEveryGroupIsListed(): void
     {
         $card = (new HotelFeaturesCardView())->build(['beach_access' => 7, 'city' => 5], 99, self::features(), self::GROUPS, []);
@@ -89,8 +117,8 @@ final class HotelFeaturesCardViewTest extends TestCase
     {
         DbStub::reset();
         DbStub::$getArray = static fn (string $query): array => str_contains($query, 'f.feature_type <> ?s')
-            ? [['feature_id' => '2', 'feature_type' => 'N', 'description' => 'Stars', 'group_id' => '10', 'group_name' => 'Hotels']]
-            : [['feature_id' => '10', 'description' => 'Hotels']];
+            ? [['feature_id' => '2', 'feature_type' => 'N', 'feature_name' => 'Stars', 'group_id' => '10', 'group_name' => 'Hotels']]
+            : [['feature_id' => '10', 'feature_name' => 'Hotels']];
         Registry::set('addons.travel_core.feature_id_property_rating', '2');
 
         try {

@@ -80,6 +80,30 @@ final class LangPackSync
             'en' => 'Order total',
             'ro' => 'Total comandă',
         ],
+        // 2026-12: the old-dates note on a key card, said in fewer words.
+        // 2026-12: the refund form's whole-amount button says Total.
+        'netopia_refund_all' => [
+            'en' => 'All',
+            'ro' => 'Tot',
+        ],
+        // 2026-12: the order page's Payment information, said in fewer words.
+        'netopia_start_amount' => [
+            'en' => 'Amount paid (sent to NETOPIA)',
+            'ro' => 'Sumă plătită (trimisă la NETOPIA)',
+        ],
+        'netopia_amount' => [
+            'en' => 'Amount charged by NETOPIA',
+            'ro' => 'Sumă încasată de NETOPIA',
+        ],
+        // 2026-12: no key has to be downloaded: NETOPIA's notification key is built in.
+        'netopia_keys_where' => [
+            'en' => 'Download the keys from your NETOPIA account: Points of sale → Technical settings. Public key: .cer or .pem. Private key: .key.',
+            'ro' => 'Descărcați cheile din contul NETOPIA: Puncte de vânzare → Setări tehnice. Cheia publică: .cer sau .pem. Cheia privată: .key.',
+        ],
+        'netopia_key_dates_passed' => [
+            'en' => "Certificate dated until [date]. Only NETOPIA's signature is checked, not these dates, so the key works as long as it is the one in your NETOPIA account (NETOPIA's sandbox certificate carries old dates)",
+            'ro' => 'Certificat datat până la [date]. Se verifică doar semnătura NETOPIA, nu aceste date, deci cheia funcționează cât timp este cea din contul tău NETOPIA (certificatul NETOPIA pentru sandbox are date vechi)',
+        ],
     ];
 
     /**

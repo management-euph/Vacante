@@ -65,8 +65,8 @@ msgid "Let customers pay in installments"
 msgstr "Let customers pay in installments"
 
 msgctxt "Languages::netopia_amount"
-msgid "Amount"
-msgstr "Amount"
+msgid "Amount charged"
+msgstr "Amount charged"
 
 msgctxt "Languages::netopia_api_key"
 msgid "API key"
@@ -128,9 +128,25 @@ msgctxt "Languages::netopia_customer_msg_declined"
 msgid "The transaction was declined by the bank."
 msgstr "The transaction was declined by the bank."
 
+msgctxt "Languages::netopia_customer_msg_declined_3ds"
+msgid "The transaction was declined: the card's 3-D Secure check failed."
+msgstr "The transaction was declined: the card's 3-D Secure check failed."
+
+msgctxt "Languages::netopia_customer_msg_declined_cvv"
+msgid "The transaction was declined: the CVV code is wrong."
+msgstr "The transaction was declined: the CVV code is wrong."
+
+msgctxt "Languages::netopia_customer_msg_declined_expired_card"
+msgid "The transaction was declined: the card has expired."
+msgstr "The transaction was declined: the card has expired."
+
 msgctxt "Languages::netopia_customer_msg_declined_insufficient_funds"
 msgid "The transaction was declined: insufficient funds."
 msgstr "The transaction was declined: insufficient funds."
+
+msgctxt "Languages::netopia_customer_msg_declined_invalid_card"
+msgid "The transaction was declined: the card number is not valid."
+msgstr "The transaction was declined: the card number is not valid."
 
 msgctxt "Languages::netopia_customer_msg_error"
 msgid "The payment could not be processed. Please try again or choose another payment method."
@@ -144,9 +160,6 @@ msgctxt "Languages::netopia_customer_msg_refunded"
 msgid "Your payment has been refunded."
 msgstr "Your payment has been refunded."
 
-msgctxt "Languages::netopia_delete_key_file"
-msgid "Delete key file"
-msgstr "Delete key file"
 
 msgctxt "Languages::netopia_email_order_id_label"
 msgid "Order"
@@ -212,9 +225,6 @@ msgctxt "Languages::netopia_key_drop_replace"
 msgid "Drop a new file here to replace it"
 msgstr "Drop a new file here to replace it"
 
-msgctxt "Languages::netopia_key_expired"
-msgid "Expired"
-msgstr "Expired"
 
 msgctxt "Languages::netopia_key_expires_soon"
 msgid "Expires soon"
@@ -252,9 +262,13 @@ msgctxt "Languages::netopia_key_remove_marked"
 msgid "Removed when you save"
 msgstr "Removed when you save"
 
-msgctxt "Languages::netopia_key_uploaded"
-msgid "Key file uploaded: [key]"
-msgstr "Key file uploaded: [key]"
+msgctxt "Languages::netopia_key_files_saved"
+msgid "Key files saved: [files]"
+msgstr "Key files saved: [files]"
+
+msgctxt "Languages::netopia_key_saved_at"
+msgid "saved [date]"
+msgstr "saved [date]"
 
 msgctxt "Languages::netopia_key_valid_until"
 msgid "Valid until [date]"
@@ -277,8 +291,8 @@ msgid "Show both"
 msgstr "Show both"
 
 msgctxt "Languages::netopia_keys_where"
-msgid "Download the keys from your NETOPIA account: Points of sale → Technical settings. Public key: .cer or .pem. Private key: .key."
-msgstr "Download the keys from your NETOPIA account: Points of sale → Technical settings. Public key: .cer or .pem. Private key: .key."
+msgid "No key is needed: NETOPIA's key for payment confirmations is built in. Keys you keep here (from NETOPIA: Points of sale → Technical settings) are stored, not required."
+msgstr "No key is needed: NETOPIA's key for payment confirmations is built in. Keys you keep here (from NETOPIA: Points of sale → Technical settings) are stored, not required."
 
 msgctxt "Languages::netopia_live"
 msgid "Live"
@@ -300,9 +314,6 @@ msgctxt "Languages::netopia_live_confirm_no_api_key"
 msgid "The live API key is empty: fill it in above, or payments will be refused."
 msgstr "The live API key is empty: fill it in above, or payments will be refused."
 
-msgctxt "Languages::netopia_live_confirm_no_key"
-msgid "The live public key is not uploaded yet: add it on the Keys tab, or no order will be confirmed."
-msgstr "The live public key is not uploaded yet: add it on the Keys tab, or no order will be confirmed."
 
 msgctxt "Languages::netopia_live_confirm_text"
 msgid "Customers will be charged for real once you save."
@@ -340,9 +351,6 @@ msgctxt "Languages::netopia_live_public_key"
 msgid "Live public key"
 msgstr "Live public key"
 
-msgctxt "Languages::netopia_live_public_key_description"
-msgid "The public certificate (.cer) for the live POS, downloaded from the NETOPIA admin panel."
-msgstr "The public certificate (.cer) for the live POS, downloaded from the NETOPIA admin panel."
 
 msgctxt "Languages::netopia_max_installments"
 msgid "Maximum installments"
@@ -588,9 +596,6 @@ msgctxt "Languages::netopia_private_key_optional"
 msgid "Optional: the addon does not use the private key, so it does not stop payments."
 msgstr "Optional: the addon does not use the private key, so it does not stop payments."
 
-msgctxt "Languages::netopia_public_key_missing_warning"
-msgid "No public key is set for [mode] mode: payment notifications (IPN) cannot be verified."
-msgstr "No public key is set for [mode] mode: payment notifications (IPN) cannot be verified."
 
 msgctxt "Languages::netopia_refund_action"
 msgid "Refund"
@@ -601,8 +606,8 @@ msgid "Refund of [amount] issued from the admin panel."
 msgstr "Refund of [amount] issued from the admin panel."
 
 msgctxt "Languages::netopia_refund_all"
-msgid "All"
-msgstr "All"
+msgid "Total"
+msgstr "Total"
 
 msgctxt "Languages::netopia_refund_already_failed"
 msgid "This refund has already failed; start a new one."
@@ -820,9 +825,6 @@ msgctxt "Languages::netopia_sandbox_public_key"
 msgid "Sandbox public key"
 msgstr "Sandbox public key"
 
-msgctxt "Languages::netopia_sandbox_public_key_description"
-msgid "The public certificate (.cer) for the sandbox POS."
-msgstr "The public certificate (.cer) for the sandbox POS."
 
 msgctxt "Languages::netopia_setup_instructions"
 msgid "Create a payment method under Administration → Payment methods with the processor \"NETOPIA Payments\", then enter the POS signature, the API key and the sandbox/live public and private keys in its Configure tab."
@@ -833,8 +835,8 @@ msgid "Show"
 msgstr "Show"
 
 msgctxt "Languages::netopia_start_amount"
-msgid "Charged amount"
-msgstr "Charged amount"
+msgid "Amount"
+msgstr "Amount"
 
 msgctxt "Languages::netopia_status_changed_hint"
 msgid "Rows you changed from the default are marked on the left."
@@ -944,25 +946,10 @@ msgctxt "Languages::netopia_test_pos_ok"
 msgid "The POS signature has the right format."
 msgstr "The POS signature has the right format."
 
-msgctxt "Languages::netopia_test_public_key_expired"
-msgid "The [mode] public key expired on [date]. Download a new one from NETOPIA."
-msgstr "The [mode] public key expired on [date]. Download a new one from NETOPIA."
 
-msgctxt "Languages::netopia_test_public_key_expires_soon"
-msgid "The [mode] public key expires on [date]. Download a new one from NETOPIA soon."
-msgstr "The [mode] public key expires on [date]. Download a new one from NETOPIA soon."
 
-msgctxt "Languages::netopia_test_public_key_invalid"
-msgid "The [mode] public key cannot be read. Upload the .cer file from NETOPIA again."
-msgstr "The [mode] public key cannot be read. Upload the .cer file from NETOPIA again."
 
-msgctxt "Languages::netopia_test_public_key_missing"
-msgid "No [mode] public key: payment confirmations from NETOPIA cannot be verified."
-msgstr "No [mode] public key: payment confirmations from NETOPIA cannot be verified."
 
-msgctxt "Languages::netopia_test_public_key_ok"
-msgid "The [mode] public key is readable."
-msgstr "The [mode] public key is readable."
 
 msgctxt "Languages::netopia_test_ready"
 msgid "The [mode] settings are complete. A [mode] test payment confirms that NETOPIA accepts the API key."
@@ -991,3 +978,138 @@ msgstr "Order currency"
 msgctxt "Languages::netopia_primary_currency"
 msgid "Primary currency"
 msgstr "Primary currency"
+
+msgctxt "Languages::netopia_pls_or"
+msgid "or"
+msgstr "or"
+
+msgctxt "Languages::netopia_pls_what_happens"
+msgid "What happens:"
+msgstr "What happens:"
+
+msgctxt "Languages::netopia_pls_summary_off"
+msgid "No payment link is sent automatically. You can still send one from the order page."
+msgstr "No payment link is sent automatically. You can still send one from the order page."
+
+msgctxt "Languages::netopia_pls_summary_none"
+msgid "No status is ticked, so no payment link will be sent. Tick at least one, or turn off automatic payment links."
+msgstr "No status is ticked, so no payment link will be sent. Tick at least one, or turn off automatic payment links."
+
+msgctxt "Languages::netopia_pls_summary_email"
+msgid "When an order paid with NETOPIA moves to [statuses], a new payment link is created and emailed to the customer."
+msgstr "When an order paid with NETOPIA moves to [statuses], a new payment link is created and emailed to the customer."
+
+msgctxt "Languages::netopia_pls_summary_no_email"
+msgid "When an order paid with NETOPIA moves to [statuses], a new payment link is created. It is not emailed: send it from the order page."
+msgstr "When an order paid with NETOPIA moves to [statuses], a new payment link is created. It is not emailed: send it from the order page."
+
+msgctxt "Languages::netopia_pls_locked_title"
+msgid "Paid: never sends a link"
+msgstr "Paid: never sends a link"
+
+msgctxt "Languages::netopia_pls_email_template"
+msgid "The email uses the payment retry email template."
+msgstr "The email uses the payment retry email template."
+
+msgctxt "Languages::netopia_pls_edit_template"
+msgid "Edit the template"
+msgstr "Edit the template"
+
+msgctxt "Languages::netopia_pls_hint_f"
+msgid "NETOPIA declined the card, or the payment failed."
+msgstr "NETOPIA declined the card, or the payment failed."
+
+msgctxt "Languages::netopia_pls_hint_d"
+msgid "You or an anti-fraud check declined the order."
+msgstr "You or an anti-fraud check declined the order."
+
+msgctxt "Languages::netopia_pls_hint_o"
+msgid "Still waiting for payment, for example when the customer left the payment page."
+msgstr "Still waiting for payment, for example when the customer left the payment page."
+
+msgctxt "Languages::netopia_pls_hint_i"
+msgid "The order was cancelled. Rarely a reason to ask for payment."
+msgstr "The order was cancelled. Rarely a reason to ask for payment."
+
+msgctxt "Languages::netopia_pls_hint_n"
+msgid "Checkout was not finished."
+msgstr "Checkout was not finished."
+
+msgctxt "Languages::netopia_key_old_dates"
+msgid "Loaded · old dates"
+msgstr "Loaded · old dates"
+
+msgctxt "Languages::netopia_key_dates_passed"
+msgid "Dated until [date]: fine, only NETOPIA's signature is checked"
+msgstr "Dated until [date]: fine, only NETOPIA's signature is checked"
+
+
+msgctxt "Languages::netopia_remove_key"
+msgid "Remove this key"
+msgstr "Remove this key"
+
+msgctxt "Languages::netopia_key_source_pasted"
+msgid "Pasted key"
+msgstr "Pasted key"
+
+msgctxt "Languages::netopia_key_removed"
+msgid "[key] removed."
+msgstr "[key] removed."
+
+msgctxt "Languages::netopia_test_public_key_builtin"
+msgid "Payment confirmations are checked with NETOPIA's published key, built into the add-on."
+msgstr "Payment confirmations are checked with NETOPIA's published key, built into the add-on."
+
+msgctxt "Languages::netopia_test_public_key_invalid_ignored"
+msgid "The [mode] key pasted or uploaded here can't be read and is ignored: NETOPIA's published key, built into the add-on, is used."
+msgstr "The [mode] key pasted or uploaded here can't be read and is ignored: NETOPIA's published key, built into the add-on, is used."
+
+msgctxt "Languages::netopia_public_key_optional"
+msgid "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."
+msgstr "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."
+
+msgctxt "Languages::netopia_order_tab"
+msgid "NETOPIA"
+msgstr "NETOPIA"
+
+
+
+msgctxt "Languages::netopia_reason_text"
+msgid "Netopia response"
+msgstr "Netopia response"
+
+msgctxt "Languages::netopia_processor_message"
+msgid "Processor message"
+msgstr "Processor message"
+
+msgctxt "Languages::netopia_copy_link"
+msgid "Copy payment link"
+msgstr "Copy payment link"
+
+msgctxt "Languages::netopia_copied"
+msgid "Copied"
+msgstr "Copied"
+
+msgctxt "Languages::netopia_opens_new_window"
+msgid "opens in a new window"
+msgstr "opens in a new window"
+
+msgctxt "Languages::netopia_refund_link"
+msgid "Refund"
+msgstr "Refund"
+
+msgctxt "Languages::netopia_refund_button_converted"
+msgid "Refund [amount] ([charged] to the card)"
+msgstr "Refund [amount] ([charged] to the card)"
+
+msgctxt "Languages::netopia_refund_confirm_title_converted"
+msgid "Refund [amount] ([charged]) to the customer's card?"
+msgstr "Refund [amount] ([charged]) to the customer's card?"
+
+msgctxt "Languages::netopia_refund_amount_help_converted"
+msgid "In [currency], the currency sent to NETOPIA. The card is credited in [charged_currency], at this payment's rate: 1 [currency] = [rate] [charged_currency]."
+msgstr "In [currency], the currency sent to NETOPIA. The card is credited in [charged_currency], at this payment's rate: 1 [currency] = [rate] [charged_currency]."
+
+msgctxt "Languages::netopia_refund_history_to_card"
+msgid "To the card"
+msgstr "To the card"

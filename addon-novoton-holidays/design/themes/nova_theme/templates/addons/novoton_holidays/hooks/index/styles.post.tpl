@@ -9,9 +9,9 @@
 {* Novoton-specific addon styles (LESS - will be compiled by CS-Cart) *}
 {style src="addons/novoton_holidays/styles.less"}
 
-{* Search-results page: novoton-specific classes (multi-room grid, quota
-   states, promos, info modal). The offer cards themselves come from
-   travel_core's shared search-results.css. *}
+{* A hotel's results on its page: what Novoton adds around the room cards
+   (rooms without rates, other dates, the request form, the debug panel).
+   The cards themselves are travel_core's (design-a.css). *}
 {style src="addons/novoton_holidays/novoton-results.css"}
 
 {* NOTE: novoton's own booking-engine.css was deleted — it was a stale fork

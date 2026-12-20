@@ -46,12 +46,13 @@ page, re-runs same-origin scripts in the copied part, then fires
   availability_check_in, meals) and used as the CS-Cart product price.
 
 **Markup** (`design/themes/responsive/templates/addons/eurosite/views/eurosite_booking/search.tpl`)
-- `.travel-search-results-page.eurosite-search-results-page` > form wrapper,
-  notices, one `.eurosite-hotel-group` (image, stars, city, description), then
-  one `.travel-offer-card.eurosite-offer-card` per offer in API order: rooms
-  (`ol.travel-offer-rooms` when several), boards, dates, grila, availability,
-  "info" link (`a.eurosite-info-link[data-offer-key][data-modal-id]`), price
-  ("Total for N rooms") and the Book link.
+- Dec 2026: `.travel-search-results-page.eurosite-search-results-page` > an
+  empty form wrapper (the hotel page's engine moves what follows it under
+  its bar), then the search's error, the room cards
+  (`components/design_a_results.tpl`) or "no offers". Until then: notices,
+  one `.eurosite-hotel-group` (image, stars, city, description) and one
+  `.travel-offer-card.eurosite-offer-card` per offer with an "info" link to
+  a terms pop-up; gone with the page.
 - Book = plain GET `eurosite_booking.booking_form?offer_key=…&return_product_id=…`
   (key = md5 of code|variant|series|in|out|price; the rest is re-read from
   the session).
@@ -59,7 +60,8 @@ page, re-runs same-origin scripts in the copied part, then fires
 **Found while mapping (to fix)**
 - The terms modal script (`js/addons/eurosite/search-results.js`) is included
   outside the copied region and Eurosite has no `hooks/index/scripts.post.tpl`,
-  so on the product page the "info" modal likely does nothing.
+  so on the product page the "info" modal likely does nothing. (Gone with
+  the page, Dec 2026: the room card loads the terms.)
 - `window.EurositeI18n` is read but never defined (Romanian fallbacks show).
 - `data-extra-params` (country/city) is unused for Eurosite on the product page.
 
@@ -79,7 +81,16 @@ Terms load when opened: `offer_terms` with design=a answers
 the booking sidebar words them, or "confirmed at booking"; the payment
 terms). Tests: eurosite `DesignARatesTest`, `DesignAResultsWiringTest`.
 
-**Tests pinning it**: `StopSaleTest`, `SearchLocationAndRoomLimitTest`,
+**Dec 2026: the only results.** Every number of rooms gets the cards: the
+offer has a room per room searched, so each combination is a card
+(`RoomSet` name and key, the rooms listed with their guests from
+`RoomOccupancy::displayRooms`); all stop sale → "no offers". A search
+without design=a has no page; `offer_terms` answers `{sections}` only. The
+offer list, the hotel group, the location line (`LocationLine`) and the
+terms pop-up script are gone.
+
+**Tests pinning it**: `DesignAResultsWiringTest`, `DesignARatesTest`,
+`StopSaleTest`, `SearchLocationAndRoomLimitTest`,
 `BookingCartProductTest`, `RoomOccupancyTest`, `EurositeApiClientTest`,
 `AvailabilityPlanTest`, `BookingSidebarBuilderTest`; travel_core
 `InlineResultsOnPdpTest`, `AddonScriptPathsTest`.
@@ -130,7 +141,10 @@ terms). Tests: eurosite `DesignARatesTest`, `DesignAResultsWiringTest`.
   zero-penalty date); no non-refundable flag. Payment: raw `<Percent>` XML;
   deposit only on the booking form and at add-to-cart.
 
-**Markup** (`views/novoton_booking/search.tpl`, 729 lines)
+**Markup** (`views/novoton_booking/search.tpl`, 729 lines; as mapped in Oct
+2026. Since Dec 2026 it holds only the hotel page's results: the Design A
+cards, which room of several has no rates, other dates and the alternatives
+request. The old cards, the multi-room grid and its script are gone.)
 - Root `.travel-search-results-page.novoton-search-results-page`, form wrapper,
   early-booking banner.
 - Multi-room: `#multi-room-selection.novoton-mr` (data-* config), one
@@ -170,7 +184,9 @@ terms). Tests: eurosite `DesignARatesTest`, `DesignAResultsWiringTest`.
 
 **Found while mapping (to fix)**
 - "Change search", nearby dates and the alternatives button link to the
-  standalone results page and drop `rooms_data`.
+  standalone results page and drop `rooms_data`. Fixed Dec 2026: they lead to
+  the hotel page's search bar or to the hotel page with the stay, rooms
+  included (`HotelPageUrl`).
 - `nearby_availability` is read by the template but never produced.
 
 **Design A (26 Oct 2026)**: `src/Services/DesignARates.php` turns these rows
@@ -196,12 +212,11 @@ every room. Each meal plan comes from its own package; the cancellation and
 payment were the same across meal plans in the API check, so the card says
 them once.
 
-**Tests pinning it**: `AvailabilityBadgeTest`, novoton `SmartyCompatTest`
+**Tests pinning it**: `DesignAResultsWiringTest`, novoton `SmartyCompatTest`
 (no `style=` except display:none), `NovotonBookingSidebarDiscountTest`,
 `IntegrationPathsTest`, `MultiRoomSearchBatcherTest`, `RoomOfferRowsTest`,
-`CalendarPriceBuilderTest`; JS `tests/js/multiroom-booking.test.mjs`,
-`tests/js/novoton-search-results.test.mjs`; travel_core
-`InlineResultsOnPdpTest`, `HotelHeaderComponentTest`, `ClientI18nTest`.
+`CalendarPriceBuilderTest`; travel_core `InlineResultsOnPdpTest`,
+`HotelHeaderComponentTest`, `ClientI18nTest`.
 
 ## Indicative "de la X € / noapte" for the title row
 
@@ -222,10 +237,11 @@ them once.
 - Cache: `search:v2:<md5>` in `?:sphinx_cache` when `enable_api_cache` and
   `cache_ttl_search` (900 s) allow; `refresh=1` evicts.
 - Usually the first answer is only a cursor → status `pending`; the page
-  polls `sphinx_booking.search_poll` (JSON, 250 ms interval, `search_max_polls`
-  30) from `js/addons/sphinx_holidays/search-results.js` (`armPoll`, re-armed
-  on `travel:results-swapped`), appending cards in arrival order (no sort, no
-  de-duplication). An older poll loop is not cancelled by a new search.
+  polls `sphinx_booking.search_poll` (JSON, `search_max_polls` 30). Dec 2026:
+  travel_core's `pdp-design-a.js` drives it from the live container
+  (`data-travel-live`, armed on `travel:results-swapped`) and swaps in the
+  cards the poll renders. Until then `search-results.js` polled (`armPoll`)
+  and appended its own cards in arrival order.
 - **Offers cover the whole party** (`rooms[]` one per occupancy), but booking
   is single-room: `booking_form.php` builds one room with totals
   (`'num_rooms' => 1`), and `ProviderRoomLimit` gives Sphinx 12 rooms.
@@ -244,11 +260,12 @@ them once.
   commission; `original_price` = before commission, not before discount),
   currency, room_lines.
 - **The poll path slims rows to a whitelist** (`search_poll.php`): offer_id,
-  hotel_id, product_id, names, image, stars, destination, room_name/type,
-  room_lines, board_name/type, price, original_price, currency, confirmation.
-  Missing there: marketing price/discount, room codes, labels, must_verify,
-  `cancellation_fees.is_free`, payment terms, dates. Design A's "free
-  cancellation" and "−X € vs the standard rate" need that whitelist widened.
+  hotel_id, product_id, hotel_name, room_name/type, room_lines,
+  board_name/type, price, original_price, currency, confirmation, and for
+  the cards room_code, marketing_price, deal_label, free_cancellation (Dec
+  2026: image, stars and destination, which only the old cards read, are
+  gone). Missing there: must_verify, payment terms, cancellation rules,
+  dates, so an offer found by a poll always verifies at booking.
 - On-request: setting `require_immediate_availability` (default Y) drops
   on-request offers; only `immediate` offers get the "Instant confirmation"
   badge; there is no on-request label.
@@ -261,19 +278,21 @@ them once.
   Before dates only `calendar_prices_json` exists: the lowest price per
   check-in date for a **7-night, 2-adult stay**.
 
-**Markup** (`views/sphinx_booking/search.tpl`, mirrored by the JS card)
-- Root `.travel-search-results-page.sphinx-search-results`, form wrapper,
-  skeleton, `#sphinx-results-container[data-search-id][data-search-status]
-  [data-client-params][data-client-config]`, cards
-  `.travel-offer-card.sphinx-offer-card[data-offer-id]` (rooms list, board,
-  dates, instant badge, terms link, price, per night = price ÷ nights, Book),
-  `#sphinx-no-results` + alternative dates, `#sphinx-terms-modal`.
+**Markup** (`views/sphinx_booking/search.tpl`)
+- Dec 2026: root `.travel-search-results-page.sphinx-search-results`, an
+  empty form wrapper, then the room cards (`components/design_a_results.tpl`)
+  or the live container (`data-travel-live`, the searching line with the
+  "from" price), and `#sphinx-no-results` (hidden unless the search already
+  ended empty) with the nearby dates and the request form. Until then: a
+  skeleton, `#sphinx-results-container` with its JSON attributes, cards
+  `.travel-offer-card.sphinx-offer-card` and `#sphinx-terms-modal`; gone
+  with the page.
 - Book = plain GET `sphinx_booking.booking_form?offer_id, hotel_id,
-  product_id, dates, guests, room_name, board_name`.
+  product_id, dates, guests, rooms, rooms_data, room_name, board_name`.
 
 **Found while mapping (to fix)**
 - The server-rendered card prints `$sphinx_search_params.currency`, a key that
-  doesn't exist, so it always says "EUR".
+  doesn't exist, so it always says "EUR". (Gone with the page, Dec 2026.)
 - The engine's calendar footer says "1-night stay" while Sphinx calendar
   prices are for 7 nights.
 
@@ -302,10 +321,22 @@ room's option. No room at the end: `travel:live-done`, and
 sphinx `DesignARatesTest`, `DesignAResultsWiringTest`; JS
 `sphinx-search-results.test.mjs`, `pdp-design-a.test.mjs`.
 
-**Tests pinning it**: `SearchLayoutBadgeTest`, `SearchTermsModalTest`,
-`VerifySkipWiringTest`, `VerifyOutageTest`, `HotelOnlySearchTest`,
-`ImmediateConfirmationListTest`, `SearchOfferNormalizerTest`,
-`OfferLocationTest` (poll whitelist), `OfferSnapshotStoreTest`,
-`TermsFormatterTest`; JS `tests/js/sphinx-search-results.test.mjs`,
-`tests/js/sphinx-multiroom-cards.test.mjs`; travel_core
-`InlineResultsOnPdpTest`, `ProviderRoomLimitTest`.
+**Dec 2026: the only results.** Every number of rooms gets the cards: an
+offer for several rooms (its `room_lines`) is a card per combination
+(`RoomSet`), its rooms listed with their guests. A search without design=a
+has no page, `search_poll` answers only the cards' `{status, done, html,
+cursor, alternatives}` and `offer_terms` only `{sections}` (the pop-up's
+rules, timeline and debug panel, `TermsDebug`, are gone). The ways back
+(an offer that is gone, a child's age corrected at booking, a request to
+hear about alternatives) lead to the hotel page with the stay on it
+(`Services\HotelPageUrl`; the home page with no product). Gone with the
+page: its cards, poll and terms pop-up script, `OfferLocation`,
+`HotelRepository::findCountryNames()`, the calendar prices and labels it
+handed its own search bar.
+
+**Tests pinning it**: `DesignAResultsWiringTest`, `DesignARatesTest`,
+`HotelPageUrlTest`, `VerifySkipWiringTest`, `VerifyOutageTest`,
+`HotelOnlySearchTest`, `ImmediateConfirmationListTest`,
+`SearchOfferNormalizerTest`, `OfferSnapshotStoreTest`,
+`TermsFormatterTest`; JS `tests/js/sphinx-search-results.test.mjs`;
+travel_core `InlineResultsOnPdpTest`, `ProviderRoomLimitTest`.

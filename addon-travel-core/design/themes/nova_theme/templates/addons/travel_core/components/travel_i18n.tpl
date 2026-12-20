@@ -2,8 +2,8 @@
  * Travel Core — shared client-side i18n emitter.
  *
  * THE single source of the translation map consumed by travel_core's booking
- * JS (dob-validation.js, booking-form-validation.js, multiroom-booking.js,
- * the React engine): they all resolve strings via
+ * JS (dob-validation.js, booking-form-validation.js, the React engine): they
+ * all resolve strings via
  *   window.TravelTranslations || window.NovotonTranslations
  * This partial writes both (NovotonTranslations is kept as a back-compat
  * alias). It replaces the hand-maintained window.NovotonTranslations blocks
@@ -41,8 +41,10 @@ window.TravelTranslations = Object.assign(window.TravelTranslations || {ldelim}{
     addRoom: "{__('novoton_holidays.add_room')|default:'Add Room'}",
     childrenAges: "{__('novoton_holidays.childrens_ages')|default:"Children's ages"}",
     selectAge: "{__('novoton_holidays.select_age')|default:'Select age'}",
-    yearsOld: "{__('novoton_holidays.years_old')|default:'years old'}",
-    yearOld: "{__('novoton_holidays.year_old')|default:'year old'}",
+    {* travel_core's own words: a Sphinx- or Eurosite-only store has no
+       novoton_holidays labels, and the child card's notice uses these too. *}
+    yearsOld: '{__("travel_core.years_old")|default:"years old"|escape:"javascript"}',
+    yearOld: '{__("travel_core.year_old")|default:"year old"|escape:"javascript"}',
     night: "{__('novoton_holidays.night')|default:'night'}",
     nights: "{__('novoton_holidays.nights')|default:'nights'}",
     applyChanges: "{__('novoton_holidays.apply_changes')|default:'Apply changes'}",
@@ -119,7 +121,12 @@ window.TravelTranslations = Object.assign(window.TravelTranslations || {ldelim}{
     nightsMany: '{__("novoton_holidays.nights_many")|default:"nights"|escape:"javascript"}',
     loading: '{__("novoton_holidays.loading")|default:"Loading..."|escape:"javascript"}',
     calendarPriceFooter: '{__("novoton_holidays.calendar_price_footer")|default:"Approximate prices in %s for a 1-night stay"|escape:"javascript"}',
-    childAgeMismatch: '{__("travel_core.child_age_mismatch")|default:"The child [guest] will be [actual] years old at check-in, but the offer was priced for age [declared]. The search was re-run with the correct ages — please choose an offer again."|escape:"javascript"}',
+    {* A child's card when its date of birth gives another age at check-in
+       (booking-form-validation.js updateChildAgeNotice): the card's words. *}
+    childAgeAtCheckIn: '{__("travel_core.child_age_at_check_in")|escape:"javascript"}',
+    childAgeNoticeReprice: '{__("travel_core.child_age_notice_reprice")|escape:"javascript"}',
+    childAgeNoticeSearch: '{__("travel_core.child_age_notice_search")|escape:"javascript"}',
+    childAgeSearchAgain: '{__("travel_core.child_age_search_again")|escape:"javascript"}',
     currency: '{$travel_i18n_currency|default:$smarty.const.CART_PRIMARY_CURRENCY|escape:"javascript"}',
     currencyCoeff: {$travel_i18n_coeff|default:1},
     {* Round hotel prices (travel_core setting): client-side price writes must

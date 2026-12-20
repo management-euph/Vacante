@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Tests\Unit\ViewModels;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\ViewModels\FeatureMappingsView;
 
 /**
@@ -118,5 +120,45 @@ final class FeatureMappingsViewTest extends TestCase
         self::assertSame('travel_core.fm_created_by_auto', FeatureMappingsView::createdByKey('auto'));
         self::assertSame('travel_core.fm_created_by_manual', FeatureMappingsView::createdByKey('manual'));
         self::assertSame('travel_core.fm_created_by_seed', FeatureMappingsView::createdByKey(''));
+    }
+
+    /**
+     * Every page names a hotel detail as the dashboard does, in the admin's
+     * language: the list page's title, its note, dialog and notices, the
+     * edit page and Unmapped API Values (__() returns the key in tests).
+     */
+    public function testEveryHotelDetailIsNamedAsOnTheDashboard(): void
+    {
+        $labels = FeatureMappingsView::typeLabels();
+
+        self::assertSame(array_keys(HotelFeatureSettings::FIELDS), array_keys($labels), 'the dashboard\'s order');
+        foreach ($labels as $type => $label) {
+            self::assertSame('travel_core.fmh_field_' . $type, $label);
+            self::assertSame($label, FeatureMappingsView::typeLabel($type));
+        }
+
+        $types = array_merge(FeatureMapper::STRICT_FEATURE_TYPES, FeatureMapper::DYNAMIC_FEATURE_TYPES);
+        sort($types);
+        $named = array_keys($labels);
+        sort($named);
+        self::assertSame($types, $named, 'every type Feature Mappings lists has a name');
+
+        self::assertSame('', FeatureMappingsView::typeLabel(''));
+        self::assertSame('spa', FeatureMappingsView::typeLabel('spa'), 'an unknown type as it is');
+    }
+
+    public function testEveryHotelDetailNameIsInBothLanguages(): void
+    {
+        $keys = require dirname(__DIR__, 3) . '/lang_keys.php';
+        self::assertIsArray($keys);
+
+        foreach (array_keys(HotelFeatureSettings::FIELDS) as $type) {
+            $key = 'travel_core.fmh_field_' . $type;
+            self::assertArrayHasKey($key, $keys);
+            $label = $keys[$key];
+            self::assertIsArray($label, $key);
+            self::assertNotSame('', $label['en'] ?? '', $key);
+            self::assertNotSame('', $label['ro'] ?? '', $key);
+        }
     }
 }

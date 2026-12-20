@@ -159,6 +159,51 @@ final class KeyStorage
     }
 
     /**
+     * When a key file was saved (its modification time, a Unix timestamp);
+     * 0 when there is no such file. Basename only, as readFile().
+     */
+    public function savedAt(string $dir, string $filename): int
+    {
+        if ($filename === '') {
+            return 0;
+        }
+        $filePath = $dir . basename($filename);
+
+        return is_file($filePath) ? (int) filemtime($filePath) : 0;
+    }
+
+    /**
+     * The key files stored in a directory, name => content (trimmed); not
+     * the .htaccess and index.html that secure it, nor anything too large to
+     * be a key. [] when the directory does not exist.
+     *
+     * @return array<string, string>
+     */
+    public function listFiles(string $dir): array
+    {
+        if (!is_dir($dir)) {
+            return [];
+        }
+
+        $files = [];
+        foreach (scandir($dir) ?: [] as $name) {
+            if ($name === '.' || $name === '..' || $name === '.htaccess' || $name === 'index.html') {
+                continue;
+            }
+            $path = rtrim($dir, '/') . '/' . $name;
+            if (!is_file($path) || !is_readable($path) || (filesize($path) ?: 0) > self::MAX_KEY_FILE_SIZE) {
+                continue;
+            }
+            $content = file_get_contents($path);
+            if ($content !== false) {
+                $files[$name] = trim($content);
+            }
+        }
+
+        return $files;
+    }
+
+    /**
      * Create directory if missing and secure it with .htaccess and blank index.html.
      */
     private function ensureDir(string $dir): void

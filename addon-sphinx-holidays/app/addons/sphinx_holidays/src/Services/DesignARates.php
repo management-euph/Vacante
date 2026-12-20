@@ -8,18 +8,23 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Results\DesignA;
 use Tygh\Addons\TravelCore\Results\MealRank;
 use Tygh\Addons\TravelCore\Results\RateOffer;
+use Tygh\Addons\TravelCore\Results\RoomSet;
 use Tygh\Addons\TravelCore\Services\CurrencyService;
 use Tygh\Addons\TravelCore\Services\DateHelper;
 
 /**
  * Sphinx's offers for one hotel → the rates of the Design A room cards
- * (travel_core Results\RateOffer; docs/hotel-page-design-a-plan.md), for a
- * one-room search. The rows are the search's flat offers
+ * (travel_core Results\RateOffer; docs/hotel-page-design-a-plan.md), the
+ * hotel page's only results. The rows are the search's flat offers
  * (SearchOfferNormalizer, commission applied) as search.php and the poll
  * keep them — cached, or gathered poll by poll.
  *
  *  - the room as Sphinx names it ("Twin Room with Sea View"); its code is a
  *    number, so none shows;
+ *  - several rooms searched: one offer books them all at one price for the
+ *    whole party, so each combination of rooms is a card of its own
+ *    (RoomSet: "Double Room + Family Room"), its rooms listed with their
+ *    guests (room_lines);
  *  - the meal plan as sent, ranked by name (MealRank), an all-capitals one
  *    ("ULTRA ALL INCLUSIVE") in title case; none = room only;
  *  - the price in the store's primary currency, as the booking form and the
@@ -35,7 +40,8 @@ final class DesignARates
     /**
      * @param \Closure(float, string): float $toPrimary an amount in an API currency, in the store's primary currency
      * @param \Closure(string): string $url a storefront URL (fn_url)
-     * @param array<string, mixed> $search the search: hotel_id, product_id, check_in, check_out, adults, children, children_ages, rooms
+     * @param array<string, mixed> $search the search: hotel_id, product_id, check_in, check_out, adults, children, children_ages, rooms,
+     *                                     rooms_data (the hotel page's, so a way back finds the rooms as searched)
      */
     public function __construct(
         private readonly \Closure $toPrimary,
@@ -65,8 +71,8 @@ final class DesignARates
     }
 
     /**
-     * The Design A results view of a one-room search (design_a_results.tpl);
-     * [] when no offer makes a room card (the page keeps its no-results).
+     * The Design A results view of a search (design_a_results.tpl); [] when
+     * no offer makes a room card (the page says there is no availability).
      *
      * @param list<array<string, mixed>> $rows
      * @param array<string, mixed> $search
@@ -118,10 +124,11 @@ final class DesignARates
         $board = trim(TypeCoerce::toString($row['board_name'] ?? $row['board_type'] ?? ''));
         $meal = $board === '' ? $this->roomOnly : self::readable($board);
         $marketing = TypeCoerce::toFloat($row['marketing_price'] ?? 0);
+        $lines = self::lines($row, $roomName);
 
         return new RateOffer(
-            roomKey: TypeCoerce::toString($row['room_code'] ?? '') . '|' . mb_strtolower($roomName),
-            roomName: $roomName,
+            roomKey: $lines !== [] ? RoomSet::key($lines) : TypeCoerce::toString($row['room_code'] ?? '') . '|' . mb_strtolower($roomName),
+            roomName: $lines !== [] ? RoomSet::name($lines) : $roomName,
             mealPlan: $meal,
             price: ($this->toPrimary)($price, $currency),
             bookUrl: ($this->url)('sphinx_booking.booking_form?' . http_build_query([
@@ -134,6 +141,7 @@ final class DesignARates
                 'children' => TypeCoerce::toInt($this->search['children'] ?? 0),
                 'children_ages' => TypeCoerce::toString($this->search['children_ages'] ?? ''),
                 'rooms' => TypeCoerce::toInt($this->search['rooms'] ?? 1),
+                'rooms_data' => TypeCoerce::toString($this->search['rooms_data'] ?? ''),
                 'room_name' => $roomName,
                 'board_name' => $board,
             ])),
@@ -146,7 +154,31 @@ final class DesignARates
                 'offer_id' => $offerId,
                 DesignA::PARAM => DesignA::VALUE,
             ])),
+            roomLines: $lines,
         );
+    }
+
+    /**
+     * The rooms of an offer for several rooms (its room_lines), each with
+     * its guests; a room without a name of its own takes the offer's. []
+     * for one room.
+     *
+     * @param array<string, mixed> $row
+     * @return list<array{name: string, adults: int, children: int}>
+     */
+    private static function lines(array $row, string $roomName): array
+    {
+        $lines = [];
+        foreach (TypeCoerce::toRowList($row['room_lines'] ?? null) as $line) {
+            $name = trim(TypeCoerce::toString($line['name'] ?? ''));
+            $lines[] = [
+                'name' => $name !== '' ? $name : $roomName,
+                'adults' => max(0, TypeCoerce::toInt($line['adults'] ?? 0)),
+                'children' => max(0, TypeCoerce::toInt($line['children'] ?? 0)),
+            ];
+        }
+
+        return count($lines) > 1 ? $lines : [];
     }
 
     /**

@@ -14,7 +14,8 @@ use PHPUnit\Framework\TestCase;
  *  - CS-Cart offers it in Settings → Appearance → "Product detailed page
  *    view" (and per product) by file placement alone, labelled by the BARE
  *    lang var named after the file — so the location and the label are
- *    load-bearing, as for travelcore_template.tpl.
+ *    load-bearing. It is the only hotel page: the classic "Travel Core
+ *    Template" is gone (ClassicTemplateRetirementTest).
  *  - The page order is the design: title row, photo mosaic, then the two
  *    hooks that render the booking form mount (product_detail_bottom for the
  *    after_description position, the product_tabs pre-hook otherwise), so
@@ -22,8 +23,8 @@ use PHPUnit\Framework\TestCase;
  *    the tabs whichever position the store uses.
  *  - Each CS-Cart hook appears exactly once: a second occurrence would render
  *    every addon's contribution twice.
- *  - Its stylesheet is scoped entirely under .travel-pdpa, so the current
- *    hotel page and every other page stay untouched.
+ *  - Its stylesheet is scoped entirely under .travel-pdpa, so every other
+ *    page stays untouched.
  */
 final class DesignAProductTemplateTest extends TestCase
 {
@@ -247,21 +248,21 @@ final class DesignAProductTemplateTest extends TestCase
         self::assertLessThan($line2, $heart, 'line 2 under line 1');
         self::assertStringContainsString('data-travel-pdpa-sticky-tablist></div>', $src, 'line 2 is built from the page\'s tab strip');
 
-        // One button: before a search "Alege datele", or the title row's
+        // One button: before a search "Rezervă acum", or the title row's
         // "Alege data plecării" for a circuit or a package by coach or plane;
         // after it "Alege cameră".
-        self::assertStringContainsString('data-label-dates="{if $travel_circuit_facts}{__("travel_core.choose_departure_date")|escape:html}{else}{__("travel_core.pdpa_check_availability")|escape:html}{/if}"', $src);
+        self::assertStringContainsString('data-label-dates="{if $travel_circuit_facts}{__("travel_core.choose_departure_date")|escape:html}{else}{__("travel_core.pdpa_book_now")|escape:html}{/if}"', $src);
         self::assertStringContainsString('data-label-departure="{__("travel_core.choose_departure_date")|escape:html}"', $src);
         self::assertStringContainsString('data-label-room="{__("travel_core.pdpa_choose_room")|escape:html}"', $src);
         $langKeys = require dirname(__DIR__, 3) . '/lang_keys.php';
         self::assertIsArray($langKeys);
-        self::assertSame(['en' => 'Check availability', 'ro' => 'Alege datele'], $langKeys['travel_core.pdpa_check_availability'] ?? null);
+        self::assertSame(['en' => 'Book now', 'ro' => 'Rezervă acum'], $langKeys['travel_core.pdpa_book_now'] ?? null);
         self::assertSame(['en' => 'Select a room', 'ro' => 'Alege cameră'], $langKeys['travel_core.pdpa_choose_room'] ?? null);
         // A phone's sticky header says the shorter words, so more of the name
-        // fits ("Alege datele" is short already).
-        self::assertStringContainsString('data-label-dates-short="{if $travel_circuit_facts}{__("travel_core.choose_departure_date_short")|escape:html}{else}{__("travel_core.pdpa_availability_short")|escape:html}{/if}"', $src);
+        // fits ("Rezervă", "Book").
+        self::assertStringContainsString('data-label-dates-short="{if $travel_circuit_facts}{__("travel_core.choose_departure_date_short")|escape:html}{else}{__("travel_core.pdpa_book_now_short")|escape:html}{/if}"', $src);
         self::assertStringContainsString('data-label-departure-short="{__("travel_core.choose_departure_date_short")|escape:html}"', $src);
-        self::assertSame(['en' => 'Availability', 'ro' => 'Alege datele'], $langKeys['travel_core.pdpa_availability_short'] ?? null);
+        self::assertSame(['en' => 'Book', 'ro' => 'Rezervă'], $langKeys['travel_core.pdpa_book_now_short'] ?? null);
         self::assertSame(['en' => 'Departure date', 'ro' => 'Data plecării'], $langKeys['travel_core.choose_departure_date_short'] ?? null);
 
         // The earlier summary strip is gone with its dates · guests and "Rezervă".
@@ -376,6 +377,14 @@ final class DesignAProductTemplateTest extends TestCase
 
         $xml = (string) file_get_contents($addonRoot . '/addon.xml');
         self::assertSame(2, substr_count($xml, 'id="travelcore_design_a"'), 'en + ro language_variables entries');
+
+        // The seeder must reach installed stores from ANY area: the old
+        // admin-only gate left storefront visitors staring at raw keys until
+        // someone opened an admin page after a deploy. Delivery rules live in
+        // LanguageDelivery now (see LanguageDeliveryTest).
+        $init = (string) file_get_contents($addonRoot . '/init.php');
+        $langBlock = strpos($init, "if (function_exists('fn_travel_core_heal_language_keys')) {");
+        self::assertNotFalse($langBlock, 'lang self-heal must not be admin-gated');
     }
 
     public function testStylesheetIsLoadedAndScopedToTheDesignAPage(): void
@@ -405,6 +414,24 @@ final class DesignAProductTemplateTest extends TestCase
         }
         self::assertNotSame([], $m[1]);
         self::assertSame([], $unscoped, 'every Design A rule must start with .travel-pdpa');
+    }
+
+    /**
+     * The title row offers favourites, not comparison; both hearts are plain
+     * red, with no circle; a phone says "Rezervă", wider screens "Rezervă acum".
+     */
+    public function testTitleRowShowsAPlainHeartAndTheBookButton(): void
+    {
+        foreach (['responsive', 'nova_theme'] as $theme) {
+            $css = (string) file_get_contents(self::themeFile($theme, self::CSS_REL));
+            self::assertStringContainsString(".travel-pdpa-head__actions .ty-add-to-compare,\n.travel-pdpa-head__actions [id^=\"button_compare_\"],\n.travel-pdpa-head__actions a[href*=\"product_features.add_product\"] {\n    display: none;\n}", $css, $theme);
+            self::assertStringContainsString(".travel-pdpa .travel-pdpa-head__actions [id^=\"button_wishlist_\"] {\n    display: inline-flex;", $css, $theme);
+            self::assertMatchesRegularExpression('/\.travel-pdpa \.travel-pdpa-sticky__fav \{[^}]*border: 0;[^}]*background: none;[^}]*color: #e11d48;/', $css, $theme);
+            self::assertStringContainsString(".travel-pdpa .travel-pdpa-head__dates-short {\n    display: none;\n}", $css, $theme);
+            $phone = (int) strpos($css, '@media (max-width: 767px)');
+            $long = strpos($css, ".travel-pdpa .travel-pdpa-head__dates-long {\n        display: none;\n    }", $phone);
+            self::assertIsInt($long, $theme . ': a phone hides the long label');
+        }
     }
 
     private static function css(): string

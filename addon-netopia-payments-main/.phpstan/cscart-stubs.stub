@@ -20,6 +20,7 @@ define('CONTROLLER_STATUS_NO_CONTENT', '__status_no_content');
 define('PAYMENT_NOTIFICATION', true);
 define('DEVELOPMENT', false);
 define('CART_PRIMARY_CURRENCY', 'USD');
+define('STATUSES_ORDER', 'O');
 
 // ── CS-Cart core functions ───────────────────────────────────────────
 
@@ -57,6 +58,8 @@ function fn_redirect(string $url, bool $allow_external = false): void {}
  * @return array<string, mixed>
  */
 function fn_get_payment_method_data(int $payment_id): array { return []; }
+/** @return array<string, string> status code => name */
+function fn_get_simple_statuses(string $type = 'O', bool $additional_statuses = false, bool $exclude_parent = false, string $lang_code = 'en'): array { return []; }
 
 function fn_finish_payment(int $order_id, array $pp_response): void {}
 

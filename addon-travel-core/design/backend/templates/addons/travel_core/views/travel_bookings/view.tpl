@@ -6,7 +6,8 @@
  * when something needs attention, key facts, the stay with each room and its
  * guests and the cancellation and payment terms (the order page's booking
  * card for this booking's order line), then the supplier's side, the order,
- * the history and the raw provider fields, folded away.
+ * the history and, across the page below them, the technical details,
+ * folded away (components/booking_technical.tpl).
  *
  * Core Smarty only inside the mainbox capture: a failing modifier or PHP
  * call there surfaces as the masked "Not matching {capture}{/capture}"
@@ -169,7 +170,7 @@
                         <ol class="travel-bv__steps">
                             {foreach from=$page.terms.lists.cancel_steps item="bv_step"}
                                 <li class="travel-bv__step{if $bv_step.is_current} travel-bv__step--current{/if}">
-                                    <span>{if $bv_step.is_no_show}{__("travel_core.no_show")}{elseif $bv_step.from_label && $bv_step.to_label}{$bv_step.from_label|escape:html} &ndash; {$bv_step.to_label|escape:html}{elseif $bv_step.to_label}{__("travel_core.due_by", ["[date]" => $bv_step.to_label])}{elseif $bv_step.from_label}{__("travel_core.obc_from_date", ["[date]" => $bv_step.from_label])}{else}{__("travel_core.until_check_in")}{/if}{if $bv_step.is_current} <span class="travel-bv__today">{__("travel_core.today")}</span>{/if}</span>
+                                    <span>{if $bv_step.is_no_show}{__("travel_core.no_show")}{elseif $bv_step.from_label && $bv_step.to_label}{$bv_step.from_label|escape:html} &ndash; {$bv_step.to_label|escape:html}{elseif $bv_step.to_label}{__("travel_core.due_by", ["[date]" => $bv_step.to_label])}{elseif $bv_step.from_label}{__("travel_core.obc_from_date", ["[date]" => $bv_step.from_label])}{else}{__("travel_core.until_check_in")}{/if}</span>
                                     <strong>{if $bv_step.kind == "free"}{__("travel_core.timeline_free")}{else}{$bv_step.percent_label|escape:html}{if $bv_step.percent_label && $bv_step.amount_label} &middot; {/if}{$bv_step.amount_label|escape:html}{/if}</strong>
                                 </li>
                             {/foreach}
@@ -228,6 +229,32 @@
                             <dt>{__("travel_core.bv_order_total")}</dt>
                             <dd>{$page.order.total|escape:html}</dd>
                         {/if}
+                        {* TS: paid through NETOPIA less the supplier's price, in the supplier's currency (OrderMargin). *}
+                        {if $page.order.ts}
+                            {$bv_ts = $page.order.ts}
+                            <dt>{__("travel_core.bv_ts")}</dt>
+                            <dd>
+                                {if $bv_ts.state == "ok"}
+                                    <strong class="travel-bv__ts{if $bv_ts.negative} travel-bv__ts--negative{/if}">{$bv_ts.value|escape:html}</strong>
+                                {else}
+                                    <span class="travel-obc__muted">&mdash;</span>
+                                {/if}
+                                <div class="travel-bv__ts-how">
+                                    {if $bv_ts.state == "unpaid"}
+                                        {__("travel_core.bv_ts_unpaid")}
+                                    {elseif $bv_ts.state == "no_supplier_price"}
+                                        {__("travel_core.bv_ts_no_supplier_price")}
+                                    {elseif $bv_ts.state == "no_rate"}
+                                        {__("travel_core.bv_ts_no_rate", ["[currency]" => $bv_ts.missing])}
+                                    {else}
+                                        <span>{__("travel_core.bv_ts_paid")}: {$bv_ts.paid|escape:html}{if $bv_ts.paid_converted} = {$bv_ts.paid_converted|escape:html}{/if}</span>
+                                        <span>{__("travel_core.bv_ts_supplier")}{if $bv_ts.bookings > 1} ({__("travel_core.bv_ts_n_bookings", [$bv_ts.bookings])}){/if}: {$bv_ts.supplier|escape:html}{if $bv_ts.supplier_converted} = {$bv_ts.supplier_converted|escape:html}{/if}</span>
+                                        {if $bv_ts.rates}<span>{__("travel_core.bv_ts_rates", ["[rates]" => $bv_ts.rates, "[date]" => $bv_ts.rates_date])}</span>{/if}
+                                    {/if}
+                                    {if $bv_ts.open_balance}<span>{__("travel_core.bv_ts_open_balance")}</span>{/if}
+                                </div>
+                            </dd>
+                        {/if}
                         {if $page.order.placed}
                             <dt>{__("travel_core.bv_placed")}</dt>
                             <dd>{$page.order.placed|escape:html}</dd>
@@ -250,22 +277,10 @@
                     </ol>
                 </section>
             {/if}
-
-            {* Every raw provider field, for troubleshooting. *}
-            {if $page.technical}
-                <details class="travel-bv__card travel-bv__technical">
-                    <summary class="travel-fold">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{__("travel_core.bv_technical")}</span></summary>
-                    <p class="travel-bv__hint">{__("travel_core.bv_technical_hint")}</p>
-                    <dl class="travel-bv__dl">
-                        {foreach from=$page.technical item="bv_row"}
-                            <dt>{$bv_row.label|escape:html}</dt>
-                            <dd>{if $bv_row.is_pre}<pre class="travel-bv__pre">{$bv_row.value|escape:html}</pre>{elseif $bv_row.value !== ""}{$bv_row.value|escape:html}{else}&mdash;{/if}</dd>
-                        {/foreach}
-                    </dl>
-                </details>
-            {/if}
         </div>
     </div>
+
+    {include file="addons/travel_core/components/booking_technical.tpl" bv_tech=$page.technical bv_provider=$page.provider.name}
 </div>
 {/if}
 

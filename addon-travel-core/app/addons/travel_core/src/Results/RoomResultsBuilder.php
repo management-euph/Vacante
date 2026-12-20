@@ -29,6 +29,11 @@ use Tygh\Addons\TravelCore\Services\MoneyFormatter;
  *  - The discount's percent once, on the badge by the struck price; the
  *    discount's own line says until when and how much it saves.
  *
+ * An offer for several rooms at one price for the whole party (Sphinx,
+ * Eurosite: RateOffer::$roomLines) is a card of its own per combination of
+ * rooms (RoomSet), its rooms listed under its name with their guests; the
+ * count then says "combinații de camere" (room_word "room_sets").
+ *
  * Rooms come cheapest first. Amounts and dates are formatted here, so the
  * template only lays them out. Keys (rooms, options, meal plans) are stable
  * for the same rates, so a list rendered again as more rates arrive (Sphinx
@@ -46,8 +51,10 @@ use Tygh\Addons\TravelCore\Services\MoneyFormatter;
  *     on_request: bool, free: bool, book_url: string, chosen: bool, room_json: string,
  *     unit: float, unit_was: float, qty_price: string, qty_was: string
  * }
+ * @phpstan-type SetLine array{n: int, name: string, adults: int, adults_form: string, children: int, children_form: string}
  * @phpstan-type RoomView array{
- *     key: string, quota: string, name: string, title: string, code: string, capacity: int, capacity_form: string,
+ *     key: string, quota: string, name: string, title: string, code: string, set: list<SetLine>,
+ *     capacity: int, capacity_form: string,
  *     facilities: list<string>, from: float, from_text: string, cheapest: bool,
  *     on_request: bool, immediate: bool, left: int, left_form: string,
  *     single: bool, options: list<OptionView>, chosen: int,
@@ -55,7 +62,7 @@ use Tygh\Addons\TravelCore\Services\MoneyFormatter;
  *     terms: list<TermsView>, meals: string, more: bool, qty: int, qty_form: string
  * }
  * @phpstan-type ResultsView array{
- *     rate_count: int, rate_form: string, room_count: int, room_form: string,
+ *     rate_count: int, rate_form: string, room_count: int, room_form: string, room_word: string,
  *     nights: int, nights_form: string, adults: int, adults_form: string,
  *     children: int, children_form: string, meals_included: bool,
  *     cheapest: string, single_meal: string,
@@ -85,6 +92,10 @@ final class RoomResultsBuilder
 
     /** A TermsView's `for` when it holds for every option of the room. */
     public const TERMS_ALL = -1;
+
+    // What the cards are counted as: room types, or (offers for the whole party) combinations of rooms.
+    public const WORD_ROOM_TYPES = 'room_types';
+    public const WORD_ROOM_SETS = 'room_sets';
 
     /** @param \Closure(string): string $formatDate an ISO date in the store's format */
     public function __construct(
@@ -179,6 +190,9 @@ final class RoomResultsBuilder
             'rate_form' => self::form($total),
             'room_count' => count($rooms),
             'room_form' => self::form(count($rooms)),
+            'room_word' => $all !== [] && self::every($all, static fn (RateOffer $r): bool => count($r->roomLines) > 1)
+                ? self::WORD_ROOM_SETS
+                : self::WORD_ROOM_TYPES,
             'nights' => $nights,
             'nights_form' => self::form($nights),
             'adults' => $adults,
@@ -349,6 +363,7 @@ final class RoomResultsBuilder
             'name' => $first->roomName,
             'title' => $first->roomTitle !== '' ? $first->roomTitle : $first->roomName,
             'code' => $first->roomCode,
+            'set' => self::set($first->roomLines),
             'capacity' => $capacity,
             'capacity_form' => self::form($capacity),
             'facilities' => $facilities,
@@ -423,6 +438,34 @@ final class RoomResultsBuilder
             'qty_price' => $this->money->format($rate->price),
             'qty_was' => $struck ? $this->money->format($rate->standardPrice) : '',
         ];
+    }
+
+    /**
+     * The rooms a combination card books, in the order searched, each with
+     * its guests ("Camera 2 · 2 adulți + 1 copil: Family Room"); [] for a
+     * card of one room.
+     *
+     * @param list<array{name: string, adults: int, children: int}> $lines
+     * @return list<SetLine>
+     */
+    private static function set(array $lines): array
+    {
+        if (count($lines) < 2) {
+            return [];
+        }
+        $set = [];
+        foreach ($lines as $i => $line) {
+            $set[] = [
+                'n' => $i + 1,
+                'name' => $line['name'],
+                'adults' => $line['adults'],
+                'adults_form' => self::form($line['adults']),
+                'children' => $line['children'],
+                'children_form' => self::form($line['children']),
+            ];
+        }
+
+        return $set;
     }
 
     /**

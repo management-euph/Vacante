@@ -50,7 +50,11 @@ final class IpnVerifier
             return $this->fail($e->getMessage());
         }
 
-        if (Arr::string($header, 'typ') !== 'JWT') {
+        // "typ" is optional in a JWT (RFC 7519 §5.1) and NETOPIA's guide
+        // does not promise it; when present it must say JWT. The signature
+        // below is what proves the notification came from NETOPIA.
+        $typ = $header['typ'] ?? 'JWT';
+        if (!is_string($typ) || strcasecmp($typ, 'JWT') !== 0) {
             return $this->fail('Invalid JWT type');
         }
 

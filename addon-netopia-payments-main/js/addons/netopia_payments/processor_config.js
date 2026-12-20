@@ -315,6 +315,11 @@
                     file.style.textDecoration = box.checked ? 'line-through' : '';
                     file.title = box.checked ? txt(root, 'remove-marked') : '';
                 }
+                // The key's text goes too, whether it came from a file or the paste box.
+                var card = box.closest('.netopia-key');
+                if (card) {
+                    card.classList.toggle('is-removing', box.checked);
+                }
             });
         });
         var showCreds = root.querySelector('[data-np-show-all-creds]');

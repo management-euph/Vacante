@@ -117,7 +117,6 @@ if ($hotelRow !== null) {
     );
 }
 $header = $headerVm ?? HotelHeaderFactory::bare($hotelName, 0, $product_id);
-$view->assign('travel_hotel_header', $header->toViewArray());
 
 $editBookingData = [
     'offer_id' => TypeCoerce::toString($src('offer_id')),

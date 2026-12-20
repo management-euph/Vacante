@@ -150,11 +150,17 @@ final class OrderBookingCardFactory
             return ['guests' => $guests] + $room;
         }, $card['room_list']);
         // Admin only: each room as the supplier names it (novoton: IdRoom and
-        // Type, "QUAT 2+2 FRENCH BALCONY (QUATRIPLE)"), in room order.
+        // Type, "QUAT 2+2 FRENCH BALCONY (QUATRIPLE)") and its board as the
+        // supplier sells it ("BB", or the package of a plan with no code:
+        // "Q-B2B Rate"), in room order.
         $supplierRooms = $admin ? TypeCoerce::toStringList($facts['supplier_rooms'] ?? null) : [];
+        $supplierBoards = $admin ? TypeCoerce::toStringList($facts['supplier_boards'] ?? null) : [];
         $card['room_cards'] = [];
         foreach ($this->roomCards($card) as $i => $room) {
-            $card['room_cards'][] = ['supplier_room' => trim($supplierRooms[$i] ?? '')] + $room;
+            $card['room_cards'][] = [
+                'supplier_room' => trim($supplierRooms[$i] ?? ''),
+                'supplier_board' => trim($supplierBoards[$i] ?? ''),
+            ] + $room;
         }
         $card['balance'] = $this->balance($card['deposit'], $extra, $balances, TypeCoerce::toString($item['item_id'] ?? ''), $status['code'], $admin);
 

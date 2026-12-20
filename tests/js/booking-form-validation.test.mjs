@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Behavioral tests for the shared booking-form module
@@ -68,79 +68,209 @@ describe('calculateAgeAtDate', () => {
     });
 });
 
-describe('expected-age guard (sphinx fixed-price offers)', () => {
-    function renderGuardedForm({ expectedAge = 7, checkIn = '2026-07-24' } = {}) {
-        document.body.innerHTML = `
-            <form id="guarded-form" action="#">
-                <input type="hidden" name="check_in" value="${checkIn}">
-                <div class="travel-guest-field">
-                    <input type="text" id="child-dob" data-expected-age="${expectedAge}" maxlength="10">
+describe('a child\'s age from its date of birth (shared guest cards)', () => {
+    // As booking_guest_room_body.tpl renders a child: "reprice" (Novoton) or
+    // "search" (Sphinx, Eurosite: fixed prices, data-expected-age).
+    function card({ room = 1, child = 1, age = 13, mode = 'reprice' } = {}) {
+        const modeAttr = mode ? ` data-age-change="${mode}"` : '';
+        const guard = mode === 'search' ? ` data-expected-age="${age}"` : '';
+        return `
+            <div class="guest-entry guest-entry-child" data-original-age="${age}"${modeAttr}>
+                <div class="travel-guest-label travel-guest-label--child">Copil ${child}
+                    <span class="travel-guest-age-note" id="child_age_display_r${room}_c${child}"> (${age} ani la check-in)</span>
                 </div>
-                <button type="submit">Book</button>
-            </form>
-        `;
-        return document.getElementById('child-dob');
+                <div class="travel-guest-grid">
+                    <div class="travel-guest-field travel-guest-field--dob">
+                        <input type="tel" id="dob_r${room}_c${child}" name="guests[room${room}_child_${child}][dob]"
+                               class="dob-masked-input js-dob-basics" maxlength="10"${guard}>
+                    </div>
+                </div>
+                ${mode ? `<div class="travel-child-age-notice js-child-age-notice" id="child_age_notice_r${room}_c${child}" role="status"></div>` : ''}
+                <p class="travel-guest-dob-hint" id="dob_hint_r${room}_c${child}">Dacă din data nașterii rezultă altă vârstă…</p>
+            </div>`;
     }
 
-    it('flags a DOB implying a different age at check-in and clears on correction', () => {
-        const input = renderGuardedForm({ expectedAge: 7 });
+    // The sidebar's "change selection": the hotel page with the stay.
+    function hotelPage(rooms) {
+        const q = new URLSearchParams({
+            dispatch: 'products.view', product_id: '12', check_in: '2026-07-24', check_out: '2026-07-31',
+            adults: '2', children: '1', children_ages: rooms.flatMap((r) => r.childrenAges).join(','),
+            rooms: String(rooms.length), rooms_data: JSON.stringify(rooms),
+        });
+        return 'https://shop.test/index.php?' + q.toString();
+    }
 
-        // Born 25/07/2019 → still 6 on 2026-07-24 (birthday the day after)
-        input.value = '25/07/2019';
-        input.dispatchEvent(new Event('focusout', { bubbles: true }));
-
-        expect(input.getAttribute('aria-invalid')).toBe('true');
-        const msg = input.parentElement.querySelector('.js-age-mismatch-msg');
-        expect(msg).not.toBeNull();
-        expect(msg.textContent).toContain('6');
-        expect(msg.textContent).toContain('7');
-
-        // Corrected to 24/07/2019 → exactly 7 at check-in
-        input.value = '24/07/2019';
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-
-        expect(input.getAttribute('aria-invalid')).toBeNull();
-        expect(input.parentElement.querySelector('.js-age-mismatch-msg')).toBeNull();
-    });
-
-    it('blocks form submission while a mismatch exists and allows it when resolved', () => {
-        const input = renderGuardedForm({ expectedAge: 7 });
-        const form = document.getElementById('guarded-form');
-
-        input.value = '25/07/2019';
-        let submitted = null;
-        const listener = (e) => { submitted = e.defaultPrevented; e.preventDefault(); };
-        // Registered AFTER the module's guard listener → sees its preventDefault.
-        document.addEventListener('submit', listener);
-
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        expect(submitted).toBe(true);
-
-        input.value = '24/07/2019';
-        submitted = null;
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        expect(submitted).toBe(false);
-
-        document.removeEventListener('submit', listener);
-    });
-
-    it('stays silent on inputs without the attribute and on incomplete DOBs', () => {
-        const input = renderGuardedForm({ expectedAge: 7 });
-
-        // Incomplete DOB — still typing
-        input.value = '25/07/20';
-        input.dispatchEvent(new Event('focusout', { bubbles: true }));
-        expect(input.getAttribute('aria-invalid')).toBeNull();
-
-        // Unarmed input (novoton path) never flags
+    function renderForm(cards, { changeUrl = '' } = {}) {
         document.body.innerHTML = `
-            <form><input type="hidden" name="check_in" value="2026-07-24">
-            <div><input type="text" id="plain-dob"></div></form>
-        `;
-        const plain = document.getElementById('plain-dob');
-        plain.value = '25/07/2019';
-        plain.dispatchEvent(new Event('focusout', { bubbles: true }));
-        expect(plain.getAttribute('aria-invalid')).toBeNull();
+            ${changeUrl ? `<a class="travel-bsidebar-change" href="${changeUrl}">Schimbă selecția</a>` : ''}
+            <form id="booking-form" action="#">
+                <input type="hidden" name="check_in" value="2026-07-24">
+                ${cards.join('')}
+                <button type="submit">Rezervă</button>
+            </form>`;
+    }
+
+    function type(id, value) {
+        const input = document.getElementById(id);
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return input;
+    }
+
+    function submitPrevented() {
+        let prevented = null;
+        const listener = (e) => { prevented = e.defaultPrevented; e.preventDefault(); };
+        // Registered AFTER the module's listener: sees its preventDefault.
+        document.addEventListener('submit', listener);
+        document.getElementById('booking-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        document.removeEventListener('submit', listener);
+        return prevented;
+    }
+
+    const $ = (sel) => document.querySelector(sel);
+
+    beforeEach(() => {
+        Object.assign(window.TravelTranslations, {
+            yearOld: 'an',
+            yearsOld: 'ani',
+            childAgeAtCheckIn: '[age] la check-in',
+            childAgeNoticeReprice: 'Conform datei nașterii, copilul va avea [age] la check-in. Tariful va fi actualizat.',
+            childAgeNoticeSearch: 'Conform datei nașterii, copilul va avea [age] la check-in, dar oferta a fost calculată pentru [searched].',
+            childAgeSearchAgain: 'Caută din nou cu vârsta corectă',
+        });
+    });
+
+    it('a re-priced card says the new age under the row and then gives it in its label', () => {
+        renderForm([card({ age: 13, mode: 'reprice' })]);
+
+        // Born 10/03/2012: 14 on the 2026-07-24 check-in
+        type('dob_r1_c1', '10/03/2012');
+        expect($('#child_age_display_r1_c1').textContent).toBe(' (14 ani la check-in)');
+        expect($('#child_age_notice_r1_c1').textContent)
+            .toBe('Conform datei nașterii, copilul va avea 14 ani la check-in. Tariful va fi actualizat.');
+        expect($('.guest-entry-child').classList.contains('is-age-changed')).toBe(true);
+        expect($('#dob_hint_r1_c1').hidden).toBe(true);
+        // The price follows (Novoton re-prices): nothing to hold back
+        expect(submitPrevented()).toBe(false);
+
+        // A digit taken away: the card as it was
+        type('dob_r1_c1', '10/03/201');
+        expect($('#child_age_display_r1_c1').textContent).toBe(' (13 ani la check-in)');
+        expect($('#child_age_notice_r1_c1').textContent).toBe('');
+        expect($('.guest-entry-child').classList.contains('is-age-changed')).toBe(false);
+        expect($('#dob_hint_r1_c1').hidden).toBe(false);
+    });
+
+    it('stays white and quiet while the date gives the age searched', () => {
+        renderForm([card({ age: 13, mode: 'reprice' })]);
+
+        // Born 24/07/2013: exactly 13 at check-in
+        type('dob_r1_c1', '24/07/2013');
+        expect($('#child_age_display_r1_c1').textContent).toBe(' (13 ani la check-in)');
+        expect($('#child_age_notice_r1_c1').textContent).toBe('');
+        expect($('.guest-entry-child').classList.contains('is-age-changed')).toBe(false);
+    });
+
+    it('a fixed-price card keeps the offer\'s age, links a new search and holds the form back', () => {
+        renderForm([card({ age: 13, mode: 'search' })], {
+            changeUrl: hotelPage([{ adults: 2, children: 1, childrenAges: [13] }]),
+        });
+
+        const dob = type('dob_r1_c1', '10/03/2012');
+        expect($('#child_age_display_r1_c1').textContent).toBe(' (13 ani la check-in)');
+        expect($('#child_age_notice_r1_c1').textContent).toBe(
+            'Conform datei nașterii, copilul va avea 14 ani la check-in, dar oferta a fost calculată pentru 13 ani. '
+            + 'Caută din nou cu vârsta corectă'
+        );
+        expect($('.guest-entry-child').classList.contains('is-age-changed')).toBe(true);
+        // The date is right, the offer is not: no red field
+        expect(dob.getAttribute('aria-invalid')).toBeNull();
+
+        const url = new URL($('#child_age_notice_r1_c1 a.js-child-age-search-again').href);
+        expect(url.searchParams.get('product_id')).toBe('12');
+        expect(JSON.parse(url.searchParams.get('rooms_data'))).toEqual([{ adults: 2, children: 1, childrenAges: [14] }]);
+        expect(url.searchParams.get('children_ages')).toBe('14');
+
+        expect(submitPrevented()).toBe(true);
+
+        // Corrected: the offer is for this child after all
+        type('dob_r1_c1', '24/07/2013');
+        expect($('#child_age_notice_r1_c1').textContent).toBe('');
+        expect(submitPrevented()).toBe(false);
+    });
+
+    it('every child\'s link searches again with every child\'s age', () => {
+        renderForm([
+            card({ room: 1, child: 1, age: 13, mode: 'search' }),
+            card({ room: 2, child: 1, age: 5, mode: 'search' }),
+        ], {
+            changeUrl: hotelPage([
+                { adults: 2, children: 1, childrenAges: [13] },
+                { adults: 1, children: 1, childrenAges: [5] },
+            ]),
+        });
+
+        type('dob_r1_c1', '10/03/2012'); // 14
+        type('dob_r2_c1', '01/01/2020'); // 6
+
+        for (const link of document.querySelectorAll('a.js-child-age-search-again')) {
+            const url = new URL(link.href);
+            expect(JSON.parse(url.searchParams.get('rooms_data'))).toEqual([
+                { adults: 2, children: 1, childrenAges: [14] },
+                { adults: 1, children: 1, childrenAges: [6] },
+            ]);
+            expect(url.searchParams.get('children_ages')).toBe('14,6');
+        }
+        expect(document.querySelectorAll('a.js-child-age-search-again')).toHaveLength(2);
+    });
+
+    it('says what to do when there is no page to link to', () => {
+        renderForm([card({ age: 13, mode: 'search' })]);
+
+        type('dob_r1_c1', '10/03/2012');
+        expect($('#child_age_notice_r1_c1 a')).toBeNull();
+        expect($('#child_age_notice_r1_c1 span').textContent).toBe('Caută din nou cu vârsta corectă');
+    });
+
+    it('leaves to the other checks a date that is not a child\'s or not a date', () => {
+        renderForm([card({ age: 13, mode: 'search' })]);
+
+        // 18 at check-in: validateDobBasics says it is not a child
+        type('dob_r1_c1', '01/01/2008');
+        expect($('#child_age_notice_r1_c1').textContent).toBe('');
+        // 31 February
+        type('dob_r1_c1', '31/02/2013');
+        expect($('#child_age_notice_r1_c1').textContent).toBe('');
+        // In the future
+        type('dob_r1_c1', '01/01/2099');
+        expect($('#child_age_notice_r1_c1').textContent).toBe('');
+        expect($('.guest-entry-child').classList.contains('is-age-changed')).toBe(false);
+    });
+
+    it('changes nothing on a card that asks no age of its date', () => {
+        renderForm([card({ age: 13, mode: '' })]);
+
+        type('dob_r1_c1', '10/03/2012');
+        expect($('#child_age_display_r1_c1').textContent).toBe(' (13 ani la check-in)');
+        expect($('.guest-entry-child').classList.contains('is-age-changed')).toBe(false);
+        expect(submitPrevented()).toBe(false);
+    });
+
+    it('still holds back a guarded date outside a card (validateExpectedAge)', () => {
+        document.body.innerHTML = `
+            <form id="booking-form" action="#">
+                <input type="hidden" name="check_in" value="2026-07-24">
+                <div class="travel-guest-field"><input type="text" id="child-dob" data-expected-age="7" maxlength="10"></div>
+            </form>`;
+        const input = document.getElementById('child-dob');
+
+        input.value = '25/07/2019'; // still 6 on 2026-07-24
+        expect(window.TravelBooking.validateExpectedAge(input)).toBe(false);
+        expect(submitPrevented()).toBe(true);
+
+        input.value = '24/07/2019'; // exactly 7
+        expect(window.TravelBooking.validateExpectedAge(input)).toBe(true);
+        expect(submitPrevented()).toBe(false);
     });
 });
 
@@ -272,5 +402,36 @@ describe('basic DOB validation (shared guest cards / js-dob-basics)', () => {
         input.dispatchEvent(new Event('focusout', { bubbles: true }));
         expect(input.getAttribute('aria-invalid')).toBeNull();
         expect(document.querySelector('.js-dob-basics-msg')).toBeNull();
+    });
+});
+
+describe('goBackToSearch (the room-change notice)', () => {
+    it('follows the form\'s own way back to the offers, the hotel page', () => {
+        document.body.innerHTML = '<div class="travel-form-actions travel-form-actions--cta">'
+            + '<a href="index.php?dispatch=products.view&product_id=11&check_in=2027-05-17" class="travel-btn-back">Back</a></div>';
+        const back = document.querySelector('a.travel-btn-back');
+        const clicked = vi.fn((event) => event.preventDefault());
+        back.addEventListener('click', clicked);
+        const history = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+
+        window.TravelBooking.goBackToSearch();
+
+        expect(clicked).toHaveBeenCalledTimes(1);
+        expect(history).not.toHaveBeenCalled();
+        history.mockRestore();
+    });
+
+    it('never takes an edited booking\'s way back to the cart for it', () => {
+        document.body.innerHTML = '<div class="travel-form-actions travel-form-actions--cta travel-form-actions--edit">'
+            + '<a href="index.php?dispatch=checkout.cart" class="travel-btn-back">Back to the booking</a></div>';
+        const clicked = vi.fn((event) => event.preventDefault());
+        document.querySelector('a.travel-btn-back').addEventListener('click', clicked);
+        const history = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+
+        window.TravelBooking.goBackToSearch();
+
+        expect(clicked).not.toHaveBeenCalled();
+        expect(history).toHaveBeenCalledTimes(1);
+        history.mockRestore();
     });
 });

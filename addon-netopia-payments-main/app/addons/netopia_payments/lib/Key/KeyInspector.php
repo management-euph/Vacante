@@ -11,11 +11,15 @@ use Netopia\Payment2\Enum\PaymentMode;
  * Tells the admin what state each key is in, for the settings screen's key
  * cards and the "Check settings".
  *
- * Only NETOPIA's public key is used by the addon: IpnVerifier checks every
- * IPN's signature with it, so a missing, unreadable or expired public key
- * means no order is ever confirmed. The private key field is kept for
- * merchants who store it here, but no code path reads it, so it is
- * reported as optional and never blocks anything.
+ * No key here is required. NETOPIA signs its payment notifications with one
+ * key it publishes for live and sandbox alike, built into the add-on
+ * (Ipn\NetopiaKey); a public key pasted or uploaded here is only tried as
+ * well (IpnHandler). The per-POS certificate a NETOPIA account offers
+ * (sandbox.<POS>.public.cer, mobilPay) is not the key that signs API v2
+ * notifications. The private key is never read.
+ *
+ * EXPIRED means a certificate's own dates have passed. IpnVerifier checks
+ * signatures, never dates, so such a key is still usable().
  */
 final class KeyInspector
 {
@@ -64,6 +68,14 @@ final class KeyInspector
         ];
     }
 
+    /**
+     * Whether a public key in this state verifies NETOPIA's notifications.
+     */
+    public static function usable(string $state): bool
+    {
+        return $state === self::OK || $state === self::EXPIRED;
+    }
+
     public static function inspectPrivate(string $pem): string
     {
         $pem = trim($pem);
@@ -94,10 +106,11 @@ final class KeyInspector
      * `wrong_mode` is the mode the stored file's name is for when that is not
      * the slot's mode (a sandbox.* file in a live slot): '' when it fits.
      * Files stored before uploads were checked (KeyFileName) can still sit in
-     * the wrong slot, and the card says so.
+     * the wrong slot, and the card says so. `saved_at` is when the slot's
+     * file was saved (0: no file).
      *
      * @param array<string, mixed> $params the saved processor_params
-     * @return array<string, array<string, array{slot: string, file: string, source: string, state: string, expires_at: int, expires_soon: bool, required: bool, wrong_mode: string}>>
+     * @return array<string, array<string, array{slot: string, file: string, saved_at: int, source: string, state: string, expires_at: int, expires_soon: bool, required: bool, wrong_mode: string}>>
      */
     public function overview(array $params, int $paymentId, int $now): array
     {
@@ -111,15 +124,19 @@ final class KeyInspector
                     ? self::inspectPublic($pem, $now)
                     : ['state' => self::inspectPrivate($pem), 'expires_at' => 0, 'expires_soon' => false];
 
+                $file = Arr::string($params, $slot . '_file');
                 $overview[$mode->value][$type] = [
                     'slot' => $slot,
-                    'file' => Arr::string($params, $slot . '_file'),
+                    'file' => $file,
+                    'saved_at' => $this->storage->savedAt($this->storage->dirFor($paymentId), $file),
                     'source' => self::source($params, $slot),
                     'state' => $inspected['state'],
                     'expires_at' => $inspected['expires_at'],
                     'expires_soon' => $inspected['expires_soon'],
-                    'required' => $public,
-                    'wrong_mode' => KeyFileName::wrongMode(Arr::string($params, $slot . '_file'), $mode)->value ?? '',
+                    // NETOPIA's notifications are verified with its published
+                    // key (Ipn\NetopiaKey): a key here is never required.
+                    'required' => false,
+                    'wrong_mode' => KeyFileName::wrongMode($file, $mode)->value ?? '',
                 ];
             }
         }
@@ -135,7 +152,7 @@ final class KeyInspector
     public static function modeBlocked(array $overview, string $mode): bool
     {
         foreach ($overview[$mode] ?? [] as $key) {
-            if ($key['required'] && $key['state'] !== self::OK) {
+            if ($key['required'] && !self::usable($key['state'])) {
                 return true;
             }
         }

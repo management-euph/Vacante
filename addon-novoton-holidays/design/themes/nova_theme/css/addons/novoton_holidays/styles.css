@@ -2849,15 +2849,6 @@ sup.price-decimal {
     margin: 0;
 }
 
-/* DOB info/warning message styling */
-.dob-info-message {
-    line-height: 1.5;
-}
-
-.dob-info-message strong {
-    font-weight: 600;
-}
-
 /* Mobile: Stack everything vertically */
 @media (max-width: 768px) {
     .field-row-names {
@@ -2895,12 +2886,6 @@ sup.price-decimal {
     
     .guest-entry-child {
         padding: 15px;
-    }
-    
-    /* Info messages full width on mobile */
-    .dob-info-message {
-        font-size: 14px;
-        padding: 10px 12px;
     }
 }
 

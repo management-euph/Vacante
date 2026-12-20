@@ -22,6 +22,9 @@ final class CsCartStubState
     /** @var array<string, mixed> */
     public static array $processorParams = ['mode' => 'sandbox'];
 
+    /** @var list<array{date: string, amount: string, kind: string, ntp_id: string, origin: string}> what fn_netopia_parse_refund_log returns */
+    public static array $refundHistory = [];
+
     /** @var array{success: bool, payment_url?: string, error?: string} */
     public static array $paymentLinkResult = ['success' => true, 'payment_url' => 'https://pay.example/abc'];
 

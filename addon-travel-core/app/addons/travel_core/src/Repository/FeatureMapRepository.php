@@ -6,6 +6,7 @@ namespace Tygh\Addons\TravelCore\Repository;
 
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 
 /**
  * Database-backed repository for travel_feature_map + travel_api_alias.
@@ -306,33 +307,66 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
         }
     }
 
+    /** @return list<array<string, mixed>> */
     #[\Override]
-    public function getFeatureTypesWithoutFeatureId(): array
+    public function getMappingsByIds(array $mapIds, string $featureType): array
     {
-        return self::asStringList(db_get_fields(
-            'SELECT DISTINCT feature_type FROM ?:travel_feature_map WHERE cscart_feature_id = 0 OR cscart_feature_id IS NULL',
+        if ($mapIds === []) {
+            return [];
+        }
+
+        return self::asRowList(db_get_array(
+            'SELECT * FROM ?:travel_feature_map WHERE map_id IN (?n) AND feature_type = ?s ORDER BY position, canonical_code',
+            $mapIds,
+            $featureType,
         ));
     }
 
+    /** @return list<int> */
     #[\Override]
-    public function bulkSetFeatureId(string $featureType, int $featureId): void
+    public function getMapIds(string $condition): array
     {
-        db_query(
-            'UPDATE ?:travel_feature_map SET cscart_feature_id = ?i WHERE feature_type = ?s AND (cscart_feature_id = 0 OR cscart_feature_id IS NULL)',
-            $featureId,
-            $featureType,
-        );
+        return array_values(array_filter(array_map(
+            static fn (mixed $id): int => TypeCoerce::toInt($id),
+            (array) db_get_fields('SELECT m.map_id FROM ?:travel_feature_map m WHERE 1 ?p ORDER BY m.map_id', $condition),
+        )));
     }
 
-    /** @return list<array<string, mixed>> */
     #[\Override]
-    public function getUnresolvedMappings(): array
+    public function countMappings(string $condition): int
+    {
+        return TypeCoerce::toInt(db_get_field('SELECT COUNT(*) FROM ?:travel_feature_map m WHERE 1 ?p', $condition));
+    }
+
+    #[\Override]
+    public function countAliases(array $mapIds): int
+    {
+        if ($mapIds === []) {
+            return 0;
+        }
+
+        return TypeCoerce::toInt(db_get_field(
+            "SELECT COUNT(*) FROM ?:travel_api_alias WHERE map_id IN (?n) AND api_source != ''",
+            $mapIds,
+        ));
+    }
+
+    /**
+     * Active values with no CS-Cart variant yet, not locked by an admin:
+     * what "Link variants" links (VariantResolver fills in the feature).
+     *
+     * @return list<array<string, mixed>>
+     */
+    #[\Override]
+    public function getUnlinkedMappings(string $featureType = ''): array
     {
         return self::asRowList(db_get_array(
             "SELECT * FROM ?:travel_feature_map
              WHERE (cscart_variant_id IS NULL OR cscart_variant_id = 0)
-             AND cscart_feature_id > 0 AND status = 'A'
-             AND (variant_source IS NULL OR variant_source != 'manual')",
+             AND status = 'A'
+             AND (variant_source IS NULL OR variant_source != 'manual') ?p
+             ORDER BY feature_type, position, canonical_code",
+            $featureType !== '' ? db_quote(' AND feature_type = ?s', $featureType) : '',
         ));
     }
 
@@ -351,7 +385,7 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
             "SELECT m.feature_type,
                     COUNT(*) AS total,
                     SUM(m.status = 'A') AS active,
-                    SUM(m.cscart_variant_id IS NULL OR m.cscart_variant_id = 0) AS unmapped,
+                    SUM(m.status = 'A' AND (m.cscart_variant_id IS NULL OR m.cscart_variant_id = 0) AND (m.variant_source IS NULL OR m.variant_source != 'manual')) AS unmapped,
                     SUM(m.mapping_source = 'auto') AS auto_registered,
                     (SELECT GROUP_CONCAT(DISTINCT a.api_source ORDER BY a.api_source)
                      FROM ?:travel_api_alias a
@@ -391,7 +425,7 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
         $row = self::asRow(db_get_row(
             "SELECT COUNT(*) AS total,
                     SUM(status = 'A') AS active,
-                    SUM(cscart_variant_id IS NULL OR cscart_variant_id = 0) AS unmapped
+                    SUM(status = 'A' AND (cscart_variant_id IS NULL OR cscart_variant_id = 0) AND (variant_source IS NULL OR variant_source != 'manual')) AS unmapped
              FROM ?:travel_feature_map",
         ));
 
@@ -459,9 +493,11 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
             return [];
         }
 
+        // Named as Products › Features names them (FeatureCatalog::nameSql()).
         return self::asIntStringMap(db_get_hash_single_array(
-            'SELECT feature_id, description FROM ?:product_features_descriptions WHERE feature_id IN (?n) AND lang_code = ?s',
-            ['feature_id', 'description'],
+            'SELECT d.feature_id, ' . FeatureCatalog::nameSql('d') . ' AS feature_name'
+            . ' FROM ?:product_features_descriptions d WHERE d.feature_id IN (?n) AND d.lang_code = ?s',
+            ['feature_id', 'feature_name'],
             $featureIds,
             $langCode,
         ));
@@ -503,7 +539,7 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
         $row = self::asRow(db_get_row(
             "SELECT COUNT(*) AS total,
                     SUM(status = 'A') AS active,
-                    SUM(cscart_variant_id IS NULL OR cscart_variant_id = 0) AS unmapped
+                    SUM(status = 'A' AND (cscart_variant_id IS NULL OR cscart_variant_id = 0) AND (variant_source IS NULL OR variant_source != 'manual')) AS unmapped
              FROM ?:travel_feature_map WHERE feature_type = ?s",
             $featureType,
         ));
@@ -613,11 +649,12 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
     #[\Override]
     public function findAllCsCartFeatures(string $langCode): array
     {
+        // feature_name: the name Products › Features shows (FeatureCatalog::nameSql()).
         return self::asRowList(db_get_array(
-            'SELECT f.feature_id, f.feature_type, fd.description
+            'SELECT f.feature_id, f.feature_type, ' . FeatureCatalog::nameSql('fd') . ' AS feature_name
              FROM ?:product_features f
              LEFT JOIN ?:product_features_descriptions fd ON f.feature_id = fd.feature_id AND fd.lang_code = ?s
-             ORDER BY fd.description',
+             ORDER BY feature_name, f.feature_id',
             $langCode,
         ));
     }

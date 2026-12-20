@@ -223,12 +223,12 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
     // ── The same page, fully ──────────────────────────────────────────────
     // edit_booking.tpl is a one-line include of booking_form.tpl, so this mode
     // renders the identical 2-column layout — but only if it assigns the
-    // identical view variables. It used to assign neither the hotel header nor
-    // the sidebar, and since components/booking_sidebar.tpl is wrapped in
-    // `{if $tbs}`, the entire left column rendered as NOTHING: an isolated bare
-    // form with no hotel, no dates, no price, and an empty booking-conditions
-    // modal (which reads the same variable). Both come from the shared builder
-    // now, so create and edit cannot diverge again.
+    // identical view variables. It used to assign no sidebar, and since
+    // components/booking_sidebar.tpl is wrapped in `{if $tbs}`, the entire
+    // left column rendered as NOTHING: an isolated bare form with no hotel, no
+    // dates, no price, and an empty booking-conditions modal (which reads the
+    // same variable). The sidebar and its hotel header come from the shared
+    // builder now, so create and edit cannot diverge again.
     //
     // Figures are the BOOKED ones — no re-quote. A guest fixing a misspelled
     // name must not have the price move under them.
@@ -239,9 +239,6 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
         $edit_product_id,
         $hotel_name,
     );
-    $view->assign('hotel_location_line', $editHeaderVm->locationLine);
-    $view->assign('hotel_map_url', $editHeaderVm->mapUrl);
-    $view->assign('travel_hotel_header', $editHeaderVm->toViewArray());
 
     $editSidebarVm = NovotonBookingSidebarBuilder::sidebar(
         $booking,

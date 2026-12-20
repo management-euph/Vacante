@@ -13,8 +13,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * Everything here is pure string/array work — no DB, no Registry, no CS-Cart
  * functions — which is what keeps it unit-testable without a store. The
  * "change selection" value is returned as a bare `dispatch?query` string and
- * the template applies `|fn_url`, matching how components/hotel_header.tpl
- * already builds its product link.
+ * the template applies `|fn_url`, as it does for the hotel's product link.
  */
 final class BookingSidebarFactory
 {
@@ -47,6 +46,44 @@ final class BookingSidebarFactory
         }
 
         return 'products.view?' . http_build_query($query);
+    }
+
+    /**
+     * The rooms as the hotel page's booking engine reads them from its URL
+     * (rooms_data: [{"adults":2,"children":1,"childrenAges":[13]}]), for
+     * changeSelectionUrl(): a search of several rooms comes back with each
+     * room's own guests, not the totals shared out again. '' when a room
+     * does not say who stays in it (its adults, or the age of each child);
+     * the totals then stand alone. The booking rows carry adults, children
+     * and childrenAges (or children_ages, a list or "4,7").
+     *
+     * @param list<array<string, mixed>> $roomsData
+     */
+    public static function engineRoomsData(array $roomsData): string
+    {
+        $rooms = [];
+        foreach ($roomsData as $room) {
+            $rawAges = $room['childrenAges'] ?? $room['children_ages'] ?? [];
+            if (is_string($rawAges)) {
+                $rawAges = $rawAges === '' ? [] : explode(',', $rawAges);
+            }
+            $ages = [];
+            foreach (TypeCoerce::toList($rawAges) as $age) {
+                $age = trim(TypeCoerce::toString($age));
+                if ($age === '' || !ctype_digit($age)) {
+                    return '';
+                }
+                $ages[] = (int) $age;
+            }
+            $adults = TypeCoerce::toInt($room['adults'] ?? 0);
+            $children = TypeCoerce::toInt($room['children'] ?? count($ages));
+            if ($adults <= 0 || $children !== count($ages)) {
+                return '';
+            }
+            $rooms[] = ['adults' => $adults, 'children' => $children, 'childrenAges' => $ages];
+        }
+
+        return $rooms === [] ? '' : (string) json_encode($rooms);
     }
 
     /**

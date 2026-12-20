@@ -102,8 +102,7 @@ final class EditBookingPageParityTest extends TestCase
     }
 
     /**
-     * Novoton's edit mode was also missing the hotel header and the three
-     * booking_data keys the form's inline script reads. All of them are
+     * Novoton's edit mode was also missing the three booking_data keys the form's inline script reads. All of them are
      * `|default:`-guarded in the template, so their absence never errored — it
      * just quietly gave every hotel 4 adults / 2 children / capacity 2 and an
      * empty room list.
@@ -115,9 +114,6 @@ final class EditBookingPageParityTest extends TestCase
         );
 
         foreach ([
-            "assign('travel_hotel_header'",
-            "assign('hotel_location_line'",
-            "assign('hotel_map_url'",
             "'age_categories' =>",
             "'current_room_limits' =>",
             "'rooms_data_json' =>",

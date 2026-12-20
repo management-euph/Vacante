@@ -36,8 +36,7 @@
  *                          pricing API expects one).
  *   gb_child_dob_onblur    (string, default '') JS function name bound to
  *                          child DOB blur for live age recheck + re-price
- *                          (novoton); also emits the dob_info_/dob_error_
- *                          message areas that function writes to.
+ *                          (novoton).
  *   gb_seq_offset          (int, default -1) -1: per-room numbering
  *                          ("Adult 1"); >= 0: booking-wide sequential labels
  *                          ("3. Adult") offset by guests in earlier rooms.
@@ -158,18 +157,22 @@
     {section name="child" start=1 loop=$room_children+1}
         {$_i = $smarty.section.child.index}
         {assign var="child_age" value=$room_child_ages[$_i-1]|default:0}
-        <div class="guest-entry guest-entry-child" data-original-age="{$child_age}">
+        {* What a date of birth giving another age at check-in means for this
+           card: "reprice" (Novoton prices the room again), "search" (Sphinx,
+           Eurosite: fixed prices, the offer is searched again), nothing
+           where no date is asked. *}
+        {if !$_show_child_dob}{$_age_change = ''}{elseif $_dob_onblur}{$_age_change = 'reprice'}{elseif $gb_guard_expected_ages|default:false}{$_age_change = 'search'}{else}{$_age_change = ''}{/if}
+        <div class="guest-entry guest-entry-child" data-original-age="{$child_age}"{if $_age_change} data-age-change="{$_age_change}"{/if}>
             <div class="travel-guest-label travel-guest-label--child">
                 {__("`$_gp`.guest_child")} {$_i}
-                {* The shared DOB JS (dob-validation.js / provider re-price
-                   modules) rewrites this span by id when a DOB implies a
-                   different age at check-in. *}
-                <span class="travel-guest-age-note" id="child_age_display_r{$_room_num}_c{$_i}"> ({$child_age} {if $child_age == 1}{__("`$_gp`.year_old")|default:"year old"}{else}{__("`$_gp`.years_old")|default:"years old"}{/if})</span>
+                {* The age searched, at check-in: "(13 ani la check-in)". A
+                   re-priced card takes the age its date of birth gives, with
+                   the notice under the row saying why (booking-form-
+                   validation.js updateChildAgeNotice). *}
+                {capture name="travel_child_age"}{$child_age} {if $child_age == 1}{__("`$_gp`.year_old")|default:"year old"}{else}{__("`$_gp`.years_old")|default:"years old"}{/if}{/capture}
+                {$_age_text = $smarty.capture.travel_child_age}
+                <span class="travel-guest-age-note" id="child_age_display_r{$_room_num}_c{$_i}"> ({__("travel_core.child_age_at_check_in", ["[age]" => $_age_text])})</span>
             </div>
-            {if $_dob_onblur && $_show_child_dob}
-            {* Age info message area written by the onblur recheck function *}
-            <div id="dob_info_r{$_room_num}_c{$_i}" class="dob-info-message travel-dob-info" style="display: none;"></div>
-            {/if}
             {$_pf_key = "`$_npfx`child_`$_i`"}
             <div class="travel-guest-grid{if $_show_title} travel-guest-grid--titled{/if}">
                 {if $_show_title}
@@ -222,6 +225,7 @@
                            class="ty-input-text dob-masked-input js-dob-basics" placeholder="{__("`$_gp`.dob_placeholder")|escape:html}" maxlength="10"
                            inputmode="numeric" autocomplete="off"
                            {if $_child_dob_required}required aria-required="true"{/if}
+                           {if $child_age > 0}aria-describedby="dob_hint_r{$_room_num}_c{$_i}"{/if}
                            {if $gb_guard_expected_ages|default:false}data-expected-age="{$child_age}"{/if}
                            onkeydown="TravelBooking.handleDobKeydown(event)"
                            oninput="TravelBooking.applyDobMask(this)"
@@ -229,8 +233,17 @@
                 </div>
                 {/if}
             </div>
-            {if $_dob_onblur && $_show_child_dob}
-            <div id="dob_error_r{$_room_num}_c{$_i}" class="dob-validation-error" style="display: none;"></div>
+            {* Right under the row: once the date of birth gives another age
+               at check-in, what that means, in amber (the card turns amber
+               too). Empty, it is not shown; a live region, so a screen
+               reader says it when it appears. *}
+            {if $_age_change}
+            <div class="travel-child-age-notice js-child-age-notice" id="child_age_notice_r{$_room_num}_c{$_i}" role="status"></div>
+            {/if}
+            {* Before a date is typed: what another age would mean. Hidden
+               while the notice above speaks. *}
+            {if $_show_child_dob && $child_age > 0}
+            <p class="travel-guest-dob-hint" id="dob_hint_r{$_room_num}_c{$_i}">{if $_dob_onblur}{__("travel_core.child_dob_age_hint_reprice")}{else}{__("travel_core.child_dob_age_hint")}{/if}</p>
             {/if}
         </div>
     {/section}

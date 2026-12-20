@@ -178,7 +178,15 @@ final class BookingPageFactoryTest extends TestCase
 
         self::assertSame('full', $page['terms']['cancel']['state']);
         self::assertSame('100%', $page['terms']['lists']['cancel_steps'][0]['percent_label']);
-        self::assertSame(['id' => 19, 'total' => '$527.00', 'placed' => '29.10.2026 22:14'], $page['order']);
+        self::assertSame(['id' => 19, 'total' => '$527.00', 'placed' => '29.10.2026 22:14', 'ts' => []], $page['order']);
+    }
+
+    public function testTheOrderCarriesItsTs(): void
+    {
+        $ts = ['state' => 'ok', 'value' => '€28.00', 'negative' => false];
+        $page = self::factory()->build(self::booking(), self::card(), ['ts' => $ts] + self::order(), 'Novoton');
+
+        self::assertSame($ts, $page['order']['ts']);
     }
 
     public function testTheHistoryIsNewestFirstWithoutRepeatingAMoment(): void
@@ -262,7 +270,7 @@ final class BookingPageFactoryTest extends TestCase
         self::assertSame(['updated', 'created'], array_column($page['history'], 'kind'));
     }
 
-    public function testOnlyProviderFieldsWithAValueAreShownButTheTechnicalListHasThemAll(): void
+    public function testOnlyProviderFieldsWithAValueAreShownButTheTechnicalDetailsHaveThemAll(): void
     {
         $booking = self::booking();
         $booking['provider_display'] = [
@@ -280,27 +288,37 @@ final class BookingPageFactoryTest extends TestCase
             [['label' => 'Novoton status', 'value' => 'ASK'], ['label' => 'Novoton invoice id', 'value' => '311921']],
             $page['supplier']['fields'],
         );
-        self::assertSame(
-            ['Novoton status', 'Novoton invoice id', 'Novoton confirm id', 'Room codes'],
-            array_column($page['technical'], 'label'),
-        );
-        self::assertSame([false, false, false, true], array_column($page['technical'], 'is_pre'));
+        $technical = $page['technical'];
+        self::assertSame(['novoton_status', 'novoton_invoice_id', 'novoton_confirm_id'], array_column($technical['fields'], 'name'));
+        self::assertSame(1, $technical['empty_fields']);
+        self::assertSame(['room_codes'], array_column($technical['steps'], 'name'), 'a list reads as raw data');
+        self::assertSame('raw', $technical['steps_kind']);
     }
 
-    public function testTheTechnicalDetailsEndWithTheBookingsExchangeWithTheSupplier(): void
+    public function testTheTechnicalDetailsFollowTheBannerAndMarkTheBookedRoom(): void
     {
         $booking = self::booking();
-        $booking['provider_display'] = ['novoton_status' => 'ASK'];
-        $booking['provider_page'] = ['technical' => [
-            ['label' => 'Notes', 'value' => 'API submission disabled - test mode', 'is_pre' => false],
-            ['label' => 'Reservation request (hotel_res_RQ)', 'value' => '<hotel_res_RQ><IdHotel>4658</IdHotel></hotel_res_RQ>', 'is_pre' => true],
-        ]];
+        $booking['provider_display'] = ['novoton_status' => ''];
+        $booking['provider_page'] = [
+            'ids' => [['field' => 'novoton_status', 'name' => 'status', 'label' => 'Status Novoton', 'value' => '', 'hint' => 'After the first answer']],
+            'technical' => [
+                ['label' => 'Notes', 'value' => 'Novoton answered without a reservation number', 'is_pre' => false, 'kind' => 'note'],
+                ['label' => 'Rooms', 'value' => '', 'is_pre' => false, 'kind' => 'rooms', 'name' => 'hotelinfo', 'items' => ['Doble room (DOUBLE)', 'SGL']],
+                ['label' => 'Answer', 'value' => '', 'is_pre' => false, 'kind' => 'answer', 'name' => 'api_response', 'format' => 'json'],
+                ['label' => 'Request', 'value' => '<hotel_res_RQ><IdHotel>4658</IdHotel></hotel_res_RQ>', 'is_pre' => true, 'kind' => 'request', 'name' => 'hotel_res_RQ', 'format' => 'xml'],
+            ],
+        ];
 
-        $page = self::factory()->build($booking, self::card(), self::order(), 'Novoton');
+        $technical = self::factory()->build($booking, self::card(), self::order(), 'Novoton')['technical'];
 
-        self::assertSame(['Novoton status', 'Notes', 'Reservation request (hotel_res_RQ)'], array_column($page['technical'], 'label'));
-        self::assertSame([false, false, true], array_column($page['technical'], 'is_pre'));
-        self::assertSame('<hotel_res_RQ><IdHotel>4658</IdHotel></hotel_res_RQ>', $page['technical'][2]['value']);
+        self::assertSame(BookingPageFactory::BANNER_AWAITING, $technical['state']);
+        self::assertSame('info', $technical['note']['tone']);
+        self::assertSame('ids', $technical['fields_kind']);
+        self::assertSame(['status'], array_column($technical['fields'], 'name'), 'the identifier replaces its display field');
+        self::assertSame(['request', 'answer'], array_column($technical['steps'], 'kind'), 'in the order they happen');
+        self::assertSame('none', $technical['answer']);
+        self::assertSame('Doble room', $technical['rooms']['booked'], 'the order card\'s supplier room');
+        self::assertStringContainsString('Booking #27 · Novoton', $technical['copy']);
     }
 
     public function testTheCountdownStopsOnceTheStayHasBegun(): void

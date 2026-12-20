@@ -384,10 +384,6 @@ msgctxt "Languages::novoton_holidays.important"
 msgid "Important"
 msgstr "Important"
 
-msgctxt "Languages::novoton_holidays.additional_information"
-msgid "Additional Information"
-msgstr "Additional Information"
-
 msgctxt "Languages::novoton_holidays.please_fill_required_fields"
 msgid "Please fill all required fields"
 msgstr "Please fill all required fields"
@@ -868,18 +864,6 @@ msgctxt "Languages::novoton_holidays.room_number"
 msgid "Room"
 msgstr "Room"
 
-msgctxt "Languages::novoton_holidays.select_room_types"
-msgid "Select Room Types"
-msgstr "Select Room Types"
-
-msgctxt "Languages::novoton_holidays.select_room_type_for_each"
-msgid "Choose a room type for each room in your booking"
-msgstr "Choose a room type for each room in your booking"
-
-msgctxt "Languages::novoton_holidays.total_for_all_rooms"
-msgid "Total for all rooms"
-msgstr "Total for all rooms"
-
 msgctxt "Languages::novoton_holidays.please_select_all_rooms"
 msgid "Please select a room type for all rooms before booking"
 msgstr "Please select a room type for all rooms before booking"
@@ -1196,10 +1180,6 @@ msgctxt "Languages::novoton_holidays.change_search"
 msgid "Change Search"
 msgstr "Change Search"
 
-msgctxt "Languages::novoton_holidays.price_for_stay"
-msgid "Price for [nights] nights"
-msgstr "Price for [nights] nights"
-
 msgctxt "Languages::novoton_holidays.select"
 msgid "Select"
 msgstr "Select"
@@ -1207,26 +1187,6 @@ msgstr "Select"
 msgctxt "Languages::novoton_holidays.we_have_left"
 msgid "We have [count] left"
 msgstr "We have [count] left"
-
-msgctxt "Languages::novoton_holidays.payment_terms_apply"
-msgid "Payment terms apply"
-msgstr "Payment terms apply"
-
-msgctxt "Languages::novoton_holidays.cancellation_terms_apply"
-msgid "Cancellation terms apply"
-msgstr "Cancellation terms apply"
-
-msgctxt "Languages::novoton_holidays.payment_and_cancellation_terms_apply"
-msgid "Payment and cancellation terms apply"
-msgstr "Payment and cancellation terms apply"
-
-msgctxt "Languages::novoton_holidays.includes_taxes"
-msgid "Includes taxes and charges"
-msgstr "Includes taxes and charges"
-
-msgctxt "Languages::novoton_holidays.book"
-msgid "Book"
-msgstr "Book"
 
 msgctxt "Languages::novoton_holidays.request"
 msgid "Request"
@@ -1239,10 +1199,6 @@ msgstr "More info"
 msgctxt "Languages::novoton_holidays.where_going"
 msgid "Where are you going?"
 msgstr "Where are you going?"
-
-msgctxt "Languages::novoton_holidays.room_details"
-msgid "Room Details"
-msgstr "Room Details"
 
 msgctxt "Languages::novoton_holidays.find_your_next_stay"
 msgid "Find your next stay"
@@ -1308,18 +1264,6 @@ msgctxt "Languages::novoton_holidays.no_availability_selected_dates"
 msgid "No availability for your selected dates"
 msgstr "No availability for your selected dates"
 
-msgctxt "Languages::novoton_holidays.no_rooms_available"
-msgid "No rooms available"
-msgstr "No rooms available for this configuration"
-
-msgctxt "Languages::novoton_holidays.available_rooms"
-msgid "available"
-msgstr "available"
-
-msgctxt "Languages::novoton_holidays.reservation_on_request"
-msgid "Reservation on request"
-msgstr "Reservation on request"
-
 msgctxt "Languages::novoton_holidays.cancellation_policy"
 msgid "Cancellation Policy"
 msgstr "Cancellation Policy"
@@ -1360,10 +1304,6 @@ msgctxt "Languages::novoton_holidays.room_type_triple"
 msgid "Triple Room"
 msgstr "Triple Room"
 
-msgctxt "Languages::novoton_holidays.confirmation_48h"
-msgid "confirmation within max 48 hours"
-msgstr "confirmation within max 48 hours"
-
 msgctxt "Languages::novoton_holidays.offer"
 msgid "offer"
 msgstr "offer"
@@ -1379,10 +1319,6 @@ msgstr "Please fill in all required fields"
 msgctxt "Languages::novoton_holidays.left"
 msgid "left"
 msgstr "left"
-
-msgctxt "Languages::novoton_holidays.free_cancellation_until"
-msgid "Free cancellation until"
-msgstr "Free cancellation until"
 
 msgctxt "Languages::novoton_holidays.details"
 msgid "Details"
@@ -1564,10 +1500,6 @@ msgctxt "Languages::novoton_holidays.suggestion_contact_us"
 msgid "Contact us for assistance with special arrangements"
 msgstr "Contact us for assistance with special arrangements"
 
-msgctxt "Languages::novoton_holidays.go_back"
-msgid "Go Back"
-msgstr "Go Back"
-
 msgctxt "Languages::novoton_holidays.hotel_max_capacity"
 msgid "Maximum room capacity at this hotel"
 msgstr "Maximum room capacity at this hotel"
@@ -1587,10 +1519,6 @@ msgstr "Hotel"
 msgctxt "Languages::novoton_holidays.price"
 msgid "Price"
 msgstr "Price"
-
-msgctxt "Languages::novoton_holidays.note"
-msgid "Note"
-msgstr "Note"
 
 msgctxt "Languages::novoton_holidays.notes"
 msgid "Notes"
@@ -1784,14 +1712,6 @@ msgctxt "Languages::novoton_holidays.payment_percent_amount_on_booking"
 msgid "[percent]% ([amount]) on booking"
 msgstr "[percent]% ([amount]) on booking"
 
-msgctxt "Languages::novoton_holidays.nearby_dates_available"
-msgid "Available on nearby dates"
-msgstr "Available on nearby dates"
-
-msgctxt "Languages::novoton_holidays.rooms_short"
-msgid "rooms"
-msgstr "rooms"
-
 msgctxt "Languages::novoton_holidays.price_updated_child_age"
 msgid "Price updated based on child age"
 msgstr "Price updated based on child age"
@@ -1932,10 +1852,6 @@ msgctxt "Languages::novoton_holidays.wed"
 msgid "Wed"
 msgstr "Wed"
 
-msgctxt "Languages::novoton_holidays.cancellation_and_payment_terms"
-msgid "Payment and cancellation terms"
-msgstr "Payment and cancellation terms"
-
 msgctxt "SettingsOptions::novoton_holidays::price_check_header"
 msgid "Price Discrepancy Check"
 msgstr "Price Discrepancy Check"
@@ -2051,10 +1967,6 @@ msgstr "Mode"
 msgctxt "Languages::novoton_holidays.book_x_pay_y"
 msgid "Book [book] nights, pay for [pay]"
 msgstr "Book [book] nights, pay for [pay]"
-
-msgctxt "Languages::novoton_holidays.off"
-msgid "off"
-msgstr "off"
 
 msgctxt "Languages::novoton_holidays.booking_api_failed"
 msgid "Novoton booking failed for hotel \"[hotel]\" in order #[order_id]. The API submission did not succeed. Please check and resubmit manually."
@@ -2912,54 +2824,6 @@ msgctxt "Languages::novoton_holidays.mr_room"
 msgid "Room [num]"
 msgstr "Room [num]"
 
-msgctxt "Languages::novoton_holidays.mr_prices_note"
-msgid "Prices are for the whole stay, per room."
-msgstr "Prices are for the whole stay, per room."
-
-msgctxt "Languages::novoton_holidays.mr_not_chosen"
-msgid "Not chosen yet"
-msgstr "Not chosen yet"
-
-msgctxt "Languages::novoton_holidays.mr_progress"
-msgid "[chosen] of [total] rooms chosen"
-msgstr "[chosen] of [total] rooms chosen"
-
-msgctxt "Languages::novoton_holidays.mr_rooms_left"
-msgid "Rooms left to choose: [count]"
-msgstr "Rooms left to choose: [count]"
-
-msgctxt "Languages::novoton_holidays.mr_book_all"
-msgid "Book all rooms ([count])"
-msgstr "Book all rooms ([count])"
-
-msgctxt "Languages::novoton_holidays.mr_same_guests"
-msgid "Apply to the other rooms with the same guests ([count])"
-msgstr "Apply to the other rooms with the same guests ([count])"
-
-msgctxt "Languages::novoton_holidays.mr_next_room"
-msgid "Next room"
-msgstr "Next room"
-
-msgctxt "Languages::novoton_holidays.mr_your_selection"
-msgid "Your selection"
-msgstr "Your selection"
-
-msgctxt "Languages::novoton_holidays.mr_savings"
-msgid "You save [amount]"
-msgstr "You save [amount]"
-
-msgctxt "Languages::novoton_holidays.mr_guest_details_next"
-msgid "You will add the guest details on the next step."
-msgstr "You will add the guest details on the next step."
-
-msgctxt "Languages::novoton_holidays.mr_room_unnamed"
-msgid "Room"
-msgstr "Room"
-
-msgctxt "Languages::novoton_holidays.mr_whole_stay"
-msgid "whole stay"
-msgstr "whole stay"
-
 msgctxt "Languages::novoton_holidays.dest_filter"
 msgid "Filter resorts…"
 msgstr "Filter resorts…"
@@ -3079,6 +2943,38 @@ msgstr "Booking data of the request (api_request)"
 msgctxt "Languages::novoton_holidays.bv_request_unavailable"
 msgid "The request could not be built: [error]"
 msgstr "The request could not be built: [error]"
+
+msgctxt "Languages::novoton_holidays.bv_id_status"
+msgid "Novoton status"
+msgstr "Novoton status"
+
+msgctxt "Languages::novoton_holidays.bv_id_status_hint"
+msgid "Appears after the first answer"
+msgstr "Appears after the first answer"
+
+msgctxt "Languages::novoton_holidays.bv_id_invoice_id"
+msgid "Invoice ID"
+msgstr "Invoice ID"
+
+msgctxt "Languages::novoton_holidays.bv_id_invoice_id_hint"
+msgid "Appears when Novoton issues the invoice"
+msgstr "Appears when Novoton issues the invoice"
+
+msgctxt "Languages::novoton_holidays.bv_id_confirm_id"
+msgid "Confirmation ID"
+msgstr "Confirmation ID"
+
+msgctxt "Languages::novoton_holidays.bv_id_confirm_id_hint"
+msgid "Appears when Novoton confirms"
+msgstr "Appears when Novoton confirms"
+
+msgctxt "Languages::novoton_holidays.bv_reason_api_off"
+msgid "API off"
+msgstr "API off"
+
+msgctxt "Languages::novoton_holidays.bv_note_api_off"
+msgid "Sending through the API is turned off in the Novoton settings, so the booking is saved in the store only. That is why there is no answer and the identifiers are empty. Bookings made after you turn sending on go to Novoton; this one stays unsent, and Check status does not send it."
+msgstr "Sending through the API is turned off in the Novoton settings, so the booking is saved in the store only. That is why there is no answer and the identifiers are empty. Bookings made after you turn sending on go to Novoton; this one stays unsent, and Check status does not send it."
 
 msgctxt "Languages::novoton_holidays.invalid_dob_format"
 msgid "Invalid format. Use DD/MM/YYYY"
@@ -3807,3 +3703,7 @@ msgstr "Import All Facilities from API"
 msgctxt "Languages::novoton_seo_templates"
 msgid "SEO Templates"
 msgstr "SEO Templates"
+
+msgctxt "Languages::novoton_holidays.accommodation_only"
+msgid "Accommodation only"
+msgstr "Accommodation only"

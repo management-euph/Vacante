@@ -10,6 +10,8 @@
     $travel_pdpa_hn, the level of the room's name (one down in a group of
     several rooms). data-quota / data-left: the room type and how many are
     left of it, which the page shares between the groups of several rooms.
+    A combination of rooms (an offer for the whole party, RoomSet) lists its
+    rooms under its name, each with the guests it is for.
 *}
 {$travel_pdpa_room_id = "travel-pdpa-`$travel_pdpa_room.key`"}
 <li class="travel-pdpa-rcard" id="{$travel_pdpa_room_id}"
@@ -29,6 +31,18 @@
             <h{$travel_pdpa_hn|default:3} class="travel-pdpa-rcard__name">{$travel_pdpa_room.title|escape:html}</h{$travel_pdpa_hn|default:3}>
             {if $travel_pdpa_room.code}<p class="travel-pdpa-rcard__code"><span class="travel-pdpa-sr">{__("travel_core.pdpa_r_room_code")}: </span>{$travel_pdpa_room.code|escape:html}</p>{/if}
         </div>
+        {if $travel_pdpa_room.set}
+            <ul class="travel-pdpa-rcard__set">
+                {foreach $travel_pdpa_room.set as $travel_pdpa_combo_line}
+                    {$travel_pdpa_combo_guests = __("travel_core.pdpa_r_adults_`$travel_pdpa_combo_line.adults_form`", ["[n]" => $travel_pdpa_combo_line.adults])}
+                    {if $travel_pdpa_combo_line.children > 0}
+                        {$travel_pdpa_combo_kids = __("travel_core.pdpa_r_children_`$travel_pdpa_combo_line.children_form`", ["[n]" => $travel_pdpa_combo_line.children])}
+                        {$travel_pdpa_combo_guests = "`$travel_pdpa_combo_guests` + `$travel_pdpa_combo_kids`"}
+                    {/if}
+                    <li><span class="travel-pdpa-rcard__set-for">{__("travel_core.pdpa_m_head_room", ["[n]" => $travel_pdpa_combo_line.n, "[guests]" => $travel_pdpa_combo_guests|escape:html])}:</span> {$travel_pdpa_combo_line.name|escape:html}</li>
+                {/foreach}
+            </ul>
+        {/if}
         {if $travel_pdpa_room.on_request || $travel_pdpa_room.immediate || $travel_pdpa_room.left > 0}
             <div class="travel-pdpa-rcard__pills">
                 {if $travel_pdpa_room.on_request}

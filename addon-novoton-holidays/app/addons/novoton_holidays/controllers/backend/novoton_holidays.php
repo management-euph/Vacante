@@ -253,8 +253,9 @@ if ($mode === 'list_facilities') {
         $featureId = TypeCoerce::toInt(Registry::get($settingKey));
         $label = ucwords(str_replace('_', ' ', $ft));
         if ($featureId > 0) {
+            // Named as Products › Features names it (FeatureCatalog::nameSql()).
             $featureName = db_get_field(
-                "SELECT fd.description FROM ?:product_features_descriptions fd WHERE fd.feature_id = ?i AND fd.lang_code = ?s",
+                'SELECT ' . \Tygh\Addons\TravelCore\Services\FeatureCatalog::nameSql('fd') . ' FROM ?:product_features_descriptions fd WHERE fd.feature_id = ?i AND fd.lang_code = ?s',
                 $featureId, DESCR_SL
             );
             if ($featureName) {

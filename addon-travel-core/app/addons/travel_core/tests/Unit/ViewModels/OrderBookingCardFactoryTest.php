@@ -130,6 +130,19 @@ final class OrderBookingCardFactoryTest extends TestCase
         self::assertSame(['', ''], array_column($customer['room_cards'], 'supplier_room'), 'never on the customer\'s card');
     }
 
+    public function testTheAdminSeesEachRoomsBoardAsTheSupplierSellsIt(): void
+    {
+        $facts = self::facts(['supplier_boards' => ['BB', 'Q-B2B Rate']]);
+        $admin = self::factory()->build(self::item(), 'admin', self::booking(), $facts, self::meta());
+        $customer = self::factory()->build(self::item(), 'customer', self::booking(), $facts, self::meta());
+
+        self::assertSame(['BB', 'Q-B2B Rate'], array_column($admin['room_cards'], 'supplier_board'));
+        self::assertSame(['', ''], array_column($customer['room_cards'], 'supplier_board'), 'never on the customer\'s card');
+
+        $tpl = (string) file_get_contents(dirname(__DIR__, 6) . '/design/backend/templates/addons/travel_core/components/order_booking_card.tpl');
+        self::assertStringContainsString('{$tobc_room.board|escape:html}{if $tobc_room.supplier_board} ({$tobc_room.supplier_board|escape:html}){/if}', $tpl);
+    }
+
     public function testABookingLinkedBeforeTheLinkTimeWasRecordedShowsNone(): void
     {
         // Stores that predate travel_bookings.linked_at keep NULL for the

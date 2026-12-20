@@ -43,6 +43,17 @@ final class OfferSnapshotStore
      */
     private const string KEY_PREFIX = 'offer:v2:';
 
+    /**
+     * The search-row fields snapshot() reads. A path that trims its rows
+     * before remember() (the poll, search_poll.php) must keep all of them:
+     * a row without `must_verify` makes a snapshot that always verifies.
+     */
+    public const array SOURCE_FIELDS = [
+        'offer_id', 'hotel_id', 'hotel_name', 'room_name', 'board_name',
+        'price', 'original_price', 'currency', 'check_in', 'check_out',
+        'confirmation', 'must_verify', 'cancellation_fees', 'payment_terms',
+    ];
+
     public static function key(string $offerId): string
     {
         return self::KEY_PREFIX . $offerId;
@@ -198,13 +209,14 @@ final class OfferSnapshotStore
     }
 
     /**
-     * The kept fields. `price` is the commission-applied storefront price the
-     * search already computed; `original_price` is the pre-commission figure.
+     * The kept fields, read from SOURCE_FIELDS only. `price` is the
+     * commission-applied storefront price the search already computed;
+     * `original_price` is the pre-commission figure.
      *
      * @param array<string, mixed> $offer
      * @return array<string, mixed>
      */
-    private static function snapshot(array $offer): array
+    public static function snapshot(array $offer): array
     {
         return [
             'offer_id' => TypeCoerce::toString($offer['offer_id'] ?? ''),
@@ -228,7 +240,7 @@ final class OfferSnapshotStore
             // "false" — isBookableWithoutVerify() treats absent as unsafe.
             'must_verify' => $offer['must_verify'] ?? null,
             // Search carries is_free even though the detailed rules only load
-            // on verify; it is what the terms modal falls back to.
+            // on verify; it is what the room card's terms fall back to.
             'cancellation_fees' => TypeCoerce::toStringMap($offer['cancellation_fees'] ?? []),
             'payment_terms' => TypeCoerce::toStringMap($offer['payment_terms'] ?? []),
         ];

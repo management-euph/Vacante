@@ -65,8 +65,8 @@ msgid "Let customers pay in installments"
 msgstr "Clienții pot plăti în rate"
 
 msgctxt "Languages::netopia_amount"
-msgid "Amount"
-msgstr "Sumă"
+msgid "Amount charged"
+msgstr "Sumă încasată"
 
 msgctxt "Languages::netopia_api_key"
 msgid "API key"
@@ -128,9 +128,25 @@ msgctxt "Languages::netopia_customer_msg_declined"
 msgid "The transaction was declined by the bank."
 msgstr "Tranzacția a fost respinsă de bancă."
 
+msgctxt "Languages::netopia_customer_msg_declined_3ds"
+msgid "The transaction was declined: the card's 3-D Secure check failed."
+msgstr "Tranzacția a fost respinsă: verificarea 3-D Secure a cardului a eșuat."
+
+msgctxt "Languages::netopia_customer_msg_declined_cvv"
+msgid "The transaction was declined: the CVV code is wrong."
+msgstr "Tranzacția a fost respinsă: codul CVV este greșit."
+
+msgctxt "Languages::netopia_customer_msg_declined_expired_card"
+msgid "The transaction was declined: the card has expired."
+msgstr "Tranzacția a fost respinsă: cardul este expirat."
+
 msgctxt "Languages::netopia_customer_msg_declined_insufficient_funds"
 msgid "The transaction was declined: insufficient funds."
 msgstr "Tranzacția a fost respinsă: fonduri insuficiente."
+
+msgctxt "Languages::netopia_customer_msg_declined_invalid_card"
+msgid "The transaction was declined: the card number is not valid."
+msgstr "Tranzacția a fost respinsă: numărul cardului nu este valid."
 
 msgctxt "Languages::netopia_customer_msg_error"
 msgid "The payment could not be processed. Please try again or choose another payment method."
@@ -144,9 +160,6 @@ msgctxt "Languages::netopia_customer_msg_refunded"
 msgid "Your payment has been refunded."
 msgstr "Plata dumneavoastră a fost rambursată."
 
-msgctxt "Languages::netopia_delete_key_file"
-msgid "Delete key file"
-msgstr "Șterge fișierul cheii"
 
 msgctxt "Languages::netopia_email_order_id_label"
 msgid "Order"
@@ -212,9 +225,6 @@ msgctxt "Languages::netopia_key_drop_replace"
 msgid "Drop a new file here to replace it"
 msgstr "Trageți aici un fișier nou pentru a-l înlocui"
 
-msgctxt "Languages::netopia_key_expired"
-msgid "Expired"
-msgstr "Expirată"
 
 msgctxt "Languages::netopia_key_expires_soon"
 msgid "Expires soon"
@@ -252,9 +262,13 @@ msgctxt "Languages::netopia_key_remove_marked"
 msgid "Removed when you save"
 msgstr "Se șterge la salvare"
 
-msgctxt "Languages::netopia_key_uploaded"
-msgid "Key file uploaded: [key]"
-msgstr "Fișierul cheii a fost încărcat: [key]"
+msgctxt "Languages::netopia_key_files_saved"
+msgid "Key files saved: [files]"
+msgstr "Fișiere cheie salvate: [files]"
+
+msgctxt "Languages::netopia_key_saved_at"
+msgid "saved [date]"
+msgstr "salvat [date]"
 
 msgctxt "Languages::netopia_key_valid_until"
 msgid "Valid until [date]"
@@ -277,8 +291,8 @@ msgid "Show both"
 msgstr "Arată ambele"
 
 msgctxt "Languages::netopia_keys_where"
-msgid "Download the keys from your NETOPIA account: Points of sale → Technical settings. Public key: .cer or .pem. Private key: .key."
-msgstr "Descărcați cheile din contul NETOPIA: Puncte de vânzare → Setări tehnice. Cheia publică: .cer sau .pem. Cheia privată: .key."
+msgid "No key is needed: NETOPIA's key for payment confirmations is built in. Keys you keep here (from NETOPIA: Points of sale → Technical settings) are stored, not required."
+msgstr "Nu este nevoie de nicio cheie: cheia NETOPIA pentru confirmările de plată este inclusă în modul. Cheile păstrate aici (din NETOPIA: Puncte de vânzare → Setări tehnice) sunt doar stocate, nu sunt necesare."
 
 msgctxt "Languages::netopia_live"
 msgid "Live"
@@ -300,9 +314,6 @@ msgctxt "Languages::netopia_live_confirm_no_api_key"
 msgid "The live API key is empty: fill it in above, or payments will be refused."
 msgstr "Cheia API live este goală: completați-o mai sus, altfel plățile vor fi refuzate."
 
-msgctxt "Languages::netopia_live_confirm_no_key"
-msgid "The live public key is not uploaded yet: add it on the Keys tab, or no order will be confirmed."
-msgstr "Cheia publică live nu este încărcată: adăugați-o în tabul Chei, altfel nicio comandă nu va fi confirmată."
 
 msgctxt "Languages::netopia_live_confirm_text"
 msgid "Customers will be charged for real once you save."
@@ -340,9 +351,6 @@ msgctxt "Languages::netopia_live_public_key"
 msgid "Live public key"
 msgstr "Cheie publică live"
 
-msgctxt "Languages::netopia_live_public_key_description"
-msgid "The public certificate (.cer) for the live POS, downloaded from the NETOPIA admin panel."
-msgstr "Certificatul public (.cer) pentru POS-ul live, descărcat din panoul NETOPIA."
 
 msgctxt "Languages::netopia_max_installments"
 msgid "Maximum installments"
@@ -588,9 +596,6 @@ msgctxt "Languages::netopia_private_key_optional"
 msgid "Optional: the addon does not use the private key, so it does not stop payments."
 msgstr "Opțională: modulul nu folosește cheia privată, deci lipsa ei nu oprește plățile."
 
-msgctxt "Languages::netopia_public_key_missing_warning"
-msgid "No public key is set for [mode] mode: payment notifications (IPN) cannot be verified."
-msgstr "Nu este setată cheia publică pentru modul [mode]: notificările de plată (IPN) nu pot fi verificate."
 
 msgctxt "Languages::netopia_refund_action"
 msgid "Refund"
@@ -601,8 +606,8 @@ msgid "Refund of [amount] issued from the admin panel."
 msgstr "Rambursare de [amount] emisă din panoul de administrare."
 
 msgctxt "Languages::netopia_refund_all"
-msgid "All"
-msgstr "Tot"
+msgid "Total"
+msgstr "Total"
 
 msgctxt "Languages::netopia_refund_already_failed"
 msgid "This refund has already failed; start a new one."
@@ -820,9 +825,6 @@ msgctxt "Languages::netopia_sandbox_public_key"
 msgid "Sandbox public key"
 msgstr "Cheie publică sandbox"
 
-msgctxt "Languages::netopia_sandbox_public_key_description"
-msgid "The public certificate (.cer) for the sandbox POS."
-msgstr "Certificatul public (.cer) pentru POS-ul sandbox."
 
 msgctxt "Languages::netopia_setup_instructions"
 msgid "Create a payment method under Administration → Payment methods with the processor \"NETOPIA Payments\", then enter the POS signature, the API key and the sandbox/live public and private keys in its Configure tab."
@@ -833,8 +835,8 @@ msgid "Show"
 msgstr "Arată"
 
 msgctxt "Languages::netopia_start_amount"
-msgid "Charged amount"
-msgstr "Sumă plătită"
+msgid "Amount"
+msgstr "Sumă"
 
 msgctxt "Languages::netopia_status_changed_hint"
 msgid "Rows you changed from the default are marked on the left."
@@ -944,25 +946,10 @@ msgctxt "Languages::netopia_test_pos_ok"
 msgid "The POS signature has the right format."
 msgstr "Semnătura POS are formatul corect."
 
-msgctxt "Languages::netopia_test_public_key_expired"
-msgid "The [mode] public key expired on [date]. Download a new one from NETOPIA."
-msgstr "Cheia publică [mode] a expirat pe [date]. Descărcați una nouă din NETOPIA."
 
-msgctxt "Languages::netopia_test_public_key_expires_soon"
-msgid "The [mode] public key expires on [date]. Download a new one from NETOPIA soon."
-msgstr "Cheia publică [mode] expiră pe [date]. Descărcați curând una nouă din NETOPIA."
 
-msgctxt "Languages::netopia_test_public_key_invalid"
-msgid "The [mode] public key cannot be read. Upload the .cer file from NETOPIA again."
-msgstr "Cheia publică [mode] nu poate fi citită. Încărcați din nou fișierul .cer din NETOPIA."
 
-msgctxt "Languages::netopia_test_public_key_missing"
-msgid "No [mode] public key: payment confirmations from NETOPIA cannot be verified."
-msgstr "Nu există cheie publică [mode]: confirmările de plată NETOPIA nu pot fi verificate."
 
-msgctxt "Languages::netopia_test_public_key_ok"
-msgid "The [mode] public key is readable."
-msgstr "Cheia publică [mode] poate fi citită."
 
 msgctxt "Languages::netopia_test_ready"
 msgid "The [mode] settings are complete. A [mode] test payment confirms that NETOPIA accepts the API key."
@@ -991,3 +978,138 @@ msgstr "Moneda comenzii"
 msgctxt "Languages::netopia_primary_currency"
 msgid "Primary currency"
 msgstr "Moneda principală"
+
+msgctxt "Languages::netopia_pls_or"
+msgid "or"
+msgstr "sau"
+
+msgctxt "Languages::netopia_pls_what_happens"
+msgid "What happens:"
+msgstr "Ce se întâmplă:"
+
+msgctxt "Languages::netopia_pls_summary_off"
+msgid "No payment link is sent automatically. You can still send one from the order page."
+msgstr "Nu se trimite automat niciun link de plată. Poți trimite unul din pagina comenzii."
+
+msgctxt "Languages::netopia_pls_summary_none"
+msgid "No status is ticked, so no payment link will be sent. Tick at least one, or turn off automatic payment links."
+msgstr "Nu este bifat niciun status, deci nu se va trimite niciun link de plată. Bifează cel puțin unul sau dezactivează linkurile de plată automate."
+
+msgctxt "Languages::netopia_pls_summary_email"
+msgid "When an order paid with NETOPIA moves to [statuses], a new payment link is created and emailed to the customer."
+msgstr "Când o comandă plătită prin NETOPIA trece în [statuses], se creează un nou link de plată și i se trimite clientului pe email."
+
+msgctxt "Languages::netopia_pls_summary_no_email"
+msgid "When an order paid with NETOPIA moves to [statuses], a new payment link is created. It is not emailed: send it from the order page."
+msgstr "Când o comandă plătită prin NETOPIA trece în [statuses], se creează un nou link de plată. Nu se trimite pe email: trimite-l din pagina comenzii."
+
+msgctxt "Languages::netopia_pls_locked_title"
+msgid "Paid: never sends a link"
+msgstr "Plătite: nu trimit niciodată un link"
+
+msgctxt "Languages::netopia_pls_email_template"
+msgid "The email uses the payment retry email template."
+msgstr "Emailul folosește șablonul de email pentru reîncercarea plății."
+
+msgctxt "Languages::netopia_pls_edit_template"
+msgid "Edit the template"
+msgstr "Editează șablonul"
+
+msgctxt "Languages::netopia_pls_hint_f"
+msgid "NETOPIA declined the card, or the payment failed."
+msgstr "NETOPIA a refuzat cardul sau plata a eșuat."
+
+msgctxt "Languages::netopia_pls_hint_d"
+msgid "You or an anti-fraud check declined the order."
+msgstr "Comanda a fost refuzată de tine sau de o verificare antifraudă."
+
+msgctxt "Languages::netopia_pls_hint_o"
+msgid "Still waiting for payment, for example when the customer left the payment page."
+msgstr "Încă se așteaptă plata, de exemplu când clientul a părăsit pagina de plată."
+
+msgctxt "Languages::netopia_pls_hint_i"
+msgid "The order was cancelled. Rarely a reason to ask for payment."
+msgstr "Comanda a fost anulată. Rareori un motiv să ceri plata."
+
+msgctxt "Languages::netopia_pls_hint_n"
+msgid "Checkout was not finished."
+msgstr "Comanda nu a fost finalizată."
+
+msgctxt "Languages::netopia_key_old_dates"
+msgid "Loaded · old dates"
+msgstr "Încărcată · date vechi"
+
+msgctxt "Languages::netopia_key_dates_passed"
+msgid "Dated until [date]: fine, only NETOPIA's signature is checked"
+msgstr "Datat până la [date]: e în regulă, se verifică doar semnătura NETOPIA"
+
+
+msgctxt "Languages::netopia_remove_key"
+msgid "Remove this key"
+msgstr "Șterge această cheie"
+
+msgctxt "Languages::netopia_key_source_pasted"
+msgid "Pasted key"
+msgstr "Cheie lipită"
+
+msgctxt "Languages::netopia_key_removed"
+msgid "[key] removed."
+msgstr "[key]: cheia a fost ștearsă."
+
+msgctxt "Languages::netopia_test_public_key_builtin"
+msgid "Payment confirmations are checked with NETOPIA's published key, built into the add-on."
+msgstr "Confirmările de plată sunt verificate cu cheia publicată de NETOPIA, inclusă în modul."
+
+msgctxt "Languages::netopia_test_public_key_invalid_ignored"
+msgid "The [mode] key pasted or uploaded here can't be read and is ignored: NETOPIA's published key, built into the add-on, is used."
+msgstr "Cheia [mode] lipită sau încărcată aici nu poate fi citită și este ignorată: se folosește cheia publicată de NETOPIA, inclusă în modul."
+
+msgctxt "Languages::netopia_public_key_optional"
+msgid "Optional: NETOPIA's payment confirmations are checked with the key NETOPIA publishes, built into the add-on. Add a key here only if NETOPIA gives you a different one."
+msgstr "Opțional: confirmările de plată NETOPIA sunt verificate cu cheia publicată de NETOPIA, inclusă în modul. Adaugă o cheie aici doar dacă NETOPIA îți dă alta."
+
+msgctxt "Languages::netopia_order_tab"
+msgid "NETOPIA"
+msgstr "NETOPIA"
+
+
+
+msgctxt "Languages::netopia_reason_text"
+msgid "Netopia response"
+msgstr "Răspuns Netopia"
+
+msgctxt "Languages::netopia_processor_message"
+msgid "Processor message"
+msgstr "Mesaj procesator"
+
+msgctxt "Languages::netopia_copy_link"
+msgid "Copy payment link"
+msgstr "Copiază linkul de plată"
+
+msgctxt "Languages::netopia_copied"
+msgid "Copied"
+msgstr "Copiat"
+
+msgctxt "Languages::netopia_opens_new_window"
+msgid "opens in a new window"
+msgstr "se deschide într-o fereastră nouă"
+
+msgctxt "Languages::netopia_refund_link"
+msgid "Refund"
+msgstr "Rambursează"
+
+msgctxt "Languages::netopia_refund_button_converted"
+msgid "Refund [amount] ([charged] to the card)"
+msgstr "Rambursează [amount] ([charged] pe card)"
+
+msgctxt "Languages::netopia_refund_confirm_title_converted"
+msgid "Refund [amount] ([charged]) to the customer's card?"
+msgstr "Rambursezi [amount] ([charged]) pe cardul clientului?"
+
+msgctxt "Languages::netopia_refund_amount_help_converted"
+msgid "In [currency], the currency sent to NETOPIA. The card is credited in [charged_currency], at this payment's rate: 1 [currency] = [rate] [charged_currency]."
+msgstr "În [currency], moneda trimisă la NETOPIA. Cardul este creditat în [charged_currency], la cursul acestei plăți: 1 [currency] = [rate] [charged_currency]."
+
+msgctxt "Languages::netopia_refund_history_to_card"
+msgid "To the card"
+msgstr "Pe card"

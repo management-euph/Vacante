@@ -30,6 +30,9 @@ use Tygh\Addons\TravelCore\Services\DateHelper;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
 use Tygh\Addons\TravelCore\Services\TravelCoreConfig;
 use Tygh\Addons\TravelCore\ViewModels\BookingPageFactory;
+use Tygh\Addons\TravelCore\ViewModels\OrderMargin;
+use Tygh\Addons\TravelCore\Repository\BalanceRepository;
+use Tygh\Addons\TravelCore\Services\BnrRates;
 
 if (!defined('BOOTSTRAP')) { exit('Access denied'); }
 
@@ -163,9 +166,9 @@ function _travel_bookings_enrich(array $booking, bool $page = false): array
 /**
  * The booking's order, as its page shows it: the booking card of the order
  * line that holds it — the very card of the order page, admin version —,
- * the order's total and time, and the line's product as the order page
- * names it ({id, name, code, deleted}). [[], [], []] when no order holds
- * it (yet).
+ * the order's total and time, its TS (_travel_bookings_ts()), and the line's
+ * product as the order page names it ({id, name, code, deleted}).
+ * [[], [], []] when no order holds it (yet).
  *
  * @param array<string, mixed> $booking
  * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, mixed>}
@@ -192,23 +195,33 @@ function _travel_bookings_order_view(array $booking): array
     $bookingId = TypeCoerce::toInt($booking['booking_id'] ?? 0);
     $provider = TypeCoerce::toString($booking['provider'] ?? '');
     $providerBookingId = TypeCoerce::toString($booking['provider_booking_id'] ?? '');
+    $found = [[], []];
+    $supplierPrices = [];
+    $currency = strtoupper(TypeCoerce::toString($booking['currency'] ?? ''));
     foreach (TypeCoerce::toRowList($order['products'] ?? null) as $line) {
         $extra = TypeCoerce::toStringMap($line['extra'] ?? null);
         if (empty($extra['travel_booking']) || !empty($extra['parent'])) {
             continue;
+        }
+        $facts = TravelProviderRegistry::orderCardFacts($extra);
+        $supplierPrice = _travel_bookings_supplier_price($extra, $facts);
+        if ($supplierPrice !== null) {
+            $supplierPrices[] = $supplierPrice;
         }
         // The unified id when the line carries it; else the provider's own.
         $surrogate = TypeCoerce::toInt($extra['travel_surrogate_id'] ?? 0);
         if ($surrogate > 0) {
             $mine = $surrogate === $bookingId;
         } else {
-            $facts = TravelProviderRegistry::orderCardFacts($extra);
             $mine = $providerBookingId !== ''
                 && TypeCoerce::toString($facts['provider'] ?? '') === $provider
                 && TypeCoerce::toString($facts['provider_booking_id'] ?? '') === $providerBookingId;
         }
-        if ($mine) {
-            return [fn_travel_core_order_booking_card($line, $order, 'admin'), $orderView, [
+        if ($mine && $found[0] === []) {
+            if ($supplierPrice !== null) {
+                $currency = $supplierPrice['currency'];
+            }
+            $found = [fn_travel_core_order_booking_card($line, $order, 'admin'), [
                 'id' => TypeCoerce::toInt($line['product_id'] ?? 0),
                 'name' => TypeCoerce::toString($line['product'] ?? ''),
                 'code' => TypeCoerce::toString($line['product_code'] ?? ''),
@@ -216,8 +229,84 @@ function _travel_bookings_order_view(array $booking): array
             ]];
         }
     }
+    $orderView['ts'] = _travel_bookings_ts($order, $supplierPrices, $currency);
 
-    return [[], $orderView, []];
+    return [$found[0], $orderView, $found[1]];
+}
+
+/**
+ * What the supplier charges for an order line's booking, in its own
+ * currency, as the line's booking card names it "Preț furnizor": the
+ * provider's own figure when it has one, else the booking's total as
+ * mirrored (fn_travel_core_order_card_admin_meta()).
+ *
+ * @param array<string, mixed> $extra the line's extra
+ * @param array<string, mixed> $facts the provider's facts of the line
+ * @return array{amount: float, currency: string}|null
+ */
+function _travel_bookings_supplier_price(array $extra, array $facts): ?array
+{
+    $supplier = TypeCoerce::toStringMap($facts['supplier_price'] ?? null);
+    $amount = TypeCoerce::toFloat($supplier['amount'] ?? 0);
+    $currency = strtoupper(TypeCoerce::toString($supplier['currency'] ?? ''));
+    if ($amount <= 0 || $currency === '') {
+        $row = fn_travel_core_order_card_booking($extra, $facts);
+        $amount = TypeCoerce::toFloat($row['total_price'] ?? 0);
+        $currency = strtoupper(TypeCoerce::toString($row['currency'] ?? ''));
+    }
+
+    return $amount > 0 && $currency !== '' ? ['amount' => $amount, 'currency' => $currency] : null;
+}
+
+/**
+ * TS (ViewModels\OrderMargin): what the customer paid through NETOPIA for
+ * the order and for its paid balances (each balance order once), less the
+ * supplier prices of its bookings, in $currency — BNR's rates are fetched
+ * only when another currency is in play.
+ *
+ * @param array<string, mixed> $order fn_get_order_info()
+ * @param list<array{amount: float, currency: string}> $supplierPrices
+ * @return array<string, mixed>
+ */
+function _travel_bookings_ts(array $order, array $supplierPrices, string $currency): array
+{
+    $primary = defined('CART_PRIMARY_CURRENCY') ? TypeCoerce::toString(CART_PRIMARY_CURRENCY) : 'EUR';
+    $payments = [];
+    $own = OrderMargin::netopiaPayment(TypeCoerce::toStringMap($order['payment_info'] ?? null), TypeCoerce::toString($order['status'] ?? ''), $primary);
+    if ($own !== null) {
+        $payments[] = $own;
+    }
+    $openBalance = false;
+    $counted = [];
+    foreach ((new BalanceRepository())->forOrder(TypeCoerce::toInt($order['order_id'] ?? 0)) as $balance) {
+        $status = TypeCoerce::toString($balance['status'] ?? '');
+        $openBalance = $openBalance || $status === 'open';
+        $balanceOrderId = TypeCoerce::toInt($balance['balance_order_id'] ?? 0);
+        if ($status !== 'paid' || $balanceOrderId <= 0 || isset($counted[$balanceOrderId])) {
+            continue;
+        }
+        $counted[$balanceOrderId] = true;
+        $balanceOrder = TypeCoerce::toStringMap(fn_get_order_info($balanceOrderId));
+        $paid = OrderMargin::netopiaPayment(TypeCoerce::toStringMap($balanceOrder['payment_info'] ?? null), TypeCoerce::toString($balanceOrder['status'] ?? ''), $primary);
+        if ($paid !== null) {
+            $payments[] = $paid;
+        }
+    }
+    if ($currency === '') {
+        $currency = $primary;
+    }
+    $codes = array_unique([$currency, ...array_column($payments, 'currency'), ...array_column($supplierPrices, 'currency')]);
+    $bnr = count($codes) > 1 && $payments !== [] && $supplierPrices !== [] ? (new BnrRates())->latest() : ['date' => '', 'rates' => []];
+
+    return OrderMargin::build(
+        $payments,
+        $supplierPrices,
+        $currency,
+        $bnr,
+        $openBalance,
+        static fn (float $amount, string $code): string => MoneyFormatter::forCurrency($code)->formatDisplay($amount),
+        TravelCoreConfig::getDateFormat(),
+    );
 }
 
 /**

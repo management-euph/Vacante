@@ -67,6 +67,19 @@ final class KeyStorageTest extends TestCase
         self::assertSame('PEM-FALLBACK', $result);
     }
 
+    public function testListFilesReturnsTheKeysButNotTheGuardFiles(): void
+    {
+        $storage = new KeyStorage($this->baseDir);
+        $dir = $storage->dirFor(9);
+        $storage->secureDir($dir);
+        file_put_contents($dir . 'sandbox.public.cer', "  KEY-TEXT\n");
+        file_put_contents($dir . 'huge.txt', str_repeat('x', KeyStorage::MAX_KEY_FILE_SIZE + 1));
+        mkdir($dir . 'sub');
+
+        self::assertSame(['sandbox.public.cer' => 'KEY-TEXT'], $storage->listFiles($dir));
+        self::assertSame([], $storage->listFiles($this->baseDir . '/none/'));
+    }
+
     public function testDeleteOfMissingFileReturnsTrue(): void
     {
         $storage = new KeyStorage($this->baseDir);

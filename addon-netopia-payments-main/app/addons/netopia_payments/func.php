@@ -16,7 +16,9 @@ if (!defined('BOOTSTRAP')) {
 }
 
 use Netopia\CsCart\Bootstrap;
+use Netopia\CsCart\Config\PaymentLinkStatuses;
 use Netopia\CsCart\Exception\KeyStorageException;
+use Netopia\CsCart\Key\KeyFileRecords;
 use Netopia\CsCart\Payment\PayloadBuilder;
 use Netopia\CsCart\Session\ThreeDsSessionStore;
 use Netopia\CsCart\Support\Arr;
@@ -100,6 +102,34 @@ function fn_netopia_read_key_file(string $keys_dir, string $filename): string
 // ---------------------------------------------------------------------------
 
 /**
+ * Hook: before a payment method is saved. The settings form posts each key's
+ * text but not the name of its stored file, and CS-Cart replaces
+ * processor_params with what was posted: put the file names back, for the
+ * files that still hold the posted text (Key\KeyFileRecords).
+ *
+ * @param array<string, mixed> $payment_data
+ */
+function fn_netopia_payments_update_payment_pre(array &$payment_data, mixed $payment_id = 0): void
+{
+    $paymentId = is_numeric($payment_id) ? (int) $payment_id : 0;
+    if ($paymentId <= 0 || empty($payment_data['processor_id']) || !is_array($payment_data['processor_params'] ?? null)) {
+        return;
+    }
+
+    $script = db_get_field('SELECT processor_script FROM ?:payment_processors WHERE processor_id = ?i', $payment_data['processor_id']);
+    if ($script !== 'netopia_payments.php') {
+        return;
+    }
+
+    $keyStorage = Bootstrap::instance()->keyStorage;
+    $payment_data['processor_params'] = KeyFileRecords::carry(
+        Arr::stringKeys($payment_data['processor_params']),
+        fn_netopia_load_processor_params($paymentId),
+        $keyStorage->listFiles($keyStorage->dirFor($paymentId)),
+    );
+}
+
+/**
  * Hook: handle file uploads when a NETOPIA payment method is saved.
  *
  * @param array<string, mixed> $payment_data
@@ -129,6 +159,10 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
 
     /** @var array<string, string> $uploaded_signatures mode => POS signature in the name of a key uploaded now */
     $uploaded_signatures = [];
+    /** @var array<string, true> $uploaded_slots the slots a key was uploaded to now */
+    $uploaded_slots = [];
+    /** @var list<string> $saved_files "Live public key: live.….public.cer", one per file saved now */
+    $saved_files = [];
     foreach ($key_slots as $param_key => $file_input_name) {
         $raw = $_FILES[$file_input_name] ?? null;
         if (!is_array($raw) || empty($raw['name']) || ($raw['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
@@ -169,30 +203,38 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
             $params[$file_field] = $stored;
             $params[$param_key] = $content !== false ? trim($content) : '';
             $updated = true;
+            $uploaded_slots[$param_key] = true;
             $uploaded_signature = \Netopia\CsCart\Key\KeyFileName::posSignature($upload['name']);
             if ($uploaded_signature !== '') {
                 $uploaded_signatures[$slot_mode->value] = $uploaded_signature;
             }
 
-            fn_set_notification('N', __('notice'), __('netopia_key_uploaded', ['[key]' => $param_key]));
+            $saved_files[] = __('netopia_' . $param_key) . ': ' . htmlspecialchars($stored, ENT_QUOTES, 'UTF-8');
         } catch (KeyStorageException $e) {
             fn_set_notification('W', __('warning'), $e->getMessage());
         }
     }
+    if ($saved_files !== []) {
+        // One message for the Save, naming each file and the key it is.
+        fn_set_notification('N', __('notice'), __('netopia_key_files_saved', ['[files]' => implode(' · ', $saved_files)]));
+    }
 
+    // "Remove this key": the stored file, if any, and the key's text. A key
+    // uploaded in this same Save is kept.
     foreach (array_keys($key_slots) as $param_key) {
-        if (empty($_POST['delete_netopia_' . $param_key])) {
+        if (empty($_POST['delete_netopia_' . $param_key]) || isset($uploaded_slots[$param_key])) {
             continue;
         }
         $file_field = $param_key . '_file';
-        if (!empty($params[$file_field])) {
-            if (!$keyStorage->delete($keys_dir, Arr::string($params, $file_field))) {
-                fn_set_notification('W', __('warning'), __('netopia_key_delete_failed'));
-            }
-            unset($params[$file_field]);
-            $params[$param_key] = '';
-            $updated = true;
+        if (!empty($params[$file_field]) && !$keyStorage->delete($keys_dir, Arr::string($params, $file_field))) {
+            fn_set_notification('W', __('warning'), __('netopia_key_delete_failed'));
         }
+        if (!empty($params[$file_field]) || trim(Arr::string($params, $param_key)) !== '') {
+            fn_set_notification('N', __('notice'), __('netopia_key_removed', ['[key]' => __('netopia_' . $param_key)]));
+        }
+        $params[$file_field] = '';
+        $params[$param_key] = '';
+        $updated = true;
     }
 
     // Key files stored in the other mode's slot (a sandbox.* file in a live
@@ -239,18 +281,10 @@ function fn_netopia_payments_update_payment_post(array $payment_data, int $payme
         db_query('UPDATE ?:payments SET processor_params = ?s WHERE payment_id = ?i', serialize($params), $payment_id);
     }
 
-    // Post-save sanity check: the IPN verifier will refuse every callback
-    // from NETOPIA unless the selected mode has a public key uploaded or
-    // pasted. Without this notice merchants only discover the issue after
-    // a test order gets stuck in "Open" with no feedback in the admin.
-    $selectedMode = PaymentMode::fromMixed($params['mode'] ?? null);
-    $publicKeyForMode = $keyStorage->load($params, 'public_key', $payment_id, $selectedMode);
-    if ($publicKeyForMode === '') {
-        fn_set_notification(
-            'W',
-            __('warning'),
-            __('netopia_public_key_missing_warning', ['[mode]' => $selectedMode->value]),
-        );
+    // Key files no slot names any more (replaced, removed, or left behind
+    // when an earlier Save dropped their names) are deleted.
+    foreach (KeyFileRecords::orphans($params, $keyStorage->listFiles($keys_dir)) as $orphan) {
+        $keyStorage->delete($keys_dir, $orphan);
     }
 }
 
@@ -406,10 +440,10 @@ function fn_netopia_handle_ipn(): void
             ? $_SERVER['REMOTE_ADDR']
             : 'unknown';
         Bootstrap::instance()->logger->warning(
-            'NETOPIA IPN rejected: missing Verification-Token header',
+            'NETOPIA IPN rejected: no token in the Verification-Token or Authorization header',
             ['remote_ip' => $remoteIp],
         );
-        fn_netopia_ipn_response(2, 1, 'Missing Verification-Token header');
+        fn_netopia_ipn_response(2, 1, 'Missing Verification-Token or Authorization header');
     }
 
     $handler = Bootstrap::instance()->ipnHandler(
@@ -543,21 +577,34 @@ function fn_netopia_ipn_response(int $error_type, int $error_code, string $messa
 }
 
 /**
- * Extract the Verification-Token from HTTP headers.
+ * The IPN's JWT, from the Verification-Token header, or else from the
+ * Authorization header, where NETOPIA's integration guide (section 3.4) says
+ * it is sent: "Authorization: Token" — a "Bearer " or "Token " word before it
+ * is dropped. null when neither header is there.
  */
 function fn_netopia_extract_verification_token(): ?string
 {
+    $headers = [];
     if (function_exists('getallheaders')) {
         foreach (getallheaders() as $name => $value) {
-            if (strcasecmp($name, 'Verification-Token') === 0) {
-                return is_string($value) ? $value : '';
-            }
+            $headers[strtolower((string) $name)] = is_string($value) ? $value : '';
+        }
+    }
+    foreach (['HTTP_VERIFICATION_TOKEN' => 'verification-token', 'HTTP_AUTHORIZATION' => 'authorization', 'REDIRECT_HTTP_AUTHORIZATION' => 'authorization'] as $server => $name) {
+        if (!isset($headers[$name]) && is_string($_SERVER[$server] ?? null)) {
+            $headers[$name] = $_SERVER[$server];
         }
     }
 
-    $token = $_SERVER['HTTP_VERIFICATION_TOKEN'] ?? null;
+    if (isset($headers['verification-token']) && trim($headers['verification-token']) !== '') {
+        return trim($headers['verification-token']);
+    }
+    if (isset($headers['authorization'])) {
+        $token = trim((string) preg_replace('/^(?:Bearer|Token)\s+/i', '', trim($headers['authorization'])));
+        return $token !== '' ? $token : null;
+    }
 
-    return is_string($token) ? $token : null;
+    return isset($headers['verification-token']) ? '' : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -725,15 +772,11 @@ function fn_netopia_payments_change_order_status(
         return;
     }
 
-    // Check if this status is configured for auto payment link
+    // Check if this status is configured for auto payment link (saved as
+    // "F,D"; see Config\PaymentLinkStatuses). Paid statuses are checked
+    // below, once the order's payment method is known.
     $configuredStatuses = \Tygh\Registry::get('addons.netopia_payments.auto_payment_link_statuses');
-    if (!is_string($configuredStatuses) || $configuredStatuses === '') {
-        return;
-    }
-
-    $statuses = array_map('trim', explode(',', $configuredStatuses));
-
-    if (!in_array($status_to, $statuses, true)) {
+    if (!PaymentLinkStatuses::triggers($status_to, $configuredStatuses, [])) {
         return;
     }
 
@@ -770,6 +813,13 @@ function fn_netopia_payments_change_order_status(
         return;
     }
 
+    // Never for a paid status: Processed, Complete, or one this payment
+    // method maps a paid or refunded payment to — whatever the setting holds.
+    $locked = PaymentLinkStatuses::locked([Arr::stringKeys(Arr::array($processor_data, 'processor_params'))]);
+    if (!PaymentLinkStatuses::triggers($status_to, $configuredStatuses, $locked)) {
+        return;
+    }
+
     $service = Bootstrap::instance()->paymentLinkService(
         paymentInfoUpdater: static function (int $orderId, array $info): void {
             fn_update_order_payment_info($orderId, Arr::stringKeys($info));
@@ -800,6 +850,37 @@ function fn_netopia_payments_change_order_status(
     }
 
     fn_netopia_send_payment_link_email($order_id, $result['payment_url']);
+}
+
+/**
+ * The add-on settings' "Order statuses that trigger the payment link"
+ * checklist (settings/payment_link_statuses.tpl): the store's order statuses
+ * that can send a link, and the paid ones that never do — Processed,
+ * Complete and those any NETOPIA payment method maps a paid or refunded
+ * payment to.
+ *
+ * @param mixed $dummy Unused (Smarty modifier input)
+ * @return array{open: list<array{code: string, name: string, hint: string}>, locked: list<array{code: string, name: string}>}
+ */
+function fn_netopia_payment_link_checklist($dummy = null): array
+{
+    $paymentIds = db_get_fields(
+        'SELECT p.payment_id FROM ?:payments p '
+        . 'JOIN ?:payment_processors pp ON pp.processor_id = p.processor_id '
+        . 'WHERE pp.processor_script = ?s',
+        'netopia_payments.php',
+    );
+    $paramsList = [];
+    foreach ($paymentIds as $paymentId) {
+        if (is_numeric($paymentId)) {
+            $paramsList[] = fn_netopia_load_processor_params((int) $paymentId);
+        }
+    }
+
+    return PaymentLinkStatuses::checklist(
+        fn_get_simple_statuses(STATUSES_ORDER),
+        PaymentLinkStatuses::locked($paramsList),
+    );
 }
 
 // ---------------------------------------------------------------------------

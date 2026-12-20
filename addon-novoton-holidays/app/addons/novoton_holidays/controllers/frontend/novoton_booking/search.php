@@ -3,6 +3,12 @@ declare(strict_types=1);
 /**
  * Novoton Booking Controller — Search Mode
  *
+ * A hotel's results, for its page (Travel Core · Design A): the page's
+ * booking engine asks with design=a and shows them under its search bar.
+ * There is no results page of its own: a hotel search without design=a has
+ * no page. A search without a hotel (the landing pages' search bar) goes on
+ * to the product search.
+ *
  * Thin orchestration layer that delegates to:
  *   - SearchParameterNormalizer  (input parsing & validation)
  *   - HotelAvailabilitySearcher  (API calls & result processing)
@@ -19,6 +25,7 @@ use Tygh\Addons\NovotonHolidays\Services\AlternativeDateSearcher;
 use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
 use Tygh\Addons\NovotonHolidays\Services\Container;
 use Tygh\Addons\NovotonHolidays\Services\DesignARates;
+use Tygh\Addons\NovotonHolidays\Services\HotelPageUrl;
 use Tygh\Addons\NovotonHolidays\Services\NovotonAvailabilityRecorder;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Results\DesignA;
@@ -32,6 +39,11 @@ try {
     // ── 1. Validate & normalize input ────────────────────────────────
     $security     = _nvt_get_security_service();
     $searchParams = $security->validateSearchParams(TypeCoerce::toStringMap($_REQUEST));
+
+    // ── 1b. A hotel's results show on its page only ──────────────────
+    if (TypeCoerce::toString($searchParams['hotel_id'] ?? '') !== '' && !DesignA::requested($_REQUEST)) {
+        return [CONTROLLER_STATUS_NO_PAGE];
+    }
 
     $normalizer = $container->searchParameterNormalizer();
     $query      = $normalizer->normalizeAsDto($searchParams);
@@ -91,20 +103,8 @@ try {
             $availabilityRecorder->searchFound($query->hotelId, $altResult['check_in'], $altResult['results'], date('Y-m-d H:i:s'));
         }
 
-        // ── 5b. Pre-render booking engine as pure PHP string ────────────
-        // fn_travel_core_render_booking_engine() builds the React mount HTML
-        // entirely in PHP — zero Smarty involvement, zero scope chain traversal.
-        // This prevents the 256MB OOM at Data.php:265 that occurs when Smarty 5
-        // traverses the view's accumulated scope during {include} or fetch().
-        $view = fn_novoton_holidays_get_view();
-        $view->assign('booking_engine_html', fn_travel_core_render_booking_engine([
-            'provider'        => 'novoton',
-            'search_dispatch' => 'novoton_booking.search',
-            'mode'            => 'search',
-            'search_params'   => $novotonParams,
-        ]));
-
         // ── 6. Assign everything to the template ─────────────────────
+        $view = fn_novoton_holidays_get_view();
         $formatter->assignToView(
             $results,
             $novotonParams,
@@ -114,16 +114,28 @@ try {
             TypeCoerce::toStringMap($debugLog)
         );
 
-        // ── 6b. The Design A hotel page asked (design=a): its room-first
-        // results from the same rows. Several rooms (boards 13c): grouped
-        // by their guests, when every room has rates (else the selection
-        // below says which configuration has none). ─────────────────────
-        if (DesignA::requested($_REQUEST) && $results !== [] && !$searchResult['is_multi_room']) {
+        // ── 6b. The hotel page's room-first results from the same rows.
+        // Several rooms (boards 13c): grouped by their guests, when every
+        // room has rates (else the page says which room has none). ──────
+        if ($results !== [] && !$searchResult['is_multi_room']) {
             $view->assign('travel_design_a_results', DesignARates::view($results, $novotonParams));
-        } elseif (DesignA::requested($_REQUEST) && $searchResult['is_multi_room']
+        } elseif ($searchResult['is_multi_room']
             && DesignARates::everyRoomPriced($searchResult['all_room_results'], $novotonParams)) {
             $view->assign('travel_design_a_groups', DesignARates::groupsView($searchResult['all_room_results'], $novotonParams));
             $view->assign('travel_design_a_book', DesignARates::bookForm($novotonParams, TypeCoerce::toString(Registry::get('config.current_location'))));
+        }
+
+        // ── 6c. Other dates found: the hotel page searched for them. ────
+        if ($altResult['check_in'] !== '' && $altResult['results'] !== []) {
+            $view->assign('novoton_alternative_url', HotelPageUrl::forStay($query->productId, [
+                'check_in' => $altResult['check_in'],
+                'check_out' => $altResult['check_out'],
+                'adults' => $novotonParams['adults'],
+                'children' => $novotonParams['children_count'],
+                'children_ages' => $novotonParams['children_ages'],
+                'rooms' => $novotonParams['num_rooms'],
+                'rooms_data' => $novotonParams['rooms_data'],
+            ]));
         }
 
     } else {

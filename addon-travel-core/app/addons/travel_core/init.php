@@ -62,6 +62,40 @@ if (defined('AREA') && AREA === 'A' && function_exists('fn_travel_core_ensure_sc
     unset($__tc_heal_fp);
 }
 
+// The classic hotel page ("Travel Core Template") is gone: wherever a store
+// chose it, it moves to Design A (ClassicTemplateRetirement). In every area
+// and here, before the storefront picks a page's template: a hotel page must
+// not wait for an admin visit. Plain queries only (no Settings::updateValue,
+// see below); once done, one ?:storage_data read per request.
+if (function_exists('fn_travel_core_self_heal_due')
+    && fn_travel_core_self_heal_due('travel_core_classic_template', \Tygh\Addons\TravelCore\Install\ClassicTemplateRetirement::VERSION)) {
+    fn_travel_core_self_heal_guard('travel_core_classic_template', static function (): void {
+        \Tygh\Addons\TravelCore\Install\ClassicTemplateRetirement::run(
+            \Tygh\Addons\TravelCore\Helpers\RegistryCoerce::string('config.table_prefix'),
+        );
+        // This request read the setting before the move.
+        $view = 'settings.Appearance.' . \Tygh\Addons\TravelCore\Install\ClassicTemplateRetirement::SETTING;
+        $chosen = \Tygh\Addons\TravelCore\Helpers\RegistryCoerce::string($view);
+        if (str_contains($chosen, \Tygh\Addons\TravelCore\Install\ClassicTemplateRetirement::OLD)) {
+            Registry::set($view, \Tygh\Addons\TravelCore\Install\ClassicTemplateRetirement::retire($chosen));
+        }
+    });
+    fn_travel_core_self_heal_stamp('travel_core_classic_template', \Tygh\Addons\TravelCore\Install\ClassicTemplateRetirement::VERSION);
+}
+
+// Labels nothing asks for any more leave the store's database, once per
+// version of the list (RetiredLabels): the language seeders only add and
+// update. Admin area only: an unused label harms no page meanwhile.
+if (defined('AREA') && AREA === 'A' && function_exists('fn_travel_core_self_heal_due')
+    && fn_travel_core_self_heal_due('travel_core_retired_labels', \Tygh\Addons\TravelCore\Install\RetiredLabels::VERSION)) {
+    fn_travel_core_self_heal_guard('travel_core_retired_labels', static function (): void {
+        \Tygh\Addons\TravelCore\Install\RetiredLabels::run(
+            \Tygh\Addons\TravelCore\Helpers\RegistryCoerce::string('config.table_prefix'),
+        );
+    });
+    fn_travel_core_self_heal_stamp('travel_core_retired_labels', \Tygh\Addons\TravelCore\Install\RetiredLabels::VERSION);
+}
+
 // The SETTINGS self-heal deliberately does NOT run here. This file is
 // require'd from fn_init_addons(), which CS-Cart calls from fn_init() BEFORE
 // it defines CART_LANGUAGE — and Settings::updateValue() dereferences that

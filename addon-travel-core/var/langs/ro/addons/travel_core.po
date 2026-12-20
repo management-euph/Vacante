@@ -1466,14 +1466,6 @@ msgctxt "Languages::travel_core.your_booking_details"
 msgid "Your booking details"
 msgstr "Detaliile rezervării"
 
-msgctxt "Languages::travelcore_template"
-msgid "Travel Core Template"
-msgstr "Travel Core Template"
-
-msgctxt "Languages::travel_core.reserve_now"
-msgid "Reserve"
-msgstr "Rezervați acum"
-
 msgctxt "Languages::travel_core.price_updated_badge"
 msgid "Price Updated"
 msgstr "Preț actualizat"
@@ -1686,6 +1678,30 @@ msgctxt "Languages::travel_core.dob_placeholder"
 msgid "DD/MM/YYYY"
 msgstr "ZZ/LL/AAAA"
 
+msgctxt "Languages::travel_core.child_age_at_check_in"
+msgid "[age] at check-in"
+msgstr "[age] la check-in"
+
+msgctxt "Languages::travel_core.child_dob_age_hint"
+msgid "If the date of birth gives another age at check-in, you will need to search for the offer again."
+msgstr "Dacă din data nașterii rezultă altă vârstă la check-in, va trebui să cauți din nou oferta."
+
+msgctxt "Languages::travel_core.child_dob_age_hint_reprice"
+msgid "If the date of birth gives another age at check-in, the price is recalculated."
+msgstr "Dacă din data nașterii rezultă altă vârstă la check-in, tariful se recalculează."
+
+msgctxt "Languages::travel_core.child_age_notice_reprice"
+msgid "According to the date of birth, the child will be [age] at check-in. The price will be updated."
+msgstr "Conform datei nașterii, copilul va avea [age] la check-in. Tariful va fi actualizat."
+
+msgctxt "Languages::travel_core.child_age_notice_search"
+msgid "According to the date of birth, the child will be [age] at check-in, but the offer was priced for [searched]."
+msgstr "Conform datei nașterii, copilul va avea [age] la check-in, dar oferta a fost calculată pentru [searched]."
+
+msgctxt "Languages::travel_core.child_age_search_again"
+msgid "Search again with the right age"
+msgstr "Caută din nou cu vârsta corectă"
+
 msgctxt "Languages::travel_core.guest_title"
 msgid "Title"
 msgstr "Apelativ"
@@ -1830,26 +1846,6 @@ msgctxt "Languages::travel_core.fm_intro"
 msgid "How each provider's values (stars, meals, facilities…) become CS-Cart product features. A value with no alias for its provider is never assigned."
 msgstr "Cum devin valorile fiecărui furnizor (stele, masă, facilități…) caracteristici de produs în CS-Cart. O valoare fără alias pentru furnizorul ei nu este atribuită niciodată."
 
-msgctxt "Languages::travel_core.fm_tile_mappings"
-msgid "Mappings"
-msgstr "Mapări"
-
-msgctxt "Languages::travel_core.fm_tile_mappings_hint"
-msgid "[count] active"
-msgstr "[count] active"
-
-msgctxt "Languages::travel_core.fm_tile_no_variant"
-msgid "No CS-Cart variant"
-msgstr "Fără variantă CS-Cart"
-
-msgctxt "Languages::travel_core.fm_tile_no_variant_hint"
-msgid "never shown on products"
-msgstr "nu apar niciodată pe produse"
-
-msgctxt "Languages::travel_core.fm_tile_aliases"
-msgid "Provider aliases"
-msgstr "Aliasuri furnizori"
-
 msgctxt "Languages::travel_core.fm_tile_aliases_hint"
 msgid "across [count] providers"
 msgstr "la [count] furnizori"
@@ -1858,25 +1854,13 @@ msgctxt "Languages::travel_core.fm_tile_raw"
 msgid "Unmapped raw values"
 msgstr "Valori brute nemapate"
 
-msgctxt "Languages::travel_core.fm_tile_raw_hint"
-msgid "waiting for review"
-msgstr "așteaptă verificarea"
-
 msgctxt "Languages::travel_core.fm_needs_attention"
 msgid "Needs attention"
 msgstr "Necesită atenție"
 
-msgctxt "Languages::travel_core.fm_attention_no_feature"
-msgid "[feature]: no CS-Cart feature selected; [count] values wait for a variant."
-msgstr "[feature]: nicio caracteristică CS-Cart selectată; [count] valori așteaptă o variantă."
-
 msgctxt "Languages::travel_core.fm_attention_choose_feature"
 msgid "Choose feature"
 msgstr "Alegeți caracteristica"
-
-msgctxt "Languages::travel_core.fm_auto_hint"
-msgid "Discovered from provider data"
-msgstr "Descoperite din datele furnizorului"
 
 msgctxt "Languages::travel_core.fm_batch_size"
 msgid "Hotels per batch"
@@ -1885,26 +1869,6 @@ msgstr "Hoteluri pe lot"
 msgctxt "Languages::travel_core.fm_col_feature"
 msgid "Feature"
 msgstr "Caracteristică"
-
-msgctxt "Languages::travel_core.fm_col_mapped"
-msgid "Mapped"
-msgstr "Mapate"
-
-msgctxt "Languages::travel_core.fm_col_no_variant"
-msgid "No variant"
-msgstr "Fără variantă"
-
-msgctxt "Languages::travel_core.fm_col_auto"
-msgid "Auto"
-msgstr "Auto"
-
-msgctxt "Languages::travel_core.fm_col_cs_feature"
-msgid "CS-Cart feature"
-msgstr "Caracteristică CS-Cart"
-
-msgctxt "Languages::travel_core.fm_col_provider_aliases"
-msgid "Provider aliases"
-msgstr "Aliasuri furnizori"
 
 msgctxt "Languages::travel_core.fm_col_values"
 msgid "Values each provider sends"
@@ -1917,18 +1881,6 @@ msgstr "[count] aliasuri"
 msgctxt "Languages::travel_core.fm_chip_none"
 msgid "[provider]: none"
 msgstr "[provider]: niciunul"
-
-msgctxt "Languages::travel_core.fm_chip_unused"
-msgid "[provider] · not used"
-msgstr "[provider] · nefolosit"
-
-msgctxt "Languages::travel_core.fm_derived"
-msgid "Derived from facilities"
-msgstr "Derivat din facilități"
-
-msgctxt "Languages::travel_core.fm_not_configured"
-msgid "Not configured"
-msgstr "Neconfigurat"
 
 msgctxt "Languages::travel_core.fm_raw_title"
 msgid "Raw values not mapped yet"
@@ -1949,18 +1901,6 @@ msgstr "Verificați [count]"
 msgctxt "Languages::travel_core.fm_scan"
 msgid "Scan"
 msgstr "Scanează"
-
-msgctxt "Languages::travel_core.fm_list_count"
-msgid "[count] mappings"
-msgstr "[count] mapări"
-
-msgctxt "Languages::travel_core.fm_list_assigned"
-msgid "assigned to CS-Cart feature [feature]"
-msgstr "atribuite caracteristicii CS-Cart [feature]"
-
-msgctxt "Languages::travel_core.fm_list_no_variant"
-msgid "[count] without a CS-Cart variant"
-msgstr "[count] fără variantă CS-Cart"
 
 msgctxt "Languages::travel_core.fm_list_missing_title"
 msgid "[provider] has no aliases here."
@@ -2029,10 +1969,6 @@ msgstr "Selectează tot"
 msgctxt "Languages::travel_core.fm_variant_kept"
 msgid "Kept: automatic matching never changes it"
 msgstr "Păstrată: potrivirea automată nu o schimbă niciodată"
-
-msgctxt "Languages::travel_core.fm_no_variant"
-msgid "none"
-msgstr "niciuna"
 
 msgctxt "Languages::travel_core.fm_no_alias"
 msgid "no alias"
@@ -3506,9 +3442,13 @@ msgctxt "Languages::travelcore_design_a"
 msgid "Travel Core · Design A"
 msgstr "Travel Core · Design A"
 
-msgctxt "Languages::travel_core.pdpa_choose_dates"
-msgid "Choose dates"
-msgstr "Alege datele"
+msgctxt "Languages::travel_core.pdpa_book_now"
+msgid "Book now"
+msgstr "Rezervă acum"
+
+msgctxt "Languages::travel_core.pdpa_book_now_short"
+msgid "Book"
+msgstr "Rezervă"
 
 msgctxt "Languages::travel_core.pdpa_show_map"
 msgid "Show on map"
@@ -3549,14 +3489,6 @@ msgstr "înapoi sus"
 msgctxt "Languages::travel_core.pdpa_show_map_new_tab"
 msgid "Show on map (opens in a new tab)"
 msgstr "Vezi pe hartă (se deschide într-o filă nouă)"
-
-msgctxt "Languages::travel_core.pdpa_check_availability"
-msgid "Check availability"
-msgstr "Alege datele"
-
-msgctxt "Languages::travel_core.pdpa_availability_short"
-msgid "Availability"
-msgstr "Alege datele"
 
 msgctxt "Languages::travel_core.pdpa_choose_room"
 msgid "Select a room"
@@ -3633,6 +3565,18 @@ msgstr "[n] tipuri de cameră"
 msgctxt "Languages::travel_core.pdpa_r_room_types_many"
 msgid "[n] room types"
 msgstr "[n] de tipuri de cameră"
+
+msgctxt "Languages::travel_core.pdpa_r_room_sets_one"
+msgid "[n] room combination"
+msgstr "[n] combinație de camere"
+
+msgctxt "Languages::travel_core.pdpa_r_room_sets_few"
+msgid "[n] room combinations"
+msgstr "[n] combinații de camere"
+
+msgctxt "Languages::travel_core.pdpa_r_room_sets_many"
+msgid "[n] room combinations"
+msgstr "[n] de combinații de camere"
 
 msgctxt "Languages::travel_core.pdpa_r_meals_label"
 msgid "Meal plan: the lowest price of each"
@@ -4098,6 +4042,42 @@ msgctxt "Languages::travel_core.bv_order_total"
 msgid "Order total"
 msgstr "Total comandă"
 
+msgctxt "Languages::travel_core.bv_ts"
+msgid "TS"
+msgstr "TS"
+
+msgctxt "Languages::travel_core.bv_ts_paid"
+msgid "Paid through NETOPIA"
+msgstr "Plătit prin NETOPIA"
+
+msgctxt "Languages::travel_core.bv_ts_supplier"
+msgid "Supplier price"
+msgstr "Preț furnizor"
+
+msgctxt "Languages::travel_core.bv_ts_n_bookings"
+msgid "[n] booking|[n] bookings"
+msgstr "[n] rezervare|[n] rezervări|[n] de rezervări"
+
+msgctxt "Languages::travel_core.bv_ts_rates"
+msgid "BNR rate [rates], of [date]"
+msgstr "Curs BNR [rates], din [date]"
+
+msgctxt "Languages::travel_core.bv_ts_unpaid"
+msgid "Nothing paid through NETOPIA yet"
+msgstr "Nimic plătit încă prin NETOPIA"
+
+msgctxt "Languages::travel_core.bv_ts_no_supplier_price"
+msgid "The supplier price is not known"
+msgstr "Prețul furnizorului nu se cunoaște"
+
+msgctxt "Languages::travel_core.bv_ts_no_rate"
+msgid "No BNR rate for [currency]"
+msgstr "Lipsește cursul BNR pentru [currency]"
+
+msgctxt "Languages::travel_core.bv_ts_open_balance"
+msgid "The balance is not paid yet: TS grows once it is."
+msgstr "Soldul nu e plătit încă: TS crește după plată."
+
 msgctxt "Languages::travel_core.bv_view_storefront"
 msgid "View on storefront"
 msgstr "Vezi pe site"
@@ -4175,8 +4155,172 @@ msgid "Technical details"
 msgstr "Detalii tehnice"
 
 msgctxt "Languages::travel_core.bv_technical_hint"
-msgid "Every field the provider keeps for this booking, and what was sent to the supplier and what came back, for troubleshooting."
-msgstr "Toate câmpurile pe care furnizorul le păstrează pentru această rezervare, ce i s-a trimis furnizorului și ce a răspuns, pentru depanare."
+msgid "Everything the supplier keeps for this booking, what was sent to it and what it answered. For troubleshooting."
+msgstr "Tot ce păstrează furnizorul pentru această rezervare, ce i s-a trimis și ce a răspuns. Pentru depanare."
+
+msgctxt "Languages::travel_core.bv_tech_copy_all"
+msgid "Copy all for support"
+msgstr "Copiază tot pentru suport"
+
+msgctxt "Languages::travel_core.bv_tech_chip_not_sent"
+msgid "Not sent"
+msgstr "Netrimisă"
+
+msgctxt "Languages::travel_core.bv_tech_chip_failed"
+msgid "Sending failed"
+msgstr "Trimitere eșuată"
+
+msgctxt "Languages::travel_core.bv_tech_chip_awaiting"
+msgid "Sent, not confirmed yet"
+msgstr "Trimisă, neconfirmată încă"
+
+msgctxt "Languages::travel_core.bv_tech_chip_no_answer"
+msgid "No answer from the supplier"
+msgstr "Fără răspuns de la furnizor"
+
+msgctxt "Languages::travel_core.bv_tech_chip_answer"
+msgid "Answer received"
+msgstr "Răspuns primit"
+
+msgctxt "Languages::travel_core.bv_tech_n_empty_ids"
+msgid "[n] identifier still empty|[n] identifiers still empty"
+msgstr "[n] identificator încă gol|[n] identificatori încă goi|[n] de identificatori încă goi"
+
+msgctxt "Languages::travel_core.bv_tech_n_empty_fields"
+msgid "[n] field still empty|[n] fields still empty"
+msgstr "[n] câmp încă gol|[n] câmpuri încă goale|[n] de câmpuri încă goale"
+
+msgctxt "Languages::travel_core.bv_tech_not_sent_title"
+msgid "The booking was not sent to [provider]"
+msgstr "Rezervarea nu a fost trimisă la [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_failed_title"
+msgid "Sending to [provider] failed"
+msgstr "Trimiterea la [provider] a eșuat"
+
+msgctxt "Languages::travel_core.bv_tech_note_title"
+msgid "Booking note"
+msgstr "Nota rezervării"
+
+msgctxt "Languages::travel_core.bv_tech_note_label"
+msgid "Note"
+msgstr "Notă"
+
+msgctxt "Languages::travel_core.bv_tech_ids"
+msgid "Supplier identifiers"
+msgstr "Identificatori furnizor"
+
+msgctxt "Languages::travel_core.bv_tech_fields"
+msgid "Supplier fields"
+msgstr "Câmpurile furnizorului"
+
+msgctxt "Languages::travel_core.bv_tech_empty_value"
+msgid "Not filled in yet"
+msgstr "Încă necompletat"
+
+msgctxt "Languages::travel_core.bv_tech_empty_hint"
+msgid "Appears after the supplier answers"
+msgstr "Apare după răspunsul furnizorului"
+
+msgctxt "Languages::travel_core.bv_tech_exchange"
+msgid "Exchange with the supplier"
+msgstr "Schimbul cu furnizorul"
+
+msgctxt "Languages::travel_core.bv_tech_raw"
+msgid "Raw supplier data"
+msgstr "Date brute de la furnizor"
+
+msgctxt "Languages::travel_core.bv_tech_step_data"
+msgid "Booking data"
+msgstr "Datele rezervării"
+
+msgctxt "Languages::travel_core.bv_tech_step_request_prepared"
+msgid "Prepared request"
+msgstr "Cererea pregătită"
+
+msgctxt "Languages::travel_core.bv_tech_step_request_sent"
+msgid "Sent request"
+msgstr "Cererea trimisă"
+
+msgctxt "Languages::travel_core.bv_tech_step_answer"
+msgid "[provider]'s answer"
+msgstr "Răspunsul [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_panel_data"
+msgid "Booking data, as the add-on received it"
+msgstr "Datele rezervării, așa cum le-a primit modulul"
+
+msgctxt "Languages::travel_core.bv_tech_panel_request_prepared"
+msgid "Request prepared for [provider]"
+msgstr "Cererea pregătită pentru [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_panel_request_sent"
+msgid "Request sent to [provider]"
+msgstr "Cererea trimisă la [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_meta_not_sent"
+msgid "not sent"
+msgstr "netrimisă"
+
+msgctxt "Languages::travel_core.bv_tech_meta_nothing_received"
+msgid "Nothing received"
+msgstr "Nimic primit"
+
+msgctxt "Languages::travel_core.bv_tech_meta_empty"
+msgid "Empty"
+msgstr "Gol"
+
+msgctxt "Languages::travel_core.bv_tech_n_lines"
+msgid "[n] line|[n] lines"
+msgstr "[n] rând|[n] rânduri|[n] de rânduri"
+
+msgctxt "Languages::travel_core.bv_tech_wrap"
+msgid "Wrap lines"
+msgstr "Încadrează rândurile"
+
+msgctxt "Languages::travel_core.bv_tech_download"
+msgid "Download"
+msgstr "Descarcă"
+
+msgctxt "Languages::travel_core.bv_tech_masked"
+msgid "The username and password stay masked (*****)."
+msgstr "Utilizatorul și parola rămân mascate (*****)."
+
+msgctxt "Languages::travel_core.bv_tech_no_answer"
+msgid "No answer received"
+msgstr "Niciun răspuns primit"
+
+msgctxt "Languages::travel_core.bv_tech_no_answer_not_sent"
+msgid "The request did not leave for [provider]"
+msgstr "Cererea nu a plecat spre [provider]"
+
+msgctxt "Languages::travel_core.bv_tech_no_answer_text"
+msgid "The answer shows here once [provider] answers."
+msgstr "Răspunsul apare aici după ce [provider] răspunde."
+
+msgctxt "Languages::travel_core.bv_tech_nothing_kept"
+msgid "Nothing kept"
+msgstr "Nimic păstrat"
+
+msgctxt "Languages::travel_core.bv_tech_nothing_kept_text"
+msgid "The supplier keeps nothing here for this booking yet."
+msgstr "Furnizorul nu păstrează încă nimic aici pentru această rezervare."
+
+msgctxt "Languages::travel_core.bv_tech_hotel_rooms"
+msgid "Hotel rooms"
+msgstr "Camerele hotelului"
+
+msgctxt "Languages::travel_core.bv_tech_n_types"
+msgid "[n] type|[n] types"
+msgstr "[n] tip|[n] tipuri|[n] de tipuri"
+
+msgctxt "Languages::travel_core.bv_tech_from"
+msgid "from"
+msgstr "din"
+
+msgctxt "Languages::travel_core.bv_tech_booked"
+msgid "booked"
+msgstr "rezervată"
 
 msgctxt "Languages::travel_core.pdpa_m_tabs"
 msgid "Rooms searched"
@@ -5999,10 +6143,6 @@ msgctxt "Languages::travel_core.fmh_title"
 msgid "CS-Cart features for hotel details"
 msgstr "Caracteristici CS-Cart pentru detaliile hotelurilor"
 
-msgctxt "Languages::travel_core.fmh_intro"
-msgid "Moved here from Settings › Travel Core. Each hotel detail is written to the CS-Cart feature chosen here. The values, aliases and raw values below stay as they are."
-msgstr "Mutate aici din Setări › Travel Core. Fiecare detaliu al hotelului se scrie în caracteristica CS-Cart aleasă aici. Valorile, aliasurile și valorile brute de mai jos rămân neschimbate."
-
 msgctxt "Languages::travel_core.fmh_group"
 msgid "Feature group for hotels"
 msgstr "Grupul de caracteristici pentru hoteluri"
@@ -6250,3 +6390,371 @@ msgstr "Nimic scris"
 msgctxt "Languages::travel_core.package_admin_features_note"
 msgid "Written by the package routes sync, as mapped on Feature Mappings › Packages."
 msgstr "Scrise de sincronizarea rutelor de pachete, după maparea din Mapare Caracteristici › Pachete."
+
+msgctxt "Languages::travel_core.fml_count_one"
+msgid "1 value"
+msgstr "1 valoare"
+
+msgctxt "Languages::travel_core.fml_count"
+msgid "[count] values"
+msgstr "[count] valori"
+
+msgctxt "Languages::travel_core.fml_written_to"
+msgid "written to the CS-Cart feature"
+msgstr "scrise în caracteristica CS-Cart"
+
+msgctxt "Languages::travel_core.fml_no_feature"
+msgid "not written to hotels yet: choose its CS-Cart feature"
+msgstr "încă nu se scriu la hoteluri: alegeți caracteristica CS-Cart"
+
+msgctxt "Languages::travel_core.fml_fixed_title"
+msgid "[type] is a fixed list."
+msgstr "[type] este o listă fixă."
+
+msgctxt "Languages::travel_core.fml_fixed_text"
+msgid "Its values can't be deleted: disable one to stop giving it to hotels."
+msgstr "Valorile ei nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească."
+
+msgctxt "Languages::travel_core.fml_unlinked_one"
+msgid "1 value has no CS-Cart variant yet."
+msgstr "1 valoare nu are încă o variantă CS-Cart."
+
+msgctxt "Languages::travel_core.fml_unlinked"
+msgid "[count] values have no CS-Cart variant yet."
+msgstr "[count] valori nu au încă o variantă CS-Cart."
+
+msgctxt "Languages::travel_core.fml_unlinked_text"
+msgid "A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first."
+msgstr "O sincronizare leagă fiecare valoare de varianta cu același nume din [feature], sau o creează, prima dată când o dă unui hotel. Legați-le acum ca să le verificați mai întâi în Produse › Caracteristici."
+
+msgctxt "Languages::travel_core.fml_link_now"
+msgid "Link variants now"
+msgstr "Leagă variantele acum"
+
+msgctxt "Languages::travel_core.fml_values_of"
+msgid "[type] values"
+msgstr "Valori [type]"
+
+msgctxt "Languages::travel_core.fml_selected"
+msgid "[count] of [total] selected"
+msgstr "[count] din [total] selectate"
+
+msgctxt "Languages::travel_core.fml_select_page"
+msgid "Select all [count] on this page"
+msgstr "Selectează toate cele [count] de pe pagină"
+
+msgctxt "Languages::travel_core.fml_page_selected"
+msgid "All [count] values on this page are selected."
+msgstr "Sunt selectate toate valorile de pe această pagină ([count])."
+
+msgctxt "Languages::travel_core.fml_select_matching"
+msgid "Select all [total] values that match"
+msgstr "Selectează toate valorile găsite ([total])"
+
+msgctxt "Languages::travel_core.fml_matching_selected"
+msgid "All [total] values that match are selected."
+msgstr "Sunt selectate toate valorile găsite ([total])."
+
+msgctxt "Languages::travel_core.fml_select_every"
+msgid "Select all [total] values"
+msgstr "Selectează toate valorile ([total])"
+
+msgctxt "Languages::travel_core.fml_every_selected"
+msgid "All [total] values are selected."
+msgstr "Sunt selectate toate valorile ([total])."
+
+msgctxt "Languages::travel_core.fml_clear_selection"
+msgid "Clear selection"
+msgstr "Anulează selecția"
+
+msgctxt "Languages::travel_core.fml_link_count"
+msgid "Link variants ([count])"
+msgstr "Leagă variantele ([count])"
+
+msgctxt "Languages::travel_core.fml_hint"
+msgid "Tick values to activate, disable or delete several at once."
+msgstr "Bifați valori pentru a activa, dezactiva sau șterge mai multe deodată."
+
+msgctxt "Languages::travel_core.fml_hint_no_delete"
+msgid "Tick values to activate or disable several at once."
+msgstr "Bifați valori pentru a activa sau dezactiva mai multe deodată."
+
+msgctxt "Languages::travel_core.fml_clear"
+msgid "Clear"
+msgstr "Deselectează"
+
+msgctxt "Languages::travel_core.fml_activate"
+msgid "Activate"
+msgstr "Activează"
+
+msgctxt "Languages::travel_core.fml_disable"
+msgid "Disable"
+msgstr "Dezactivează"
+
+msgctxt "Languages::travel_core.fml_col_select"
+msgid "Select"
+msgstr "Selectează"
+
+msgctxt "Languages::travel_core.fml_col_code"
+msgid "Code"
+msgstr "Cod"
+
+msgctxt "Languages::travel_core.fml_col_variant"
+msgid "CS-Cart variant"
+msgstr "Variantă CS-Cart"
+
+msgctxt "Languages::travel_core.fml_select_value"
+msgid "Select [value]"
+msgstr "Selectează [value]"
+
+msgctxt "Languages::travel_core.fml_from_provider"
+msgid "From provider data"
+msgstr "Din datele furnizorului"
+
+msgctxt "Languages::travel_core.fml_from_provider_hint"
+msgid "Added from what a provider sent: not one of the standard values."
+msgstr "Adăugată din ce a trimis un furnizor: nu este una dintre valorile standard."
+
+msgctxt "Languages::travel_core.fml_not_linked"
+msgid "Not linked yet"
+msgstr "Încă nelegată"
+
+msgctxt "Languages::travel_core.fml_not_linked_hint"
+msgid "linked when a hotel first gets it"
+msgstr "se leagă când un hotel o primește prima dată"
+
+msgctxt "Languages::travel_core.fml_status_of"
+msgid "Status of [value]"
+msgstr "Starea valorii [value]"
+
+msgctxt "Languages::travel_core.fml_edit_value"
+msgid "Edit [value]"
+msgstr "Editează [value]"
+
+msgctxt "Languages::travel_core.fml_del_more"
+msgid "+ [count] more"
+msgstr "+ încă [count]"
+
+msgctxt "Languages::travel_core.fml_del_title_one"
+msgid "Delete 1 value from [type]?"
+msgstr "Ștergeți 1 valoare din [type]?"
+
+msgctxt "Languages::travel_core.fml_del_title"
+msgid "Delete [count] values from [type]?"
+msgstr "Ștergeți [count] valori din [type]?"
+
+msgctxt "Languages::travel_core.fml_del_aliases_one"
+msgid "1 provider value is deleted too: [providers]."
+msgstr "Se șterge și 1 valoare a unui furnizor: [providers]."
+
+msgctxt "Languages::travel_core.fml_del_aliases"
+msgid "[count] provider values are deleted too: [providers]."
+msgstr "Se șterg și [count] valori ale furnizorilor: [providers]."
+
+msgctxt "Languages::travel_core.fml_del_aliases_every"
+msgid "Their provider values are deleted too."
+msgstr "Se șterg și valorile lor de la furnizori."
+
+msgctxt "Languages::travel_core.fml_del_dynamic_one"
+msgid "[type] grows from what providers send: while a provider still sends this value, its next sync adds it back, named as that provider names it."
+msgstr "[type] crește din ce trimit furnizorii: cât timp un furnizor încă trimite această valoare, următoarea sincronizare o adaugă din nou, cu numele dat de furnizor."
+
+msgctxt "Languages::travel_core.fml_del_dynamic"
+msgid "[type] grows from what providers send: while a provider still sends these values, its next sync adds them back, named as that provider names them."
+msgstr "[type] crește din ce trimit furnizorii: cât timp un furnizor încă trimite aceste valori, următoarea sincronizare le adaugă din nou, cu numele date de furnizor."
+
+msgctxt "Languages::travel_core.fml_del_variants"
+msgid "The variants in the CS-Cart feature [feature] stay."
+msgstr "Variantele din caracteristica CS-Cart [feature] rămân."
+
+msgctxt "Languages::travel_core.fml_del_final"
+msgid "Deleting can't be undone."
+msgstr "Ștergerea nu poate fi anulată."
+
+msgctxt "Languages::travel_core.fml_del_tip_one"
+msgid "Only want to stop using it? Disable it instead: nothing is deleted, and you can turn it back on at any time."
+msgstr "Vreți doar să nu o mai folosiți? Dezactivați-o: nu se șterge nimic și o puteți reactiva oricând."
+
+msgctxt "Languages::travel_core.fml_del_tip"
+msgid "Only want to stop using them? Disable them instead: nothing is deleted, and you can turn them back on at any time."
+msgstr "Vreți doar să nu le mai folosiți? Dezactivați-le: nu se șterge nimic și le puteți reactiva oricând."
+
+msgctxt "Languages::travel_core.fml_disable_instead"
+msgid "Disable instead"
+msgstr "Dezactivează în schimb"
+
+msgctxt "Languages::travel_core.fml_del_button_one"
+msgid "Delete 1 value"
+msgstr "Șterge 1 valoare"
+
+msgctxt "Languages::travel_core.fml_del_button"
+msgid "Delete [count] values"
+msgstr "Șterge [count] valori"
+
+msgctxt "Languages::travel_core.fmd_maintenance"
+msgid "Maintenance"
+msgstr "Întreținere"
+
+msgctxt "Languages::travel_core.fmd_link"
+msgid "Link missing variants"
+msgstr "Leagă variantele lipsă"
+
+msgctxt "Languages::travel_core.fmd_link_text"
+msgid "Every hotel detail: links each value to the CS-Cart variant with the same name, or creates it."
+msgstr "Pentru fiecare detaliu al hotelului: leagă fiecare valoare de varianta CS-Cart cu același nume, sau o creează."
+
+msgctxt "Languages::travel_core.fmd_link_confirm"
+msgid "Link every value that has no CS-Cart variant yet to the variant with the same name, creating the ones that are missing?"
+msgstr "Legați fiecare valoare fără variantă CS-Cart de varianta cu același nume, creând variantele care lipsesc?"
+
+msgctxt "Languages::travel_core.fmd_restore"
+msgid "Restore standard values"
+msgstr "Restaurează valorile standard"
+
+msgctxt "Languages::travel_core.fmd_restore_text"
+msgid "Adds back any standard value that is missing, such as a deleted hotel facility. The values you have don't change."
+msgstr "Adaugă înapoi orice valoare standard care lipsește, de exemplu o facilitate de hotel ștearsă. Valorile existente nu se schimbă."
+
+msgctxt "Languages::travel_core.fmd_restore_confirm"
+msgid "Add back the standard values that are missing? The values you have don't change."
+msgstr "Adăugați înapoi valorile standard care lipsesc? Valorile existente nu se schimbă."
+
+msgctxt "Languages::travel_core.fmd_tile_values"
+msgid "Values"
+msgstr "Valori"
+
+msgctxt "Languages::travel_core.fmd_tile_values_hint"
+msgid "in [count] hotel details"
+msgstr "în [count] detalii ale hotelului"
+
+msgctxt "Languages::travel_core.fmd_tile_unlinked"
+msgid "Not linked yet"
+msgstr "Încă nelegate"
+
+msgctxt "Languages::travel_core.fmd_tile_unlinked_hint"
+msgid "linked when a hotel first gets them"
+msgstr "se leagă când un hotel le primește prima dată"
+
+msgctxt "Languages::travel_core.fmd_tile_unlinked_none"
+msgid "every value has a CS-Cart variant"
+msgstr "fiecare valoare are o variantă CS-Cart"
+
+msgctxt "Languages::travel_core.fmd_tile_aliases"
+msgid "Provider values"
+msgstr "Valori furnizori"
+
+msgctxt "Languages::travel_core.fmd_tile_raw_review"
+msgid "Review them"
+msgstr "Verificați-le"
+
+msgctxt "Languages::travel_core.fmd_tile_raw_none"
+msgid "nothing to review"
+msgstr "nimic de verificat"
+
+msgctxt "Languages::travel_core.fmd_attention_no_feature"
+msgid "[detail] has no CS-Cart feature, so its values reach no hotel."
+msgstr "[detail] nu are o caracteristică CS-Cart, deci valorile lui nu ajung la niciun hotel."
+
+msgctxt "Languages::travel_core.fmd_details_intro"
+msgid "One row per hotel detail: the feature it is written to, its values, whether they are in CS-Cart yet, and which providers send them."
+msgstr "Un rând pentru fiecare detaliu al hotelului: caracteristica în care se scrie, valorile lui, dacă sunt deja în CS-Cart și ce furnizori le trimit."
+
+msgctxt "Languages::travel_core.fmd_col_in_cscart"
+msgid "In CS-Cart"
+msgstr "În CS-Cart"
+
+msgctxt "Languages::travel_core.fmd_col_providers"
+msgid "Providers"
+msgstr "Furnizori"
+
+msgctxt "Languages::travel_core.fmd_feature_for"
+msgid "CS-Cart feature for [detail]"
+msgstr "Caracteristica CS-Cart pentru [detail]"
+
+msgctxt "Languages::travel_core.fmd_not_written"
+msgid "Not written to hotels until chosen"
+msgstr "Nu se scrie la hoteluri până nu alegeți una"
+
+msgctxt "Languages::travel_core.fmd_unlinked"
+msgid "[count] not linked yet"
+msgstr "[count] încă nelegate"
+
+msgctxt "Languages::travel_core.fmd_all_linked"
+msgid "All linked"
+msgstr "Toate legate"
+
+msgctxt "Languages::travel_core.fmd_by_name_providers"
+msgid "Taken by name from each provider's hotel data"
+msgstr "Preluat după nume din datele hotelurilor fiecărui furnizor"
+
+msgctxt "Languages::travel_core.fm_done_none_active"
+msgid "The selected values were already active."
+msgstr "Valorile selectate erau deja active."
+
+msgctxt "Languages::travel_core.fm_done_activated_one"
+msgid "[value] activated."
+msgstr "Valoarea [value] a fost activată."
+
+msgctxt "Languages::travel_core.fm_done_activated"
+msgid "[count] values activated."
+msgstr "[count] valori activate."
+
+msgctxt "Languages::travel_core.fm_done_none_disabled"
+msgid "The selected values were already disabled."
+msgstr "Valorile selectate erau deja dezactivate."
+
+msgctxt "Languages::travel_core.fm_done_disabled_one"
+msgid "[value] disabled."
+msgstr "Valoarea [value] a fost dezactivată."
+
+msgctxt "Languages::travel_core.fm_done_disabled"
+msgid "[count] values disabled."
+msgstr "[count] valori dezactivate."
+
+msgctxt "Languages::travel_core.fm_done_deleted_one"
+msgid "[value] deleted. Provider values deleted with it: [aliases]."
+msgstr "Valoarea [value] a fost ștearsă. Valori ale furnizorilor șterse odată cu ea: [aliases]."
+
+msgctxt "Languages::travel_core.fm_done_deleted"
+msgid "[count] values deleted. Provider values deleted with them: [aliases]."
+msgstr "[count] valori șterse. Valori ale furnizorilor șterse odată cu ele: [aliases]."
+
+msgctxt "Languages::travel_core.fm_done_kept_fixed"
+msgid "Selected values kept: [count]. [type]'s values can't be deleted; disable them to stop giving them to hotels."
+msgstr "Valori selectate păstrate: [count]. Valorile listei [type] nu pot fi șterse; dezactivați-le ca hotelurile să nu le mai primească."
+
+msgctxt "Languages::travel_core.fm_done_link_none"
+msgid "No value to link: the selected values have a CS-Cart variant, or are kept as they are."
+msgstr "Nicio valoare de legat: valorile selectate au o variantă CS-Cart sau sunt păstrate așa cum sunt."
+
+msgctxt "Languages::travel_core.fm_done_linked_one"
+msgid "[value] linked to its [feature] variant."
+msgstr "Valoarea [value] a fost legată de varianta ei din [feature]."
+
+msgctxt "Languages::travel_core.fm_done_linked"
+msgid "[count] values linked to [feature] variants."
+msgstr "[count] valori legate de variante din [feature]."
+
+msgctxt "Languages::travel_core.fm_done_linked_all"
+msgid "Values linked to CS-Cart variants: [count]."
+msgstr "Valori legate de variante CS-Cart: [count]."
+
+msgctxt "Languages::travel_core.fm_done_link_failed"
+msgid "Values that could not be linked: [count]. Check the CS-Cart feature they are written to in Products › Features."
+msgstr "Valori care nu au putut fi legate: [count]. Verificați caracteristica CS-Cart în care se scriu, în Produse › Caracteristici."
+
+msgctxt "Languages::travel_core.fm_done_undo"
+msgid "Undo"
+msgstr "Anulează"
+
+msgctxt "Languages::travel_core.fm_done_undone"
+msgid "Undone. Values put back as they were: [count]."
+msgstr "Anulat. Valori readuse cum erau: [count]."
+
+msgctxt "Languages::travel_core.fm_done_undo_gone"
+msgid "That change can no longer be undone."
+msgstr "Această modificare nu mai poate fi anulată."
+
+msgctxt "Languages::travel_core.fm_restored"
+msgid "The standard values that were missing are back. The values you had didn't change."
+msgstr "Valorile standard care lipseau au fost adăugate înapoi. Valorile existente nu s-au schimbat."

@@ -879,58 +879,10 @@ return [
         'en' => 'Review destinations',
         'ro' => 'Verifică destinațiile',
     ],
-    // Multi-room selection (search results and the product page)
+    // "Room [num]": a room searched that no room type can take (search.tpl)
     'novoton_holidays.mr_room' => [
         'en' => 'Room [num]',
         'ro' => 'Camera [num]',
-    ],
-    'novoton_holidays.mr_prices_note' => [
-        'en' => 'Prices are for the whole stay, per room.',
-        'ro' => 'Prețurile sunt pentru întregul sejur, per cameră.',
-    ],
-    'novoton_holidays.mr_not_chosen' => [
-        'en' => 'Not chosen yet',
-        'ro' => 'Încă nealeasă',
-    ],
-    'novoton_holidays.mr_progress' => [
-        'en' => '[chosen] of [total] rooms chosen',
-        'ro' => 'Camere alese: [chosen] din [total]',
-    ],
-    'novoton_holidays.mr_rooms_left' => [
-        'en' => 'Rooms left to choose: [count]',
-        'ro' => 'Camere rămase de ales: [count]',
-    ],
-    'novoton_holidays.mr_book_all' => [
-        'en' => 'Book all rooms ([count])',
-        'ro' => 'Rezervă toate camerele ([count])',
-    ],
-    'novoton_holidays.mr_same_guests' => [
-        'en' => 'Apply to the other rooms with the same guests ([count])',
-        'ro' => 'Aplică la celelalte camere cu aceiași turiști ([count])',
-    ],
-    'novoton_holidays.mr_next_room' => [
-        'en' => 'Next room',
-        'ro' => 'Camera următoare',
-    ],
-    'novoton_holidays.mr_your_selection' => [
-        'en' => 'Your selection',
-        'ro' => 'Selecția ta',
-    ],
-    'novoton_holidays.mr_savings' => [
-        'en' => 'You save [amount]',
-        'ro' => 'Economisești [amount]',
-    ],
-    'novoton_holidays.mr_guest_details_next' => [
-        'en' => 'You will add the guest details on the next step.',
-        'ro' => 'Datele turiștilor le completezi la pasul următor.',
-    ],
-    'novoton_holidays.mr_room_unnamed' => [
-        'en' => 'Room',
-        'ro' => 'Cameră',
-    ],
-    'novoton_holidays.mr_whole_stay' => [
-        'en' => 'whole stay',
-        'ro' => 'tot sejurul',
     ],
     // Destinations page on Travel Core's destination picker.
     'novoton_holidays.dest_filter' => [
@@ -1083,6 +1035,40 @@ return [
     'novoton_holidays.bv_request_unavailable' => [
         'en' => 'The request could not be built: [error]',
         'ro' => 'Cererea nu a putut fi construită: [error]',
+    ],
+    // Booking page, technical details: Novoton's identifiers (ReservationExchange::ids()),
+    // empty until Novoton answers, and what a note that the API was off means.
+    'novoton_holidays.bv_id_status' => [
+        'en' => 'Novoton status',
+        'ro' => 'Status Novoton',
+    ],
+    'novoton_holidays.bv_id_status_hint' => [
+        'en' => 'Appears after the first answer',
+        'ro' => 'Apare după primul răspuns',
+    ],
+    'novoton_holidays.bv_id_invoice_id' => [
+        'en' => 'Invoice ID',
+        'ro' => 'ID factură',
+    ],
+    'novoton_holidays.bv_id_invoice_id_hint' => [
+        'en' => 'Appears when Novoton issues the invoice',
+        'ro' => 'Apare când Novoton emite factura',
+    ],
+    'novoton_holidays.bv_id_confirm_id' => [
+        'en' => 'Confirmation ID',
+        'ro' => 'ID confirmare',
+    ],
+    'novoton_holidays.bv_id_confirm_id_hint' => [
+        'en' => 'Appears when Novoton confirms',
+        'ro' => 'Apare când Novoton confirmă',
+    ],
+    'novoton_holidays.bv_reason_api_off' => [
+        'en' => 'API off',
+        'ro' => 'API dezactivat',
+    ],
+    'novoton_holidays.bv_note_api_off' => [
+        'en' => 'Sending through the API is turned off in the Novoton settings, so the booking is saved in the store only. That is why there is no answer and the identifiers are empty. Bookings made after you turn sending on go to Novoton; this one stays unsent, and Check status does not send it.',
+        'ro' => 'Trimiterea prin API este dezactivată în Setări Novoton, așa că rezervarea e salvată doar în magazin. De aceea nu există răspuns și identificatorii sunt goi. Rezervările făcute după ce pornești trimiterea pleacă spre Novoton; aceasta rămâne netrimisă, iar Verifică statusul nu o trimite.',
     ],
     // Guest form date-of-birth checks and the search button's busy label
     // (travel_core travel_i18n.tpl); never seeded before, so they rendered raw.
@@ -1514,5 +1500,13 @@ return [
     'novoton_seo_templates' => [
         'en' => 'SEO Templates',
         'ro' => 'Șabloane SEO',
+    ],
+
+    // No meals (DesignARates::MEALS), one name and one meal filter for both
+    // codes: "BO" of a hotel's own package, "Accommodation only" of a
+    // channel-manager rate (Antik's "Q-B2B Rate").
+    'novoton_holidays.accommodation_only' => [
+        'en' => 'Accommodation only',
+        'ro' => 'Doar cazare',
     ],
 ];

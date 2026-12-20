@@ -251,10 +251,10 @@ function fn_travel_core_ensure_schema(): void
 function fn_travel_core_get_feature_variants(): array
 {
     $features = db_get_array(
-        'SELECT f.feature_id, f.feature_type, fd.description
+        'SELECT f.feature_id, f.feature_type, ' . \Tygh\Addons\TravelCore\Services\FeatureCatalog::nameSql('fd') . ' AS feature_name
          FROM ?:product_features f
          LEFT JOIN ?:product_features_descriptions fd ON f.feature_id = fd.feature_id AND fd.lang_code = ?s
-         ORDER BY fd.description',
+         ORDER BY feature_name, f.feature_id',
         DESCR_SL,
     );
 
@@ -262,7 +262,7 @@ function fn_travel_core_get_feature_variants(): array
     foreach (\Tygh\Addons\TravelCore\Helpers\TypeCoerce::toRowList($features) as $f) {
         $featureType = \Tygh\Addons\TravelCore\Helpers\TypeCoerce::toString($f['feature_type'] ?? '');
         $featureId = \Tygh\Addons\TravelCore\Helpers\TypeCoerce::toInt($f['feature_id'] ?? 0);
-        $description = \Tygh\Addons\TravelCore\Helpers\TypeCoerce::toString($f['description'] ?? '');
+        $description = \Tygh\Addons\TravelCore\Helpers\TypeCoerce::toString($f['feature_name'] ?? '');
         $typeLabel = match ($featureType) {
             'M' => 'Multi',
             'S' => 'Select',

@@ -46,7 +46,7 @@
                     {elseif $f.feature_type == 'O'}{assign var="type_label_f" value="Date"}
                     {else}{assign var="type_label_f" value=$f.feature_type}{/if}
                     <option value="{$f.feature_id}" {if $mapping.cscart_feature_id == $f.feature_id}selected{/if}>
-                        {$f.description|escape:'html'|default:"Feature"} #{$f.feature_id} ({$type_label_f})
+                        {$f.feature_name|escape:'html'|default:"Feature"} #{$f.feature_id} ({$type_label_f})
                     </option>
                 {/foreach}
             </select>

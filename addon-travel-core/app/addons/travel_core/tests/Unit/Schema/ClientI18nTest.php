@@ -100,15 +100,14 @@ final class ClientI18nTest extends TestCase
     }
 
     /**
-     * No booking/search template may hand-build a client translations object
-     * again — they must {include} the shared partial instead.
+     * No booking template may hand-build a client translations object again
+     * — they must {include} the shared partial instead. (Novoton's search.tpl
+     * has no script of its own any more: the hotel page shows its results.)
      */
     public function testNoTemplateHandBuildsTranslations(): void
     {
         $root = self::repoRoot();
         $templates = [
-            'addon-novoton-holidays/design/themes/responsive/templates/addons/novoton_holidays/views/novoton_booking/search.tpl',
-            'addon-novoton-holidays/design/themes/nova_theme/templates/addons/novoton_holidays/views/novoton_booking/search.tpl',
             'addon-novoton-holidays/design/themes/responsive/templates/addons/novoton_holidays/views/novoton_booking/booking_form.tpl',
             'addon-novoton-holidays/design/themes/nova_theme/templates/addons/novoton_holidays/views/novoton_booking/booking_form.tpl',
             'addon-novoton-holidays/design/themes/responsive/templates/addons/novoton_holidays/blocks/homepage_booking.tpl',

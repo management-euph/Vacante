@@ -13,6 +13,7 @@
 use Netopia\CsCart\Bootstrap;
 use Netopia\CsCart\Ipn\IpnHandler;
 use Netopia\CsCart\Session\ThreeDsSessionStore;
+use Netopia\CsCart\Status\ProcessorResponse;
 use Netopia\CsCart\Support\Arr;
 use Netopia\CsCart\Support\Sanitizer;
 use Netopia\Payment2\Enum\ErrorCode;
@@ -89,29 +90,8 @@ if ($missing !== []) {
     return;
 }
 
-// Pre-flight: NETOPIA signs every IPN with JWT and we verify using the
-// merchant's public key. If the key for the selected mode hasn't been
-// uploaded (or pasted), the IPN handler will reject every callback with
-// "Public key not configured" — the customer pays but the order stays stuck
-// in "Open" because no IPN can finalise it. Fail fast here so the admin
-// sees the problem on the first test order instead of after customers
-// complain about stuck orders.
-$paymentId = Arr::int($order_info, 'payment_id');
-$publicKeyForMode = Bootstrap::instance()->keyStorage->load($params, 'public_key', $paymentId, $paymentMode);
-if ($publicKeyForMode === '') {
-    Bootstrap::instance()->logger->error(
-        'NETOPIA checkout aborted: public key not configured for ' . $paymentMode->value
-        . ' mode — upload or paste the ' . $paymentMode->value . '_public_key in the payment method settings',
-        ['order_id' => $order_id, 'payment_id' => $paymentId, 'mode' => $paymentMode->value],
-    );
-    $pp_response = [
-        'order_status' => 'F',
-        'reason_text' => 'NETOPIA Payments is not fully configured: the ' . $paymentMode->value
-            . ' public key is missing. IPN callbacks cannot be verified without it, so orders '
-            . 'would otherwise remain stuck in "Open" after payment.',
-    ];
-    return;
-}
+// No public key is needed to take a payment: NETOPIA's notifications are
+// verified with the key NETOPIA publishes (Ipn\NetopiaKey), built in.
 
 $installments = 1;
 if (!empty($params['allow_installments']) && $params['allow_installments'] === 'Y') {
@@ -213,6 +193,8 @@ $paymentInfoUpdate = [
     'transaction_id' => $ntpId,
     'netopia_order_id' => $netopiaOrderId,
     'netopia_start_amount' => IpnHandler::formatAmount($startAmount, $startCurrency),
+    // A new attempt: an earlier attempt's "Expired card" is not this one's.
+    'netopia_processor_message' => '',
 ];
 
 // Dispatch based on (errorCode, status) combination
@@ -280,10 +262,12 @@ switch ($flow) {
     default:
         // Approved and failed payments are recorded the same way: the status
         // mapper turns NETOPIA's status into the order status for both.
+        $processorResponse = ProcessorResponse::fromBlock($errorBlock);
+        $paymentInfoUpdate['netopia_processor_message'] = $processorResponse->text();
         fn_update_order_payment_info($order_id, $paymentInfoUpdate);
         $pp_response = [
             'order_status' => $bootstrap->statusMapper->map($ntpStatus, $params),
-            'reason_text' => $bootstrap->statusMessage->forCustomer($status, Arr::string($errorBlock, 'message')),
+            'reason_text' => $bootstrap->statusMessage->forCustomer($status, $processorResponse->message, $processorResponse->code),
             'transaction_id' => $ntpId,
         ];
         break;

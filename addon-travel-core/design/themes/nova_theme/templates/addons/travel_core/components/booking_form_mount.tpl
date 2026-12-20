@@ -21,10 +21,11 @@
 
 {if $travel_booking_product_id}
 <!-- [travel_core] BOOKING FORM RENDERING for product_id={$travel_booking_product_id} -->
-{* The engine's inline search swaps results into the SAME shell the
-   standalone results pages use: everything after .travel-search-form-wrapper
-   inside .travel-search-results-page gets replaced by the fetched offers.
-   .travel-pdp-results scopes any PDP-specific layout neutralization. *}
+{* The engine's inline search replaces everything after
+   .travel-search-form-wrapper inside .travel-search-results-page with the
+   supplier's answer: the hotel's room cards (design_a_results.tpl).
+   .travel-pdp-results is the hotel page's hook for its layout (design-a.css)
+   and its package modes (HotelModes.jsx). *}
 <div class="travel-search-results-page travel-pdp-results">
     <div class="travel-search-form-wrapper">
         <div id="travel-booking-root"
