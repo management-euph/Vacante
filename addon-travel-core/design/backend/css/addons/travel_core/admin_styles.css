@@ -949,8 +949,9 @@ a.travel-cron-menu__item:focus {
 /* The admin's fold arrow (components/fold_chevron.tpl), wherever Travel
  * Core and its providers fold something: right while folded, down when
  * unfolded. It turns with its parent: a button's aria-expanded (Cron
- * commands, a country of the Destinations picker) or an open <details>,
- * whose summary (.travel-fold) shows it in place of the browser's marker. */
+ * commands, a country of the Destinations picker, a booking's technical
+ * details) or an open <details>, whose summary (.travel-fold) shows it in
+ * place of the browser's marker. */
 .travel-fold-chevron {
     flex: none;
     vertical-align: middle;
@@ -3168,9 +3169,6 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
 .travel-bv__xstep:focus-visible,
 .travel-bv__viewer:focus-visible,
 .travel-bv__tech-copy:focus-visible { outline: 2px solid var(--bv-tech-accent); outline-offset: 2px; }
-
-.travel-bv__chevron { flex: none; transition: transform .15s; }
-.travel-bv__tech-toggle[aria-expanded="false"] .travel-bv__chevron { transform: rotate(-90deg); }
 
 .travel-bv__chips { display: flex; flex: 1 1 320px; flex-wrap: wrap; gap: 8px; }
 

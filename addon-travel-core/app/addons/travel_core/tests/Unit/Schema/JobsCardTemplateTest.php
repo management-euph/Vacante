@@ -144,11 +144,11 @@ final class JobsCardTemplateTest extends TestCase
 
     /**
      * Travel Core's admin folds share one arrow (components/fold_chevron.tpl),
-     * right while folded and down when unfolded: Cron commands' heading and a
-     * country of the Destinations picker, buttons with aria-expanded, and
-     * every <details>, whose summary (.travel-fold) shows it in place of the
-     * browser's marker. The order booking card's two folds say Show / Hide in
-     * words instead.
+     * right while folded and down when unfolded: Cron commands' heading, a
+     * country of the Destinations picker and a booking's technical details,
+     * buttons with aria-expanded, and every <details>, whose summary
+     * (.travel-fold) shows it in place of the browser's marker. The order
+     * booking card's two folds say Show / Hide in words instead.
      */
     public function testTheFoldsShareOneArrow(): void
     {
@@ -192,9 +192,10 @@ final class JobsCardTemplateTest extends TestCase
         self::assertSame(7, $folds, 'the folds checked');
         self::assertSame(2, $words, 'the order booking card\'s');
 
-        // A country of the Destinations picker: aria-expanded turns the arrow.
+        // The buttons: aria-expanded turns the arrow.
         $country = self::code('destination_country');
         self::assertMatchesRegularExpression('/<button type="button" class="travel-dest-country__toggle" aria-expanded="[^"]+" aria-controls="[^"]+">\s*' . preg_quote($include, '/') . '/', $country);
+        self::assertMatchesRegularExpression('/<button type="button" class="travel-bv__tech-toggle" id="travel_bv_tech_toggle" aria-expanded="false" aria-controls="travel_bv_tech_body" data-ca-travel-bv-toggle>\s*' . preg_quote($include, '/') . '/', self::code('booking_technical'));
         $picker = (string) file_get_contents(self::repo() . '/js/addons/travel_core/destination-picker.js');
         foreach ([$country, $picker] as $src) {
             self::assertDoesNotMatchRegularExpression('/[\x{25B6}\x{25BC}]/u', $src, 'no ▶ / ▼ drawn in text');
@@ -207,6 +208,7 @@ final class JobsCardTemplateTest extends TestCase
         self::assertMatchesRegularExpression('/summary\.travel-fold::-webkit-details-marker \{\s*display: none;/', $css, 'nor Safari\'s');
         self::assertMatchesRegularExpression('/@media \(prefers-reduced-motion: reduce\) \{\s*\.travel-fold-chevron \{\s*transition: none;/', $css);
         self::assertStringNotContainsString('travel-cron-commands__chevron', $css);
+        self::assertStringNotContainsString('travel-bv__chevron', $css);
 
         $lang = require dirname(__DIR__, 3) . '/lang_keys.php';
         self::assertSame(['en' => 'Cron commands', 'ro' => 'Comenzi cron'], $lang['travel_core.jobs_commands_title'] ?? null);
