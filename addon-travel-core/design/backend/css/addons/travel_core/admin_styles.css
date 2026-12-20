@@ -733,6 +733,30 @@
     cursor: progress;
 }
 
+/* Beside a job's Run outside its row (a Needs attention line, the stopped
+ * cron's list, a tool): the row's state while the job runs and how it
+ * ended, and "View log" (cron-jobs.js). */
+.travel-cron-run-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    vertical-align: middle;
+}
+
+.travel-cron-run-status[hidden] {
+    display: none;
+}
+
+.travel-cron-run-status .travel-cron-hint {
+    margin-top: 0;
+}
+
+/* Under a tool's form, as Queue images for a scope. */
+.travel-cron-form + .travel-cron-run-status {
+    margin-top: 10px;
+}
+
 .travel-cron-sr {
     position: absolute;
     width: 1px;
@@ -1154,6 +1178,13 @@ a.travel-cron-menu__item:focus {
 .travel-cron-attention__text .travel-cron-hint--bad {
     display: block;
     font-size: 12px;
+}
+
+/* The words take the room left, so a line's Run and the job's state beside
+ * it (cron-jobs.js) stay together on the right. */
+.travel-cron-attention__text,
+.travel-cron-stopped__what {
+    flex: 1 1 auto;
 }
 
 /* A stopped cron's line (components/cron_stopped.tpl): the words and the

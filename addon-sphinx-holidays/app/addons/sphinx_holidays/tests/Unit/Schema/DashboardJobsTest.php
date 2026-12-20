@@ -175,6 +175,32 @@ final class DashboardJobsTest extends TestCase
         }
     }
 
+    /**
+     * Queue images for a scope and a Needs attention Run run the job in its
+     * row, as the jobs card's own Run (data-travel-cron-show="row"; Travel
+     * Core's cron-jobs.js): Queue images is on the jobs card. A job's line
+     * names its job (data-travel-cron-for), so the script says beside its
+     * Run that the job is running, then reads the line again; the lines that
+     * are no job's name none. Check one hotel's checks have no row: their
+     * log still opens in a new window.
+     */
+    public function testTheScopeAndAttentionRunsGoInTheJobsRow(): void
+    {
+        $pages = self::pages();
+        self::assertSame(1, preg_match('/<form\b[^>]*>/', $pages['image_scope.tpl'], $scope));
+        self::assertStringContainsString(' data-travel-cron-show="row"', $scope[0]);
+        self::assertContains('sync_images', array_merge(...array_values(CronPlan::STAGES)), 'Queue images\' row is on the jobs card');
+        self::assertSame(1, preg_match('/<form\b[^>]*>/', $pages['check_hotel.tpl'], $check));
+        self::assertStringNotContainsString('data-travel-cron-show', $check[0], 'a one-hotel check has no row');
+
+        $manage = $pages['manage.tpl'];
+        self::assertStringContainsString('<li class="travel-cron-attention__item"{if $item.mode} data-travel-cron-for="{$item.mode|escape:html}"{/if}>', $manage);
+        preg_match_all('/\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*\}/', $manage, $runs);
+        self::assertCount(1, $runs[0]);
+        self::assertStringContainsString('job=$item.mode', $runs[0][0]);
+        self::assertStringEndsWith(' show="row"}', $runs[0][0]);
+    }
+
     /** The forms send nothing runParams() would drop, and runParams() reads every field they send. */
     public function testTheFormsSendTheFieldsTheRunReads(): void
     {

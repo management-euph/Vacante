@@ -78,7 +78,10 @@
                         {/if}
                         {$_name = __("novoton_holidays.dash_job_`$item.mode`")}
                         {$_at = $item.at|date_format:"`$settings.Appearance.date_format`, `$settings.Appearance.time_format`"}
-                        <li class="travel-cron-attention__item">
+                        {** The job's line (data-travel-cron-for): its Run goes in the job's row
+                           (show="row"), and when the job ends the line reads as the dashboard
+                           prints it then (Travel Core's cron-jobs.js). **}
+                        <li class="travel-cron-attention__item" data-travel-cron-for="{$item.mode|escape:html}">
                             <span class="travel-cron-attention__text">
                                 {if $item.kind == "failed"}
                                     {__("novoton_holidays.dash_attention_failed", ["[job]" => $_name, "[date]" => $_at])}
@@ -95,7 +98,7 @@
                                     {__("novoton_holidays.dash_attention_no_season", ["[with]" => $item.hotels_with_season, "[total]" => $item.hotels_total])}
                                 {/if}
                             </span>
-                            {include file="addons/travel_core/components/run_job.tpl" run_dispatch="novoton_holidays.run_job" job=$item.mode label=__("novoton_holidays.dash_attention_run", ["[job]" => $_name]) class="btn btn-primary"}
+                            {include file="addons/travel_core/components/run_job.tpl" run_dispatch="novoton_holidays.run_job" job=$item.mode label=__("novoton_holidays.dash_attention_run", ["[job]" => $_name]) class="btn btn-primary" show="row"}
                         </li>
                     {/foreach}
                 </ul>
@@ -136,7 +139,8 @@
                     </div>
                     <div class="travel-cron-tools__group">
                         <h4>{__("novoton_holidays.dash_tools_maintenance")}</h4>
-                        {include file="addons/travel_core/components/run_job.tpl" run_dispatch="novoton_holidays.run_job" job="recompute_calendar_prices" label=__("novoton_holidays.dash_tool_recompute_calendar") class="btn" confirm=__("novoton_holidays.dash_tool_recompute_calendar_confirm")}
+                        {** Runs in the job's row, as its own Run does; beside the button, the job's state while it runs and how it ended. **}
+                        {include file="addons/travel_core/components/run_job.tpl" run_dispatch="novoton_holidays.run_job" job="recompute_calendar_prices" label=__("novoton_holidays.dash_tool_recompute_calendar") class="btn" confirm=__("novoton_holidays.dash_tool_recompute_calendar_confirm") show="row"}
                         <p class="travel-cron-hint">{__("novoton_holidays.dash_tool_recompute_calendar_hint")}</p>
                     </div>
                 </div>

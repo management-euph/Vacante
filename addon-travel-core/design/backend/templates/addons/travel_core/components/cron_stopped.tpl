@@ -5,6 +5,9 @@
    of its jobs was; the dashboard leaves those jobs out of its own lines
    (alert.folded).
 
+   A job's Run goes in the job's row (show="row", cron-jobs.js); its line
+   (data-travel-cron-for) says the job is running, then how it ended.
+
    Params:
      alert         CronStoppedAlert::build()
      has_key       FALSE: no command can run yet, so the fix is a key (its card
@@ -27,7 +30,7 @@
         <summary>{$alert.show|escape:html}</summary>
         <ul class="travel-cron-stopped__list">
             {foreach from=$alert.jobs item=_job}
-                <li class="travel-cron-stopped__job">
+                <li class="travel-cron-stopped__job" data-travel-cron-for="{$_job.mode|escape:html}">
                     <span class="travel-cron-stopped__what">
                         <strong>{$_job.name|escape:html}</strong>
                         {if $_job.kind == "late"}
@@ -37,7 +40,7 @@
                             <span class="travel-cron-pill travel-cron-pill--none">{__("travel_core.jobs_state_never")}</span>
                         {/if}
                     </span>
-                    {include file="addons/travel_core/components/run_job.tpl" run_dispatch=$run_dispatch job=$_job.mode label=__("travel_core.jobs_run") class="btn"}
+                    {include file="addons/travel_core/components/run_job.tpl" run_dispatch=$run_dispatch job=$_job.mode label=__("travel_core.jobs_run") class="btn" show="row"}
                 </li>
             {/foreach}
         </ul>

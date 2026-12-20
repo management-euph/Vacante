@@ -229,7 +229,7 @@ final class DashboardPageTest extends TestCase
         self::assertStringContainsString('{if $_job.mode == "sync_images"}{$_queue = $_job}{/if}', $tpl);
         self::assertStringContainsString('{if $sphinx_cron_has_key && $_queue}', $tpl);
         self::assertSame(2, preg_match_all('/<button type="button" class="btn travel-cron-copy" data-copy="\{\$_queue\.(url|cli)\|escape:html\}" data-sphinx-scope-base="\{\$_queue\.\1\|escape:html\}" data-sphinx-scope-format="\1">/', $tpl), 'Copy URL and Copy CLI command, buttons that never submit the run');
-        self::assertStringContainsString('class="travel-cron-run-form travel-cron-form" data-sphinx-scope>', $tpl);
+        self::assertStringContainsString('class="travel-cron-run-form travel-cron-form" data-travel-cron-show="row" data-sphinx-scope>', $tpl, 'Run goes in Queue images\' row (DashboardJobsTest)');
         self::assertStringContainsString('{script src="js/addons/sphinx_holidays/image-scope.js"}', $tpl);
         self::assertFileExists(dirname(__DIR__, 6) . '/js/addons/sphinx_holidays/image-scope.js');
     }

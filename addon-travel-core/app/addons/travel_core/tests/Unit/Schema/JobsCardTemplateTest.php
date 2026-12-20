@@ -410,6 +410,23 @@ final class JobsCardTemplateTest extends TestCase
     }
 
     /**
+     * A Run outside the row (a Needs attention line, the stopped cron's list,
+     * a tool) runs the job in its row, and the script shows the row's state
+     * beside it in a slot of its own: laid out in a row, and gone while it
+     * has nothing to say (its display would otherwise outdo [hidden]).
+     */
+    public function testTheJobsStateBesideARunOutsideItsRow(): void
+    {
+        $css = (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/admin_styles.css');
+        self::assertMatchesRegularExpression('/\.travel-cron-run-status \{[^}]*display: inline-flex;/', $css);
+        self::assertMatchesRegularExpression('/\.travel-cron-run-status\[hidden\] \{[^}]*display: none;/', $css);
+
+        $js = (string) file_get_contents(self::repo() . '/js/addons/travel_core/cron-jobs.js');
+        self::assertStringContainsString("slot.className = 'travel-cron-run-status';", $js);
+        self::assertStringContainsString("each('[data-travel-cron-for]'", $js, 'a line names its job');
+    }
+
+    /**
      * What the script writes comes from the card, in the admin's language;
      * the server's clock, so a running job's clock counts from its real
      * start; the pill of a run just started; and a status line that tells a

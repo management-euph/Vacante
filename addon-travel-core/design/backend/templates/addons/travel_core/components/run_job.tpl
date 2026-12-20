@@ -10,6 +10,9 @@
    Where the job's log goes, cron-jobs.js (loaded by jobs_card.tpl) decides:
      show="row"    the job's row: the form is posted in the page, the row
                    shows the run going, then its new state and "View log";
+                   a Run outside the row (Needs attention, a tool) runs
+                   there too, and beside it the job's state shows while it
+                   runs and how it ended;
      show="log"    a report (Check status, Reset progress): its log opens at
                    once in a window inside the page;
      none          a new window, posted into by the script (CS-Cart's admin

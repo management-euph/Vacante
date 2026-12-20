@@ -135,6 +135,32 @@ final class DashboardJobsTemplateTest extends TestCase
         self::assertStringNotContainsString('addons/novoton_holidays/components/job_row.tpl', $manage);
     }
 
+    /**
+     * Needs attention's Run and Tools' Recompute calendar prices run the job
+     * in its row, as the jobs card's own Run (show="row"; Travel Core's
+     * cron-jobs.js): the jobs card shows every job they run. A job's line
+     * names its job (data-travel-cron-for), so the script says beside its
+     * Run that the job is running, then reads the line again as the
+     * dashboard prints it. The destination alerts are no job's: they name none.
+     */
+    public function testTheOtherRunsGoInTheJobsRow(): void
+    {
+        $manage = self::dashboardTemplates()['manage'];
+        preg_match_all('/\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*\}/', $manage, $runs);
+        self::assertCount(2, $runs[0]);
+        foreach ($runs[0] as $run) {
+            self::assertStringEndsWith(' show="row"}', $run);
+        }
+
+        self::assertStringContainsString('<li class="travel-cron-attention__item" data-travel-cron-for="{$item.mode|escape:html}">', $manage);
+        self::assertSame(1, substr_count($manage, 'data-travel-cron-for='), 'the destination alerts name no job');
+        self::assertStringContainsString('job=$item.mode', $runs[0][0]);
+
+        self::assertStringContainsString('job="recompute_calendar_prices"', $runs[0][1]);
+        self::assertStringContainsString('confirm=__("novoton_holidays.dash_tool_recompute_calendar_confirm")', $runs[0][1], 'it still asks first');
+        self::assertContains('recompute_calendar_prices', array_merge(...array_values(CronPlanBuilder::STAGES)), 'its row is on the jobs card');
+    }
+
     public function testTheSectionKeepsItsAnchorAndItsScriptLoadsInsideTheCapture(): void
     {
         $manage = self::tpl('views/novoton_holidays/manage.tpl');

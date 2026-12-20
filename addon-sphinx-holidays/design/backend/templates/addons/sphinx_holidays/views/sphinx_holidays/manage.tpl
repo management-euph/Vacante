@@ -86,7 +86,10 @@
                             {continue}
                         {/if}
                         {$_at = $item.at|date_format:$_date}
-                        <li class="travel-cron-attention__item">
+                        {** A job's line (data-travel-cron-for; the others have no job): its Run
+                           goes in the job's row (show="row"), and when the job ends the line
+                           reads as the dashboard prints it then (Travel Core's cron-jobs.js). **}
+                        <li class="travel-cron-attention__item"{if $item.mode} data-travel-cron-for="{$item.mode|escape:html}"{/if}>
                             {if $item.kind == "refused"}
                                 <span class="travel-cron-attention__text">{__("sphinx_holidays.dash_attention_refused", ["[date]" => $_at])}</span>
                                 <a class="btn btn-primary" href="#sphinx-crontab">{__("sphinx_holidays.dash_attention_copy_commands")}</a>
@@ -111,7 +114,7 @@
                                         {__("sphinx_holidays.dash_attention_late", ["[job]" => $_name, "[date]" => $_at, "[schedule]" => __($item.schedule_key, $item.schedule_params)])}
                                     {/if}
                                 </span>
-                                {include file="addons/travel_core/components/run_job.tpl" run_dispatch="sphinx_holidays.run_job" job=$item.mode label=__("sphinx_holidays.dash_attention_run", ["[job]" => $_name]) class="btn btn-primary"}
+                                {include file="addons/travel_core/components/run_job.tpl" run_dispatch="sphinx_holidays.run_job" job=$item.mode label=__("sphinx_holidays.dash_attention_run", ["[job]" => $_name]) class="btn btn-primary" show="row"}
                             {/if}
                         </li>
                     {/foreach}

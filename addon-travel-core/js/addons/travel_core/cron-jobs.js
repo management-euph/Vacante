@@ -17,8 +17,11 @@
 //    and Reset progress open their report in that window at once; a job
 //    already running when the page loads keeps a clock too, and its row
 //    updates itself when the job ends;
-//  - every other job button (a "Needs attention" Run, Check one hotel)
-//    opens the job's log in a NEW window. The ones carrying
+//  - the job's Run elsewhere on the page (a "Needs attention" line, a job of
+//    the stopped cron's list, a tool that runs it) runs it in its row too,
+//    and beside it the job's state shows while it runs and how it ended;
+//  - any other job button (Check one hotel, a Run whose job has no row on
+//    the page) opens the job's log in a NEW window. The ones carrying
 //    data-travel-cron-confirm ask first (the question comes from the
 //    template, no inline JS), and so does a ticked box that makes the run
 //    write. A form's required fields are checked, and the button pressed is
@@ -110,14 +113,16 @@
 
     // ── Run / Check status / Force full sync / Reset progress / attention "Run …" ──
     //
-    // Every one of them is a .travel-cron-run-form (components/run_job.tpl),
-    // and each must open the job's log in a NEW window, leaving the dashboard
-    // where it was. target="_blank" alone did not do it: CS-Cart's admin
-    // scripts take over form submits on the page and the job replaced the
-    // dashboard. So the submit is handled here, before theirs: ask first
-    // where the form says so, open a named window inside the click (so no
-    // popup blocker objects), and post into it with the native submit(),
-    // which fires no submit event for anything else to intercept.
+    // Every one of them is a .travel-cron-run-form (components/run_job.tpl).
+    // The ones that say where their log goes (data-travel-cron-show) run in
+    // the page, below; any other opens the job's log in a NEW window,
+    // leaving the dashboard where it was. target="_blank" alone did not do
+    // it: CS-Cart's admin scripts take over form submits on the page and the
+    // job replaced the dashboard. So the submit is handled here, before
+    // theirs: ask first where the form says so, open a named window inside
+    // the click (so no popup blocker objects), and post into it with the
+    // native submit(), which fires no submit event for anything else to
+    // intercept.
     // The native submit() below checks no field and sends no button, so this
     // does both: a required field left empty stops the run, and the button
     // pressed (a form with several, as Check one hotel) rides in a hidden field.
@@ -244,9 +249,19 @@
         return strong ? strong.textContent.trim() : (row.getAttribute('data-travel-cron-job') || '');
     }
 
-    function isRunning(row) {
+    // The row's job (its mode), as its forms carry it.
+    function modeOf(row) {
+        return row.getAttribute('data-travel-cron-job') || '';
+    }
+
+    // ok, late, failed, running, stalled, never: the row's last-run cell.
+    function stateOf(row) {
         var cell = cellOf(row);
-        return !!cell && cell.getAttribute('data-travel-cron-state') === 'running';
+        return cell ? (cell.getAttribute('data-travel-cron-state') || '') : '';
+    }
+
+    function isRunning(row) {
+        return stateOf(row) === 'running';
     }
 
     // The words of the row's pill, for a screen reader: its clock left out.
@@ -277,16 +292,19 @@
         return (h > 0 ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
     }
 
-    // Every running row's clock, once a second while one runs.
+    // Every running job's clock, in its row and beside its other Run
+    // buttons, once a second while one runs.
     function tick() {
         var any = false;
         each('tr[data-travel-cron-job]', function (row) {
-            var slot = row.__travelCronSince && isRunning(row) ? row.querySelector('[data-travel-cron-elapsed]') : null;
-            if (!slot) { return; }
+            if (!row.__travelCronSince || !isRunning(row)) { return; }
             any = true;
-            var timer = slot.querySelector('[role="timer"]');
-            if (timer) { timer.textContent = clock((Date.now() - row.__travelCronSince) / 1000); }
-            slot.hidden = false;
+            var text = clock((Date.now() - row.__travelCronSince) / 1000);
+            clocksOf(row).forEach(function (slot) {
+                var timer = slot.querySelector('[role="timer"]');
+                if (timer) { timer.textContent = text; }
+                slot.hidden = false;
+            });
         });
         if (!any && shared.ticker) {
             clearInterval(shared.ticker);
@@ -314,14 +332,9 @@
         return parseInt((card && card.getAttribute('data-travel-cron-now')) || '0', 10);
     }
 
-    // "View log" under the row's state, while its run goes and after: the
-    // text of the last run started from this page.
-    function addLogLink(row) {
+    // "View log": the text of the last run started from this page.
+    function logButton(row) {
         var run = row.__travelCronLog;
-        var cell = cellOf(row);
-        if (!run || !cell || cell.querySelector('.travel-cron-log-open')) { return; }
-        var line = document.createElement('div');
-        line.className = 'travel-cron-hint';
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'travel-cron-log-open';
@@ -330,8 +343,29 @@
             e.preventDefault();
             openLog(row.__travelCronLog || run, btn);
         });
-        line.appendChild(btn);
+        return btn;
+    }
+
+    // "View log" under the row's state, while its run goes and after.
+    function addLogLink(row) {
+        var cell = cellOf(row);
+        if (!row.__travelCronLog || !cell || cell.querySelector('.travel-cron-log-open')) { return; }
+        var line = document.createElement('div');
+        line.className = 'travel-cron-hint';
+        line.appendChild(logButton(row));
         cell.appendChild(line);
+    }
+
+    // The row's last-run cell as the server printed it, without what the
+    // page added (View log, a note): what goes back if the end of a run
+    // cannot be read.
+    function asPrinted(cell) {
+        var copy = cell.cloneNode(true);
+        Array.prototype.slice.call(copy.querySelectorAll('.travel-cron-log-open, [data-travel-cron-note]')).forEach(function (node) {
+            var line = node.hasAttribute('data-travel-cron-note') ? node : node.parentNode;
+            line.parentNode.removeChild(line);
+        });
+        return copy;
     }
 
     // Why the page could not follow the run, under the row's state.
@@ -355,7 +389,14 @@
         var same = isRunning(row) && row.__travelCronSince > 0 && fresh.getAttribute('data-travel-cron-state') === 'running'
             && (cell.getAttribute('data-travel-cron-started') || '') === (fresh.getAttribute('data-travel-cron-started') || '');
         var kept = same ? row.__travelCronSince : 0;
-        cell.innerHTML = fresh.innerHTML;
+        // View log stays the same button, so focus on it, or the log window
+        // opened from it, keeps its place.
+        var log = row.__travelCronLog ? cell.querySelector('.travel-cron-log-open') : null;
+        var logLine = log ? log.parentNode : null;
+        Array.prototype.slice.call(cell.childNodes).forEach(function (node) {
+            if (node !== logLine) { cell.removeChild(node); }
+        });
+        cell.insertAdjacentHTML('afterbegin', fresh.innerHTML);
         ['data-travel-cron-state', 'data-travel-cron-started'].forEach(function (name) {
             if (fresh.hasAttribute(name)) {
                 cell.setAttribute(name, fresh.getAttribute(name));
@@ -375,8 +416,8 @@
     }
 
     // Read the dashboard again and put each job's last-run cell into its
-    // row. True when it could be read: a session that ended answers with the
-    // login page, which has no jobs card.
+    // row. Hands on the page read, or null when it could not be read: a
+    // session that ended answers with the login page, which has no jobs card.
     function refresh(jobs) {
         return window.fetch(window.location.href, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
             .then(function (res) {
@@ -385,7 +426,7 @@
             .then(function (html) {
                 var doc = html ? new window.DOMParser().parseFromString(html, 'text/html') : null;
                 var card = doc ? doc.querySelector('.travel-cron-jobs') : null;
-                if (!card) { return false; }
+                if (!card) { return null; }
                 jobs.forEach(function (job) {
                     var row = rowOf(job);
                     var fresh = cellOf(rowOf(job, doc));
@@ -393,10 +434,10 @@
                         setCell(row, fresh, serverNow(card));
                     }
                 });
-                return true;
+                return doc;
             })
             .catch(function () {
-                return false;
+                return null;
             });
     }
 
@@ -405,7 +446,7 @@
         var jobs = [];
         each('tr[data-travel-cron-job]', function (row) {
             if (!row.__travelCronRun && isRunning(row)) {
-                jobs.push(row.getAttribute('data-travel-cron-job'));
+                jobs.push(modeOf(row));
             }
         });
         return jobs;
@@ -424,11 +465,13 @@
             }
             var jobs = watched();
             if (jobs.length === 0) { return; }
-            refresh(jobs).then(function (read) {
-                if (!read) { return; }
+            refresh(jobs).then(function (doc) {
+                if (!doc) { return; }
                 jobs.forEach(function (job) {
                     var row = rowOf(job);
-                    if (row && !isRunning(row)) {
+                    if (!row || row.__travelCronRun) { return; }
+                    mirror(row, doc);
+                    if (!isRunning(row)) {
                         announce(row, pillText(row));
                     }
                 });
@@ -446,15 +489,18 @@
         }
     }
 
-    // A job already running when the page loads: its clock, then watch it.
+    // A job already running when the page loads: its clock, its state beside
+    // its other Run buttons, then watch it.
     function initRunning() {
         each('tr[data-travel-cron-job]', function (row) {
             if (row.__travelCronSeen) { return; }
             row.__travelCronSeen = true;
-            var since = isRunning(row) ? sinceOf(cellOf(row), serverNow(cardOf(row))) : 0;
+            if (!isRunning(row)) { return; }
+            var since = sinceOf(cellOf(row), serverNow(cardOf(row)));
             if (since > 0) {
                 startClock(row, since);
             }
+            mirror(row, null);
         });
         watch();
     }
@@ -512,7 +558,7 @@
         var card = cardOf(row);
         var cell = cellOf(row);
         if (!cell) { return; }
-        var before = cell.cloneNode(true);
+        var before = asPrinted(cell);
         var earlier = row.__travelCronLog || null;
         var run = { title: word(card, 'log-title', 'Run log: [job]').split('[job]').join(nameOf(row)), text: '', done: false, note: '' };
         row.__travelCronRun = run;
@@ -529,6 +575,7 @@
         startClock(row, Date.now());
         addLogLink(row);
         announce(row, pillText(row));
+        mirror(row, null);
 
         post(form, function (text) {
             run.text += text;
@@ -544,16 +591,17 @@
             if (trouble === 'not-started' && run.text === '') {
                 row.__travelCronLog = earlier; // no log of its own: View log stays the last run's
             }
-            return refresh([row.getAttribute('data-travel-cron-job')]).then(function (read) {
-                if (!read) {
+            return refresh([modeOf(row)]).then(function (doc) {
+                if (!doc) {
                     setCell(row, before, 0); // the row as it was; View log keeps what the run printed
                 }
                 // The page lost the run while the job may still be going.
-                var note = trouble === 'not-started' || (trouble === 'lost' && (!read || isRunning(row)))
+                var note = trouble === 'not-started' || (trouble === 'lost' && (!doc || isRunning(row)))
                     ? word(card, trouble, '')
                     : '';
                 run.note = note;
                 addNote(row, note);
+                mirror(row, doc);
                 showText(run);
                 announce(row, (pillText(row) + (note ? '. ' + note : '')).trim());
                 watch();
@@ -579,26 +627,185 @@
         });
     }
 
-    // The run buttons of a row (Run and the menu's runs) while it runs: still
-    // focusable, said to be unavailable; launch() ignores them meanwhile.
+    // Every run button of the job (Run, the menu's runs, wherever the menu
+    // is, and its Run elsewhere on the page) while it runs: still focusable,
+    // said to be unavailable; launch() ignores them meanwhile.
     function setBusy(row, busy) {
-        var forms = Array.prototype.slice.call(row.querySelectorAll('form[data-travel-cron-show="row"]'));
-        var toggle = row.querySelector('.travel-cron-menu-toggle');
-        var menu = toggle ? document.getElementById(toggle.getAttribute('aria-controls') || '') : null;
-        if (menu && !row.contains(menu)) { // its menu, lifted onto <body> while open
-            forms = forms.concat(Array.prototype.slice.call(menu.querySelectorAll('form[data-travel-cron-show="row"]')));
-        }
-        forms.forEach(function (form) {
-            var btn = form.querySelector('button[type="submit"], input[type="submit"]');
-            if (!btn) { return; }
-            if (busy) {
-                btn.setAttribute('aria-disabled', 'true');
-                btn.classList.add('disabled');
-            } else {
-                btn.removeAttribute('aria-disabled');
-                btn.classList.remove('disabled');
+        var job = modeOf(row);
+        each('form[data-travel-cron-show="row"]', function (form) {
+            if (jobOf(form) !== job) { return; }
+            Array.prototype.slice.call(form.querySelectorAll('button[type="submit"], input[type="submit"]')).forEach(function (btn) {
+                if (busy) {
+                    btn.setAttribute('aria-disabled', 'true');
+                    btn.classList.add('disabled');
+                } else {
+                    btn.removeAttribute('aria-disabled');
+                    btn.classList.remove('disabled');
+                }
+            });
+        });
+    }
+
+    // ── The job's Run elsewhere on the page ──
+    //
+    // A Run outside the job's row carries show="row" too: a "Needs attention"
+    // line's, a job's in the stopped cron's list (each line names its job in
+    // data-travel-cron-for), a tool's (Recompute calendar prices, Queue images
+    // for a scope). The job runs in its row, as from its own Run, and beside
+    // each the row's state shows (a slot, data-travel-cron-status): while the
+    // job runs, its pill and clock, wherever it was started from. When it
+    // ends, a line reads as the dashboard prints it then (read again for the
+    // row), or, when the dashboard has no line for the job any more, says the
+    // job's name and how it ended; a tool keeps the row's state beside it.
+    // "View log" follows each. The other lines, and the count in the
+    // heading, stay as they were until the page is loaded again.
+
+    // The job's lines and its tools' forms: its Run buttons outside its row
+    // and its ⋯ menu.
+    function placesOf(job) {
+        var places = [];
+        if (job === '') { return places; }
+        each('[data-travel-cron-for]', function (line) {
+            if (line.getAttribute('data-travel-cron-for') === job) { places.push(line); }
+        });
+        each('form[data-travel-cron-show="row"]', function (form) {
+            if (jobOf(form) === job && !form.closest('tr[data-travel-cron-job], .travel-cron-menu, [data-travel-cron-for]')) {
+                places.push(form);
             }
         });
+        return places;
+    }
+
+    function isLine(place) {
+        return place.hasAttribute('data-travel-cron-for');
+    }
+
+    // The slot beside a place: a line's last part, or what follows a tool's
+    // form; made when $make says so.
+    function slotOf(place, job, make) {
+        var line = isLine(place);
+        var near = line ? place.lastElementChild : place.nextElementSibling;
+        if (near && near.getAttribute('data-travel-cron-status') === job) { return near; }
+        if (!make) { return null; }
+        var slot = document.createElement('span');
+        slot.className = 'travel-cron-run-status';
+        slot.setAttribute('data-travel-cron-status', job);
+        if (line) {
+            place.appendChild(slot);
+        } else {
+            place.parentNode.insertBefore(slot, place.nextSibling);
+        }
+        return slot;
+    }
+
+    // The row's state in a slot: its pill (with the clock tick() keeps), the
+    // note if the page lost the run, and "View log", the same button each
+    // time, so focus on it, or the log window it opened, keeps its place. A
+    // slot of a line the dashboard printed again (data-travel-cron-bare)
+    // leaves how the job ended to the line's own words.
+    function fillStatus(slot, row) {
+        var cell = cellOf(row);
+        var log = slot.querySelector('.travel-cron-log-open');
+        Array.prototype.slice.call(slot.childNodes).forEach(function (node) {
+            if (node !== log) { slot.removeChild(node); }
+        });
+        var pill = cell ? cell.querySelector('.travel-cron-pill') : null;
+        if (pill && (isRunning(row) || !slot.hasAttribute('data-travel-cron-bare'))) {
+            slot.insertBefore(pill.cloneNode(true), log);
+        }
+        var note = cell ? cell.querySelector('[data-travel-cron-note]') : null;
+        if (note) {
+            var said = document.createElement('span');
+            said.className = note.className;
+            said.textContent = note.textContent;
+            slot.insertBefore(said, log);
+        }
+        if (row.__travelCronLog) {
+            if (!log) { slot.appendChild(logButton(row)); }
+        } else if (log) {
+            slot.removeChild(log);
+        }
+        slot.hidden = !slot.firstChild;
+    }
+
+    // The job's line in the dashboard read again, at the same level: a job of
+    // the stopped cron's list, or a line of its own.
+    function lineIn(doc, job, inList) {
+        var lines = doc.querySelectorAll('[data-travel-cron-for]');
+        for (var i = 0; i < lines.length; i++) {
+            if (lines[i].getAttribute('data-travel-cron-for') === job && lines[i].classList.contains('travel-cron-stopped__job') === inList) {
+                return lines[i];
+            }
+        }
+        return null;
+    }
+
+    // A line once its job ended: as the dashboard prints it now, its Run
+    // ready again; or, when the dashboard has no line for the job any more,
+    // the job's name and its row's state, without its Run if the job is fine
+    // now. Focus that was on the line goes to its View log, else its Run.
+    function settleLine(line, row, doc) {
+        var job = modeOf(row);
+        var fresh = lineIn(doc, job, line.classList.contains('travel-cron-stopped__job'));
+        var focused = line.contains(document.activeElement);
+        var old = slotOf(line, job, false);
+        var log = old ? old.querySelector('.travel-cron-log-open') : null;
+        if (old) { line.removeChild(old); }
+        if (fresh) {
+            line.className = fresh.className;
+            line.innerHTML = fresh.innerHTML;
+        } else {
+            var what = line.querySelector('.travel-cron-attention__text, .travel-cron-stopped__what');
+            if (what) {
+                var name = document.createElement('strong');
+                name.textContent = nameOf(row);
+                what.textContent = '';
+                what.appendChild(name);
+            }
+            if (stateOf(row) === 'ok') {
+                Array.prototype.slice.call(line.querySelectorAll('form.travel-cron-run-form')).forEach(function (form) {
+                    form.parentNode.removeChild(form);
+                });
+            }
+        }
+        var slot = slotOf(line, job, true);
+        if (fresh) { slot.setAttribute('data-travel-cron-bare', ''); }
+        if (log) { slot.appendChild(log); }
+        fillStatus(slot, row);
+        initRunForms();
+        if (focused) {
+            var next = slot.querySelector('.travel-cron-log-open') || line.querySelector('button[type="submit"], input[type="submit"]');
+            if (next) { next.focus(); }
+        }
+    }
+
+    // The job's places, once its row changed: while it runs, its state beside
+    // each; once it ended and the dashboard was read again ($doc), each line
+    // settles; without $doc, each says what the row says.
+    function mirror(row, doc) {
+        var job = modeOf(row);
+        var running = isRunning(row);
+        placesOf(job).forEach(function (place) {
+            if (doc && !running && isLine(place)) {
+                settleLine(place, row, doc);
+                return;
+            }
+            var slot = slotOf(place, job, running);
+            if (slot) { fillStatus(slot, row); }
+        });
+    }
+
+    // A running job's clocks: its row's, and those beside its other Run buttons.
+    function clocksOf(row) {
+        var job = modeOf(row);
+        var clocks = Array.prototype.slice.call(row.querySelectorAll('[data-travel-cron-elapsed]'));
+        each('[data-travel-cron-status]', function (slot) {
+            if (slot.getAttribute('data-travel-cron-status') !== job) { return; }
+            Array.prototype.slice.call(slot.querySelectorAll('[data-travel-cron-elapsed]')).forEach(function (c) {
+                clocks.push(c);
+            });
+        });
+        return clocks;
     }
 
     // ── The log window ──

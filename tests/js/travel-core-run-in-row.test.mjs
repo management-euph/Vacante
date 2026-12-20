@@ -11,8 +11,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
  * reads as the server prints it, with "View log" under it, the run's own
  * text in a window inside the page. Check status and Reset progress print a
  * report: it opens in that window at once. A page that cannot follow the run
- * says so. Without fetch, or for a button with no row (Needs attention), a
- * new window as before.
+ * says so. Without fetch, or for a button that says nothing of where its log
+ * goes (Check one hotel), a new window as before. (A Run outside the row, as
+ * a Needs attention line's: travel-core-run-elsewhere.test.mjs.)
  */
 
 const SCRIPT = '../../addon-travel-core/js/addons/travel_core/cron-jobs.js';
@@ -148,7 +149,7 @@ beforeEach(async () => {
             <template data-travel-cron-running>${RUNNING_PILL}</template>
             <div class="travel-cron-sr" role="status" aria-live="polite" data-travel-cron-live></div>
         </section>
-        ${form('resort_list', '', '<button type="submit" class="btn btn-primary" id="attention-run">Rulează Lista stațiunilor</button>')}
+        ${form('resort_list', '', '<button type="submit" class="btn" id="other-run">Verifică un hotel</button>')}
     `;
     answerFetch();
     // Stands in for CS-Cart's admin handlers, which listen on the document.
@@ -395,6 +396,33 @@ describe('when the page cannot follow the run', () => {
         expect(dialog().querySelector('pre').textContent).toBe('Deprecated: something in core\nNOVOTON HOLIDAYS CRON - RESORT_LIST\n');
     });
 
+    it('a second run whose end cannot be read: the row as it was, with one View log, the new run\'s, and only the new note', async () => {
+        const first = streamed();
+        runs.push(first.response);
+        $('#run-resort_list').click();
+        first.write('first\n');
+        first.end();
+        await settle();
+        expect(viewLog('resort_list')).not.toBeNull();
+
+        const second = streamed();
+        runs.push(second.response);
+        pages = ['<!DOCTYPE html><html><body><form id="login"></form></body></html>'];
+        $('#run-resort_list').click();
+        second.write('second\n');
+        await settle();
+        second.cut();
+        await settle();
+
+        expect(cell('resort_list').getAttribute('data-travel-cron-state')).toBe('late');
+        expect(cell('resort_list').querySelectorAll('.travel-cron-log-open')).toHaveLength(1);
+        const notes = cell('resort_list').querySelectorAll('[data-travel-cron-note]');
+        expect(notes).toHaveLength(1);
+        expect(notes[0].textContent).toContain('Pagina a pierdut legătura cu rularea.');
+        viewLog('resort_list').click();
+        expect(dialog().querySelector('pre').textContent).toBe('second\n\nPagina a pierdut legătura cu rularea. Jobul poate rula în continuare: rândul lui se actualizează singur.');
+    });
+
     it('a run cut off while the job goes on: the row keeps the job\'s clock, says so, and is read again until it ends', async () => {
         const run = streamed();
         runs.push(run.response);
@@ -436,11 +464,11 @@ describe('when the page cannot follow the run', () => {
 });
 
 describe('a new window, as before', () => {
-    it('for a Run with no row to show it (Needs attention)', () => {
+    it('for a job button that says nothing of where its log goes (Check one hotel)', () => {
         const open = vi.spyOn(window, 'open').mockReturnValue({});
         const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => {});
 
-        $('#attention-run').click();
+        $('#other-run').click();
 
         expect(open).toHaveBeenCalledTimes(1);
         expect(submit).toHaveBeenCalledTimes(1);

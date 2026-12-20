@@ -78,7 +78,10 @@ final class CronStoppedTemplateTest extends TestCase
     /**
      * The jobs it holds, folded: each with what is wrong (late since when, or
      * never run) and the plain Run of the add-on's run_job action, which
-     * asks nothing and undoes nothing.
+     * asks nothing and undoes nothing. It runs in the job's row (show="row"),
+     * and the job's line names its job (data-travel-cron-for), so the script
+     * says beside its Run that the job is running, then how it ended
+     * (cron-jobs.js; tests/js/travel-core-run-elsewhere.test.mjs).
      */
     public function testTheJobsFoldUnderItEachWithItsRun(): void
     {
@@ -88,6 +91,8 @@ final class CronStoppedTemplateTest extends TestCase
         self::assertStringStartsWith('<details class="travel-cron-stopped__jobs">', $list);
         self::assertStringContainsString('<summary>{$alert.show|escape:html}</summary>', $list);
         self::assertStringContainsString('{foreach from=$alert.jobs item=_job}', $list);
+        self::assertStringContainsString('<li class="travel-cron-stopped__job" data-travel-cron-for="{$_job.mode|escape:html}">', $list);
+        self::assertStringContainsString('<span class="travel-cron-stopped__what">', $list, 'what the script rewrites once the job is no longer late');
         self::assertMatchesRegularExpression(
             '/\{if \$_job\.kind == "late"\}\s*<span class="travel-cron-pill travel-cron-pill--warn">.*\{__\("travel_core\.jobs_state_late"\)\}<\/span>\s*'
             . '<span class="travel-cron-hint">\{__\("travel_core\.jobs_finished_at", \["\[date\]" => \$_job\.at\|date_format:\$_format\]\)\}<\/span>\s*'
@@ -96,7 +101,7 @@ final class CronStoppedTemplateTest extends TestCase
         );
 
         preg_match_all('/\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*\}/', $tpl, $runs);
-        self::assertSame(['{include file="addons/travel_core/components/run_job.tpl" run_dispatch=$run_dispatch job=$_job.mode label=__("travel_core.jobs_run") class="btn"}'], $runs[0]);
+        self::assertSame(['{include file="addons/travel_core/components/run_job.tpl" run_dispatch=$run_dispatch job=$_job.mode label=__("travel_core.jobs_run") class="btn" show="row"}'], $runs[0]);
         self::assertStringContainsString('{if $alert.last_run}{__("travel_core.jobs_stopped_last", ["[date]" => $alert.last_run|date_format:$_format])}{/if}', $tpl, 'no date when the cron never ran');
     }
 
@@ -110,6 +115,7 @@ final class CronStoppedTemplateTest extends TestCase
         self::assertMatchesRegularExpression('/\.travel-cron-stopped__jobs > summary \{[^}]*cursor: pointer;/', $css);
         self::assertMatchesRegularExpression('/\.travel-cron-stopped__job \{[^}]*display: flex;[^}]*flex-wrap: wrap;/', $css);
         self::assertMatchesRegularExpression('/\.travel-cron-stopped__what \.travel-cron-hint \{[^}]*white-space: nowrap;/', $css, 'a date never breaks in two');
+        self::assertMatchesRegularExpression('/\.travel-cron-attention__text,\s*\.travel-cron-stopped__what \{[^}]*flex: 1 1 auto;/', $css, 'a Run and the job\'s state beside it stay together on the right');
     }
 
     /**

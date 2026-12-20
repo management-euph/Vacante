@@ -397,6 +397,25 @@ final class DashboardCronContractTest extends TestCase
         self::assertStringContainsString('{include file="addons/travel_core/components/run_job.tpl" run_dispatch="eurosite.run_job" job=$item.mode', $tpl, 'a job\'s line runs it as the jobs card does');
     }
 
+    /**
+     * A job's Needs attention Run runs it in its row, as the jobs card's own
+     * Run (show="row"; Travel Core's cron-jobs.js), and its line names its
+     * job (data-travel-cron-for), so the script says beside its Run that the
+     * job is running, then reads the line again. The lines that are no job's
+     * (refused, nothing sold, no immediate confirmation) name none.
+     */
+    public function testAJobsAttentionRunGoesInItsRow(): void
+    {
+        $tpl = self::pages()['manage.tpl'];
+        self::assertStringContainsString('<li class="travel-cron-attention__item"{if $item.mode} data-travel-cron-for="{$item.mode|escape:html}"{/if}>', $tpl);
+        self::assertSame(1, substr_count($tpl, 'data-travel-cron-for='));
+
+        preg_match_all('/\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*\}/', $tpl, $runs);
+        self::assertCount(1, $runs[0]);
+        self::assertStringContainsString('job=$item.mode', $runs[0][0]);
+        self::assertStringEndsWith(' show="row"}', $runs[0][0]);
+    }
+
     /** The Tools card: the API connection and the probe; every POST carries CS-Cart's CSRF token. */
     public function testTheToolsCardHoldsTheApiConnectionAndTheProbe(): void
     {
