@@ -4773,8 +4773,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Alte joburi, rulate la cerere ([n])',
     ],
     'travel_core.jobs_commands_title' => [
-        'en' => 'All commands',
-        'ro' => 'Toate comenzile',
+        'en' => 'Cron commands',
+        'ro' => 'Comenzi cron',
     ],
     'travel_core.jobs_commands_hint' => [
         'en' => 'CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown.',

@@ -18,9 +18,10 @@
 
    Folded on load: the commands are needed once, when the cron is set up,
    and they made the tallest card on the page. The heading is the button
-   that unfolds it (aria-expanded; not a <details>, whose summary line
-   cannot hold the other buttons). The CLI / URL switch and Copy all stay on
-   the folded line, so copying the commands needs no unfolding. cron-jobs.js
+   that unfolds it, with the admin's fold arrow (fold_chevron.tpl;
+   aria-expanded; not a <details>, whose summary line cannot hold the
+   other buttons). The CLI / URL switch and Copy all stay on the folded
+   line, so copying the commands needs no unfolding. cron-jobs.js
    remembers an unfolded card in the browser, and unfolds it when the page
    is opened at its #card_id or a link to it is followed ("Copy the commands
    again" in Needs attention).
@@ -55,7 +56,7 @@
     <div class="travel-cron-card__head travel-cron-commands__head">
         <h3 class="travel-cron-commands__heading">
             <button type="button" class="travel-cron-commands__toggle" aria-expanded="false" aria-controls="{$card_id}-body" data-travel-cron-commands-toggle>
-                <svg class="travel-cron-commands__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+                {include file="addons/travel_core/components/fold_chevron.tpl"}
                 <span id="{$card_id}-title" class="travel-cron-commands__title">{__("travel_core.jobs_commands_title")}</span>
                 <span class="travel-cron-commands__summary">
                     {if $plans}

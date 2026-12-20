@@ -254,7 +254,7 @@
             {* Every raw provider field, for troubleshooting. *}
             {if $page.technical}
                 <details class="travel-bv__card travel-bv__technical">
-                    <summary>{__("travel_core.bv_technical")}</summary>
+                    <summary class="travel-fold">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{__("travel_core.bv_technical")}</span></summary>
                     <p class="travel-bv__hint">{__("travel_core.bv_technical_hint")}</p>
                     <dl class="travel-bv__dl">
                         {foreach from=$page.technical item="bv_row"}

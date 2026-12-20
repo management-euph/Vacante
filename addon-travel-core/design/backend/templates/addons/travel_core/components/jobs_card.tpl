@@ -77,7 +77,7 @@
 
     {if $on_demand}
         <details class="travel-cron-jobs__ondemand">
-            <summary>{__("travel_core.jobs_on_demand_title", ["[n]" => $on_demand|count])}</summary>
+            <summary class="travel-fold">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{__("travel_core.jobs_on_demand_title", ["[n]" => $on_demand|count])}</span></summary>
             {if $on_demand_intro}<p class="muted">{$on_demand_intro}</p>{/if}
             <table class="table table-middle travel-cron-table travel-cron-jobs__table">
                 <tbody>

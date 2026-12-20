@@ -83,7 +83,7 @@ function stopped(jobs) {
     return `<li class="travel-cron-attention__item travel-cron-stopped" id="stopped">
         <span class="travel-cron-attention__text"><strong>Cronul pare oprit</strong> 3 joburi au întârziat.</span>
         <a class="btn btn-primary" href="#novoton-crontab">Verifică comenzile</a>
-        <details class="travel-cron-stopped__jobs" open><summary>Arată joburile (${jobs.length})</summary>
+        <details class="travel-cron-stopped__jobs" open><summary class="travel-fold"><svg class="travel-fold-chevron" aria-hidden="true"></svg><span>Arată joburile (${jobs.length})</span></summary>
             <ul class="travel-cron-stopped__list">${jobs.join('')}</ul>
         </details>
     </li>`;

@@ -217,7 +217,7 @@
 
 /* A providers' dashboard (travel-cron--columns, its cards in
  * .travel-cron-layout): two columns once the dashboard is 1500 px wide, the
- * long cards (Needs attention, the jobs, All commands, the activity) on the
+ * long cards (Needs attention, the jobs, Cron commands, the activity) on the
  * left and the short ones (Tools, Destinations, Hotel availability) in a
  * 460 px column beside them, the tiles across both. Capped at 1760 px, so a
  * 2560 px monitor does not stretch the tables again. Narrower, one column,
@@ -946,7 +946,41 @@ a.travel-cron-menu__item:focus {
     font-weight: 600;
 }
 
-/* All commands, folded on load (commands_card.tpl): its heading is the
+/* The admin's fold arrow (components/fold_chevron.tpl), wherever Travel
+ * Core and its providers fold something: right while folded, down when
+ * unfolded. It turns with its parent: a button's aria-expanded (Cron
+ * commands, a country of the Destinations picker) or an open <details>,
+ * whose summary (.travel-fold) shows it in place of the browser's marker. */
+.travel-fold-chevron {
+    flex: none;
+    vertical-align: middle;
+    transition: transform 0.15s ease;
+}
+
+[aria-expanded="true"] > .travel-fold-chevron,
+details[open] > summary > .travel-fold-chevron {
+    transform: rotate(90deg);
+}
+
+summary.travel-fold {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+}
+
+summary.travel-fold::-webkit-details-marker {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .travel-fold-chevron {
+        transition: none;
+    }
+}
+
+/* Cron commands, folded on load (commands_card.tpl): its heading is the
  * button that unfolds it, the count beside it, and the CLI / URL switch and
  * Copy all stay on the folded line. */
 .travel-cron-commands__head {
@@ -986,15 +1020,6 @@ a.travel-cron-menu__item:focus {
     outline-offset: 2px;
 }
 
-.travel-cron-commands__chevron {
-    flex: none;
-    transition: transform 0.15s ease;
-}
-
-.travel-cron-commands__toggle[aria-expanded="true"] .travel-cron-commands__chevron {
-    transform: rotate(90deg);
-}
-
 .travel-cron-commands__summary {
     font-size: 13px;
     font-weight: 400;
@@ -1007,12 +1032,6 @@ a.travel-cron-menu__item:focus {
 
 .travel-cron-commands__hint {
     margin: 0 0 10px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .travel-cron-commands__chevron {
-        transition: none;
-    }
 }
 
 @media (max-width: 768px) {

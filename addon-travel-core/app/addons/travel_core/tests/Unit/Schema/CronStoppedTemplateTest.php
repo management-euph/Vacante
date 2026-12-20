@@ -89,7 +89,7 @@ final class CronStoppedTemplateTest extends TestCase
         $list = substr($tpl, (int) strpos($tpl, '<details class="travel-cron-stopped__jobs">'));
 
         self::assertStringStartsWith('<details class="travel-cron-stopped__jobs">', $list);
-        self::assertStringContainsString('<summary>{$alert.show|escape:html}</summary>', $list);
+        self::assertStringContainsString('<summary class="travel-fold">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{$alert.show|escape:html}</span></summary>', $list, 'the dashboards\' fold arrow');
         self::assertStringContainsString('{foreach from=$alert.jobs item=_job}', $list);
         self::assertStringContainsString('<li class="travel-cron-stopped__job" data-travel-cron-for="{$_job.mode|escape:html}">', $list);
         self::assertStringContainsString('<span class="travel-cron-stopped__what">', $list, 'what the script rewrites once the job is no longer late');

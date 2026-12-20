@@ -80,7 +80,7 @@
         </label>
 
         <details>
-            <summary>{__("travel_core.fm_advanced")}</summary>
+            <summary class="travel-fold">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{__("travel_core.fm_advanced")}</span></summary>
             <label class="travel-fm-field" for="position" style="margin-top: 8px;">{__("position")}
                 <input type="text" name="mapping_data[position]" id="position" value="{$mapping.position}" style="width: 80px;" />
             </label>
@@ -128,7 +128,7 @@
                     </div>
                 {/foreach}
 
-                {if $card.state == 'unused'}<details><summary class="muted">{__("travel_core.fm_add_anyway")}</summary>{/if}
+                {if $card.state == 'unused'}<details><summary class="travel-fold muted">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{__("travel_core.fm_add_anyway")}</span></summary>{/if}
                 <form action="{"travel_feature_mappings.add_alias"|fn_url}" method="post" class="travel-fm-card__add">
                     <input type="hidden" name="security_hash" value="{$security_hash}">
                     <input type="hidden" name="map_id" value="{$mapping.map_id}">
@@ -149,7 +149,7 @@
 
         {* Any other source (a provider that is not installed yet) *}
         <details class="travel-fm-card travel-fm-card--unused">
-            <summary class="muted">{__("travel_core.fm_other_source")}</summary>
+            <summary class="travel-fold muted">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{__("travel_core.fm_other_source")}</span></summary>
             <form action="{"travel_feature_mappings.add_alias"|fn_url}" method="post" class="travel-fm-card__add">
                 <input type="hidden" name="security_hash" value="{$security_hash}">
                 <input type="hidden" name="map_id" value="{$mapping.map_id}">

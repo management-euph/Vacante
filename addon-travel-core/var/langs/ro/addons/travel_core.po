@@ -5347,8 +5347,8 @@ msgid "Other jobs, run on demand ([n])"
 msgstr "Alte joburi, rulate la cerere ([n])"
 
 msgctxt "Languages::travel_core.jobs_commands_title"
-msgid "All commands"
-msgstr "Toate comenzile"
+msgid "Cron commands"
+msgstr "Comenzi cron"
 
 msgctxt "Languages::travel_core.jobs_commands_hint"
 msgid "CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown."

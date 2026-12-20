@@ -18,7 +18,7 @@
          data-new="{$_c.new|default:0}"{if $_c.facet} data-facet="{$_c.facet|escape:html}"{/if}{if $_c.empty} data-empty="1"{/if}{if $_c.lazy} data-lazy="1"{/if}{foreach $_c.flags as $_fk => $_fv} data-flag-{$_fk}="{$_fv}"{/foreach}{foreach $_c.attrs as $_ak => $_av} data-{$_ak}="{$_av}"{/foreach}>
     <div class="travel-dest-country__head">
         <button type="button" class="travel-dest-country__toggle" aria-expanded="{if $_c.open}true{else}false{/if}" aria-controls="{$dest.id}-dest-body-{$_c.dom}">
-            <span class="travel-dest-country__arrow" aria-hidden="true">{if $_c.open}▼{else}▶{/if}</span>
+            {include file="addons/travel_core/components/fold_chevron.tpl"}
             <strong>{$_c.label|escape:html}</strong>
         </button>
         {if $_c.code}<code class="travel-dest-code">{$_c.code|escape:html}</code>{/if}

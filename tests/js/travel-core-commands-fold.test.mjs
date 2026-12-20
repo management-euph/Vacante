@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * "All commands" is folded on load (Travel Core's components/commands_card.tpl,
+ * "Cron commands" is folded on load (Travel Core's components/commands_card.tpl,
  * driven by addon-travel-core/js/addons/travel_core/cron-jobs.js, on the
  * Novoton, Sphinx and Eurosite dashboards).
  *
@@ -45,7 +45,7 @@ const PAGE = `
             <h3 class="travel-cron-commands__heading">
                 <button type="button" class="travel-cron-commands__toggle" id="toggle" aria-expanded="false"
                         aria-controls="novoton-crontab-body" data-travel-cron-commands-toggle>
-                    <span id="novoton-crontab-title">Toate comenzile</span>
+                    <span id="novoton-crontab-title">Comenzi cron</span>
                     <span class="travel-cron-commands__summary">17 comenzi · pentru crontab sau un serviciu cron</span>
                 </button>
             </h3>
@@ -67,7 +67,7 @@ const PAGE = `
              data-key="${KEY}" data-txt-copied="Copied" data-txt-copy-failed="Copy failed">
         <h3>
             <button type="button" id="plans-toggle" aria-expanded="false" aria-controls="eurosite-crontab-body" data-travel-cron-commands-toggle>
-                <span>All commands</span>
+                <span>Cron commands</span>
                 <span><span data-travel-cron-plan-count="full" id="count-full">3 commands · </span><span data-travel-cron-plan-count="per" id="count-per" hidden>9 commands · </span>for a crontab or a cron service</span>
             </button>
         </h3>
@@ -110,7 +110,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe('All commands, folded', () => {
+describe('Cron commands, folded', () => {
     it('is folded on load, saying so, with how many commands there are on its one line', async () => {
         await load();
 

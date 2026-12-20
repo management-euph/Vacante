@@ -96,7 +96,7 @@ final class DashboardJobsTemplateTest extends TestCase
      * Import, not a cron job: it sits under Tools › Export, beside the two
      * exports of the same data, as a Copy button (Travel Core's cron-jobs.js
      * copies data-copy), and only once there is a cron key to put in it.
-     * "All commands" holds the jobs' commands alone.
+     * "Cron commands" holds the jobs' commands alone.
      */
     public function testTheXmlFeedIsCopiedFromToolsExport(): void
     {
@@ -112,7 +112,7 @@ final class DashboardJobsTemplateTest extends TestCase
         );
         self::assertLessThan((int) strpos($export[1], 'travel-cron-copy'), (int) strpos($export[1], 'novoton_holidays.export_hotel_features_xml'), 'after the XML export');
 
-        self::assertDoesNotMatchRegularExpression('/commands_card\.tpl"[^}]*\bextra=/', $manage, 'All commands holds the commands alone');
+        self::assertDoesNotMatchRegularExpression('/commands_card\.tpl"[^}]*\bextra=/', $manage, 'Cron commands holds the commands alone');
         self::assertStringNotContainsString('novoton_xml_feed"}', $manage);
         self::assertStringNotContainsString('novoton-crontab__feed', $manage);
     }

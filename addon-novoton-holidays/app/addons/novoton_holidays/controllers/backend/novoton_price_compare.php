@@ -106,15 +106,15 @@ if ($mode === 'compare') {
         pre { white-space: pre-wrap; word-wrap: break-word; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .info-note { font-size: 12px; color: #888; margin-top: 4px; }
-        .collapsible-toggle { cursor: pointer; color: #003580; font-size: 13px; user-select: none; margin: 8px 0; display: inline-block; }
+        .collapsible-toggle { cursor: pointer; color: #003580; font-size: 13px; user-select: none; margin: 8px 0; display: inline-flex; align-items: center; gap: 4px; }
         .collapsible-toggle:hover { text-decoration: underline; }
-        .collapsible-content { display: none; }
-        .collapsible-content.open { display: block; }
+        .collapsible-toggle.open .travel-fold-chevron { transform: rotate(90deg); }
+        .collapsible-content:not(.open) { display: none; }
         .season-badge-inline { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin: 2px; color: white; }
         .correlation-yes { background: #c8e6c9; color: #2e7d32; font-weight: bold; padding: 2px 8px; }
         .correlation-no { background: #ffcdd2; color: #c62828; font-weight: bold; padding: 2px 8px; }
     </style>
-    <script>function toggleSection(id){var el=document.getElementById(id);if(el){el.classList.toggle("open");var btn=el.previousElementSibling;if(btn&&btn.classList.contains("collapsible-toggle")){btn.textContent=el.classList.contains("open")?btn.textContent.replace("▶","▼"):btn.textContent.replace("▼","▶");}}}</script>
+    <script>function toggleSection(id){var el=document.getElementById(id);if(el){el.classList.toggle("open");var btn=el.previousElementSibling;if(btn&&btn.classList.contains("collapsible-toggle")){btn.classList.toggle("open",el.classList.contains("open"));}}}</script>
     </head><body><div class="container">';
 
     echo '<h1>Price Comparison Result</h1>';
@@ -272,7 +272,7 @@ if ($mode === 'compare') {
     $seasonMapping = TypeCoerce::toStringMap($calculator->verifySeasonPriceMapping($check_in, $nights));
     $seasonsRaw = TypeCoerce::toRowList($seasonMapping['seasons_raw'] ?? []);
     if (!empty($seasonsRaw)) {
-        echo '<span class="collapsible-toggle" onclick="toggleSection(\'season-date-ranges\')">&#9654; Season Date Ranges (' . count($seasonsRaw) . ' seasons defined)</span>';
+        echo '<span class="collapsible-toggle" onclick="toggleSection(\'season-date-ranges\')">' . fn_novoton_holidays_fold_chevron() . 'Season Date Ranges (' . count($seasonsRaw) . ' seasons defined)</span>';
         echo '<div id="season-date-ranges" class="collapsible-content">';
         echo '<table>';
         echo '<tr><th>Season #</th><th>From Date</th><th>To Date</th><th>Price Column</th></tr>';
@@ -426,7 +426,7 @@ if ($mode === 'compare') {
     // All Season Price Rows for selected room/board (merged from Verify mode Section 2)
     $samplePrices = TypeCoerce::toRowList($calculator->getSamplePrices(TypeCoerce::toString($room_id), TypeCoerce::toString($board_id)));
     if (!empty($samplePrices)) {
-        echo '<span class="collapsible-toggle" onclick="toggleSection(\'season-price-rows\')">&#9654; All Season Price Rows for Room/Board (' . count($samplePrices) . ' rows)</span>';
+        echo '<span class="collapsible-toggle" onclick="toggleSection(\'season-price-rows\')">' . fn_novoton_holidays_fold_chevron() . 'All Season Price Rows for Room/Board (' . count($samplePrices) . ' rows)</span>';
         echo '<div id="season-price-rows" class="collapsible-content">';
         echo '<p style="font-size:0.9em;color:#666;">Raw price values from season_price data. If Code &ne; Base, values are percentages of the Base row.</p>';
 
@@ -537,7 +537,7 @@ if ($mode === 'compare') {
     $handlingFeesRaw = TypeCoerce::toRowList($handlingFeesRaw);
 
     if (!empty($seasonAgeTypes) || !empty($handlingFeesRaw)) {
-        echo '<span class="collapsible-toggle" onclick="toggleSection(\'age-type-correlation\')">&#9654; Handling-Fee &harr; Season-Price Age Type Correlation</span>';
+        echo '<span class="collapsible-toggle" onclick="toggleSection(\'age-type-correlation\')">' . fn_novoton_holidays_fold_chevron() . 'Handling-Fee &harr; Season-Price Age Type Correlation</span>';
         echo '<div id="age-type-correlation" class="collapsible-content">';
         echo '<p style="font-size:0.9em;color:#666;">Handling-fee entries are only applied when their IdAge matches an age type in season_price for this room. '
            . 'Entries with no match are skipped to avoid incorrect charges.</p>';
@@ -985,7 +985,7 @@ if ($mode === 'compare') {
     // Raw Seasons Data (merged from Verify mode Section 4)
     $rawSeasons = TypeCoerce::toList($priceinfo['seasons'] ?? []);
     if (!empty($rawSeasons)) {
-        echo '<span class="collapsible-toggle" onclick="toggleSection(\'raw-seasons-data\')">&#9654; Raw Seasons Data (JSON)</span>';
+        echo '<span class="collapsible-toggle" onclick="toggleSection(\'raw-seasons-data\')">' . fn_novoton_holidays_fold_chevron() . 'Raw Seasons Data (JSON)</span>';
         echo '<div id="raw-seasons-data" class="collapsible-content">';
         echo '<div class="debug-section">';
         echo '<pre>' . htmlspecialchars((string) json_encode($rawSeasons, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</pre>';

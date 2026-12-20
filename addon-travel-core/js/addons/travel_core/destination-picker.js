@@ -225,9 +225,8 @@
             var b = body(country);
             if (!toggle || !b) { return; }
             b.hidden = !isOpen;
+            // aria-expanded also turns the fold arrow (admin_styles.css).
             toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-            var arrow = toggle.querySelector('.travel-dest-country__arrow');
-            if (arrow) { arrow.textContent = isOpen ? '▼' : '▶'; }
             if (isOpen && !loaded(country)) { load(country); }
         }
         function isOpen(country) {

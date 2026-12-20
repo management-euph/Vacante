@@ -143,7 +143,77 @@ final class JobsCardTemplateTest extends TestCase
     }
 
     /**
-     * All commands is folded on load: its heading is the button that
+     * Travel Core's admin folds share one arrow (components/fold_chevron.tpl),
+     * right while folded and down when unfolded: Cron commands' heading and a
+     * country of the Destinations picker, buttons with aria-expanded, and
+     * every <details>, whose summary (.travel-fold) shows it in place of the
+     * browser's marker. The order booking card's two folds say Show / Hide in
+     * words instead.
+     */
+    public function testTheFoldsShareOneArrow(): void
+    {
+        $chevron = self::code('fold_chevron');
+        self::assertStringContainsString('<svg class="travel-fold-chevron" width="16" height="16" viewBox="0 0 24 24"', $chevron);
+        self::assertStringContainsString('<path d="M9 6l6 6-6 6"/></svg>', $chevron);
+        self::assertStringContainsString('aria-hidden="true" focusable="false"', $chevron, 'the words say what it folds');
+
+        $include = '{include file="addons/travel_core/components/fold_chevron.tpl"}';
+        self::assertStringContainsString('data-travel-cron-commands-toggle>' . "\n                " . $include, self::templates()['commands_card']);
+        self::assertStringContainsString('<summary class="travel-fold">' . $include . '<span>{__("travel_core.jobs_on_demand_title", ["[n]" => $on_demand|count])}</span></summary>', self::templates()['jobs_card']);
+        self::assertStringContainsString('<summary class="travel-fold">' . $include . '<span>{$alert.show|escape:html}</span></summary>', self::code('cron_stopped'));
+        self::assertStringNotContainsString('<svg', self::templates()['commands_card'], 'one arrow, drawn in one place');
+
+        // Every <details> of Travel Core's admin templates.
+        $root = self::repo() . '/design/backend/templates/addons/travel_core/';
+        $folds = 0;
+        $words = 0;
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+        );
+        foreach ($iterator as $file) {
+            if (!$file instanceof \SplFileInfo || $file->getExtension() !== 'tpl') {
+                continue;
+            }
+            $name = substr($file->getPathname(), strlen($root));
+            $src = (string) preg_replace('/\{\*.*?\*\}/s', '', (string) file_get_contents($file->getPathname()));
+            preg_match_all('/<summary\b[^>]*>/', $src, $m, PREG_OFFSET_CAPTURE);
+            foreach ($m[0] as [$tag, $at]) {
+                $after = substr($src, $at + strlen($tag));
+                if ($tag === '<summary class="travel-obc__bar">' || str_starts_with($after, '<span class="travel-obc__toggle-open">')) {
+                    ++$words;
+
+                    continue;
+                }
+                self::assertMatchesRegularExpression('/^<summary class="travel-fold( muted)?">$/', $tag, "{$name}: a fold shows the arrow, not the browser's marker");
+                self::assertStringStartsWith($include, $after, "{$name}: the arrow comes first");
+                ++$folds;
+            }
+        }
+        self::assertSame(8, $folds, 'the folds checked');
+        self::assertSame(2, $words, 'the order booking card\'s');
+
+        // A country of the Destinations picker: aria-expanded turns the arrow.
+        $country = self::code('destination_country');
+        self::assertMatchesRegularExpression('/<button type="button" class="travel-dest-country__toggle" aria-expanded="[^"]+" aria-controls="[^"]+">\s*' . preg_quote($include, '/') . '/', $country);
+        $picker = (string) file_get_contents(self::repo() . '/js/addons/travel_core/destination-picker.js');
+        foreach ([$country, $picker] as $src) {
+            self::assertDoesNotMatchRegularExpression('/[\x{25B6}\x{25BC}]/u', $src, 'no ▶ / ▼ drawn in text');
+        }
+        self::assertStringNotContainsString('travel-dest-country__arrow', (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/destination-picker.css'));
+
+        $css = (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/admin_styles.css');
+        self::assertMatchesRegularExpression('/\[aria-expanded="true"\] > \.travel-fold-chevron,\s*details\[open\] > summary > \.travel-fold-chevron \{[^}]*transform: rotate\(90deg\);/', $css, 'down when unfolded');
+        self::assertMatchesRegularExpression('/summary\.travel-fold \{[^}]*display: flex;[^}]*list-style: none;/', $css, 'no marker of the browser\'s');
+        self::assertMatchesRegularExpression('/summary\.travel-fold::-webkit-details-marker \{\s*display: none;/', $css, 'nor Safari\'s');
+        self::assertMatchesRegularExpression('/@media \(prefers-reduced-motion: reduce\) \{\s*\.travel-fold-chevron \{\s*transition: none;/', $css);
+        self::assertStringNotContainsString('travel-cron-commands__chevron', $css);
+
+        $lang = require dirname(__DIR__, 3) . '/lang_keys.php';
+        self::assertSame(['en' => 'Cron commands', 'ro' => 'Comenzi cron'], $lang['travel_core.jobs_commands_title'] ?? null);
+    }
+
+    /**
+     * Cron commands is folded on load: its heading is the button that
      * unfolds it, saying how many commands there are, and the CLI / URL
      * switch and Copy all stay on the folded line, so copying needs no
      * unfolding. Everything else (the hint, the plans, the commands, the key
@@ -177,7 +247,7 @@ final class JobsCardTemplateTest extends TestCase
         self::assertSame('[n] command|[n] commands', $lang['travel_core.jobs_commands_count']['en'] ?? null);
 
         $css = (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/admin_styles.css');
-        self::assertMatchesRegularExpression('/\.travel-cron-commands__toggle\[aria-expanded="true"\] \.travel-cron-commands__chevron \{[^}]*transform: rotate\(90deg\);/', $css, 'the chevron turns down when unfolded');
+        self::assertMatchesRegularExpression('/data-travel-cron-commands-toggle>\s*\{include file="addons\/travel_core\/components\/fold_chevron\.tpl"\}\s*<span id="\{\$card_id\}-title"/', $card, 'the fold arrow, then the title');
         self::assertMatchesRegularExpression('/\.travel-cron-commands__toggle:focus-visible \{[^}]*outline:/', $css);
         self::assertDoesNotMatchRegularExpression('/\.travel-cron-commands__body \{[^}]*display:/', $css, 'nothing overrides its hidden attribute');
 

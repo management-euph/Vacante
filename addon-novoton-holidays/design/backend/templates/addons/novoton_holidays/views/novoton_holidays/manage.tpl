@@ -4,7 +4,7 @@
    (a summary; they are chosen on Novoton -> Destinations), the scheduled
    jobs (in the order they run), every command, recent sync activity. Built
    on Travel Core's travel-cron-* styles so the three providers' dashboards
-   read alike. The scheduled jobs and All commands are Travel Core's shared
+   read alike. The scheduled jobs and Cron commands are Travel Core's shared
    cards (components/jobs_card.tpl, commands_card.tpl), driven by its
    cron-jobs.js; no inline scripts. **}
 

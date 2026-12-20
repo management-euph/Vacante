@@ -193,7 +193,7 @@
     </section>
 
     <details class="travel-avail-legend">
-        <summary>{__("travel_core.availability_legend")}</summary>
+        <summary class="travel-fold">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{__("travel_core.availability_legend")}</span></summary>
         <dl>
             {foreach from=$availability_states item=state}
                 <dt><span class="travel-cron-pill travel-cron-pill--{$availability_pills.$state}">{__("travel_core.availability_state_`$state`")}</span></dt>

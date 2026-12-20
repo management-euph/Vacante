@@ -8,7 +8,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
  *
  * The rule that must not break: the cron key is masked in the DISPLAY only.
  * Every copy — a row's crontab line, URL or CLI command, or the whole
- * "All commands" block — puts the REAL key on the clipboard, because a
+ * "Cron commands" block — puts the REAL key on the clipboard, because a
  * masked command pasted into a crontab is a refused run nobody sees.
  *
  * And the one the move fixed: an open ⋯ menu is lifted out of the jobs card,
@@ -145,7 +145,7 @@ function layout(toggle, menu, rect, size = { width: 220, height: 180 }) {
     Object.defineProperty(menu, 'offsetHeight', { value: size.height, configurable: true });
 }
 
-describe('All commands block', () => {
+describe('Cron commands block', () => {
     it('shows the CLI crontab with the key masked', () => {
         const text = $('#crontab-text').textContent;
         expect(text).toContain('mode=resort_list');

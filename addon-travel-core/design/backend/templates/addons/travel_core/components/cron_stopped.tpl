@@ -28,7 +28,7 @@
         <a class="btn btn-primary" href="{"travel_tools.manage"|fn_url}#travel-cron-key-title">{__("travel_core.jobs_set_key")}</a>
     {/if}
     <details class="travel-cron-stopped__jobs">
-        <summary>{$alert.show|escape:html}</summary>
+        <summary class="travel-fold">{include file="addons/travel_core/components/fold_chevron.tpl"}<span>{$alert.show|escape:html}</span></summary>
         <ul class="travel-cron-stopped__list">
             {foreach from=$alert.jobs item=_job}
                 <li class="travel-cron-stopped__job" data-travel-cron-for="{$_job.mode|escape:html}">

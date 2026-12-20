@@ -8,7 +8,7 @@
 //    there is no room below — no table, card or scroll box around the row
 //    can cut it off (the jobs card scrolls sideways, which clipped the
 //    menus of its last rows);
-//  - the "All commands" block: folded on load behind its heading, CLI / URL
+//  - the "Cron commands" block: folded on load behind its heading, CLI / URL
 //    switch, a choice of plans where the add-on offers one, masked key,
 //    Copy all;
 //  - a job's Run, and the runs in its ⋯ menu, start the job in its row:
@@ -953,7 +953,7 @@
         });
     }
 
-    // ── "All commands": CLI / URL, masked on screen, copied for real ──
+    // ── "Cron commands": CLI / URL, masked on screen, copied for real ──
     //
     // A card can also offer plans (an add-on with more than one way to
     // schedule its jobs): each plan's texts ride in data-crontab-<plan>-cli
