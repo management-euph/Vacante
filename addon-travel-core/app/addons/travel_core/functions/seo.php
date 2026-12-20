@@ -1195,10 +1195,10 @@ function fn_travel_core_seo_page_data(string $set, ?array $sample, array $dispat
     }
     // The fields the tab shows: those the set writes (template key => true).
     $fieldMap = _travel_core_seo_field_map();
-    $shown = [];
-    foreach (fn_travel_core_seo_set_fields($set) as $toggleKey) {
-        $shown[$fieldMap[$toggleKey][0]] = true;
-    }
+    $shown = array_fill_keys(array_map(
+        static fn (string $toggleKey): string => $fieldMap[$toggleKey][0],
+        fn_travel_core_seo_set_fields($set),
+    ), true);
 
     $langData = fn_travel_core_seo_lang_form_data($set, $defaults);
     $builtIn = [];
