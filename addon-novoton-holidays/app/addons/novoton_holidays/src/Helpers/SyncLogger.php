@@ -432,11 +432,21 @@ class SyncLogger implements SyncLoggerInterface
      * was asked) leaves no row and sends no email, as CronRunLog does not
      * count it. The report email as before: once, and not for a failed run.
      *
+     * A run that failed, or never started because the job was already
+     * running, says why on its log's last line: the dashboard shows the log
+     * from the job's row ("View log"), where a log that only opened and
+     * closed would read as a run that went well.
+     *
      * @param array<string, mixed> $result CronDispatcher::dispatch()
      * @return array<string, mixed> Result with log_id and email_sent
      */
     public function finish(array $result): array
     {
+        $error = TypeCoerce::toString($result['error'] ?? '');
+        if (!$this->closed && $error !== '' && !TypeCoerce::toBool($result['success'] ?? true)) {
+            $this->output('ERROR: ' . $error);
+        }
+
         if ($this->closed || ($result['run'] ?? true) === false) {
             return [
                 'log_id' => false,
@@ -446,11 +456,9 @@ class SyncLogger implements SyncLoggerInterface
             ];
         }
 
-        $ok = TypeCoerce::toBool($result['success'] ?? true);
-
-        return $ok
+        return TypeCoerce::toBool($result['success'] ?? true)
             ? $this->close('completed', '', true)
-            : $this->close('failed', TypeCoerce::toString($result['error'] ?? ''), false);
+            : $this->close('failed', $error, false);
     }
 
     /**

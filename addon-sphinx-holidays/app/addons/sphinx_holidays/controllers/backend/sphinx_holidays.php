@@ -100,8 +100,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      * no cron key reaches the browser and a GET cannot start a job. Only what
      * CronPlan::runParams() allows reaches the command: the job's own
      * parameters, the flags of an action its menu offers, the scope and hotel
-     * fields. The log streams as plain text in the window the dashboard
-     * opened, as the cron URL prints it (CronRunOutput).
+     * fields. The log streams as plain text, as the cron URL prints it, to
+     * the job's row ("View log"); the job ends even if the page is left.
      */
     if ($mode === 'run_job') {
         if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
@@ -114,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $params = CronPlan::runParams($job, RequestCoerce::string($_REQUEST, 'job_action'), $_REQUEST);
 
-        header('Content-Type: text/plain; charset=utf-8');
+        CronRunOutput::open();
         echo CronRunOutput::startLine('Sphinx', $job);
         try {
             CronRunOutput::dispatch(new CronDispatcher(), $job, $params);

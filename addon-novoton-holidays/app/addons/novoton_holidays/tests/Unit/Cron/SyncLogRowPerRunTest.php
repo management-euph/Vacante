@@ -145,6 +145,32 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Cron {
             self::assertSame([], $GLOBALS['__nvt_report_email_calls']);
         }
 
+        /**
+         * The dashboard shows a run's log from the job's row ("View log"): a
+         * failed run, or a request that ran nothing because the job was
+         * already running, says why on the log's last line. A run that went
+         * well, or only asked for the job's status, prints no such line.
+         */
+        public function testTheLogOfARunThatDidNotSucceedEndsWithWhy(): void
+        {
+            $failed = self::logger('offers_update');
+            $failed->finish(['success' => false, 'error' => 'Novoton did not answer offers_update for GREECE']);
+            self::assertSame(['ERROR: Novoton did not answer offers_update for GREECE'], $failed->getMessages());
+
+            $busy = self::logger('hotel_info_batched');
+            $busy->finish(['success' => false, 'busy' => true, 'run' => false, 'error' => "Mode 'hotel_info_batched' is already running."]);
+            self::assertSame(["ERROR: Mode 'hotel_info_batched' is already running."], $busy->getMessages());
+
+            $ok = self::logger('resort_list');
+            $ok->finish(['success' => true]);
+            $status = self::logger('hotel_info_batched');
+            $status->finish(['success' => true, 'run' => false, 'status' => 'in_progress']);
+            self::assertSame([[], []], [$ok->getMessages(), $status->getMessages()]);
+
+            $failed->finish(['success' => false, 'error' => 'again']);
+            self::assertCount(1, $failed->getMessages(), 'a run closed twice says it once');
+        }
+
         /** Closed twice (the runner's catch after a failed write, say): still one row. */
         public function testARunIsClosedOnce(): void
         {

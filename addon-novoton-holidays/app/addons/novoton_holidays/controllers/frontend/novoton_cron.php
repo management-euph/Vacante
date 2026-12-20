@@ -76,8 +76,8 @@ try {
     }
 
 } catch (\Exception $e) {
-    $logger->output("ERROR: " . $e->getMessage());
     $logger->logEvent('cron_error', ['error' => $e->getMessage()]);
+    // Prints "ERROR: …" as the log's last line before the footer.
     $logger->finish(['success' => false, 'error' => $e->getMessage()]);
 }
 

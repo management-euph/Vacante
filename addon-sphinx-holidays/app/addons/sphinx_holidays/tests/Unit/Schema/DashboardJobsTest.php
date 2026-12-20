@@ -110,8 +110,9 @@ final class DashboardJobsTest extends TestCase
         self::assertSame(1, substr_count($body, '$_REQUEST);'), 'the request reaches the job only through CronPlan::runParams()');
         self::assertStringNotContainsString('toStringMap($_REQUEST)', $body);
         self::assertStringNotContainsString('access_key', $body);
-        self::assertStringContainsString("header('Content-Type: text/plain; charset=utf-8');", $body);
-        self::assertStringContainsString('echo CronRunOutput::startLine(\'Sphinx\', $job);', $body);
+        // Plain text, and the job runs to its end if the admin leaves the
+        // page that started it from the job's row.
+        self::assertStringContainsString("CronRunOutput::open();\n        echo CronRunOutput::startLine('Sphinx', \$job);", $body);
     }
 
     /** The URL and the dashboard print a run the same way. */

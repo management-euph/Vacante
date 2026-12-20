@@ -116,6 +116,27 @@ final class CronRunOutputTest extends TestCase
         self::assertSame("\n[T] Cron job finished with errors.\nError: API down\n", $out);
     }
 
+    /**
+     * A dashboard's Run: the job's row posts it in the page (cron-jobs.js)
+     * and the admin may leave before it ends. The job must not stop with the
+     * page, half done, its run log left "running".
+     */
+    public function testADashboardRunGoesOnWhenThePageThatStartedItIsLeft(): void
+    {
+        $before = ignore_user_abort(false);
+        try {
+            CronRunOutput::open();
+            self::assertSame(1, ignore_user_abort(), 'the job runs to its end without the browser');
+        } finally {
+            ignore_user_abort((bool) $before);
+        }
+
+        $source = (string) file_get_contents(dirname(__DIR__, 3) . '/src/Cron/CronRunOutput.php');
+        self::assertStringContainsString("header('Content-Type: text/plain; charset=utf-8');", $source);
+        self::assertStringContainsString("header('X-Accel-Buffering: no');", $source, 'a proxy passes the log on as it is written');
+        self::assertStringContainsString('set_time_limit(0);', $source);
+    }
+
     public function testABusyJobSaysSoInsteadOfFailing(): void
     {
         $out = self::printed(self::dispatcher(['success' => false, 'busy' => true, 'message' => "Mode 'hotels' is already running. Try again later."]));

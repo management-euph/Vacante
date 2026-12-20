@@ -5262,6 +5262,34 @@ msgctxt "Languages::travel_core.jobs_run_url_hint"
 msgid "New window, with the real address and key"
 msgstr "Fereastră nouă, cu adresa și cheia reale"
 
+msgctxt "Languages::travel_core.jobs_view_log"
+msgid "View log"
+msgstr "Vezi jurnalul"
+
+msgctxt "Languages::travel_core.jobs_log_title"
+msgid "Run log: [job]"
+msgstr "Jurnalul rulării: [job]"
+
+msgctxt "Languages::travel_core.jobs_log_copy"
+msgid "Copy log"
+msgstr "Copiază jurnalul"
+
+msgctxt "Languages::travel_core.jobs_log_close"
+msgid "Close"
+msgstr "Închide"
+
+msgctxt "Languages::travel_core.jobs_log_empty"
+msgid "Nothing printed yet."
+msgstr "Nimic afișat încă."
+
+msgctxt "Languages::travel_core.jobs_run_not_started"
+msgid "The run did not start. Reload the page and try again."
+msgstr "Rularea nu a pornit. Reîncarcă pagina și încearcă din nou."
+
+msgctxt "Languages::travel_core.jobs_run_lost"
+msgid "The page lost touch with the run. The job may still be running: its row updates by itself."
+msgstr "Pagina a pierdut legătura cu rularea. Jobul poate rula în continuare: rândul lui se actualizează singur."
+
 msgctxt "Languages::travel_core.jobs_copy_crontab_line"
 msgid "Copy crontab line"
 msgstr "Copiază linia crontab"

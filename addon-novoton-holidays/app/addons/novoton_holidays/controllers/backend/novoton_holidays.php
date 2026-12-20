@@ -92,8 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      * links to the public cron URL, carrying the shared cron key: the key went
      * into browser history and Referer headers, and a GET "Reset" could be
      * fired by any page the admin visited. This is a POST (CS-Cart checks its
-     * security_hash) and needs no key. The dashboard opens it in a new tab, where
-     * the job's log streams as plain text, exactly as the cron URL showed it.
+     * security_hash) and needs no key. The job's row posts it in the page and
+     * shows how it ends (cron-jobs.js); the log streams as plain text, exactly
+     * as the cron URL shows it, for the row's "View log" (or a new window,
+     * without JavaScript).
      */
     if ($mode === 'run_job') {
         if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
@@ -116,15 +118,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $params[$action] = '1';
         }
 
-        header('Content-Type: text/plain; charset=utf-8');
+        // Plain text, and the job runs to its end if the admin leaves the page
+        // that started it from the job's row.
+        \Tygh\Addons\TravelCore\Cron\CronRunOutput::open();
         $logger = new \Tygh\Addons\NovotonHolidays\Helpers\SyncLogger($job);
         $logger->outputHeader($job);
         try {
-            // One sync-log row for the run, as from the cron URL: SyncLogger::finish().
+            // One sync-log row for the run, as from the cron URL, and why a run
+            // failed or did not start, at the end of its log: SyncLogger::finish().
             $dispatcher = new \Tygh\Addons\NovotonHolidays\Cron\CronDispatcher(_nvt_api(), $logger);
             $logger->finish($dispatcher->dispatch($job, $params));
         } catch (\Throwable $e) {
-            $logger->output('ERROR: ' . $e->getMessage());
             $logger->finish(['success' => false, 'error' => $e->getMessage()]);
         }
         $logger->outputFooter();

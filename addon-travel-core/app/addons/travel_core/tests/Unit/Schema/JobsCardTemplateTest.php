@@ -46,6 +46,7 @@ final class JobsCardTemplateTest extends TestCase
             'run_job' => self::code('run_job'),
             'commands_card' => self::code('commands_card'),
             'jobs_tile' => self::code('jobs_tile'),
+            'job_running' => self::code('job_running'),
         ];
     }
 
@@ -296,7 +297,7 @@ final class JobsCardTemplateTest extends TestCase
             self::assertMatchesRegularExpression('/\{if \$job\.' . $flag . '\}\s*\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*action="' . $action . '"/', $row, "{$action} is not behind {$flag}");
         }
         self::assertStringContainsString('{foreach from=$job.extras item=_extra}', $row);
-        self::assertMatchesRegularExpression('/action=\$_extra\.action label=__\(\$_extra\.label\)[^}]*confirm=\$_confirm\}/', $row);
+        self::assertMatchesRegularExpression('/action=\$_extra\.action label=__\(\$_extra\.label\)[^}]*confirm=\$_confirm show="row"\}/', $row);
         self::assertStringContainsString('{if isset($_extra.confirm)}{$_confirm = __($_extra.confirm, ["[job]" => $_job_name])}{/if}', $row);
         self::assertStringContainsString('{if $job.has_status || $job.redo_all || $job.force_full || $job.resettable || $job.extras}', $row, 'a divider before any action item');
     }
@@ -321,9 +322,13 @@ final class JobsCardTemplateTest extends TestCase
 
         foreach (['ok', 'late', 'failed', 'running', 'stalled'] as $state) {
             self::assertStringContainsString('$job.state == "' . $state . '"', $row);
+        }
+        foreach (['ok', 'late', 'failed', 'stalled', 'never'] as $state) {
             self::assertStringContainsString('__("travel_core.jobs_state_' . $state . '")', $row);
         }
-        self::assertStringContainsString('__("travel_core.jobs_state_never")', $row);
+        // A running job's pill is shared with the run the row starts itself.
+        self::assertMatchesRegularExpression('/\{elseif \$job\.state == "running"\}\s*\{include file="addons\/travel_core\/components\/job_running\.tpl"\}/', $row);
+        self::assertStringContainsString('__("travel_core.jobs_state_running")', self::templates()['job_running']);
     }
 
     /**
@@ -345,6 +350,93 @@ final class JobsCardTemplateTest extends TestCase
         }
         self::assertSame(3, substr_count($row, $ago));
         self::assertSame(3, substr_count($row, '{__("travel_core.jobs_finished_at", ["[date]" => $_at])}'), 'the date stays under it');
+    }
+
+    /**
+     * Run starts the job in its row (cron-jobs.js): the form is posted in the
+     * page, the row says it is running, then shows its new state and "View
+     * log". So do the menu's runs (Redo all, Force full sync, the add-on's
+     * own); Check status and Reset progress run nothing, their report opens
+     * at once in the log window. Without JavaScript every form still posts
+     * into a new window (target="_blank").
+     */
+    public function testARunGoesInItsRowAndAReportInTheLogWindow(): void
+    {
+        $row = self::templates()['job_row'];
+        preg_match_all('/\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*\}/', $row, $includes);
+        $shows = [];
+        foreach ($includes[0] as $include) {
+            self::assertMatchesRegularExpression('/ show="(row|log)"\}$/', $include, $include);
+            preg_match('/action=("[a-z_]+"|\$_extra\.action)/', $include, $action);
+            $shows[$action[1] ?? 'run'] = str_ends_with($include, 'show="row"}') ? 'row' : 'log';
+        }
+        self::assertSame([
+            'run' => 'row',
+            '"status"' => 'log',
+            '"force"' => 'row',
+            '"force_full"' => 'row',
+            '$_extra.action' => 'row',
+            '"reset"' => 'log',
+        ], $shows);
+
+        $run = self::templates()['run_job'];
+        self::assertStringContainsString('{if $show} data-travel-cron-show="{$show|escape:html}"{/if}', $run);
+        self::assertStringContainsString('<form action="{""|fn_url}" method="post" target="_blank" class="travel-cron-run-form"', $run, 'a new window without JavaScript');
+    }
+
+    /**
+     * The script finds a job's row by its job and the row's last-run cell by
+     * its class, and swaps in that cell from the dashboard read again; a
+     * running job's cell says when it started, for its clock.
+     */
+    public function testTheScriptFindsTheRowAndItsLastRunCell(): void
+    {
+        $row = self::templates()['job_row'];
+        self::assertStringContainsString('<tr class="travel-cron-job{if $job.recommended} travel-cron-job--recommended{/if}" data-travel-cron-job="{$job.mode|escape:html}">', $row);
+        self::assertStringContainsString('<td class="travel-cron-job__state" data-travel-cron-state="{$job.state|escape:html}"{if $job.state == "running"} data-travel-cron-started="{$job.at|escape:html}"{/if}>', $row);
+        self::assertSame(1, substr_count($row, 'travel-cron-job__state'), 'one last-run cell per row');
+    }
+
+    /**
+     * A running job's pill has room for its clock ("Rulează · 0:12"), hidden
+     * until the script fills it, read as a timer, never announced each second.
+     */
+    public function testARunningJobsPillHasRoomForItsClock(): void
+    {
+        self::assertSame(
+            '<span class="travel-cron-pill travel-cron-pill--none"><i class="icon-refresh" aria-hidden="true"></i> {__("travel_core.jobs_state_running")}<span class="travel-cron-elapsed" data-travel-cron-elapsed hidden> <span aria-hidden="true">·</span> <span role="timer"></span></span></span>',
+            trim(self::templates()['job_running']),
+        );
+    }
+
+    /**
+     * What the script writes comes from the card, in the admin's language;
+     * the server's clock, so a running job's clock counts from its real
+     * start; the pill of a run just started; and a status line that tells a
+     * screen reader when a run starts and how it ended.
+     */
+    public function testTheCardCarriesWhatARunInTheRowNeeds(): void
+    {
+        $card = self::templates()['jobs_card'];
+        foreach ([
+            'view-log' => 'jobs_view_log',
+            'log-title' => 'jobs_log_title',
+            'log-copy' => 'jobs_log_copy',
+            'log-close' => 'jobs_log_close',
+            'log-empty' => 'jobs_log_empty',
+            'not-started' => 'jobs_run_not_started',
+            'lost' => 'jobs_run_lost',
+        ] as $attr => $key) {
+            self::assertStringContainsString('data-txt-' . $attr . '="{__("travel_core.' . $key . '")|escape:html}"', $card);
+        }
+        self::assertStringContainsString('data-travel-cron-now="{$smarty.now}"', $card);
+        self::assertStringContainsString('<template data-travel-cron-running>{include file="addons/travel_core/components/job_running.tpl"}</template>', $card);
+        self::assertStringContainsString('<div class="travel-cron-sr" role="status" aria-live="polite" data-travel-cron-live></div>', $card);
+
+        /** @var array<string, array<string, string>> $lang */
+        $lang = require dirname(__DIR__, 3) . '/lang_keys.php';
+        self::assertStringContainsString('[job]', $lang['travel_core.jobs_log_title']['en']);
+        self::assertStringContainsString('[job]', $lang['travel_core.jobs_log_title']['ro']);
     }
 
     /** Every label the cards use exists, in both languages. */

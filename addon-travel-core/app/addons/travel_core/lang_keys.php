@@ -4687,6 +4687,35 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'New window, with the real address and key',
         'ro' => 'Fereastră nouă, cu adresa și cheia reale',
     ],
+    // A run started from the job's row (cron-jobs.js): its log, and what the row says when the page cannot follow it.
+    'travel_core.jobs_view_log' => [
+        'en' => 'View log',
+        'ro' => 'Vezi jurnalul',
+    ],
+    'travel_core.jobs_log_title' => [
+        'en' => 'Run log: [job]',
+        'ro' => 'Jurnalul rulării: [job]',
+    ],
+    'travel_core.jobs_log_copy' => [
+        'en' => 'Copy log',
+        'ro' => 'Copiază jurnalul',
+    ],
+    'travel_core.jobs_log_close' => [
+        'en' => 'Close',
+        'ro' => 'Închide',
+    ],
+    'travel_core.jobs_log_empty' => [
+        'en' => 'Nothing printed yet.',
+        'ro' => 'Nimic afișat încă.',
+    ],
+    'travel_core.jobs_run_not_started' => [
+        'en' => 'The run did not start. Reload the page and try again.',
+        'ro' => 'Rularea nu a pornit. Reîncarcă pagina și încearcă din nou.',
+    ],
+    'travel_core.jobs_run_lost' => [
+        'en' => 'The page lost touch with the run. The job may still be running: its row updates by itself.',
+        'ro' => 'Pagina a pierdut legătura cu rularea. Jobul poate rula în continuare: rândul lui se actualizează singur.',
+    ],
     'travel_core.jobs_copy_crontab_line' => [
         'en' => 'Copy crontab line',
         'ro' => 'Copiază linia crontab',

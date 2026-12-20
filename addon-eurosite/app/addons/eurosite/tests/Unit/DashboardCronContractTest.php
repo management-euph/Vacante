@@ -97,8 +97,9 @@ final class DashboardCronContractTest extends TestCase
         self::assertStringNotContainsString('toStringMap($_REQUEST)', $body, 'the request reaches the job only through runParams()');
         self::assertStringNotContainsString('access_key', $body);
         self::assertStringNotContainsString('RequestPacer', $body, 'only a scheduled run is paced');
-        self::assertStringContainsString("header('Content-Type: text/plain; charset=utf-8');", $body);
-        self::assertStringContainsString("echo CronRunOutput::startLine('Eurosite', \$job);", $body);
+        // Plain text, no time limit, and the job runs to its end if the admin
+        // leaves the page that started it from the job's row.
+        self::assertStringContainsString("CronRunOutput::open();\n        echo CronRunOutput::startLine('Eurosite', \$job);", $body);
     }
 
     /** The URL and the dashboard print a run the same way. */

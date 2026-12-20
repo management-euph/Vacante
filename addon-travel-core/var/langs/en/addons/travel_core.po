@@ -5262,6 +5262,34 @@ msgctxt "Languages::travel_core.jobs_run_url_hint"
 msgid "New window, with the real address and key"
 msgstr "New window, with the real address and key"
 
+msgctxt "Languages::travel_core.jobs_view_log"
+msgid "View log"
+msgstr "View log"
+
+msgctxt "Languages::travel_core.jobs_log_title"
+msgid "Run log: [job]"
+msgstr "Run log: [job]"
+
+msgctxt "Languages::travel_core.jobs_log_copy"
+msgid "Copy log"
+msgstr "Copy log"
+
+msgctxt "Languages::travel_core.jobs_log_close"
+msgid "Close"
+msgstr "Close"
+
+msgctxt "Languages::travel_core.jobs_log_empty"
+msgid "Nothing printed yet."
+msgstr "Nothing printed yet."
+
+msgctxt "Languages::travel_core.jobs_run_not_started"
+msgid "The run did not start. Reload the page and try again."
+msgstr "The run did not start. Reload the page and try again."
+
+msgctxt "Languages::travel_core.jobs_run_lost"
+msgid "The page lost touch with the run. The job may still be running: its row updates by itself."
+msgstr "The page lost touch with the run. The job may still be running: its row updates by itself."
+
 msgctxt "Languages::travel_core.jobs_copy_crontab_line"
 msgid "Copy crontab line"
 msgstr "Copy crontab line"

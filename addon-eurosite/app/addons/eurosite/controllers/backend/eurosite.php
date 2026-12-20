@@ -18,8 +18,8 @@ declare(strict_types=1);
  *   - create_products (POST): products for the selected hotels (hotel_keys[])
  *   - check_availability (POST): run the availability check for the selected
  *     hotels' destinations (all listed destinations when none is selected)
- *   - run_job (POST): run one cron job from the dashboard, its log in a new
- *     window (Travel Core's jobs card)
+ *   - run_job (POST): run one cron job from the dashboard (Travel Core's
+ *     jobs card: the job's row shows how it ends, its log behind View log)
  *   - run_sync (POST): run one cron command inline (sync_type param), from
  *     the whitelist editor
  *   - save_whitelist (POST): replace the whitelist (the picker's dest_json)
@@ -139,9 +139,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      * The jobs card's Run and its ⋯ items post here (a CS-Cart POST with its
      * security_hash), so no cron key reaches the browser and a GET cannot
      * start a job. Only the flags of an action the job's menu offers reach
-     * the command (CronPlanBuilder::runParams). The log streams as plain text
-     * in the window the dashboard opened, as the cron URL prints it
-     * (CronRunOutput). Not paced (Api\RequestPacer): only a scheduled run is.
+     * the command (CronPlanBuilder::runParams). The log streams as plain
+     * text, as the cron URL prints it (CronRunOutput), to the job's row
+     * ("View log"); the job runs to its end even if the admin leaves the
+     * page. Not paced (Api\RequestPacer): only a scheduled run is.
      */
     if ($mode === 'run_job') {
         if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
@@ -155,10 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $params = CronPlanBuilder::runParams($job, RequestCoerce::string($_REQUEST, 'job_action'));
 
-        if (function_exists('set_time_limit')) {
-            set_time_limit(0);
-        }
-        header('Content-Type: text/plain; charset=utf-8');
+        CronRunOutput::open();
         echo CronRunOutput::startLine('Eurosite', $job);
         try {
             CronRunOutput::dispatch(new CronDispatcher(), $job, $params);

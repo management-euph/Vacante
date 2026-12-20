@@ -16,10 +16,25 @@
    the real ones (cron-jobs.js), Run is an admin POST, and the one link with
    the key, ⋯ › Run cron URL, opens the job's cron URL in a new window. The script is loaded here,
    inside the page's mainbox capture, so it runs after the admin's AJAX
-   navigation too; it serves every Run form and Copy button on the page. **}
+   navigation too; it serves every Run form and Copy button on the page.
+
+   A job's Run goes in its row (job_row.tpl): the words the script writes
+   there and in the log window ride on the card (data-txt-*), in the admin's
+   language; data-travel-cron-now is the server's clock, so a running job's
+   clock counts from its real start whatever the admin's computer says; the
+   <template> is the pill of a run just started, and the status line tells
+   a screen reader when a run starts and how it ended. **}
 <section id="{$card_id}" class="travel-cron-card travel-cron-card--flush travel-cron-jobs" aria-labelledby="{$card_id}-title"
          data-txt-copied="{__("travel_core.jobs_copied")|escape:html}"
-         data-txt-copy-failed="{__("travel_core.jobs_copy_failed")|escape:html}">
+         data-txt-copy-failed="{__("travel_core.jobs_copy_failed")|escape:html}"
+         data-txt-view-log="{__("travel_core.jobs_view_log")|escape:html}"
+         data-txt-log-title="{__("travel_core.jobs_log_title")|escape:html}"
+         data-txt-log-copy="{__("travel_core.jobs_log_copy")|escape:html}"
+         data-txt-log-close="{__("travel_core.jobs_log_close")|escape:html}"
+         data-txt-log-empty="{__("travel_core.jobs_log_empty")|escape:html}"
+         data-txt-not-started="{__("travel_core.jobs_run_not_started")|escape:html}"
+         data-txt-lost="{__("travel_core.jobs_run_lost")|escape:html}"
+         data-travel-cron-now="{$smarty.now}">
     <div class="travel-cron-card__head travel-cron-card__head--pad">
         <div>
             <h3 id="{$card_id}-title">{__("travel_core.jobs_title")}</h3>
@@ -73,5 +88,8 @@
             </table>
         </details>
     {/if}
+
+    <template data-travel-cron-running>{include file="addons/travel_core/components/job_running.tpl"}</template>
+    <div class="travel-cron-sr" role="status" aria-live="polite" data-travel-cron-live></div>
 </section>
 {script src="js/addons/travel_core/cron-jobs.js"}
