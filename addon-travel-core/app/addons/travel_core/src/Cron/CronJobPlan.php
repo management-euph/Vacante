@@ -355,6 +355,19 @@ abstract class CronJobPlan
     }
 
     /**
+     * How many commands a crontab() text holds: the lines that are not
+     * comments. Either format gives the same number (a URL's time is a
+     * comment line), so the commands card can say it while it is folded.
+     */
+    final public static function commandCount(string $crontab): int
+    {
+        return count(array_filter(
+            explode("\n", $crontab),
+            static fn (string $line): bool => trim($line) !== '' && !str_starts_with(ltrim($line), '#'),
+        ));
+    }
+
+    /**
      * A cron expression as words, as a label key plus its placeholders, so the
      * page prints it in the admin's language: "*\/5 * * * *" → every [n] min.
      * Anything this class did not generate comes back as the raw expression.

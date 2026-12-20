@@ -69,13 +69,15 @@ final class DashboardJobsTemplateTest extends TestCase
         // What IS printed is masked; the real text only rides in data-* for Copy.
         self::assertStringContainsString("\$view->assign('novoton_crontab_masked', \$mask(\$crontab_cli));", $controller);
         self::assertStringContainsString("\$view->assign('novoton_xml_feed_masked', \$mask(\$xml_feed_url));", $controller);
+        // How many commands the folded card says it holds.
+        self::assertStringContainsString("\$view->assign('novoton_crontab_count', \\Tygh\\Addons\\NovotonHolidays\\Services\\CronPlanBuilder::commandCount(\$crontab_cli));", $controller);
     }
 
     /** The real commands go to the commands card as values it puts in data-*; the page prints only masked text. */
     public function testTheRealCommandsOnlyRideInDataAttributes(): void
     {
         $commands = self::include('commands_card');
-        foreach (['card_id="novoton-crontab"', 'cli=$novoton_crontab_cli', 'url=$novoton_crontab_url', 'masked=$novoton_crontab_masked', 'key=$novoton_cron_key', 'extra=$smarty.capture.novoton_xml_feed'] as $param) {
+        foreach (['card_id="novoton-crontab"', 'cli=$novoton_crontab_cli', 'url=$novoton_crontab_url', 'masked=$novoton_crontab_masked', 'count=$novoton_crontab_count', 'key=$novoton_cron_key', 'extra=$smarty.capture.novoton_xml_feed'] as $param) {
             self::assertStringContainsString($param, $commands);
         }
 

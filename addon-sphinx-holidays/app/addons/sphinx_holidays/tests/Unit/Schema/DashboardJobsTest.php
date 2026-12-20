@@ -140,7 +140,7 @@ final class DashboardJobsTest extends TestCase
         $tpl = self::pages()['manage.tpl'];
 
         self::assertMatchesRegularExpression('/\{include file="addons\/travel_core\/components\/jobs_card\.tpl"[^}]*card_id="sphinx-cron-commands"[^}]*stages=\$sphinx_job_stages[^}]*on_demand=\$sphinx_on_demand_jobs[^}]*has_key=\$sphinx_cron_has_key[^}]*run_dispatch="sphinx_holidays\.run_job"/s', $tpl);
-        self::assertMatchesRegularExpression('/\{if \$sphinx_cron_has_key\}\s*\{include file="addons\/travel_core\/components\/commands_card\.tpl"[^}]*cli=\$sphinx_crontab_cli[^}]*url=\$sphinx_crontab_url[^}]*masked=\$sphinx_crontab_masked[^}]*key=\$sphinx_cron_key/s', $tpl);
+        self::assertMatchesRegularExpression('/\{if \$sphinx_cron_has_key\}\s*\{include file="addons\/travel_core\/components\/commands_card\.tpl"[^}]*cli=\$sphinx_crontab_cli[^}]*url=\$sphinx_crontab_url[^}]*masked=\$sphinx_crontab_masked[^}]*count=\$sphinx_crontab_count[^}]*key=\$sphinx_cron_key/s', $tpl);
         self::assertStringContainsString('{include file="addons/sphinx_holidays/components/image_scope.tpl"}', $tpl);
         self::assertStringContainsString('{include file="addons/sphinx_holidays/components/check_hotel.tpl"}', $tpl);
     }
@@ -155,7 +155,7 @@ final class DashboardJobsTest extends TestCase
             self::assertStringContainsString("\$view->assign('{$var}', ", $manage, "{$var} is read by the page but never assigned");
         }
         self::assertStringContainsString('new CronPlan(', $manage);
-        self::assertStringContainsString('CronRunLog::get(CronPlan::ADDON, $cron_mode)', $manage);
+        self::assertStringContainsString('CronRunLog::getEach(CronPlan::ADDON, array_keys($cron_modes))', $manage);
         self::assertStringContainsString("str_replace(\$cron_key, '••••••••', \$crontab_cli)", $manage, 'the commands are shown masked');
     }
 

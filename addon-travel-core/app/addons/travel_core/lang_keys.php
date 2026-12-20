@@ -4734,6 +4734,14 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown.',
         'ro' => 'CLI (php): lipește în crontab-ul serverului sau în cPanel → Cron Jobs. URL: pentru un serviciu cron; adaugă fiecare adresă la ora arătată.',
     ],
+    'travel_core.jobs_commands_count' => [
+        'en' => '[n] command|[n] commands',
+        'ro' => '[n] comandă|[n] comenzi|[n] de comenzi',
+    ],
+    'travel_core.jobs_commands_for' => [
+        'en' => 'for a crontab or a cron service',
+        'ro' => 'pentru crontab sau un serviciu cron',
+    ],
     'travel_core.jobs_format_label' => [
         'en' => 'Command format',
         'ro' => 'Formatul comenzii',

@@ -151,6 +151,22 @@ final class CronJobPlanTest extends TestCase
         }
     }
 
+    /**
+     * The folded commands card says how many commands it holds: the lines
+     * that are not comments, the same number in either form.
+     */
+    public function testTheCommandCountIsTheLinesThatAreNotComments(): void
+    {
+        $plan = self::plan();
+
+        self::assertSame(6, CronJobPlan::commandCount($plan->crontab(self::allModes(), 'cli', '2026-11-08')));
+        self::assertSame(6, CronJobPlan::commandCount($plan->crontab(self::allModes(), 'url', '2026-11-08')));
+        self::assertSame(1, SampleJobPlan::commandCount($plan->crontab(['cleanup' => 'desc'], 'cli')));
+        self::assertSame(0, CronJobPlan::commandCount($plan->crontab([], 'url')), 'only its title: no command');
+        self::assertSame(2, CronJobPlan::commandCount("# a comment\n\n   \n  # an indented comment\n0 1 * * *  php a.php\r\n0 2 * * *  php b.php\n"));
+        self::assertSame(0, CronJobPlan::commandCount(''));
+    }
+
     /** @return iterable<string, array{string, string, array<string, string>}> */
     public static function schedules(): iterable
     {

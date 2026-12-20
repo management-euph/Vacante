@@ -486,6 +486,7 @@ if ($mode === 'manage' || empty($mode)) {
     $view->assign('novoton_crontab_cli', $crontab_cli);
     $view->assign('novoton_crontab_url', $planner->crontab($cron_modes, 'url', date('Y-m-d')));
     $view->assign('novoton_crontab_masked', $mask($crontab_cli));
+    $view->assign('novoton_crontab_count', \Tygh\Addons\NovotonHolidays\Services\CronPlanBuilder::commandCount($crontab_cli));
     $view->assign('novoton_xml_feed_url', $xml_feed_url);
     $view->assign('novoton_xml_feed_masked', $mask($xml_feed_url));
 

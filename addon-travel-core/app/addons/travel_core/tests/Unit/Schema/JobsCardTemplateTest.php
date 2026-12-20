@@ -142,6 +142,50 @@ final class JobsCardTemplateTest extends TestCase
     }
 
     /**
+     * All commands is folded on load: its heading is the button that
+     * unfolds it, saying how many commands there are, and the CLI / URL
+     * switch and Copy all stay on the folded line, so copying needs no
+     * unfolding. Everything else (the hint, the plans, the commands, the key
+     * note, the add-on's extra) is in the body it folds.
+     */
+    public function testTheCommandsCardIsFoldedBehindItsHeading(): void
+    {
+        $card = self::templates()['commands_card'];
+
+        self::assertStringContainsString('<h3 class="travel-cron-commands__heading">', $card);
+        self::assertStringContainsString('<button type="button" class="travel-cron-commands__toggle" aria-expanded="false" aria-controls="{$card_id}-body" data-travel-cron-commands-toggle>', $card);
+        self::assertStringContainsString('<span id="{$card_id}-title" class="travel-cron-commands__title">{__("travel_core.jobs_commands_title")}</span>', $card, 'the section is named by the title alone');
+        self::assertStringContainsString('<div id="{$card_id}-body" class="travel-cron-commands__body" data-travel-cron-commands-body hidden>', $card);
+
+        // The count, the card's own or each plan's (only the plan shown).
+        self::assertStringContainsString('{__("travel_core.jobs_commands_count", [$count])}', $card);
+        self::assertStringContainsString('<span data-travel-cron-plan-count="{$_plan.key|escape:html}"{if !$smarty.foreach.plans.first} hidden{/if}>{__("travel_core.jobs_commands_count", [$_plan.count])}', $card);
+        self::assertStringContainsString('{__("travel_core.jobs_commands_for")}', $card);
+
+        $body = (int) strpos($card, 'data-travel-cron-commands-body');
+        foreach (['data-travel-cron-format="cli"', 'data-travel-cron-format="url"', 'data-travel-cron-copy-all'] as $folded) {
+            self::assertLessThan($body, (int) strpos($card, $folded), "{$folded} stays on the folded line");
+        }
+        foreach (['jobs_commands_hint', 'travel-cron-commands__plans"', 'data-travel-cron-text', 'jobs_key_hidden_note', '{$extra nofilter}'] as $inside) {
+            self::assertGreaterThan($body, (int) strpos($card, $inside), "{$inside} is folded");
+        }
+        self::assertMatchesRegularExpression('/\{\$extra nofilter\}\{\/if\}\s*<\/div>\s*<\/section>/', $card, 'the body closes at the end of the card');
+
+        $lang = require dirname(__DIR__, 3) . '/lang_keys.php';
+        self::assertSame('[n] comandă|[n] comenzi|[n] de comenzi', $lang['travel_core.jobs_commands_count']['ro'] ?? null, 'CS-Cart picks the plural form');
+        self::assertSame('[n] command|[n] commands', $lang['travel_core.jobs_commands_count']['en'] ?? null);
+
+        $css = (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/admin_styles.css');
+        self::assertMatchesRegularExpression('/\.travel-cron-commands__toggle\[aria-expanded="true"\] \.travel-cron-commands__chevron \{[^}]*transform: rotate\(90deg\);/', $css, 'the chevron turns down when unfolded');
+        self::assertMatchesRegularExpression('/\.travel-cron-commands__toggle:focus-visible \{[^}]*outline:/', $css);
+        self::assertDoesNotMatchRegularExpression('/\.travel-cron-commands__body \{[^}]*display:/', $css, 'nothing overrides its hidden attribute');
+
+        $js = (string) file_get_contents(self::repo() . '/js/addons/travel_core/cron-jobs.js');
+        self::assertStringContainsString("root.querySelector('[data-travel-cron-commands-toggle]')", $js);
+        self::assertStringContainsString('window.localStorage', $js, 'an unfolded card is remembered');
+    }
+
+    /**
      * With no cron key, the card sends the admin to the key's card on Travel
      * Core -> Tools, where Generate mints a strong key in one click: a key
      * typed by hand into the settings form is how a store ended up with a

@@ -159,6 +159,7 @@
             cli=$novoton_crontab_cli
             url=$novoton_crontab_url
             masked=$novoton_crontab_masked
+            count=$novoton_crontab_count
             key=$novoton_cron_key
             extra=$smarty.capture.novoton_xml_feed
         }

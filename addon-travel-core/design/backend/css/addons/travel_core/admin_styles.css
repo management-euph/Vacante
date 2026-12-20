@@ -730,6 +730,81 @@ a.travel-cron-menu__item:focus {
     font-weight: 600;
 }
 
+/* All commands, folded on load (commands_card.tpl): its heading is the
+ * button that unfolds it, the count beside it, and the CLI / URL switch and
+ * Copy all stay on the folded line. */
+.travel-cron-commands__head {
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 0;
+}
+
+.travel-cron-card h3.travel-cron-commands__heading {
+    margin: 0;
+    min-width: 0;
+}
+
+.travel-cron-commands__toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    min-height: 36px;
+    margin: 0 -6px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.travel-cron-commands__toggle:hover {
+    background: #f2f4f7;
+}
+
+.travel-cron-commands__toggle:focus-visible {
+    outline: 2px solid #2457c5;
+    outline-offset: 2px;
+}
+
+.travel-cron-commands__chevron {
+    flex: none;
+    transition: transform 0.15s ease;
+}
+
+.travel-cron-commands__toggle[aria-expanded="true"] .travel-cron-commands__chevron {
+    transform: rotate(90deg);
+}
+
+.travel-cron-commands__summary {
+    font-size: 13px;
+    font-weight: 400;
+    color: #555;
+}
+
+.travel-cron-commands__body {
+    margin-top: 12px;
+}
+
+.travel-cron-commands__hint {
+    margin: 0 0 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .travel-cron-commands__chevron {
+        transition: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .travel-cron-commands__head {
+        align-items: flex-start;
+    }
+}
+
 .travel-cron-commands__tools {
     display: flex;
     align-items: center;

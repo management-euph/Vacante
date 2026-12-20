@@ -592,10 +592,7 @@ if ($mode === 'manage') {
     $base_url = TypeCoerce::toString(\Tygh\Registry::get('config.http_location')) . '/';
     $planner = new CronPlan($base_url, $cron_key, defined('DIR_ROOT') ? TypeCoerce::toString(DIR_ROOT) : '');
     $cron_modes = CronDispatcher::getAvailableModes();
-    $cron_records = [];
-    foreach (array_keys($cron_modes) as $cron_mode) {
-        $cron_records[$cron_mode] = CronRunLog::get(CronPlan::ADDON, $cron_mode);
-    }
+    $cron_records = CronRunLog::getEach(CronPlan::ADDON, array_keys($cron_modes));
     $crontab_cli = $planner->crontab($cron_modes, 'cli', date('Y-m-d'));
     $job_stages = $planner->stages($cron_modes, $cron_records, [], time());
     $view->assign('sphinx_job_stages', $job_stages);
@@ -605,6 +602,7 @@ if ($mode === 'manage') {
     $view->assign('sphinx_crontab_cli', $crontab_cli);
     $view->assign('sphinx_crontab_url', $planner->crontab($cron_modes, 'url', date('Y-m-d')));
     $view->assign('sphinx_crontab_masked', $cron_key === '' ? $crontab_cli : str_replace($cron_key, '••••••••', $crontab_cli));
+    $view->assign('sphinx_crontab_count', CronPlan::commandCount($crontab_cli));
 
     // At a glance and Needs attention (Services\DashboardSummary), from the
     // figures above, the jobs' runs and whether a cron request was refused

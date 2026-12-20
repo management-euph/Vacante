@@ -157,7 +157,7 @@ final class DashboardCronContractTest extends TestCase
             self::assertStringContainsString("\$view->assign('{$var}', ", $manage, "{$var} is read by the page but never assigned");
         }
         self::assertStringContainsString('new CronPlanBuilder($baseUrl, $cronKey, ', $manage);
-        self::assertStringContainsString('CronRunLog::get(CronPlanBuilder::ADDON, $cronMode)', $manage);
+        self::assertStringContainsString('CronRunLog::getEach(CronPlanBuilder::ADDON, array_keys($cronModes))', $manage);
         self::assertStringContainsString('CronPlanBuilder::legacyRuns($syncLog->getLastPerType())', $manage);
         self::assertStringContainsString('$jobStages = CronPlanBuilder::withCounts($plan->stages($cronModes, $cronRecords, $legacyRuns, time()), $counts);', $manage);
         self::assertStringContainsString("\$view->assign('eurosite_job_stages', \$jobStages);", $manage);
@@ -184,6 +184,7 @@ final class DashboardCronContractTest extends TestCase
             "'cli' => \$planCli,",
             "'url' => \$plan->crontabFor(\$planKey, \$cronModes, 'url', \$generatedOn),",
             "'masked' => \$cronKey === '' ? \$planCli : str_replace(\$cronKey, '••••••••', \$planCli),",
+            "'count' => CronPlanBuilder::commandCount(\$planCli),",
         ] as $field) {
             self::assertStringContainsString($field, $manage);
         }

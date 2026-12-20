@@ -674,10 +674,7 @@ if ($mode === 'manage' || empty($mode)) {
     $baseUrl = TypeCoerce::toString(\Tygh\Registry::get('config.http_location')) . '/';
     $plan = new CronPlanBuilder($baseUrl, $cronKey, defined('DIR_ROOT') ? TypeCoerce::toString(constant('DIR_ROOT')) : '');
     $cronModes = CronDispatcher::getAvailableModes();
-    $cronRecords = [];
-    foreach (array_keys($cronModes) as $cronMode) {
-        $cronRecords[$cronMode] = CronRunLog::get(CronPlanBuilder::ADDON, $cronMode);
-    }
+    $cronRecords = CronRunLog::getEach(CronPlanBuilder::ADDON, array_keys($cronModes));
     $generatedOn = date('Y-m-d') . ', server time ' . date_default_timezone_get();
     $cronPlans = [];
     foreach (CronPlanBuilder::PLANS as $planKey) {
@@ -689,6 +686,7 @@ if ($mode === 'manage' || empty($mode)) {
             'cli' => $planCli,
             'url' => $plan->crontabFor($planKey, $cronModes, 'url', $generatedOn),
             'masked' => $cronKey === '' ? $planCli : str_replace($cronKey, '••••••••', $planCli),
+            'count' => CronPlanBuilder::commandCount($planCli),
         ];
     }
     $jobStages = CronPlanBuilder::withCounts($plan->stages($cronModes, $cronRecords, $legacyRuns, time()), $counts);

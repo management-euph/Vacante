@@ -5310,6 +5310,14 @@ msgctxt "Languages::travel_core.jobs_commands_hint"
 msgid "CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown."
 msgstr "CLI (php): lipește în crontab-ul serverului sau în cPanel → Cron Jobs. URL: pentru un serviciu cron; adaugă fiecare adresă la ora arătată."
 
+msgctxt "Languages::travel_core.jobs_commands_count"
+msgid "[n] command|[n] commands"
+msgstr "[n] comandă|[n] comenzi|[n] de comenzi"
+
+msgctxt "Languages::travel_core.jobs_commands_for"
+msgid "for a crontab or a cron service"
+msgstr "pentru crontab sau un serviciu cron"
+
 msgctxt "Languages::travel_core.jobs_format_label"
 msgid "Command format"
 msgstr "Formatul comenzii"

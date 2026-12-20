@@ -147,6 +147,24 @@ final class CronRunLog
         return $out;
     }
 
+    /**
+     * The stored record of each of $modes, by mode: what a dashboard's jobs
+     * card and its health checks read.
+     *
+     * @param list<string> $modes
+     *
+     * @return array<string, array{started?: int, finished?: int, ok?: bool, error?: string, via?: string}>
+     */
+    public static function getEach(string $addon, array $modes): array
+    {
+        $records = [];
+        foreach ($modes as $mode) {
+            $records[$mode] = self::get($addon, $mode);
+        }
+
+        return $records;
+    }
+
     /** When a wrong-key request was last refused for $addon, 0 if never. */
     public static function lastWrongKeyRefusal(string $addon): int
     {

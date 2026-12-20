@@ -119,6 +119,22 @@ final class CronRunLogTest extends TestCase
         self::assertCount(2, $this->store);
     }
 
+    /** A dashboard reads every job's record at once, by mode, a job never run included (empty). */
+    public function testGetEachReadsEveryJobsRecordByMode(): void
+    {
+        CronRunLog::record('sphinx_holidays', 'hotels', fn (): array => ['success' => true]);
+        CronRunLog::record('sphinx_holidays', 'circuits', fn (): array => ['success' => false, 'error' => 'x']);
+        CronRunLog::record('eurosite', 'cleanup', fn (): array => ['success' => true]);
+
+        $records = CronRunLog::getEach('sphinx_holidays', ['hotels', 'circuits', 'cleanup']);
+
+        self::assertSame(['hotels', 'circuits', 'cleanup'], array_keys($records));
+        self::assertSame(CronRunLog::get('sphinx_holidays', 'hotels'), $records['hotels']);
+        self::assertFalse($records['circuits']['ok'] ?? null);
+        self::assertSame([], $records['cleanup'], "another add-on's job of the same name is not this one's");
+        self::assertSame([], CronRunLog::getEach('sphinx_holidays', []));
+    }
+
     /** A long error cannot bloat the row. */
     public function testErrorsAreClipped(): void
     {

@@ -201,6 +201,7 @@
             cli=$sphinx_crontab_cli
             url=$sphinx_crontab_url
             masked=$sphinx_crontab_masked
+            count=$sphinx_crontab_count
             key=$sphinx_cron_key
         }
     {/if}

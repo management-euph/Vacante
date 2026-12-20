@@ -8,8 +8,9 @@
 //    there is no room below — no table, card or scroll box around the row
 //    can cut it off (the jobs card scrolls sideways, which clipped the
 //    menus of its last rows);
-//  - the "All commands" block: CLI / URL switch, a choice of plans where the
-//    add-on offers one, masked key, Copy all;
+//  - the "All commands" block: folded on load behind its heading, CLI / URL
+//    switch, a choice of plans where the add-on offers one, masked key,
+//    Copy all;
 //  - every job button (Run, Check status, Force full sync, Reset progress,
 //    a "Needs attention" Run) opens the job's log in a NEW window; the ones
 //    carrying data-travel-cron-confirm ask first (the question comes from
@@ -195,7 +196,53 @@
     // A card can also offer plans (an add-on with more than one way to
     // schedule its jobs): each plan's texts ride in data-crontab-<plan>-cli
     // and -url, the card starts on data-plan, and one plan shows at a time,
-    // with its hint — installing two would run every job twice.
+    // with its hint and its count — installing two would run every job twice.
+    //
+    // The card is folded on load: the commands are needed once, when the
+    // cron is set up, and they made the tallest card on the page. Its
+    // heading's button unfolds it, and the browser remembers an unfolded
+    // card for next time. Opening the page at the card's #id, or following
+    // a link to it ("Copy the commands again"), unfolds it without
+    // remembering. With storage off (a private window, a policy) it simply
+    // starts folded.
+    var UNFOLDED = 'travelCronCommandsOpen:';
+
+    function remembered(id) {
+        try {
+            return window.localStorage.getItem(UNFOLDED + id) === '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function remember(id, open) {
+        try {
+            if (open) {
+                window.localStorage.setItem(UNFOLDED + id, '1');
+            } else {
+                window.localStorage.removeItem(UNFOLDED + id);
+            }
+        } catch (e) {
+            // Storage off: the card starts folded next time, as on a first visit.
+        }
+    }
+
+    // A link to a folded card unfolds it before the browser scrolls there.
+    // One listener for the page: it finds the card when the link is used, so
+    // a card that admin AJAX navigation brought in is found too.
+    function bindCommandLinks() {
+        if (shared.commandLinksBound) { return; }
+        shared.commandLinksBound = true;
+        document.addEventListener('click', function (e) {
+            var link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+            var id = link ? link.getAttribute('href').slice(1) : '';
+            var card = id ? document.getElementById(id) : null;
+            if (card && typeof card.__travelCronUnfold === 'function') {
+                card.__travelCronUnfold();
+            }
+        });
+    }
+
     function initCommands() {
         each('[data-travel-cron-commands]', function (root) {
             if (root.__travelCronCommands) { return; }
@@ -206,6 +253,9 @@
             var formats = Array.prototype.slice.call(root.querySelectorAll('[data-travel-cron-format]'));
             var plans = Array.prototype.slice.call(root.querySelectorAll('[data-travel-cron-plan]'));
             var hints = Array.prototype.slice.call(root.querySelectorAll('[data-travel-cron-plan-hint]'));
+            var counts = Array.prototype.slice.call(root.querySelectorAll('[data-travel-cron-plan-count]'));
+            var toggle = root.querySelector('[data-travel-cron-commands-toggle]');
+            var body = root.querySelector('[data-travel-cron-commands-body]');
             var key = root.getAttribute('data-key') || '';
             var state = { format: 'cli', plan: root.getAttribute('data-plan') || '' };
 
@@ -230,6 +280,29 @@
                 hints.forEach(function (p) {
                     p.hidden = p.getAttribute('data-travel-cron-plan-hint') !== state.plan;
                 });
+                counts.forEach(function (c) {
+                    c.hidden = c.getAttribute('data-travel-cron-plan-count') !== state.plan;
+                });
+            }
+
+            // Fold or unfold; "keep" remembers it (a click on the heading),
+            // a link or the page's #id does not.
+            function setOpen(open, keep) {
+                body.hidden = !open;
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (keep && root.id) {
+                    remember(root.id, open);
+                }
+            }
+
+            if (toggle && body) {
+                toggle.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    setOpen(body.hidden, true);
+                });
+                root.__travelCronUnfold = function () { setOpen(true, false); };
+                setOpen(root.id !== '' && (remembered(root.id) || window.location.hash === '#' + root.id), false);
+                bindCommandLinks();
             }
 
             formats.forEach(function (b) {
