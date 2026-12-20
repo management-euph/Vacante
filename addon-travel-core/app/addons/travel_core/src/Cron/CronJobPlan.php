@@ -601,9 +601,9 @@ abstract class CronJobPlan
             'error' => $health['error'],
             // When a late job fell behind (its last finish and the hours it
             // may go without one), and how its last run was started
-            // (CronRunLog: cli, http or admin; '' before the run log knew):
-            // what tells a stopped cron from jobs missing from the crontab
-            // (CronStoppedAlert).
+            // (CronRunLog::origin(): cli, http, admin or browser; '' before
+            // the run log knew): what tells a stopped cron from jobs missing
+            // from the crontab (CronStoppedAlert).
             'late_since' => $health['state'] === 'late' ? $health['at'] + (static::SCHEDULES[$mode]['late_after_hours'] ?? 0) * 3600 : 0,
             'via' => TypeCoerce::toString($record['via'] ?? ''),
             'url' => $this->url($mode),

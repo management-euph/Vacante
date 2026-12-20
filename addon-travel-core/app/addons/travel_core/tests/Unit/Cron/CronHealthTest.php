@@ -126,6 +126,14 @@ final class CronHealthTest extends TestCase
         self::assertSame(CronHealth::QUIET, $h['state']);
     }
 
+    /** Nor does someone opening a cron URL in their browser ("Run cron URL") make it run. */
+    public function testACronUrlOpenedInABrowserIsNotTheCron(): void
+    {
+        self::assertSame(CronHealth::QUIET, CronHealth::assess(['hotels' => self::rec(120, 60, true, 'browser')], 0, self::NOW)['state']);
+        self::assertSame(self::NOW - 600, CronHealth::refusedAt(['hotels' => self::rec(120, 60, true, 'browser')], self::NOW - 600, self::NOW), 'nor clear a refusal');
+        self::assertSame(0, CronHealth::assess(['hotels' => self::rec(120, 60, true, 'browser')], 0, self::NOW)['last_scheduled_ok'], 'nor tick the new key as working');
+    }
+
     public function testRefusedOutranksFailed(): void
     {
         $h = CronHealth::assess(['hotels' => self::rec(700, 600, false)], self::NOW - 60, self::NOW);

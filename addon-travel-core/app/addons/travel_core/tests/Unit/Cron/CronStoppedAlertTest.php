@@ -9,9 +9,9 @@ use Tygh\Addons\TravelCore\Cron\CronStoppedAlert;
 use Tygh\Addons\TravelCore\Services\DestinationPicker;
 
 /**
- * Needs attention's one line for a cron that seems to have stopped, on the
- * Novoton, Sphinx and Eurosite dashboards: from three late jobs with no
- * scheduled run since they fell behind.
+ * Needs attention's one line for the jobs the cron no longer runs, on the
+ * Novoton, Sphinx and Eurosite dashboards: from three late jobs, saying
+ * whether the cron seems to have stopped or runs, but not every job.
  */
 final class CronStoppedAlertTest extends TestCase
 {
@@ -123,23 +123,54 @@ final class CronStoppedAlertTest extends TestCase
     }
 
     /**
-     * A run from the cron since the late jobs fell behind: the cron runs,
-     * those jobs are more likely missing from the crontab, each with its own line.
+     * A run from the cron since the last of the late jobs fell behind: the
+     * cron runs, and those jobs are more likely missing from the crontab.
+     * Still one line for them, saying so, with the commands as the fix.
      */
-    public function testAScheduledRunSinceTheyFellBehindMeansTheCronRuns(): void
+    public function testWhileTheCronRunsTheLineSaysItDoesNotRunEveryJob(): void
     {
-        self::assertNull(CronStoppedAlert::build(self::stopped([self::job('e', 'ok', self::NOW - 3600)]), self::keys()));
-        self::assertNull(CronStoppedAlert::build(self::stopped([self::job('e', 'ok', self::NOW - 3600, ['via' => 'http'])]), self::keys()), 'a cron URL counts as the crontab does');
-        self::assertNull(CronStoppedAlert::build(self::stopped([self::job('e', 'running', self::NOW - 60)]), self::keys()), 'started from the cron a minute ago');
-        self::assertNull(CronStoppedAlert::build(self::stopped([self::job('e', 'failed', self::NOW - 60)]), self::keys()), 'a failed run ran all the same');
+        $cases = [
+            'from the server crontab an hour ago' => [self::job('e', 'ok', self::NOW - 3600), self::NOW - 3600],
+            'a cron URL counts as the crontab does' => [self::job('e', 'ok', self::NOW - 3600, ['via' => 'http']), self::NOW - 3600],
+            'started from the cron a minute ago' => [self::job('e', 'running', self::NOW - 60), self::STOPPED],
+            'a failed run ran all the same' => [self::job('e', 'failed', self::NOW - 60), self::NOW - 60],
+        ];
+        foreach ($cases as $case => [$job, $lastRun]) {
+            $alert = CronStoppedAlert::build(self::stopped([$job]), self::keys());
+
+            self::assertNotNull($alert, $case);
+            self::assertSame('travel_core.jobs_skipped_title', $alert['title'], $case);
+            self::assertSame('travel_core.jobs_stopped_late {"[late]":3}', $alert['sentence'], $case);
+            self::assertSame(['a' => 'late', 'b' => 'late', 'd' => 'late'], $alert['folded'], $case);
+            self::assertSame($lastRun, $alert['last_run'], $case . ": the cron's last finished run");
+        }
     }
 
-    public function testARunPressedInTheAdminDoesNotCount(): void
+    /**
+     * The cron went on running other jobs after the first of these fell
+     * behind (that one missing from the crontab), then stopped: nothing from
+     * it since the last of them did.
+     */
+    public function testACronThatStoppedAfterTheFirstOfThemFellBehindHasStopped(): void
     {
-        $alert = CronStoppedAlert::build(self::stopped([self::job('e', 'ok', self::NOW - 3600, ['via' => 'admin'])]), self::keys());
+        $alert = CronStoppedAlert::build(self::stopped([self::job('x', 'late', self::STOPPED - 3 * 86400)]), self::keys());
 
-        self::assertNotNull($alert, 'a Run pressed in the admin must not make a stopped cron look alive');
-        self::assertSame(self::STOPPED, $alert['last_run'], "nor be the cron's last run");
+        self::assertNotNull($alert);
+        self::assertSame('travel_core.jobs_stopped_title', $alert['title']);
+        self::assertSame('travel_core.jobs_stopped_late {"[late]":4}', $alert['sentence']);
+        self::assertSame(self::STOPPED, $alert['last_run']);
+    }
+
+    /** Neither is the cron: they must not make a stopped cron look alive. */
+    public function testARunPressedInTheAdminOrACronUrlOpenedInABrowserDoesNotCount(): void
+    {
+        foreach (['admin', 'browser'] as $via) {
+            $alert = CronStoppedAlert::build(self::stopped([self::job('e', 'ok', self::NOW - 3600, ['via' => $via])]), self::keys());
+
+            self::assertNotNull($alert, $via);
+            self::assertSame('travel_core.jobs_stopped_title', $alert['title'], $via);
+            self::assertSame(self::STOPPED, $alert['last_run'], $via . ": nor the cron's last run");
+        }
     }
 
     /** Late jobs read from the old sync log only: no run from the cron is known, so the line names none. */
@@ -231,5 +262,9 @@ final class CronStoppedAlertTest extends TestCase
         self::assertSame('The cron seems to have stopped:', $english['title']);
         self::assertSame('3 jobs are late.', $english['sentence']);
         self::assertSame('See the 3 jobs', $english['show']);
+
+        $runs = self::stopped([self::job('e', 'ok', self::NOW - 3600)]);
+        self::assertSame('Cronul rulează, dar nu toate joburile:', CronStoppedAlert::build($runs, self::words('ro'))['title'] ?? null);
+        self::assertSame('The cron runs, but not every job:', CronStoppedAlert::build($runs, self::words('en'))['title'] ?? null);
     }
 }

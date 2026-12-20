@@ -128,7 +128,7 @@ final class CronStoppedTemplateTest extends TestCase
         $src = (string) file_get_contents(dirname(__DIR__, 3) . '/src/Cron/CronStoppedAlert.php');
         preg_match_all("/'(travel_core\\.jobs_[a-z_]+)'/", $src, $m);
         $keys = array_values(array_unique($m[1]));
-        self::assertCount(5, $keys);
+        self::assertCount(6, $keys);
 
         $langKeys = require dirname(__DIR__, 3) . '/lang_keys.php';
         self::assertIsArray($langKeys);

@@ -5366,6 +5366,10 @@ msgctxt "Languages::travel_core.jobs_stopped_title"
 msgid "The cron seems to have stopped:"
 msgstr "Cronul pare oprit:"
 
+msgctxt "Languages::travel_core.jobs_skipped_title"
+msgid "The cron runs, but not every job:"
+msgstr "Cronul rulează, dar nu toate joburile:"
+
 msgctxt "Languages::travel_core.jobs_stopped_late"
 msgid "[late] {job is|jobs are} late."
 msgstr "[late] {job este întârziat|joburi sunt întârziate|de joburi sunt întârziate}."

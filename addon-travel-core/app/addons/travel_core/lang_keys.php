@@ -4788,11 +4788,16 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'for a crontab or a cron service',
         'ro' => 'pentru crontab sau un serviciu cron',
     ],
-    // Needs attention's one line for a stopped cron (components/cron_stopped.tpl,
-    // Cron\CronStoppedAlert); each {a|b} is DestinationPicker::plurals()'s.
+    // Needs attention's one line for the jobs the cron no longer runs
+    // (components/cron_stopped.tpl, Cron\CronStoppedAlert): stopped, or running
+    // but not every job; each {a|b} is DestinationPicker::plurals()'s.
     'travel_core.jobs_stopped_title' => [
         'en' => 'The cron seems to have stopped:',
         'ro' => 'Cronul pare oprit:',
+    ],
+    'travel_core.jobs_skipped_title' => [
+        'en' => 'The cron runs, but not every job:',
+        'ro' => 'Cronul rulează, dar nu toate joburile:',
     ],
     'travel_core.jobs_stopped_late' => [
         'en' => '[late] {job is|jobs are} late.',

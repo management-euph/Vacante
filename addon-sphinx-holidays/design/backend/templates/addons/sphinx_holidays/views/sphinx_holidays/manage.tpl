@@ -77,7 +77,7 @@
                 <h3 id="sphinx-attention-title">{__("sphinx_holidays.dash_attention_title", ["[n]" => $sphinx_attention|count])}</h3>
                 <ul class="travel-cron-attention__list">
                     {foreach from=$sphinx_attention item=item}
-                        {** A cron that seems to have stopped (Travel Core's CronStoppedAlert):
+                        {** Three or more late jobs (Travel Core's CronStoppedAlert):
                            one line where the first job it holds was, those jobs nowhere else. **}
                         {if isset($sphinx_cron_stopped.folded[$item.mode]) && $sphinx_cron_stopped.folded[$item.mode] == $item.kind}
                             {if $item.mode == $sphinx_cron_stopped.jobs.0.mode}

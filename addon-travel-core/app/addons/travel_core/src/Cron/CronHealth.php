@@ -26,8 +26,9 @@ namespace Tygh\Addons\TravelCore\Cron;
  *   ok      — none of the above.
  *
  * Only SCHEDULED runs (cron URL or server crontab) count towards refused and
- * quiet: someone pressing "Sync now" in the admin must not make a crontab
- * that stopped working look healthy.
+ * quiet: someone pressing "Sync now" in the admin, or opening a cron URL in
+ * their browser (CronRunLog::origin()), must not make a crontab that stopped
+ * working look healthy.
  */
 final class CronHealth
 {

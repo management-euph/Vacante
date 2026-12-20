@@ -696,7 +696,7 @@ if ($mode === 'manage' || empty($mode)) {
 
     // At a glance and Needs attention (Services\DashboardSummary), from the figures
     // above, the jobs' runs, a wrong key refused since the last good scheduled run
-    // (CronHealth) and, for a cron that seems stopped, one line (CronStoppedAlert).
+    // (CronHealth) and, from three late jobs, one line for them (CronStoppedAlert).
     $view->assign('eurosite_glance', DashboardSummary::glance($destBuilt, $hotelFigures, $jobStages));
     $view->assign('eurosite_attention', DashboardSummary::attention(
         $jobStages,

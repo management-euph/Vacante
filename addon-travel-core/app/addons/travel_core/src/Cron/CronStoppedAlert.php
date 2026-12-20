@@ -8,19 +8,25 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\DestinationPicker;
 
 /**
- * Needs attention's one line for a cron that seems to have stopped, on the
+ * Needs attention's one line for jobs the cron no longer runs, on the
  * providers' dashboards (components/cron_stopped.tpl): "The cron seems to
  * have stopped: 8 jobs are late, and Price information has never run.", the
  * cron's commands as the fix, and the jobs folded under it, each with its
  * own Run.
  *
- * A stopped cron makes job after job late, and a line for each, every one
- * with its own Run, buries the one fix that serves them all. The rule:
- * FROM_LATE or more jobs are late, and no scheduled run (server crontab or
- * cron URL) has started since the first of them fell behind. A Run pressed
- * in the admin does not count, as for CronHealth's "quiet": it must not make
- * a stopped cron look alive. While scheduled runs go on, the late jobs are
- * more likely missing from the crontab, and keep a line each.
+ * Job after job late, a line for each and every one with its own Run, buries
+ * the one fix that serves them all: the cron. So from FROM_LATE late jobs,
+ * one line holds them, and says what the scheduled runs (server crontab or
+ * cron URL) show:
+ *
+ * - none since the last of those jobs fell behind: the cron seems to have
+ *   stopped;
+ * - one since: the cron runs, but not every job; those are more likely
+ *   missing from the crontab.
+ *
+ * A Run pressed in the admin, or a cron URL opened in a browser, does not
+ * count, as for CronHealth's "quiet": it must not make a stopped cron look
+ * alive.
  *
  * The jobs it holds are JobHealth::problems()'s late ones and the
  * recommended ones that never ran, in that list's order. The dashboards
@@ -47,7 +53,7 @@ final class CronStoppedAlert
         $t ??= static fn (string $key, array $params): string => DestinationPicker::plurals(TypeCoerce::toString(__($key, $params)));
 
         $late = 0;
-        $fellBehind = 0;
+        $lastFellBehind = 0;
         $lastScheduled = 0;
         $lastFinished = 0;
         $names = [];
@@ -60,8 +66,7 @@ final class CronStoppedAlert
                 $names[$mode] = ($job['labelled'] ?? false) === true ? TypeCoerce::toString($job['name_key'] ?? '') : '';
                 if ($state === 'late') {
                     $late++;
-                    $since = TypeCoerce::toInt($job['late_since'] ?? 0);
-                    $fellBehind = $fellBehind === 0 ? $since : min($fellBehind, $since);
+                    $lastFellBehind = max($lastFellBehind, TypeCoerce::toInt($job['late_since'] ?? 0));
                 }
                 if ($at > 0 && in_array($job['via'] ?? '', ['cli', 'http'], true)) {
                     $lastScheduled = max($lastScheduled, $at);
@@ -71,7 +76,7 @@ final class CronStoppedAlert
                 }
             }
         }
-        if ($late < self::FROM_LATE || $lastScheduled >= $fellBehind) {
+        if ($late < self::FROM_LATE) {
             return null;
         }
 
@@ -99,7 +104,9 @@ final class CronStoppedAlert
         };
 
         return [
-            'title' => $t('travel_core.jobs_stopped_title', []),
+            // Nothing from the cron since the last of them fell behind: it seems
+            // to have stopped. Else it runs, but not these jobs.
+            'title' => $t($lastScheduled < $lastFellBehind ? 'travel_core.jobs_stopped_title' : 'travel_core.jobs_skipped_title', []),
             'sentence' => $sentence,
             'show' => $t('travel_core.jobs_stopped_show', ['[n]' => count($jobs)]),
             // When the cron itself last finished a job; 0 when it never did, and the line says nothing.

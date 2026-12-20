@@ -180,4 +180,20 @@ final class CronRunLogTest extends TestCase
         self::assertSame(500, $r['started']);
         self::assertSame(800, $r['finished']);
     }
+
+    /**
+     * How a run was started. A browser says a person started a page load
+     * (Sec-Fetch-User: ?1, as the jobs card's "Run cron URL" sends it); a
+     * cron service never does.
+     */
+    public function testHowARunWasStarted(): void
+    {
+        self::assertSame('cli', CronRunLog::origin('cli', '', []), 'the server crontab');
+        self::assertSame('admin', CronRunLog::origin('fpm-fcgi', 'A', ['HTTP_SEC_FETCH_USER' => '?1']), 'a button in the admin');
+        self::assertSame('http', CronRunLog::origin('fpm-fcgi', 'C', ['HTTP_USER_AGENT' => 'curl/8.5.0']), 'a cron service');
+        self::assertSame('browser', CronRunLog::origin('fpm-fcgi', 'C', ['HTTP_SEC_FETCH_USER' => '?1']), 'a person opened the cron URL');
+        self::assertSame('browser', CronRunLog::origin('apache2handler', '', ['HTTP_SEC_FETCH_USER' => '?1']), 'the area not set yet');
+        self::assertSame('http', CronRunLog::origin('fpm-fcgi', 'C', ['HTTP_SEC_FETCH_USER' => '?0']), 'a page load no person started');
+        self::assertSame('http', CronRunLog::origin('fpm-fcgi', 'C', ['HTTP_SEC_FETCH_USER' => ['?1']]), 'not a header value');
+    }
 }

@@ -1,9 +1,10 @@
-{** Needs attention's line for a cron that seems to have stopped
-   (Cron\CronStoppedAlert): one line instead of one per late job, with the
-   fix that serves them all, and the jobs folded under it, each with its own
-   Run. An <li> of the dashboard's attention list, printed where the first
-   of its jobs was; the dashboard leaves those jobs out of its own lines
-   (alert.folded).
+{** Needs attention's line for the jobs the cron no longer runs
+   (Cron\CronStoppedAlert): one line instead of one per late job, saying
+   whether the cron seems to have stopped or runs, but not every job, with
+   the fix that serves them all, and the jobs folded under it, each with its
+   own Run. An <li> of the dashboard's attention list, printed where the
+   first of its jobs was; the dashboard leaves those jobs out of its own
+   lines (alert.folded).
 
    A job's Run goes in the job's row (show="row", cron-jobs.js); its line
    (data-travel-cron-for) says the job is running, then how it ended.
