@@ -166,10 +166,10 @@ final class JobsCardTemplateTest extends TestCase
         foreach (['data-travel-cron-format="cli"', 'data-travel-cron-format="url"', 'data-travel-cron-copy-all'] as $folded) {
             self::assertLessThan($body, (int) strpos($card, $folded), "{$folded} stays on the folded line");
         }
-        foreach (['jobs_commands_hint', 'travel-cron-commands__plans"', 'data-travel-cron-text', 'jobs_key_hidden_note', '{$extra nofilter}'] as $inside) {
+        foreach (['jobs_commands_hint', 'travel-cron-commands__plans"', 'data-travel-cron-text', 'jobs_key_hidden_note'] as $inside) {
             self::assertGreaterThan($body, (int) strpos($card, $inside), "{$inside} is folded");
         }
-        self::assertMatchesRegularExpression('/\{\$extra nofilter\}\{\/if\}\s*<\/div>\s*<\/section>/', $card, 'the body closes at the end of the card');
+        self::assertMatchesRegularExpression('/\{__\("travel_core\.jobs_open_tools"\)\}<\/a>\s*<\/p>\s*<\/div>\s*<\/section>/', $card, 'the body closes at the end of the card');
 
         $lang = require dirname(__DIR__, 3) . '/lang_keys.php';
         self::assertSame('[n] comandă|[n] comenzi|[n] de comenzi', $lang['travel_core.jobs_commands_count']['ro'] ?? null, 'CS-Cart picks the plural form');
@@ -207,20 +207,16 @@ final class JobsCardTemplateTest extends TestCase
     }
 
     /**
-     * CS-Cart escapes every {$…} a template prints, so HTML an add-on hands
-     * a card is printed with nofilter, and nothing else is. A plain {$extra}
-     * showed Novoton's XML feed block as markup, with the real cron key from
-     * its data-copy in plain sight.
+     * CS-Cart escapes every {$…} a template prints, and none of the cards
+     * opts out. The commands card's one slot for an add-on's own HTML is
+     * gone with its only user, Novoton's XML feed, now under Tools › Export.
      */
-    public function testOnlyTheAddonsOwnHtmlIsPrintedUnescaped(): void
+    public function testNothingOnTheCardsIsPrintedUnescaped(): void
     {
-        $card = self::templates()['commands_card'];
-        self::assertStringContainsString('{if $extra}{$extra nofilter}{/if}', $card);
-
         foreach (self::templates() as $name => $src) {
-            preg_match_all('/\{\$[^}]*\bnofilter\}/', $src, $m);
-            self::assertSame($name === 'commands_card' ? ['{$extra nofilter}'] : [], $m[0], "{$name}: what is printed unescaped");
+            self::assertDoesNotMatchRegularExpression('/\bnofilter\b/', $src, "{$name}: printed unescaped");
         }
+        self::assertStringNotContainsString('$extra', self::templates()['commands_card']);
     }
 
     /**

@@ -259,13 +259,9 @@ return [
         'en' => 'Not part of the schedule: Full sync repeats jobs from the stages above, and the alternative-request jobs follow bookings.',
         'ro' => 'Nu fac parte din program: Sincronizarea completă repetă joburi din etapele de mai sus, iar joburile pentru cereri de alternative urmează rezervările.',
     ],
-    'novoton_holidays.dash_xml_feed_title' => [
-        'en' => 'Hotel features XML feed',
-        'ro' => 'Feed XML cu caracteristicile hotelurilor',
-    ],
     'novoton_holidays.dash_xml_feed_hint' => [
-        'en' => 'For CS-Cart Advanced Import → “Link to file”. The address carries the cron key; Copy copies the real one.',
-        'ro' => 'Pentru CS-Cart Advanced Import → „Link către fișier”. Adresa conține cheia cron; Copiază copiază cheia reală.',
+        'en' => 'The XML feed is for CS-Cart Advanced Import → “Link to file”. Its address carries the cron key.',
+        'ro' => 'Feedul XML este pentru CS-Cart Advanced Import → „Link către fișier”. Adresa lui conține cheia cron.',
     ],
     'novoton_holidays.dash_settings_jobs_moved' => [
         'en' => 'Scheduled jobs, with their crontab lines, URLs and last runs, are on the dashboard.',
@@ -406,6 +402,10 @@ return [
     'novoton_holidays.dash_tool_features_xml' => [
         'en' => 'Hotel features (XML)',
         'ro' => 'Caracteristici hoteluri (XML)',
+    ],
+    'novoton_holidays.dash_tool_copy_xml_feed' => [
+        'en' => 'Copy XML feed address',
+        'ro' => 'Copiază adresa feedului XML',
     ],
     'novoton_holidays.dash_tools_maintenance' => [
         'en' => 'Maintenance',

@@ -500,7 +500,6 @@ if ($mode === 'manage' || empty($mode)) {
     $view->assign('novoton_crontab_masked', $mask($crontab_cli));
     $view->assign('novoton_crontab_count', \Tygh\Addons\NovotonHolidays\Services\CronPlanBuilder::commandCount($crontab_cli));
     $view->assign('novoton_xml_feed_url', $xml_feed_url);
-    $view->assign('novoton_xml_feed_masked', $mask($xml_feed_url));
 
     // NOT 'stats': CS-Cart's backend index.tpl prints {$stats|default:"" nofilter}
     // at the bottom of every admin page (its own timing text), so an array

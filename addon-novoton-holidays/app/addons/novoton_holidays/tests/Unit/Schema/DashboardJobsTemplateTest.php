@@ -68,7 +68,8 @@ final class DashboardJobsTemplateTest extends TestCase
         self::assertStringNotContainsString("assign('cron_urls'", $controller);
         // What IS printed is masked; the real text only rides in data-* for Copy.
         self::assertStringContainsString("\$view->assign('novoton_crontab_masked', \$mask(\$crontab_cli));", $controller);
-        self::assertStringContainsString("\$view->assign('novoton_xml_feed_masked', \$mask(\$xml_feed_url));", $controller);
+        // The XML feed's address is never printed, masked or not: Copy alone carries it.
+        self::assertStringNotContainsString('novoton_xml_feed_masked', $controller);
         // How many commands the folded card says it holds.
         self::assertStringContainsString("\$view->assign('novoton_crontab_count', \\Tygh\\Addons\\NovotonHolidays\\Services\\CronPlanBuilder::commandCount(\$crontab_cli));", $controller);
     }
@@ -77,25 +78,43 @@ final class DashboardJobsTemplateTest extends TestCase
     public function testTheRealCommandsOnlyRideInDataAttributes(): void
     {
         $commands = self::include('commands_card');
-        foreach (['card_id="novoton-crontab"', 'cli=$novoton_crontab_cli', 'url=$novoton_crontab_url', 'masked=$novoton_crontab_masked', 'count=$novoton_crontab_count', 'key=$novoton_cron_key', 'extra=$smarty.capture.novoton_xml_feed'] as $param) {
+        foreach (['card_id="novoton-crontab"', 'cli=$novoton_crontab_cli', 'url=$novoton_crontab_url', 'masked=$novoton_crontab_masked', 'count=$novoton_crontab_count', 'key=$novoton_cron_key'] as $param) {
             self::assertStringContainsString($param, $commands);
         }
 
         $manage = self::dashboardTemplates()['manage'];
-        self::assertStringContainsString('<code class="travel-cron-cmd">{$novoton_xml_feed_masked|escape:html}</code>', $manage);
-        self::assertStringContainsString('<button type="button" class="btn travel-cron-copy" data-copy="{$novoton_xml_feed_url|escape:html}">', $manage);
         foreach (['novoton_crontab_cli', 'novoton_crontab_url', 'novoton_cron_key', 'novoton_crontab_masked'] as $var) {
             self::assertStringNotContainsString('{$' . $var, $manage, "{$var} is printed on the page");
         }
         preg_match_all('/\{\$novoton_xml_feed_url\|escape:html\}/', $manage, $m, PREG_OFFSET_CAPTURE);
         self::assertCount(1, $m[0]);
         self::assertMatchesRegularExpression('/data-copy="$/', substr($manage, max(0, $m[0][0][1] - 30), 30));
+    }
 
-        // The card prints the feed block as HTML. CS-Cart escapes every {$…}
-        // it prints: with a plain {$extra} the block showed as markup on the
-        // page, the real key from its data-copy in plain sight.
-        $card = (string) file_get_contents(dirname(self::repo()) . '/addon-travel-core/design/backend/templates/addons/travel_core/components/commands_card.tpl');
-        self::assertStringContainsString('{if $extra}{$extra nofilter}{/if}', $card);
+    /**
+     * The hotel-features XML feed is an address for CS-Cart's Advanced
+     * Import, not a cron job: it sits under Tools › Export, beside the two
+     * exports of the same data, as a Copy button (Travel Core's cron-jobs.js
+     * copies data-copy), and only once there is a cron key to put in it.
+     * "All commands" holds the jobs' commands alone.
+     */
+    public function testTheXmlFeedIsCopiedFromToolsExport(): void
+    {
+        $manage = self::dashboardTemplates()['manage'];
+
+        self::assertSame(1, preg_match('/<h4>\{__\("novoton_holidays\.dash_tools_export"\)\}<\/h4>(.*?)<\/div>/s', $manage, $export), 'the Export group');
+        self::assertStringContainsString(
+            '{if $novoton_cron_has_key}' . "\n"
+            . '                            <button type="button" class="btn travel-cron-copy" data-copy="{$novoton_xml_feed_url|escape:html}">{__("novoton_holidays.dash_tool_copy_xml_feed")}</button>' . "\n"
+            . '                            <p class="travel-cron-hint">{__("novoton_holidays.dash_xml_feed_hint")}</p>' . "\n"
+            . '                        {/if}',
+            $export[1],
+        );
+        self::assertLessThan((int) strpos($export[1], 'travel-cron-copy'), (int) strpos($export[1], 'novoton_holidays.export_hotel_features_xml'), 'after the XML export');
+
+        self::assertDoesNotMatchRegularExpression('/commands_card\.tpl"[^}]*\bextra=/', $manage, 'All commands holds the commands alone');
+        self::assertStringNotContainsString('novoton_xml_feed"}', $manage);
+        self::assertStringNotContainsString('novoton-crontab__feed', $manage);
     }
 
     /** Every Run on the page — the jobs card's, Needs attention's, Tools' — posts to novoton_holidays.run_job. */

@@ -125,6 +125,14 @@
                         <h4>{__("novoton_holidays.dash_tools_export")}</h4>
                         <a class="btn" href="{"novoton_holidays.export_hotel_features_csv"|fn_url}">{__("novoton_holidays.dash_tool_features_csv")}</a>
                         <a class="btn" href="{"novoton_holidays.export_hotel_features_xml"|fn_url}">{__("novoton_holidays.dash_tool_features_xml")}</a>
+                        {** The same data as a feed, for CS-Cart's Advanced Import: an
+                           address, not a cron job. It carries the cron key, so it is
+                           never printed: Copy puts it on the clipboard (Travel Core's
+                           cron-jobs.js, loaded by the jobs card). **}
+                        {if $novoton_cron_has_key}
+                            <button type="button" class="btn travel-cron-copy" data-copy="{$novoton_xml_feed_url|escape:html}">{__("novoton_holidays.dash_tool_copy_xml_feed")}</button>
+                            <p class="travel-cron-hint">{__("novoton_holidays.dash_xml_feed_hint")}</p>
+                        {/if}
                     </div>
                     <div class="travel-cron-tools__group">
                         <h4>{__("novoton_holidays.dash_tools_maintenance")}</h4>
@@ -158,19 +166,9 @@
             }
 
             {if $novoton_cron_has_key}
-                {** Every job's command (Travel Core's shared card), with Novoton's
-                   hotel-features XML feed under it. Shown masked; the real text rides
-                   only in data-* for Copy. **}
-                {capture name="novoton_xml_feed"}
-                    <div class="novoton-crontab__feed">
-                        <strong>{__("novoton_holidays.dash_xml_feed_title")}</strong>
-                        <p class="muted">{__("novoton_holidays.dash_xml_feed_hint")}</p>
-                        <div class="novoton-crontab__feedrow">
-                            <code class="travel-cron-cmd">{$novoton_xml_feed_masked|escape:html}</code>
-                            <button type="button" class="btn travel-cron-copy" data-copy="{$novoton_xml_feed_url|escape:html}">{__("travel_core.jobs_copy_url")}</button>
-                        </div>
-                    </div>
-                {/capture}
+                {** Every job's command (Travel Core's shared card). Shown masked; the
+                   real text rides only in data-* for Copy. The hotel-features XML
+                   feed is not a job: its address is under Tools › Export. **}
                 {include file="addons/travel_core/components/commands_card.tpl"
                     card_id="novoton-crontab"
                     cli=$novoton_crontab_cli
@@ -178,7 +176,6 @@
                     masked=$novoton_crontab_masked
                     count=$novoton_crontab_count
                     key=$novoton_cron_key
-                    extra=$smarty.capture.novoton_xml_feed
                 }
             {/if}
 

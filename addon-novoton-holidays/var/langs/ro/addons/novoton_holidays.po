@@ -2284,13 +2284,9 @@ msgctxt "Languages::novoton_holidays.dash_on_demand_intro"
 msgid "Not part of the schedule: Full sync repeats jobs from the stages above, and the alternative-request jobs follow bookings."
 msgstr "Nu fac parte din program: Sincronizarea completă repetă joburi din etapele de mai sus, iar joburile pentru cereri de alternative urmează rezervările."
 
-msgctxt "Languages::novoton_holidays.dash_xml_feed_title"
-msgid "Hotel features XML feed"
-msgstr "Feed XML cu caracteristicile hotelurilor"
-
 msgctxt "Languages::novoton_holidays.dash_xml_feed_hint"
-msgid "For CS-Cart Advanced Import → “Link to file”. The address carries the cron key; Copy copies the real one."
-msgstr "Pentru CS-Cart Advanced Import → „Link către fișier”. Adresa conține cheia cron; Copiază copiază cheia reală."
+msgid "The XML feed is for CS-Cart Advanced Import → “Link to file”. Its address carries the cron key."
+msgstr "Feedul XML este pentru CS-Cart Advanced Import → „Link către fișier”. Adresa lui conține cheia cron."
 
 msgctxt "Languages::novoton_holidays.dash_settings_jobs_moved"
 msgid "Scheduled jobs, with their crontab lines, URLs and last runs, are on the dashboard."
@@ -2431,6 +2427,10 @@ msgstr "Caracteristici hoteluri (CSV)"
 msgctxt "Languages::novoton_holidays.dash_tool_features_xml"
 msgid "Hotel features (XML)"
 msgstr "Caracteristici hoteluri (XML)"
+
+msgctxt "Languages::novoton_holidays.dash_tool_copy_xml_feed"
+msgid "Copy XML feed address"
+msgstr "Copiază adresa feedului XML"
 
 msgctxt "Languages::novoton_holidays.dash_tools_maintenance"
 msgid "Maintenance"
