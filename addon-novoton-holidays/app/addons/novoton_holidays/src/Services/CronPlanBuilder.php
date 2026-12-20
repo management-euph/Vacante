@@ -152,16 +152,26 @@ final class CronPlanBuilder extends CronJobPlan
     ];
 
     /**
-     * sync_log types a job wrote under before Travel Core's run log existed,
-     * so a job that ran last week does not read "no runs yet" on the day this
-     * ships. The run log wins whenever it has a record.
+     * The sync_log types a job's rows carry besides its mode: what its last
+     * run reads before Travel Core's run log has one, and what the activity
+     * card lists when the admin filters it by that job.
+     *
+     *   hotelinfo, priceinfo, hotel_facilities — the batched syncs' own rows,
+     *       one per finished full or incremental cycle (their next full pass
+     *       reads them); sync_priceinfo is the price sync's name before that
+     *   facilities — the row list_facilities writes from the command line
+     *   product_import — offers_update's rows until it logged one per run
+     *   hotels — the full price sync's row (PriceInfoSync writes no type, so
+     *       the table's default names it)
      *
      * @var array<string, list<string>>
      */
     protected const array LEGACY_LOG_TYPES = [
         'hotel_info_batched' => ['hotel_info_batched', 'hotelinfo'],
-        'sync_priceinfo_batched' => ['sync_priceinfo_batched', 'sync_priceinfo'],
+        'sync_priceinfo_batched' => ['sync_priceinfo_batched', 'sync_priceinfo', 'priceinfo'],
         'list_facilities' => ['list_facilities', 'facilities'],
         'hotel_facilities_batched' => ['hotel_facilities_batched', 'hotel_facilities'],
+        'offers_update' => ['offers_update', 'product_import'],
+        'full' => ['full', 'hotels'],
     ];
 }

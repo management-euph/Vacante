@@ -5346,6 +5346,26 @@ msgctxt "Languages::travel_core.jobs_stopped_show"
 msgid "See the [n] {job|jobs}"
 msgstr "Vezi cele [n] {job|joburi|de joburi}"
 
+msgctxt "Languages::travel_core.duration_s"
+msgid "[s] s"
+msgstr "[s] s"
+
+msgctxt "Languages::travel_core.duration_min"
+msgid "[m] min"
+msgstr "[m] min"
+
+msgctxt "Languages::travel_core.duration_min_s"
+msgid "[m] min [s] s"
+msgstr "[m] min [s] s"
+
+msgctxt "Languages::travel_core.duration_h"
+msgid "[h] h"
+msgstr "[h] h"
+
+msgctxt "Languages::travel_core.duration_h_min"
+msgid "[h] h [m] min"
+msgstr "[h] h [m] min"
+
 msgctxt "Languages::travel_core.jobs_format_label"
 msgid "Command format"
 msgstr "Formatul comenzii"

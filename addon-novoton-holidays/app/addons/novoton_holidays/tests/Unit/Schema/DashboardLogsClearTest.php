@@ -82,19 +82,26 @@ final class DashboardLogsClearTest extends TestCase
         self::assertSame(['permissions' => 'manage_catalog'], $schema['novoton_holidays']['modes']['delete_logs'] ?? null, 'as the dashboard itself');
     }
 
-    /** The dashboard hands the dialog its words only when the log has rows. */
+    /**
+     * The dashboard hands the dialog its words only when the log has rows,
+     * counted over the whole log: it deletes from every job's rows, whichever
+     * job the card is showing.
+     */
     public function testTheDashboardHandsTheDialogItsWords(): void
     {
         $src = self::controller();
-        self::assertMatchesRegularExpression('/if \(\$activity_all > 0\) \{\s*\$view->assign\(\'novoton_logs_clear\', \\\\Tygh\\\\Addons\\\\NovotonHolidays\\\\Services\\\\SyncLogClearView::build\(\s*\$syncLogRepo->clearCounts\(\),\s*\$activity_all,/', $src);
+        self::assertStringContainsString('$log_total = TypeCoerce::toInt(array_sum($log_counts));', $src);
+        self::assertMatchesRegularExpression('/if \(\$log_total > 0\) \{\s*\$view->assign\(\'novoton_logs_clear\', \\\\Tygh\\\\Addons\\\\NovotonHolidays\\\\Services\\\\SyncLogClearView::build\(\s*\$syncLogRepo->clearCounts\(\),\s*\$log_total,/', $src);
     }
 
     public function testTheDialogPostsWithTheSecurityHash(): void
     {
         $card = self::card();
 
-        preg_match_all('/<form\b[^>]*>.*?<\/form>/s', $card, $forms);
+        // The card's one form that posts (the job filter beside it is a GET form).
+        preg_match_all('/<form\b[^>]*method="post"[^>]*>.*?<\/form>/s', $card, $forms);
         self::assertCount(1, $forms[0]);
+        self::assertSame(2, substr_count($card, '<form '), 'the dialog and the job filter');
         $form = $forms[0][0];
         self::assertStringContainsString('<form action="{""|fn_url}" method="post"', $form);
         self::assertStringContainsString('<input type="hidden" name="dispatch" value="novoton_holidays.delete_logs" />', $form);

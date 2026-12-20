@@ -1088,6 +1088,31 @@
     gap: 8px;
 }
 
+/* The filter by job, beside Toate / Eșuate: its label, select and Show
+ * button on one line (the admin's own rules make a label a block and give a
+ * select a fixed width and a bottom margin). */
+.novoton-activity__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.novoton-activity__filter label {
+    margin: 0;
+    font-weight: 600;
+}
+
+.novoton-activity__filter select {
+    width: auto;
+    max-width: 260px;
+    margin: 0;
+}
+
+.novoton-activity__duration {
+    white-space: nowrap;
+}
+
 .novoton-logs-clear {
     width: 560px; /* a modal <dialog> is capped at the window's width by the browser */
     padding: 0;

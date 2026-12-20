@@ -143,18 +143,53 @@ class SyncLogRepository implements SyncLogRepositoryInterface
     }
 
     /**
-     * Count logs, optionally of one type and/or one status.
+     * Count logs, optionally of some types and/or one status.
+     *
+     * @param string|list<string> $type one sync type, or a job's types
+     *                                  (CronPlanBuilder::legacyLogTypes());
+     *                                  '' or [] for every type
      */
-    public function count(string $type = '', string $status = ''): int
+    public function count(string|array $type = '', string $status = ''): int
     {
         return TypeCoerce::toInt(db_get_field('SELECT COUNT(*) FROM ?:novoton_sync_log ?p', self::where($type, $status)));
     }
 
-    /** WHERE clause for the optional type / status filters ('' when neither is set). */
-    private static function where(string $type, string $status): string
+    /**
+     * How many rows each sync type has: which jobs the activity card's filter
+     * offers, and how many rows the log holds.
+     *
+     * @return array<string, int>
+     */
+    public function countsByType(): array
+    {
+        $raw = db_get_hash_single_array(
+            'SELECT sync_type, COUNT(*) AS n FROM ?:novoton_sync_log GROUP BY sync_type',
+            ['sync_type', 'n'],
+        );
+        if (!is_array($raw)) {
+            return [];
+        }
+        $counts = [];
+        foreach ($raw as $type => $n) {
+            $counts[(string) $type] = TypeCoerce::toInt($n);
+        }
+
+        return $counts;
+    }
+
+    /**
+     * WHERE clause for the optional type / status filters ('' when neither is set).
+     *
+     * @param string|list<string> $type
+     */
+    private static function where(string|array $type, string $status): string
     {
         $conditions = [];
-        if ($type !== '') {
+        if (is_array($type)) {
+            if ($type !== []) {
+                $conditions[] = db_quote('sync_type IN (?a)', $type);
+            }
+        } elseif ($type !== '') {
             $conditions[] = db_quote('sync_type = ?s', $type);
         }
         if ($status !== '') {
@@ -169,11 +204,11 @@ class SyncLogRepository implements SyncLogRepositoryInterface
      *
      * @param int $page Current page (1-based)
      * @param int $per_page Items per page
-     * @param string $type Optional sync type filter
+     * @param string|list<string> $type Optional sync type filter: one type, or a job's types
      * @param string $status Optional status filter (completed / failed / running)
      * @return array<string, mixed> ['items' => array, 'total' => int, 'pages' => int]
      */
-    public function findPaginated(int $page = 1, int $per_page = 10, string $type = '', string $status = ''): array
+    public function findPaginated(int $page = 1, int $per_page = 10, string|array $type = '', string $status = ''): array
     {
         $page = max(1, $page);
         $per_page = max(1, min(100, $per_page));

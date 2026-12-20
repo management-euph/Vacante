@@ -290,6 +290,51 @@ final class CronPlanBuilderTest extends TestCase
         self::assertSame(['room_price'], CronPlanBuilder::legacyLogTypes('room_price'));
     }
 
+    /**
+     * Every type a job's rows carry in the sync log leads back to the job, so
+     * the activity card names the row and lists it under that job: the
+     * batched syncs' own cycle rows, list_facilities from the command line,
+     * offers_update's old product_import rows, the full price sync's row
+     * (the table's default type). Each type belongs to one job only.
+     */
+    public function testEveryTypeAJobLogsUnderLeadsBackToIt(): void
+    {
+        $written = [
+            // AbstractBatchedSync's completion rows (getSyncName()).
+            'hotelinfo' => 'hotel_info_batched',
+            'priceinfo' => 'sync_priceinfo_batched',
+            'hotel_facilities' => 'hotel_facilities_batched',
+            // DataSyncCommand without the runner's logger.
+            'facilities' => 'list_facilities',
+            'resort_list' => 'resort_list',
+            // Before one row per run.
+            'product_import' => 'offers_update',
+            'sync_priceinfo' => 'sync_priceinfo_batched',
+            // PriceInfoSync::syncAllProducts() inserts no type.
+            'hotels' => 'full',
+            'add_hotels_as_products' => 'add_hotels_as_products',
+            'backfill_descriptions' => 'backfill_descriptions',
+        ];
+        foreach ($written as $type => $job) {
+            self::assertSame($job, CronPlanBuilder::jobOfLogType($type), $type);
+            self::assertContains($type, CronPlanBuilder::legacyLogTypes($job), $type);
+        }
+
+        // Rows no job of the plan writes keep their own code.
+        foreach (['exchange_rates', 'cron_price_update', 'diagnose_features', 'hotellist'] as $type) {
+            self::assertSame('', CronPlanBuilder::jobOfLogType($type), $type);
+        }
+
+        $owners = [];
+        foreach (CronPlanBuilder::jobs() as $job) {
+            self::assertContains($job, CronPlanBuilder::legacyLogTypes($job), "{$job}'s own rows are its own");
+            foreach (CronPlanBuilder::legacyLogTypes($job) as $type) {
+                self::assertArrayNotHasKey($type, $owners, "{$type} belongs to one job");
+                $owners[$type] = $job;
+            }
+        }
+    }
+
     public function testRowsSayWhichExtraActionsAJobHas(): void
     {
         $rows = [];

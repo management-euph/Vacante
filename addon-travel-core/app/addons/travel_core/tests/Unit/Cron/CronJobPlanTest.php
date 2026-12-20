@@ -253,6 +253,34 @@ final class CronJobPlanTest extends TestCase
     }
 
     /**
+     * A log filtered by job, and a log row's name: every job the plan names
+     * (stages in running order, then on demand), the label naming it, and
+     * the job a row's type belongs to.
+     */
+    public function testALogRowFindsItsJobFromItsType(): void
+    {
+        self::assertSame(
+            ['destinations', 'hotels', 'circuits', 'geocode', 'order_status', 'cleanup', 'full', 'reassign_features'],
+            SampleJobPlan::jobs(),
+        );
+        self::assertSame('sample_holidays.jobs_job_geocode', SampleJobPlan::nameKey('geocode'));
+
+        self::assertSame('hotels', SampleJobPlan::jobOfLogType('hotels'));
+        self::assertSame('hotels', SampleJobPlan::jobOfLogType('hotel_sync'), 'a type the job wrote under before');
+        self::assertSame('full', SampleJobPlan::jobOfLogType('full'), 'an on-demand job');
+        self::assertSame('', SampleJobPlan::jobOfLogType('diagnose_search'), 'a diagnostic has no name to show');
+        self::assertSame('', SampleJobPlan::jobOfLogType('import_2019'), 'a type no job writes');
+        self::assertSame('', SampleJobPlan::jobOfLogType(''));
+
+        // Every row the jobs card draws for a job the plan names is labelled with that key.
+        $rows = self::rowsByMode(self::plan()->stages(self::allModes(), [], [], self::NOW));
+        foreach ($rows as $mode => $row) {
+            self::assertTrue($row['labelled'], $mode);
+            self::assertSame(SampleJobPlan::nameKey($mode), $row['name_key']);
+        }
+    }
+
+    /**
      * Each row says when a late job fell behind (its last finish and the
      * hours it may go without one) and how its last run was started: what
      * tells a stopped cron from jobs missing from the crontab (CronStoppedAlert).

@@ -191,7 +191,8 @@ final class DashboardPageTest extends TestCase
         self::assertCount(2, $m[0], 'common/pagination.tpl opens and closes: included exactly twice');
         self::assertLessThan((int) strpos($tpl, '<table'), $m[0][0][1]);
         self::assertGreaterThan((int) strrpos($tpl, '</table>'), $m[0][1][1]);
-        self::assertStringContainsString('{$log.error_message|escape:html|truncate:160}', $tpl);
+        // Cut first, then escaped: cut after escaping, an entity could lose its end.
+        self::assertStringContainsString('{$log.error|truncate:160|escape:html}', $tpl);
 
         $controller = self::controller();
         self::assertMatchesRegularExpression("/\\\$view->assign\\('search', \\[\\s*'page' => \\\$activity\\['page'\\],\\s*'items_per_page' => \\\$activity\\['per_page'\\],\\s*'total_items' => \\\$activity\\['total'\\],/", $controller);

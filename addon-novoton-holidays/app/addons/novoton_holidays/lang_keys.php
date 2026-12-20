@@ -571,6 +571,23 @@ return [
         'en' => 'No sync runs recorded.',
         'ro' => 'Nicio sincronizare înregistrată.',
     ],
+    // The activity card's filter by job (components/activity.tpl, Services\SyncActivityView).
+    'novoton_holidays.dash_activity_job_all' => [
+        'en' => 'All jobs',
+        'ro' => 'Toate joburile',
+    ],
+    'novoton_holidays.dash_activity_job_n' => [
+        'en' => '[job] ([n])',
+        'ro' => '[job] ([n])',
+    ],
+    'novoton_holidays.dash_activity_job_show' => [
+        'en' => 'Show',
+        'ro' => 'Arată',
+    ],
+    'novoton_holidays.dash_activity_none_filtered' => [
+        'en' => 'No runs match this filter.',
+        'ro' => 'Nicio rulare nu corespunde filtrului.',
+    ],
     // The activity card's "Delete logs…" dialog (components/activity.tpl, Services\SyncLogClearView).
     'novoton_holidays.dash_logs_clear_open' => [
         'en' => 'Delete logs…',

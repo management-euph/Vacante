@@ -4772,6 +4772,27 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'See the [n] {job|jobs}',
         'ro' => 'Vezi cele [n] {job|joburi|de joburi}',
     ],
+    // How long a run took (Cron\RunDuration): seconds, minutes and seconds, hours and minutes.
+    'travel_core.duration_s' => [
+        'en' => '[s] s',
+        'ro' => '[s] s',
+    ],
+    'travel_core.duration_min' => [
+        'en' => '[m] min',
+        'ro' => '[m] min',
+    ],
+    'travel_core.duration_min_s' => [
+        'en' => '[m] min [s] s',
+        'ro' => '[m] min [s] s',
+    ],
+    'travel_core.duration_h' => [
+        'en' => '[h] h',
+        'ro' => '[h] h',
+    ],
+    'travel_core.duration_h_min' => [
+        'en' => '[h] h [m] min',
+        'ro' => '[h] h [m] min',
+    ],
     'travel_core.jobs_format_label' => [
         'en' => 'Command format',
         'ro' => 'Formatul comenzii',

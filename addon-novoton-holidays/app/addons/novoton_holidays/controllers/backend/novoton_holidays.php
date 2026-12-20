@@ -21,6 +21,7 @@ use Tygh\Addons\NovotonHolidays\Constants;
 use Tygh\Addons\NovotonHolidays\NovotonApi;
 use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
 use Tygh\Addons\NovotonHolidays\Services\Container;
+use Tygh\Addons\NovotonHolidays\Services\SyncActivityView;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 
@@ -418,32 +419,42 @@ if ($mode === 'manage' || empty($mode)) {
     ];
 
     // Recent sync activity, CS-Cart paginated: $search carries page,
-    // items_per_page and total_items for common/pagination.tpl.
+    // items_per_page and total_items for common/pagination.tpl. Narrowed to
+    // the failed runs, and to one job's rows (SyncActivityView: a job's rows
+    // carry its mode or another type it logs under); each row named as the
+    // jobs card names its job, with how long it ran in minutes.
+    $activity_words = static fn (string $key, array $params): string => \Tygh\Addons\TravelCore\Services\DestinationPicker::plurals(TypeCoerce::toString(__($key, $params)));
+    $log_counts = $syncLogRepo->countsByType();
     $activity_status = RequestCoerce::string($_REQUEST, 'activity') === 'failed' ? 'failed' : '';
+    $activity_job = SyncActivityView::selected(RequestCoerce::string($_REQUEST, 'job'), $log_counts);
+    $activity_types = SyncActivityView::types($activity_job);
     $activity = $syncLogRepo->findPaginated(
         max(1, RequestCoerce::int($_REQUEST, 'page', 1)),
         max(1, RequestCoerce::int($_REQUEST, 'items_per_page', 10)),
-        '',
+        $activity_types,
         $activity_status,
     );
-    $view->assign('recent_syncs', $activity['items']);
+    $view->assign('recent_syncs', SyncActivityView::rows(TypeCoerce::toRowList($activity['items']), $activity_words));
     $view->assign('search', [
         'page' => $activity['page'],
         'items_per_page' => $activity['per_page'],
         'total_items' => $activity['total'],
         'activity' => $activity_status,
+        'job' => $activity_job,
     ]);
-    $view->assign('novoton_activity_failed', $syncLogRepo->count('', 'failed'));
-    $activity_all = TypeCoerce::toInt($activity_status === '' ? $activity['total'] : $syncLogRepo->count());
-    $view->assign('novoton_activity_all', $activity_all);
+    $view->assign('novoton_activity_failed', $syncLogRepo->count($activity_types, 'failed'));
+    $view->assign('novoton_activity_all', TypeCoerce::toInt($activity_status === '' ? $activity['total'] : $syncLogRepo->count($activity_types)));
+    $view->assign('novoton_activity_jobs', SyncActivityView::choices($log_counts, $activity_job, $activity_words));
+    $view->assign('novoton_activity_links', SyncActivityView::links($activity_job));
 
     // "Delete logs…": how many rows each of its choices deletes, in words.
-    if ($activity_all > 0) {
+    // Of the whole log, whichever job the card shows.
+    $log_total = TypeCoerce::toInt(array_sum($log_counts));
+    if ($log_total > 0) {
         $view->assign('novoton_logs_clear', \Tygh\Addons\NovotonHolidays\Services\SyncLogClearView::build(
             $syncLogRepo->clearCounts(),
-            $activity_all,
-            /** @param array<string, int|string> $params */
-            static fn (string $key, array $params): string => \Tygh\Addons\TravelCore\Services\DestinationPicker::plurals(TypeCoerce::toString(__($key, $params))),
+            $log_total,
+            $activity_words,
         ));
     }
 

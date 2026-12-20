@@ -2596,6 +2596,22 @@ msgctxt "Languages::novoton_holidays.dash_activity_none"
 msgid "No sync runs recorded."
 msgstr "Nicio sincronizare înregistrată."
 
+msgctxt "Languages::novoton_holidays.dash_activity_job_all"
+msgid "All jobs"
+msgstr "Toate joburile"
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_n"
+msgid "[job] ([n])"
+msgstr "[job] ([n])"
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_show"
+msgid "Show"
+msgstr "Arată"
+
+msgctxt "Languages::novoton_holidays.dash_activity_none_filtered"
+msgid "No runs match this filter."
+msgstr "Nicio rulare nu corespunde filtrului."
+
 msgctxt "Languages::novoton_holidays.dash_logs_clear_open"
 msgid "Delete logs…"
 msgstr "Șterge jurnalele…"

@@ -2596,6 +2596,22 @@ msgctxt "Languages::novoton_holidays.dash_activity_none"
 msgid "No sync runs recorded."
 msgstr "No sync runs recorded."
 
+msgctxt "Languages::novoton_holidays.dash_activity_job_all"
+msgid "All jobs"
+msgstr "All jobs"
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_n"
+msgid "[job] ([n])"
+msgstr "[job] ([n])"
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_show"
+msgid "Show"
+msgstr "Show"
+
+msgctxt "Languages::novoton_holidays.dash_activity_none_filtered"
+msgid "No runs match this filter."
+msgstr "No runs match this filter."
+
 msgctxt "Languages::novoton_holidays.dash_logs_clear_open"
 msgid "Delete logs…"
 msgstr "Delete logs…"
