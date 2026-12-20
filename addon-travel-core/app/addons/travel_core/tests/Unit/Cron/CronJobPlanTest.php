@@ -252,6 +252,27 @@ final class CronJobPlanTest extends TestCase
         self::assertSame(['cleanup'], SampleJobPlan::legacyLogTypes('cleanup'));
     }
 
+    /**
+     * Each row says when a late job fell behind (its last finish and the
+     * hours it may go without one) and how its last run was started: what
+     * tells a stopped cron from jobs missing from the crontab (CronStoppedAlert).
+     */
+    public function testARowSaysWhenItFellBehindAndHowItsLastRunStarted(): void
+    {
+        $finished = self::NOW - 49 * 3600;
+        $rows = self::rowsByMode(self::plan()->stages(self::allModes(), [
+            'hotels' => ['started' => $finished - 5, 'finished' => $finished, 'ok' => true, 'via' => 'cli'],
+            'order_status' => ['started' => self::NOW - 20, 'finished' => self::NOW - 10, 'ok' => true, 'via' => 'admin'],
+            'geocode' => ['started' => self::NOW - 7 * 3600, 'finished' => self::NOW - 7 * 3600 + 30, 'ok' => true, 'via' => 'http'],
+        ], ['cleanup' => ['at' => self::NOW - 72 * 3600, 'ok' => true]], self::NOW));
+
+        self::assertSame(['late', $finished + 48 * 3600, 'cli'], [$rows['hotels']['state'], $rows['hotels']['late_since'], $rows['hotels']['via']]);
+        self::assertSame(['late', self::NOW - 3600 + 30, 'http'], [$rows['geocode']['state'], $rows['geocode']['late_since'], $rows['geocode']['via']], 'its own 6 hours');
+        self::assertSame(['ok', 0, 'admin'], [$rows['order_status']['state'], $rows['order_status']['late_since'], $rows['order_status']['via']], 'on time: not behind');
+        self::assertSame(['late', self::NOW - 24 * 3600, ''], [$rows['cleanup']['state'], $rows['cleanup']['late_since'], $rows['cleanup']['via']], 'from the sync log: how it started is not known');
+        self::assertSame(['never', 0, ''], [$rows['circuits']['state'], $rows['circuits']['late_since'], $rows['circuits']['via']]);
+    }
+
     /** The rows feed the ⋯ menu: which extra actions a job answers, and its real commands. */
     public function testRowsSayWhichExtraActionsAJobHas(): void
     {

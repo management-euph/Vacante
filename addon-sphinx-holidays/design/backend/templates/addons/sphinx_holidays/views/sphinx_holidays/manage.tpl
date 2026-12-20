@@ -77,6 +77,14 @@
                 <h3 id="sphinx-attention-title">{__("sphinx_holidays.dash_attention_title", ["[n]" => $sphinx_attention|count])}</h3>
                 <ul class="travel-cron-attention__list">
                     {foreach from=$sphinx_attention item=item}
+                        {** A cron that seems to have stopped (Travel Core's CronStoppedAlert):
+                           one line where the first job it holds was, those jobs nowhere else. **}
+                        {if isset($sphinx_cron_stopped.folded[$item.mode]) && $sphinx_cron_stopped.folded[$item.mode] == $item.kind}
+                            {if $item.mode == $sphinx_cron_stopped.jobs.0.mode}
+                                {include file="addons/travel_core/components/cron_stopped.tpl" alert=$sphinx_cron_stopped has_key=$sphinx_cron_has_key commands_id="sphinx-crontab" run_dispatch="sphinx_holidays.run_job"}
+                            {/if}
+                            {continue}
+                        {/if}
                         {$_at = $item.at|date_format:$_date}
                         <li class="travel-cron-attention__item">
                             {if $item.kind == "refused"}

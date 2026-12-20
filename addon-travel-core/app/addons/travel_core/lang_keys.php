@@ -4742,6 +4742,36 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'for a crontab or a cron service',
         'ro' => 'pentru crontab sau un serviciu cron',
     ],
+    // Needs attention's one line for a stopped cron (components/cron_stopped.tpl,
+    // Cron\CronStoppedAlert); each {a|b} is DestinationPicker::plurals()'s.
+    'travel_core.jobs_stopped_title' => [
+        'en' => 'The cron seems to have stopped:',
+        'ro' => 'Cronul pare oprit:',
+    ],
+    'travel_core.jobs_stopped_late' => [
+        'en' => '[late] {job is|jobs are} late.',
+        'ro' => '[late] {job este întârziat|joburi sunt întârziate|de joburi sunt întârziate}.',
+    ],
+    'travel_core.jobs_stopped_late_never_one' => [
+        'en' => '[late] {job is|jobs are} late, and [job] has never run.',
+        'ro' => '[late] {job este întârziat|joburi sunt întârziate|de joburi sunt întârziate}, iar [job] n-a rulat niciodată.',
+    ],
+    'travel_core.jobs_stopped_late_never_many' => [
+        'en' => '[late] {job is|jobs are} late, and [never] have never run.',
+        'ro' => '[late] {job este întârziat|joburi sunt întârziate|de joburi sunt întârziate}, iar [never] n-au rulat niciodată.',
+    ],
+    'travel_core.jobs_stopped_last' => [
+        'en' => 'The cron\'s last run finished on [date].',
+        'ro' => 'Ultima rulare din cron s-a terminat la [date].',
+    ],
+    'travel_core.jobs_stopped_check' => [
+        'en' => 'Check the cron commands',
+        'ro' => 'Verifică comenzile cron',
+    ],
+    'travel_core.jobs_stopped_show' => [
+        'en' => 'See the [n] {job|jobs}',
+        'ro' => 'Vezi cele [n] {job|joburi|de joburi}',
+    ],
     'travel_core.jobs_format_label' => [
         'en' => 'Command format',
         'ro' => 'Formatul comenzii',

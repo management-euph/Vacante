@@ -68,6 +68,14 @@
                         </li>
                     {/foreach}
                     {foreach from=$novoton_attention item=item}
+                        {** A cron that seems to have stopped (Travel Core's CronStoppedAlert):
+                           one line where the first job it holds was, those jobs nowhere else. **}
+                        {if isset($novoton_cron_stopped.folded[$item.mode]) && $novoton_cron_stopped.folded[$item.mode] == $item.kind}
+                            {if $item.mode == $novoton_cron_stopped.jobs.0.mode}
+                                {include file="addons/travel_core/components/cron_stopped.tpl" alert=$novoton_cron_stopped has_key=$novoton_cron_has_key commands_id="novoton-crontab" run_dispatch="novoton_holidays.run_job"}
+                            {/if}
+                            {continue}
+                        {/if}
                         {$_name = __("novoton_holidays.dash_job_`$item.mode`")}
                         {$_at = $item.at|date_format:"`$settings.Appearance.date_format`, `$settings.Appearance.time_format`"}
                         <li class="travel-cron-attention__item">

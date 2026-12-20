@@ -348,12 +348,36 @@ final class DashboardCronContractTest extends TestCase
         }
     }
 
+    /**
+     * A cron that seems to have stopped is one line of Needs attention
+     * (Travel Core's CronStoppedAlert and components/cron_stopped.tpl), where
+     * the first job it holds was: the jobs it holds get no line of their own,
+     * and its button opens the commands card.
+     */
+    public function testAStoppedCronIsOneLineOfNeedsAttention(): void
+    {
+        $tpl = self::pages()['manage.tpl'];
+        $start = strpos($tpl, '{foreach from=$eurosite_attention item=item}');
+        self::assertIsInt($start);
+
+        self::assertMatchesRegularExpression(
+            '/^\{foreach from=\$eurosite_attention item=item\}\s*'
+            . '\{if isset\(\$eurosite_cron_stopped\.folded\[\$item\.mode\]\) && \$eurosite_cron_stopped\.folded\[\$item\.mode\] == \$item\.kind\}\s*'
+            . '\{if \$item\.mode == \$eurosite_cron_stopped\.jobs\.0\.mode\}\s*'
+            . '\{include file="addons\/travel_core\/components\/cron_stopped\.tpl" alert=\$eurosite_cron_stopped has_key=\$eurosite_cron_has_key commands_id="eurosite-crontab" run_dispatch="eurosite\.run_job"\}\s*'
+            . '\{\/if\}\s*\{continue\}\s*\{\/if\}/',
+            substr($tpl, $start),
+        );
+        self::assertStringContainsString('card_id="eurosite-crontab"', $tpl);
+    }
+
     /** At a glance and Needs attention come from Services\DashboardSummary, fed by the manage branch. */
     public function testTheTopOfThePageComesFromTheSummary(): void
     {
         $manage = self::branch("if (\$mode === 'manage' || empty(\$mode)) {");
         self::assertStringContainsString("\$view->assign('eurosite_glance', DashboardSummary::glance(\$destBuilt, \$hotelFigures, \$jobStages));", $manage);
-        self::assertStringContainsString('CronHealth::assess($cronRecords, CronRunLog::lastWrongKeyRefusal(CronPlanBuilder::ADDON), time())', $manage);
+        self::assertStringContainsString('CronHealth::refusedAt($cronRecords, CronRunLog::lastWrongKeyRefusal(CronPlanBuilder::ADDON), time()),', $manage);
+        self::assertStringContainsString("\$view->assign('eurosite_cron_stopped', \\Tygh\\Addons\\TravelCore\\Cron\\CronStoppedAlert::build(\$jobStages));", $manage);
         self::assertStringContainsString("\$view->assign('eurosite_attention', DashboardSummary::attention(", $manage);
         self::assertStringContainsString("'immediate_without' => \$hotelRepo->countImmediateWithoutProduct(),", $manage);
 

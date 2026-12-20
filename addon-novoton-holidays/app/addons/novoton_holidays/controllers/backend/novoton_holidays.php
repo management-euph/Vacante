@@ -525,6 +525,9 @@ if ($mode === 'manage' || empty($mode)) {
         'total' => $stats['hotels']['total'],
         'with_packages' => $stats['hotels']['with_packages'],
     ]));
+    // A cron that seems to have stopped: one line for the jobs it made late
+    // (Travel Core's CronStoppedAlert), which the page then leaves out of those above.
+    $view->assign('novoton_cron_stopped', \Tygh\Addons\TravelCore\Cron\CronStoppedAlert::build($job_stages));
 }
 
 /**

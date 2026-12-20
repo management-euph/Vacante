@@ -1045,6 +1045,49 @@ a.travel-cron-menu__item:focus {
     font-size: 12px;
 }
 
+/* A stopped cron's line (components/cron_stopped.tpl): the words and the
+ * fix as any attention line, the jobs it holds folded under them, full
+ * width, a row each with its Run. */
+.travel-cron-stopped {
+    flex-wrap: wrap;
+}
+
+.travel-cron-stopped__jobs {
+    flex: 1 0 100%;
+}
+
+.travel-cron-stopped__jobs > summary {
+    cursor: pointer;
+    color: #2457c5;
+    font-size: 13px;
+}
+
+.travel-cron-stopped__list {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+}
+
+.travel-cron-stopped__job {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 6px 0;
+    border-top: 1px solid #f2dcdd;
+}
+
+.travel-cron-stopped__what .travel-cron-pill,
+.travel-cron-stopped__what .travel-cron-hint {
+    margin-left: 6px;
+}
+
+/* "Finished 21/11/2025, 05:46" moves to its own line whole, not split in the date. */
+.travel-cron-stopped__what .travel-cron-hint {
+    white-space: nowrap;
+}
+
 .travel-cron-tools__groups {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

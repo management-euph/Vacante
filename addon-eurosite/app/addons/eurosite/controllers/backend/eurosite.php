@@ -696,17 +696,17 @@ if ($mode === 'manage' || empty($mode)) {
     $view->assign('eurosite_cron_key', $cronKey);
     $view->assign('eurosite_cron_plans', $cronPlans);
 
-    // At a glance and Needs attention (Services\DashboardSummary), from the
-    // figures above, the jobs' runs and whether a cron request was refused
-    // for a wrong key since the last good scheduled run (Travel Core's CronHealth).
+    // At a glance and Needs attention (Services\DashboardSummary), from the figures
+    // above, the jobs' runs, a wrong key refused since the last good scheduled run
+    // (CronHealth) and, for a cron that seems stopped, one line (CronStoppedAlert).
     $view->assign('eurosite_glance', DashboardSummary::glance($destBuilt, $hotelFigures, $jobStages));
-    $cronHealth = CronHealth::assess($cronRecords, CronRunLog::lastWrongKeyRefusal(CronPlanBuilder::ADDON), time());
     $view->assign('eurosite_attention', DashboardSummary::attention(
         $jobStages,
-        $cronHealth['state'] === CronHealth::REFUSED ? $cronHealth['wrong_key_at'] : 0,
+        CronHealth::refusedAt($cronRecords, CronRunLog::lastWrongKeyRefusal(CronPlanBuilder::ADDON), time()),
         $counts['whitelist'],
         $hotelFigures,
     ));
+    $view->assign('eurosite_cron_stopped', \Tygh\Addons\TravelCore\Cron\CronStoppedAlert::build($jobStages));
 
     $apiUser = ConfigProvider::getApiUser();
     $view->assign('eurosite_counts', $counts);

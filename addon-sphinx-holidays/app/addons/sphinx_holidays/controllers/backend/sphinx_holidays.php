@@ -604,20 +604,20 @@ if ($mode === 'manage') {
     $view->assign('sphinx_crontab_masked', $cron_key === '' ? $crontab_cli : str_replace($cron_key, '••••••••', $crontab_cli));
     $view->assign('sphinx_crontab_count', CronPlan::commandCount($crontab_cli));
 
-    // At a glance and Needs attention (Services\DashboardSummary), from the
-    // figures above, the jobs' runs and whether a cron request was refused
-    // for a wrong key since the last good scheduled run (Travel Core's CronHealth).
+    // At a glance and Needs attention (Services\DashboardSummary), from the figures
+    // above, the jobs' runs, a wrong key refused since the last good scheduled run
+    // (CronHealth) and, for a cron that seems stopped, one line (CronStoppedAlert).
     $view->assign('sphinx_glance', DashboardSummary::glance(
         ['total' => $totalHotels, 'linked' => $linkedCount, 'waiting' => $waitingCount, 'skipped' => $skippedCount],
         $destBuilt,
         $job_stages,
     ));
-    $cron_health = CronHealth::assess($cron_records, CronRunLog::lastWrongKeyRefusal(CronPlan::ADDON), time());
     $view->assign('sphinx_attention', DashboardSummary::attention(
         $job_stages,
         $skippedCount,
-        $cron_health['state'] === CronHealth::REFUSED ? $cron_health['wrong_key_at'] : 0,
+        CronHealth::refusedAt($cron_records, CronRunLog::lastWrongKeyRefusal(CronPlan::ADDON), time()),
     ));
+    $view->assign('sphinx_cron_stopped', \Tygh\Addons\TravelCore\Cron\CronStoppedAlert::build($job_stages));
 
 } elseif ($mode === 'destinations') {
     $repository = Container::getDestinationRepository();

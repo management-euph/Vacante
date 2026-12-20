@@ -88,6 +88,30 @@ final class DashboardPageTest extends TestCase
         self::assertStringContainsString('{$item.error|escape:html}', $loop);
     }
 
+    /**
+     * A cron that seems to have stopped is one line of Needs attention
+     * (Travel Core's CronStoppedAlert and components/cron_stopped.tpl), where
+     * the first job it holds was: the jobs it holds get no line of their own,
+     * and its button opens the commands card.
+     */
+    public function testAStoppedCronIsOneLineOfNeedsAttention(): void
+    {
+        $tpl = self::code('views/novoton_holidays/manage.tpl');
+        $start = strpos($tpl, '{foreach from=$novoton_attention item=item}');
+        self::assertIsInt($start);
+
+        self::assertMatchesRegularExpression(
+            '/^\{foreach from=\$novoton_attention item=item\}\s*'
+            . '\{if isset\(\$novoton_cron_stopped\.folded\[\$item\.mode\]\) && \$novoton_cron_stopped\.folded\[\$item\.mode\] == \$item\.kind\}\s*'
+            . '\{if \$item\.mode == \$novoton_cron_stopped\.jobs\.0\.mode\}\s*'
+            . '\{include file="addons\/travel_core\/components\/cron_stopped\.tpl" alert=\$novoton_cron_stopped has_key=\$novoton_cron_has_key commands_id="novoton-crontab" run_dispatch="novoton_holidays\.run_job"\}\s*'
+            . '\{\/if\}\s*\{continue\}\s*\{\/if\}/',
+            substr($tpl, $start),
+        );
+        self::assertStringContainsString('card_id="novoton-crontab"', $tpl);
+        self::assertStringContainsString("\$view->assign('novoton_cron_stopped', \\Tygh\\Addons\\TravelCore\\Cron\\CronStoppedAlert::build(\$job_stages));", self::controller());
+    }
+
     /** Recompute calendar prices rewrites every hotel: a confirmed POST, never a link. */
     public function testRecomputeCalendarIsAConfirmedPost(): void
     {

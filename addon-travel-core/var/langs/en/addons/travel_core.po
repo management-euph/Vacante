@@ -5318,6 +5318,34 @@ msgctxt "Languages::travel_core.jobs_commands_for"
 msgid "for a crontab or a cron service"
 msgstr "for a crontab or a cron service"
 
+msgctxt "Languages::travel_core.jobs_stopped_title"
+msgid "The cron seems to have stopped:"
+msgstr "The cron seems to have stopped:"
+
+msgctxt "Languages::travel_core.jobs_stopped_late"
+msgid "[late] {job is|jobs are} late."
+msgstr "[late] {job is|jobs are} late."
+
+msgctxt "Languages::travel_core.jobs_stopped_late_never_one"
+msgid "[late] {job is|jobs are} late, and [job] has never run."
+msgstr "[late] {job is|jobs are} late, and [job] has never run."
+
+msgctxt "Languages::travel_core.jobs_stopped_late_never_many"
+msgid "[late] {job is|jobs are} late, and [never] have never run."
+msgstr "[late] {job is|jobs are} late, and [never] have never run."
+
+msgctxt "Languages::travel_core.jobs_stopped_last"
+msgid "The cron's last run finished on [date]."
+msgstr "The cron's last run finished on [date]."
+
+msgctxt "Languages::travel_core.jobs_stopped_check"
+msgid "Check the cron commands"
+msgstr "Check the cron commands"
+
+msgctxt "Languages::travel_core.jobs_stopped_show"
+msgid "See the [n] {job|jobs}"
+msgstr "See the [n] {job|jobs}"
+
 msgctxt "Languages::travel_core.jobs_format_label"
 msgid "Command format"
 msgstr "Command format"
