@@ -456,6 +456,35 @@ abstract class CronJobPlan
     }
 
     /**
+     * How long ago a time was, as a label key and its count, for the page to
+     * print in the admin's language with CS-Cart's own plural (the count
+     * passed as [$n] picks "acum 1 zi", "acum 15 zile" or "acum 20 de
+     * zile"): "just now" under a minute, then whole minutes, hours and days.
+     * No key for no time. A time ahead of now (a clock set wrong) is "just
+     * now".
+     *
+     * @return array{key: string, n: int}
+     */
+    final public static function ago(int $at, int $now): array
+    {
+        if ($at <= 0) {
+            return ['key' => '', 'n' => 0];
+        }
+        $seconds = max(0, $now - $at);
+        if ($seconds < 60) {
+            return ['key' => 'travel_core.jobs_ago_now', 'n' => 0];
+        }
+        if ($seconds < 3600) {
+            return ['key' => 'travel_core.jobs_ago_minutes', 'n' => intdiv($seconds, 60)];
+        }
+        if ($seconds < 86400) {
+            return ['key' => 'travel_core.jobs_ago_hours', 'n' => intdiv($seconds, 3600)];
+        }
+
+        return ['key' => 'travel_core.jobs_ago_days', 'n' => intdiv($seconds, 86400)];
+    }
+
+    /**
      * How a job last went.
      *
      * The run log (Travel Core, every run since it shipped) is the source;
@@ -565,6 +594,10 @@ abstract class CronJobPlan
             'schedule_params' => $words['params'],
             'state' => $health['state'],
             'at' => $health['at'],
+            // How long ago a finished run ended, printed beside its state (a
+            // date in the store's month/day order is slow to read). A run
+            // still going, or stalled, says when it started under its state.
+            'ago' => in_array($health['state'], ['ok', 'late', 'failed'], true) ? self::ago($health['at'], $now) : ['key' => '', 'n' => 0],
             'error' => $health['error'],
             // When a late job fell behind (its last finish and the hours it
             // may go without one), and how its last run was started

@@ -31,14 +31,19 @@
     </td>
     <td>
         {$_at = $job.at|date_format:"`$settings.Appearance.date_format`, `$settings.Appearance.time_format`"}
+        {** How long ago a finished run ended, in its pill ("Întârziat · acum 15
+           zile"); the date stays under it. The count goes in positionally, [$n]:
+           that is what makes CS-Cart pick the plural form. **}
+        {$_ago = ""}
+        {if $job.ago.key && $job.ago.n}{$_ago = __($job.ago.key, [$job.ago.n])}{elseif $job.ago.key}{$_ago = __($job.ago.key)}{/if}
         {if $job.state == "ok"}
-            <span class="travel-cron-pill travel-cron-pill--ok"><i class="icon-ok" aria-hidden="true"></i> {__("travel_core.jobs_state_ok")}</span>
+            <span class="travel-cron-pill travel-cron-pill--ok"><i class="icon-ok" aria-hidden="true"></i> {__("travel_core.jobs_state_ok")}{if $_ago} <span aria-hidden="true">·</span> {$_ago}{/if}</span>
             <div class="travel-cron-hint">{__("travel_core.jobs_finished_at", ["[date]" => $_at])}</div>
         {elseif $job.state == "late"}
-            <span class="travel-cron-pill travel-cron-pill--warn"><i class="icon-time" aria-hidden="true"></i> {__("travel_core.jobs_state_late")}</span>
+            <span class="travel-cron-pill travel-cron-pill--warn"><i class="icon-time" aria-hidden="true"></i> {__("travel_core.jobs_state_late")}{if $_ago} <span aria-hidden="true">·</span> {$_ago}{/if}</span>
             <div class="travel-cron-hint">{__("travel_core.jobs_finished_at", ["[date]" => $_at])}</div>
         {elseif $job.state == "failed"}
-            <span class="travel-cron-pill travel-cron-pill--bad"><i class="icon-remove" aria-hidden="true"></i> {__("travel_core.jobs_state_failed")}</span>
+            <span class="travel-cron-pill travel-cron-pill--bad"><i class="icon-remove" aria-hidden="true"></i> {__("travel_core.jobs_state_failed")}{if $_ago} <span aria-hidden="true">·</span> {$_ago}{/if}</span>
             <div class="travel-cron-hint">{__("travel_core.jobs_finished_at", ["[date]" => $_at])}</div>
             {if $job.error}<div class="travel-cron-hint travel-cron-hint--bad">{$job.error|escape:html}</div>{/if}
         {elseif $job.state == "running"}

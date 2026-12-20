@@ -330,6 +330,27 @@ final class JobsCardTemplateTest extends TestCase
         self::assertStringContainsString('__("travel_core.jobs_state_never")', $row);
     }
 
+    /**
+     * A finished run's pill says how long ago it ended ("Întârziat · acum 15
+     * zile"), with the date under it. The count goes to __() positionally:
+     * a named ["[n]" => …] would print every plural form at once.
+     */
+    public function testAFinishedRunSaysHowLongAgo(): void
+    {
+        $row = self::templates()['job_row'];
+
+        self::assertStringContainsString('{if $job.ago.key && $job.ago.n}{$_ago = __($job.ago.key, [$job.ago.n])}{elseif $job.ago.key}{$_ago = __($job.ago.key)}{/if}', $row);
+        $ago = '{if $_ago} <span aria-hidden="true">·</span> {$_ago}{/if}</span>';
+        foreach (['ok', 'late', 'failed'] as $state) {
+            self::assertStringContainsString('{__("travel_core.jobs_state_' . $state . '")}' . $ago, $row, $state);
+        }
+        foreach (['running', 'stalled', 'never'] as $state) {
+            self::assertStringNotContainsString('{__("travel_core.jobs_state_' . $state . '")}' . $ago, $row, $state);
+        }
+        self::assertSame(3, substr_count($row, $ago));
+        self::assertSame(3, substr_count($row, '{__("travel_core.jobs_finished_at", ["[date]" => $_at])}'), 'the date stays under it');
+    }
+
     /** Every label the cards use exists, in both languages. */
     public function testEveryLabelExists(): void
     {

@@ -252,6 +252,88 @@ final class CronJobPlanTest extends TestCase
         self::assertSame(['cleanup'], SampleJobPlan::legacyLogTypes('cleanup'));
     }
 
+    /** @return array<string, array{int, array{key: string, n: int}}> seconds before now => words */
+    public static function ages(): array
+    {
+        return [
+            'seconds' => [59, ['key' => 'travel_core.jobs_ago_now', 'n' => 0]],
+            'a minute' => [60, ['key' => 'travel_core.jobs_ago_minutes', 'n' => 1]],
+            'just under an hour' => [3599, ['key' => 'travel_core.jobs_ago_minutes', 'n' => 59]],
+            'an hour' => [3600, ['key' => 'travel_core.jobs_ago_hours', 'n' => 1]],
+            'just under a day' => [86399, ['key' => 'travel_core.jobs_ago_hours', 'n' => 23]],
+            'a day' => [86400, ['key' => 'travel_core.jobs_ago_days', 'n' => 1]],
+            'fifteen days' => [15 * 86400 + 7200, ['key' => 'travel_core.jobs_ago_days', 'n' => 15]],
+            'a clock set ahead' => [-300, ['key' => 'travel_core.jobs_ago_now', 'n' => 0]],
+        ];
+    }
+
+    /**
+     * @param array{key: string, n: int} $words
+     */
+    #[DataProvider('ages')]
+    public function testHowLongAgoInWholeMinutesHoursAndDays(int $secondsAgo, array $words): void
+    {
+        self::assertSame($words, CronJobPlan::ago(self::NOW - $secondsAgo, self::NOW));
+    }
+
+    public function testNoTimeIsNoWords(): void
+    {
+        self::assertSame(['key' => '', 'n' => 0], CronJobPlan::ago(0, self::NOW));
+    }
+
+    /**
+     * A finished run says how long ago it ended ("Întârziat · acum 15 zile");
+     * a run still going or stalled says when it started under its state, and
+     * a job that never ran has nothing to count from.
+     */
+    public function testARowSaysHowLongAgoItsLastRunEnded(): void
+    {
+        $n = self::NOW;
+        $records = [
+            'hotels' => ['started' => $n - 15 * 86400 - 60, 'finished' => $n - 15 * 86400, 'ok' => true],
+            'circuits' => ['started' => $n - 3 * 3600 - 60, 'finished' => $n - 3 * 3600, 'ok' => false, 'error' => 'API down'],
+            'geocode' => ['started' => $n - 600, 'finished' => $n - 540, 'ok' => true],
+            'order_status' => ['started' => $n - 30, 'finished' => $n - 9000, 'ok' => true],
+            'cleanup' => ['started' => $n - 9 * 3600, 'finished' => 0],
+        ];
+        $rows = self::rowsByMode(self::plan()->stages(self::allModes(), $records, [], $n));
+
+        self::assertSame('late', $rows['hotels']['state']);
+        self::assertSame(['key' => 'travel_core.jobs_ago_days', 'n' => 15], $rows['hotels']['ago']);
+        self::assertSame('failed', $rows['circuits']['state']);
+        self::assertSame(['key' => 'travel_core.jobs_ago_hours', 'n' => 3], $rows['circuits']['ago']);
+        self::assertSame('ok', $rows['geocode']['state']);
+        self::assertSame(['key' => 'travel_core.jobs_ago_minutes', 'n' => 9], $rows['geocode']['ago']);
+
+        self::assertSame('running', $rows['order_status']['state']);
+        self::assertSame(['key' => '', 'n' => 0], $rows['order_status']['ago']);
+        self::assertSame('stalled', $rows['cleanup']['state']);
+        self::assertSame(['key' => '', 'n' => 0], $rows['cleanup']['ago']);
+        self::assertSame('never', $rows['destinations']['state']);
+        self::assertSame(['key' => '', 'n' => 0], $rows['destinations']['ago']);
+    }
+
+    /**
+     * Every "how long ago" is a label in both languages, a plural CS-Cart
+     * picks from the count: English's two forms, Romanian's three ("acum 1
+     * zi", "acum 15 zile", "acum 20 de zile").
+     */
+    public function testEveryHowLongAgoIsAPluralLabel(): void
+    {
+        /** @var array<string, array<string, string>> $lang */
+        $lang = require dirname(__DIR__, 3) . '/lang_keys.php';
+
+        self::assertSame('chiar acum', $lang['travel_core.jobs_ago_now']['ro'] ?? '');
+        foreach (['minutes', 'hours', 'days'] as $unit) {
+            $key = 'travel_core.jobs_ago_' . $unit;
+            self::assertArrayHasKey($key, $lang);
+            self::assertCount(2, explode('|', $lang[$key]['en']), $key);
+            self::assertCount(3, explode('|', $lang[$key]['ro']), $key);
+            self::assertStringContainsString('[n]', $lang[$key]['en']);
+        }
+        self::assertSame('acum [n] zi|acum [n] zile|acum [n] de zile', $lang['travel_core.jobs_ago_days']['ro']);
+    }
+
     /**
      * A log filtered by job, and a log row's name: every job the plan names
      * (stages in running order, then on demand), the label naming it, and

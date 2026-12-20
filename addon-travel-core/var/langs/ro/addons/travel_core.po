@@ -5222,6 +5222,22 @@ msgctxt "Languages::travel_core.jobs_finished_at"
 msgid "Finished [date]"
 msgstr "Terminat [date]"
 
+msgctxt "Languages::travel_core.jobs_ago_now"
+msgid "just now"
+msgstr "chiar acum"
+
+msgctxt "Languages::travel_core.jobs_ago_minutes"
+msgid "[n] minute ago|[n] minutes ago"
+msgstr "acum [n] minut|acum [n] minute|acum [n] de minute"
+
+msgctxt "Languages::travel_core.jobs_ago_hours"
+msgid "[n] hour ago|[n] hours ago"
+msgstr "acum [n] oră|acum [n] ore|acum [n] de ore"
+
+msgctxt "Languages::travel_core.jobs_ago_days"
+msgid "[n] day ago|[n] days ago"
+msgstr "acum [n] zi|acum [n] zile|acum [n] de zile"
+
 msgctxt "Languages::travel_core.jobs_started_at"
 msgid "Started [date]"
 msgstr "Pornit [date]"

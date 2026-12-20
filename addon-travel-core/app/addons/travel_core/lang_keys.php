@@ -4645,6 +4645,23 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Finished [date]',
         'ro' => 'Terminat [date]',
     ],
+    // How long ago a job's last run finished, beside its state (CronJobPlan::ago(); CS-Cart's plural: the count passed as [$n]).
+    'travel_core.jobs_ago_now' => [
+        'en' => 'just now',
+        'ro' => 'chiar acum',
+    ],
+    'travel_core.jobs_ago_minutes' => [
+        'en' => '[n] minute ago|[n] minutes ago',
+        'ro' => 'acum [n] minut|acum [n] minute|acum [n] de minute',
+    ],
+    'travel_core.jobs_ago_hours' => [
+        'en' => '[n] hour ago|[n] hours ago',
+        'ro' => 'acum [n] oră|acum [n] ore|acum [n] de ore',
+    ],
+    'travel_core.jobs_ago_days' => [
+        'en' => '[n] day ago|[n] days ago',
+        'ro' => 'acum [n] zi|acum [n] zile|acum [n] de zile',
+    ],
     'travel_core.jobs_started_at' => [
         'en' => 'Started [date]',
         'ro' => 'Pornit [date]',
