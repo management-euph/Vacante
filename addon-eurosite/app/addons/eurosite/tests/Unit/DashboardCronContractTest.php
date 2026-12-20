@@ -305,6 +305,49 @@ final class DashboardCronContractTest extends TestCase
         self::assertSame(array_keys($at), array_keys($sorted));
     }
 
+    /** The whole <div> a marker opens, the divs inside it included. */
+    private static function block(string $tpl, string $open): string
+    {
+        $start = strpos($tpl, $open);
+        self::assertIsInt($start, $open);
+        preg_match_all('/<div\b|<\/div>/', $tpl, $m, PREG_OFFSET_CAPTURE, $start);
+        $depth = 0;
+        foreach ($m[0] as [$tag, $at]) {
+            $depth += $tag === '</div>' ? -1 : 1;
+            if ($depth === 0) {
+                return substr($tpl, $start, $at + 6 - $start);
+            }
+        }
+        self::fail("{$open} does not close");
+    }
+
+    /**
+     * Two columns once the dashboard is wide enough (Travel Core's
+     * travel-cron-layout): Needs attention and the long cards on the left,
+     * the short ones beside them, the tiles across both. Narrower, one
+     * column, in the order above.
+     */
+    public function testTheShortCardsSitBesideTheLongOnes(): void
+    {
+        $tpl = self::pages()['manage.tpl'];
+        self::assertStringContainsString('<div class="eurosite-dashboard travel-cron travel-cron--columns">', $tpl);
+
+        $layout = self::block($tpl, '<div class="travel-cron-layout">');
+        $side = self::block($layout, '<div class="travel-cron-layout__side">');
+        $main = self::block($layout, '<div class="travel-cron-layout__main">');
+        self::assertStringNotContainsString('travel-cron-tiles', $layout, 'the tiles stay across the top');
+        self::assertLessThan(strpos($layout, $side), (int) strpos($layout, 'travel-cron-card travel-cron-attention'), 'Needs attention first');
+        self::assertStringContainsString($side . "\n\n        " . $main, $layout, 'the long cards right after the side column');
+        self::assertSame('</div>', trim(substr($layout, (int) strpos($layout, $main) + strlen($main))), 'and nothing after them');
+
+        foreach (['travel-cron-card travel-cron-tools', 'components/destinations_card.tpl', 'components/availability_card.tpl'] as $short) {
+            self::assertStringContainsString($short, $side);
+        }
+        foreach (['components/jobs_card.tpl', 'components/commands_card.tpl', 'components/activity.tpl', 'aria-labelledby="eurosite-bookings-title"'] as $long) {
+            self::assertStringContainsString($long, $main);
+        }
+    }
+
     /** At a glance and Needs attention come from Services\DashboardSummary, fed by the manage branch. */
     public function testTheTopOfThePageComesFromTheSummary(): void
     {

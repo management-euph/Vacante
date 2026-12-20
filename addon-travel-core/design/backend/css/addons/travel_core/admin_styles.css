@@ -215,6 +215,87 @@
     max-width: 1200px;
 }
 
+/* A providers' dashboard (travel-cron--columns, its cards in
+ * .travel-cron-layout): two columns once the dashboard is 1500 px wide, the
+ * long cards (Needs attention, the jobs, All commands, the activity) on the
+ * left and the short ones (Tools, Destinations, Hotel availability) in a
+ * 460 px column beside them, the tiles across both. Capped at 1760 px, so a
+ * 2560 px monitor does not stretch the tables again. Narrower, one column,
+ * as before: each block capped at 1200 px. Measured on the dashboard's own
+ * width (a container query), not the window's: the admin's menu and
+ * sidebar take their share of it. The order on the page does not change,
+ * so the keyboard and a screen reader meet the cards in the same order in
+ * either layout. */
+.travel-cron--columns {
+    max-width: 1760px;
+}
+
+.travel-cron--columns > * {
+    max-width: 1200px;
+}
+
+/* A container only on a screen where two columns can fit. A container's
+ * width cannot follow its content (size containment), so were it ever
+ * placed in a box that is as wide as what it holds, it would fold to
+ * nothing: below 1500 px the dashboard stays exactly as it was, and above
+ * it such a box gets 900 px of it, one column (contain-intrinsic-inline-
+ * size only stands in for the content's width; where the dashboard takes
+ * the width it is given, as in the admin's content area, it changes
+ * nothing). The name keeps the query below to this dashboard, whatever
+ * else in the admin is a container. */
+@media (min-width: 1500px) {
+    .travel-cron--columns {
+        container: travel-cron / inline-size;
+        contain-intrinsic-inline-size: 900px;
+    }
+}
+
+@container travel-cron (min-width: 1500px) {
+    .travel-cron--columns > * {
+        max-width: none;
+    }
+
+    /* Row 1 holds Needs attention, row 2 the long cards; the side column
+     * spans both, and a side taller than them only lengthens row 2 (1fr),
+     * so no gap opens under Needs attention. */
+    .travel-cron-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 460px;
+        grid-template-rows: auto 1fr;
+        column-gap: 16px;
+        align-items: start;
+    }
+
+    .travel-cron-layout > * {
+        grid-column: 1;
+        min-width: 0;
+    }
+
+    .travel-cron-layout > .travel-cron-layout__side {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    /* The short cards in 460 px: the tool groups one under another, a
+     * card's button on one line, and the destinations table's headings,
+     * countries and "what we sell" wrapping, so it fits without scrolling
+     * sideways (it needs 680 px on one line). */
+    .travel-cron-layout__side .travel-cron-tools__groups {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .travel-cron-layout__side .travel-cron-card__head > .btn {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    .travel-cron-layout__side .travel-dest-card__table th,
+    .travel-cron-layout__side .travel-dest-card__table td:first-child,
+    .travel-cron-layout__side .travel-dest-card__table td:nth-child(2) {
+        white-space: normal;
+    }
+}
+
 .travel-cron-subtitle {
     color: #555;
     margin: 0 0 16px;
