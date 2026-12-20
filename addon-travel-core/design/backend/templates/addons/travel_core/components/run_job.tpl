@@ -4,7 +4,8 @@
    A POST form, never a link to the public cron URL — that URL carries the
    shared cron key, which a link leaks into browser history and Referer
    headers, and a GET "Reset" can be fired by any page the admin opens. CS-Cart
-   checks the security_hash. The job's log opens in a new window:
+   checks the security_hash. (The ⋯ menu's Run cron URL is the one link to
+   it, the plain run only, which the admin chooses to open: job_row.tpl.) The job's log opens in a new window:
    cron-jobs.js (loaded by jobs_card.tpl) opens it and posts into it (CS-Cart's
    admin scripts took the submit over and ignored target="_blank", which stays
    as the no-JS fallback).

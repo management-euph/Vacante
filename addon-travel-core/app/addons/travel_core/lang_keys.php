@@ -4530,8 +4530,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Joburi programate',
     ],
     'travel_core.jobs_intro' => [
-        'en' => 'In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job\'s crontab line, URL or CLI command with the real key.',
-        'ro' => 'În ordinea în care rulează: fiecare etapă are nevoie de cea dinainte. Rulează funcționează ca acțiune de administrator autentificat, așa că cheia cron nu ajunge niciodată în browser. ⋯ copiază linia crontab, URL-ul sau comanda CLI a jobului, cu cheia reală.',
+        'en' => 'In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key stays out of the address bar. ⋯ › Run cron URL opens the job\'s cron address, real key included, in a new window, and the browser keeps it in its history; the copy items give the crontab line, URL or CLI command with the real key.',
+        'ro' => 'În ordinea în care rulează: fiecare etapă are nevoie de cea dinainte. Rulează funcționează ca acțiune de administrator autentificat, așa că cheia cron nu apare în bara de adrese. ⋯ › Rulează cron URL deschide adresa cron a jobului, cu cheia reală, într-o fereastră nouă, iar browserul o păstrează în istoric; opțiunile de copiere dau linia crontab, URL-ul sau comanda CLI, cu cheia reală.',
     ],
     'travel_core.jobs_col_job' => [
         'en' => 'Job',
@@ -4661,6 +4661,15 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'More actions',
         'ro' => 'Mai multe acțiuni',
     ],
+    // ⋯ › Run cron URL: the job's cron address, opened in a new window (job_row.tpl).
+    'travel_core.jobs_run_url' => [
+        'en' => 'Run cron URL',
+        'ro' => 'Rulează cron URL',
+    ],
+    'travel_core.jobs_run_url_hint' => [
+        'en' => 'New window, with the real address and key',
+        'ro' => 'Fereastră nouă, cu adresa și cheia reale',
+    ],
     'travel_core.jobs_copy_crontab_line' => [
         'en' => 'Copy crontab line',
         'ro' => 'Copiază linia crontab',
@@ -4710,8 +4719,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Resetezi progresul pentru [job]? Următoarea rulare începe din nou de la primul hotel.',
     ],
     'travel_core.jobs_menu_needs_key' => [
-        'en' => 'Set the cron key in Travel Core to copy commands.',
-        'ro' => 'Setează cheia cron în Travel Core pentru a copia comenzile.',
+        'en' => 'Set the cron key in Travel Core to run the cron URL or copy the commands.',
+        'ro' => 'Setează cheia cron în Travel Core ca să rulezi URL-ul cron sau să copiezi comenzile.',
     ],
     'travel_core.jobs_on_demand_title' => [
         'en' => 'Other jobs, run on demand ([n])',

@@ -4,9 +4,14 @@
    run_job action), row_extra (the add-on's template shown under the name and
    description, optional).
 
-   The key is never printed: the ⋯ menu's copy items carry the real
+   The key is never printed as text: the ⋯ menu's copy items carry the real
    commands in data-copy (cron-jobs.js copies them), and Run posts to the
-   add-on's run_job action, which needs no key. *}
+   add-on's run_job action, which needs no key. One link carries it, on
+   purpose: ⋯ › Run cron URL opens the job's cron URL in a new window, the
+   way a crontab or a cron service calls it, so the admin sees the real
+   address run. The browser keeps that address in its history; the endpoints
+   answer in plain text, so the page loads nothing that could send it on,
+   and rel="noreferrer" sends no Referer with the click. *}
 {if $job.labelled}
     {$_job_name = __($job.name_key)}
 {else}
@@ -56,6 +61,11 @@
                         aria-label="{__("travel_core.jobs_more_actions")|escape:html}: {$_job_name|escape:html}">&#8943;</button>
                 <div class="travel-cron-menu" id="travel-cron-menu-{$job.mode}" role="menu" hidden>
                     {if $has_key}
+                        <a role="menuitem" class="travel-cron-menu__item travel-cron-menu__item--link" href="{$job.url|escape:html}" target="_blank" rel="noopener noreferrer">
+                            <span class="travel-cron-menu__label">{__("travel_core.jobs_run_url")} <svg class="travel-cron-menu__icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
+                            <span class="travel-cron-menu__sub">{__("travel_core.jobs_run_url_hint")}</span>
+                        </a>
+                        <div class="travel-cron-menu__divider" role="separator"></div>
                         {if $job.crontab_line}
                             <button type="button" role="menuitem" class="travel-cron-menu__item travel-cron-copy" data-copy="{$job.crontab_line|escape:html}">{__("travel_core.jobs_copy_crontab_line")}</button>
                         {/if}

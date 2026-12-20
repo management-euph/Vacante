@@ -9,9 +9,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * The scheduled-jobs cards every provider's dashboard includes
  * (components/jobs_card.tpl, job_row.tpl, run_job.tpl, commands_card.tpl):
- * the cron key is never printed or put in a link, every action is a
- * protected POST to the add-on's own run action, every state is worded,
- * and every label exists.
+ * the cron key is never printed, and rides in one link only (⋯ › Run cron
+ * URL, which the admin asked for), every action is a protected POST to the
+ * add-on's own run action, every state is worded, and every label exists.
  *
  * Source-text assertions: the templates render inside CS-Cart's Smarty,
  * which this repository does not ship.
@@ -19,6 +19,9 @@ use PHPUnit\Framework\TestCase;
 final class JobsCardTemplateTest extends TestCase
 {
     private const string COMPONENTS = '/design/backend/templates/addons/travel_core/components/';
+
+    /** ⋯ › Run cron URL: the one link with the key, opening in a new window, sending no Referer and no opener. */
+    private const string RUN_URL_LINK = '<a role="menuitem" class="travel-cron-menu__item travel-cron-menu__item--link" href="{$job.url|escape:html}" target="_blank" rel="noopener noreferrer">';
 
     private static function repo(): string
     {
@@ -46,20 +49,50 @@ final class JobsCardTemplateTest extends TestCase
         ];
     }
 
+    /** No text, and no link but Run cron URL, carries the key or a command. */
     public function testNoLinkOrTextCarriesTheCronKey(): void
     {
         foreach (self::templates() as $name => $src) {
             self::assertStringNotContainsString('access_key', $src, "{$name}: the key must not be in the markup");
             self::assertStringNotContainsString('_cron.run', $src, "{$name}: no link to a public cron URL");
             self::assertDoesNotMatchRegularExpression('/\son[a-z]+="/i', $src, "{$name}: no inline event handlers");
-            self::assertDoesNotMatchRegularExpression('/<a\b[^>]*\{\$(job|cli|url|key)/', $src, "{$name}: no command in a link");
+            $others = str_replace(self::RUN_URL_LINK, '', $src);
+            self::assertDoesNotMatchRegularExpression('/<a\b[^>]*\{\$(job|cli|url|key)/', $others, "{$name}: no command in a link");
         }
+    }
+
+    /**
+     * ⋯ › Run cron URL opens the job's own cron URL in a new window, as a
+     * crontab or a cron service calls it, so the admin sees the real address
+     * run (Run posts to admin.php, which is all its window shows). The one
+     * link with the key: only with a key set, first in the menu, for the
+     * plain run only (the actions that undo or redo work stay POSTs that ask
+     * first), sending no Referer and handing the new window no opener.
+     */
+    public function testRunCronUrlOpensTheJobsCronUrlInANewWindow(): void
+    {
+        $row = self::templates()['job_row'];
+
+        self::assertSame(1, substr_count($row, self::RUN_URL_LINK));
+        preg_match_all('/<a\b[^>]*>/', $row, $links);
+        self::assertSame([self::RUN_URL_LINK], $links[0], 'the only link in the row');
+
+        $keyed = substr($row, (int) strpos($row, '{if $has_key}'));
+        $keyed = substr($keyed, 0, (int) strpos($keyed, '{else}'));
+        self::assertStringStartsWith('{if $has_key}' . "\n" . '                        ' . self::RUN_URL_LINK, $keyed, 'first in the menu, only with a key');
+        self::assertStringContainsString('{__("travel_core.jobs_run_url")}', $keyed);
+        self::assertStringContainsString('{__("travel_core.jobs_run_url_hint")}', $keyed, 'says where it opens');
+        self::assertMatchesRegularExpression('/<\/a>\s*<div class="travel-cron-menu__divider" role="separator"><\/div>\s*\{if \$job\.crontab_line\}/', $keyed, 'set apart from the copy items');
+
+        $css = (string) file_get_contents(self::repo() . '/design/backend/css/addons/travel_core/admin_styles.css');
+        self::assertMatchesRegularExpression('/a\.travel-cron-menu__item,\s*a\.travel-cron-menu__item:hover,\s*a\.travel-cron-menu__item:focus \{[^}]*box-sizing: border-box;[^}]*text-decoration: none;/', $css, 'looks like the items around it');
     }
 
     /** Every place the real commands reach the page is an attribute Copy reads, never visible text. */
     public function testTheRealCommandsOnlyRideInDataAttributes(): void
     {
-        $row = self::templates()['job_row'];
+        // Run cron URL's link aside (testRunCronUrlOpensTheJobsCronUrlInANewWindow).
+        $row = str_replace(self::RUN_URL_LINK, '', self::templates()['job_row']);
         foreach (['$job.crontab_line', '$job.url', '$job.cli'] as $real) {
             self::assertStringContainsString('data-copy="{' . $real . '|escape:html}"', $row);
             self::assertSame(1, substr_count($row, '{' . $real), "{$real} appears outside its data-copy");

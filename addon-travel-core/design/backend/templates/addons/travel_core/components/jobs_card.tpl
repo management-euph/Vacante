@@ -12,8 +12,9 @@
                       description with that job's row as $job (optional): what is
                       its own, such as a catalog's size or a link to its list
 
-   No command with the cron key is ever printed: the ⋯ menus copy the real
-   ones (cron-jobs.js) and Run is an admin POST. The script is loaded here,
+   No command with the cron key is ever printed as text: the ⋯ menus copy
+   the real ones (cron-jobs.js), Run is an admin POST, and the one link with
+   the key, ⋯ › Run cron URL, opens the job's cron URL in a new window. The script is loaded here,
    inside the page's mainbox capture, so it runs after the admin's AJAX
    navigation too; it serves every Run form and Copy button on the page. **}
 <section id="{$card_id}" class="travel-cron-card travel-cron-card--flush travel-cron-jobs" aria-labelledby="{$card_id}-title"

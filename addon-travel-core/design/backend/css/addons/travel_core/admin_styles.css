@@ -673,6 +673,35 @@
     background: #f2f6fc;
 }
 
+/* ⋯ › Run cron URL: a link styled as the menu's buttons, its words on
+ * two lines (what it does, then where it opens). The admin's link colours
+ * and underline would mark it out from the items around it. */
+a.travel-cron-menu__item,
+a.travel-cron-menu__item:hover,
+a.travel-cron-menu__item:focus {
+    box-sizing: border-box;
+    color: #1c2330;
+    text-decoration: none;
+}
+
+.travel-cron-menu__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.travel-cron-menu__icon {
+    flex: none;
+}
+
+.travel-cron-menu__sub {
+    display: block;
+    margin-top: 1px;
+    font-size: 11px;
+    color: #4a5360;
+}
+
 .travel-cron-menu__item--danger {
     color: #a3161b;
     font-weight: 600;

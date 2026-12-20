@@ -5107,8 +5107,8 @@ msgid "Scheduled jobs"
 msgstr "Scheduled jobs"
 
 msgctxt "Languages::travel_core.jobs_intro"
-msgid "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job's crontab line, URL or CLI command with the real key."
-msgstr "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job's crontab line, URL or CLI command with the real key."
+msgid "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key stays out of the address bar. ⋯ › Run cron URL opens the job's cron address, real key included, in a new window, and the browser keeps it in its history; the copy items give the crontab line, URL or CLI command with the real key."
+msgstr "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key stays out of the address bar. ⋯ › Run cron URL opens the job's cron address, real key included, in a new window, and the browser keeps it in its history; the copy items give the crontab line, URL or CLI command with the real key."
 
 msgctxt "Languages::travel_core.jobs_col_job"
 msgid "Job"
@@ -5238,6 +5238,14 @@ msgctxt "Languages::travel_core.jobs_more_actions"
 msgid "More actions"
 msgstr "More actions"
 
+msgctxt "Languages::travel_core.jobs_run_url"
+msgid "Run cron URL"
+msgstr "Run cron URL"
+
+msgctxt "Languages::travel_core.jobs_run_url_hint"
+msgid "New window, with the real address and key"
+msgstr "New window, with the real address and key"
+
 msgctxt "Languages::travel_core.jobs_copy_crontab_line"
 msgid "Copy crontab line"
 msgstr "Copy crontab line"
@@ -5287,8 +5295,8 @@ msgid "Reset the progress of [job]? Its next run starts again from the first hot
 msgstr "Reset the progress of [job]? Its next run starts again from the first hotel."
 
 msgctxt "Languages::travel_core.jobs_menu_needs_key"
-msgid "Set the cron key in Travel Core to copy commands."
-msgstr "Set the cron key in Travel Core to copy commands."
+msgid "Set the cron key in Travel Core to run the cron URL or copy the commands."
+msgstr "Set the cron key in Travel Core to run the cron URL or copy the commands."
 
 msgctxt "Languages::travel_core.jobs_on_demand_title"
 msgid "Other jobs, run on demand ([n])"

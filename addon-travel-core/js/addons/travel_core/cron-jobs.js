@@ -2,7 +2,8 @@
 // job_row.tpl, run_job.tpl, commands_card.tpl), shared by every dashboard.
 //
 //  - copy buttons: any .travel-cron-copy[data-copy] copies its REAL value;
-//  - the ⋯ menu on each job: one open at a time, keyboard-operable, and
+//  - the ⋯ menu on each job: one open at a time, keyboard-operable (its
+//    Run cron URL item is a plain link the browser opens), and
 //    lifted onto <body> while open, beside its button, opening upward when
 //    there is no room below — no table, card or scroll box around the row
 //    can cut it off (the jobs card scrolls sideways, which clipped the
@@ -377,13 +378,21 @@
                 }
             });
 
-            // A copy keeps its "Copied" visible for a moment, then the menu closes.
+            // A copy keeps its "Copied" visible for a moment, then the menu
+            // closes. A link (Run cron URL) has opened its new window by then
+            // and shows nothing here, so its menu closes at once; the browser
+            // follows it, nothing here stops the click. Focus left on an item
+            // goes back to ⋯, never stranded in a hidden menu.
             menu.addEventListener('click', function (e) {
                 var item = e.target && e.target.closest ? e.target.closest('[role="menuitem"]') : null;
                 if (item) {
                     setTimeout(function () {
-                        if (shared.open && shared.open.menu === menu) { closeMenu(); }
-                    }, 900);
+                        if (shared.open && shared.open.menu === menu) {
+                            var hadFocus = menu.contains(document.activeElement);
+                            closeMenu();
+                            if (hadFocus) { toggle.focus({ preventScroll: true }); }
+                        }
+                    }, item.tagName === 'A' ? 0 : 900);
                 }
             });
         });
