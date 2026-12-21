@@ -14,8 +14,8 @@ namespace Tygh\Addons\TravelCore\Services;
  *
  * The page never moves a feature to another group: that changes the group it
  * shows under on the storefront and the categories it applies to, so it is
- * done in Products › Features. A feature outside the tab's group is flagged
- * with a link there.
+ * done in Products › Features. A feature outside the tab's group is marked
+ * on its row, with a link there.
  *
  * @phpstan-type Feature array{name: string, type: string, style: string, group_id: int, group: string}
  */
@@ -46,13 +46,15 @@ final class FeatureGroupChoice
 
     /**
      * One entry per group that has features; group_id 0 is the features in
-     * no group, always last.
+     * no group, always last. 'sort' is the entry's place when no group is
+     * chosen: the tab's script puts a group chosen on the page first and the
+     * others back in that order (feature-group-bar.js), before Save.
      *
      * @param array<int, Feature> $features FeatureCatalog::features(), by name
      * @param array<int, string> $groups FeatureCatalog::groups(), by name
      * @param int $groupId the tab's group (0: none chosen)
      *
-     * @return list<array{group_id: int, name: string, chosen: bool, features: array<int, Feature>}>
+     * @return list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>
      */
     public static function optgroups(array $features, array $groups, int $groupId): array
     {
@@ -61,29 +63,71 @@ final class FeatureGroupChoice
             $byGroup[$feature['group_id']][$featureId] = $feature;
         }
 
-        // The tab's group, the others by name, then any a feature names that
-        // the group list lacks; the features in no group last.
-        $order = array_keys($groups);
-        if (isset($byGroup[$groupId]) && $groupId > 0) {
-            $order = array_merge([$groupId], array_values(array_diff($order, [$groupId])));
+        // The groups by name, then any a feature names that the group list
+        // lacks; the features in no group last. Only groups with features.
+        $natural = array_values(array_unique(array_merge(array_keys($groups), array_keys($byGroup))));
+        $natural = array_merge(array_values(array_diff($natural, [0])), [0]);
+        $natural = array_values(array_filter($natural, static fn (int $id): bool => isset($byGroup[$id])));
+        $sort = array_flip($natural);
+
+        // The tab's group first.
+        $order = $natural;
+        if ($groupId > 0 && isset($byGroup[$groupId])) {
+            $order = array_merge([$groupId], array_values(array_diff($natural, [$groupId])));
         }
-        $order = array_values(array_unique(array_merge($order, array_keys($byGroup))));
-        $order = array_merge(array_values(array_diff($order, [0])), [0]);
 
         $optgroups = [];
         foreach ($order as $id) {
-            if (!isset($byGroup[$id])) {
-                continue;
-            }
             $optgroups[] = [
                 'group_id' => $id,
                 'name' => $groups[$id] ?? '',
                 'chosen' => $id > 0 && $id === $groupId,
-                'features' => $byGroup[$id],
+                'sort' => $sort[$id] ?? 0,
+                'features' => $byGroup[$id] ?? [],
             ];
         }
 
         return $optgroups;
+    }
+
+    /**
+     * Where a tab's chosen features stand against its group, for the check
+     * beside the choice (components/feature_group_bar.tpl): how many are
+     * chosen, how many sit outside the group, and the group they all sit in
+     * when every one is outside it and they share one ("Use Hotel"). A
+     * feature that no longer exists counts in neither: it has its own flag.
+     *
+     * @param array<array-key, int> $chosen the tab's chosen feature ids, 0 for none
+     * @param array<int, Feature> $features FeatureCatalog::features()
+     * @param int $groupId the tab's group (0: none chosen, nothing is outside)
+     *
+     * @return array{total: int, outside: int, home_id: int, home_name: string}
+     */
+    public static function summary(array $chosen, array $features, int $groupId): array
+    {
+        $total = 0;
+        $outside = 0;
+        $homes = [];
+        foreach ($chosen as $featureId) {
+            $feature = $features[$featureId] ?? null;
+            if ($featureId <= 0 || $feature === null) {
+                continue;
+            }
+            $total++;
+            if ($groupId > 0 && $feature['group_id'] !== $groupId) {
+                $outside++;
+                $homes[$feature['group_id']] = $feature['group'];
+            }
+        }
+
+        $homeId = $outside > 0 && $outside === $total && count($homes) === 1 ? (int) array_key_first($homes) : 0;
+
+        return [
+            'total' => $total,
+            'outside' => $outside,
+            'home_id' => $homeId,
+            'home_name' => $homeId > 0 ? ($homes[$homeId] ?? '') : '',
+        ];
     }
 
     /**

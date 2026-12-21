@@ -33,8 +33,9 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
 - The groups Hotels, Circuits and Packages are created by hand in
   Products › Features (decision 2): the page lists the groups there are and
   creates none.
-- A mapped feature outside its tab's group is flagged, with a link to the
-  feature in Products › Features, where its group is changed. The page never
+- A mapped feature outside its tab's group is tagged on its row ("In Hotel,
+  not Package"), with a link to the feature in Products › Features, where
+  its group is changed. The page never
   changes a CS-Cart feature itself: moving one changes the group it shows
   under on the storefront and the categories it applies to.
 - **The 11 hotel selectboxes move** (decision 1) from the add-on settings to a
@@ -51,7 +52,16 @@ As built:
   other groups by name, then the features in no group) and says where a
   chosen one stands: none, missing (deleted in CS-Cart), outside the group,
   or fine. A group deleted in CS-Cart counts as none chosen. The dropdown is
-  one component, `components/feature_select.tpl`, on both tabs.
+  one component, `components/feature_select.tpl`, on every tab.
+- The group is chosen in one bar across the top of each tab
+  (`components/feature_group_bar.tpl`), with a check beside it
+  (`FeatureGroupChoice::summary()`): every chosen feature in the group, how
+  many are not, or no group chosen; and "Use …" when every chosen feature
+  sits in one other group. `feature-group-bar.js` keeps the check, each
+  row's tag and the lists' order up to date as the group or a feature
+  changes, before Save, and shows "Not saved yet" with Undo and Save. Before
+  it, a saved group showed only in the lists' order and on rows outside it,
+  so a group that held every chosen feature looked unchanged.
 - Hotels: `HotelFeatureSettings` (the 11 settings, and the tab's group in
   `?:storage_data`, `travel_core_hotel_features`) and
   `HotelFeaturesCardView`. The card is a grid, not a table, because the

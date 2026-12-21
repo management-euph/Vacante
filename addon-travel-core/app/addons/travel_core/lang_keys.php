@@ -5130,8 +5130,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Grupul de caracteristici pentru circuite',
     ],
     'travel_core.fmc_group_any' => [
-        'en' => 'Any group (all features)',
-        'ro' => 'Orice grup (toate caracteristicile)',
+        'en' => 'Any group (nothing marked)',
+        'ro' => 'Orice grup (nimic marcat)',
     ],
     'travel_core.fmc_col_fact' => [
         'en' => 'Circuit detail',
@@ -5389,8 +5389,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Grupul de caracteristici pentru hoteluri',
     ],
     'travel_core.fm_group_hint' => [
-        'en' => 'Its features come first in every list, then the other groups. A feature chosen from another group is flagged, with a link to change its group in Products › Features. Save after changing it.',
-        'ro' => 'Caracteristicile lui apar primele în fiecare listă, apoi celelalte grupuri. O caracteristică aleasă din alt grup este semnalată, cu un link pentru a-i schimba grupul în Produse › Caracteristici. Salvați după ce îl schimbați.',
+        'en' => 'Its features come first in every list below. A chosen feature from another group is marked on its row.',
+        'ro' => 'Caracteristicile lui apar primele în fiecare listă de mai jos. O caracteristică aleasă din alt grup este marcată pe rândul ei.',
     ],
     'travel_core.fmh_col_detail' => [
         'en' => 'Hotel detail',
@@ -5468,17 +5468,77 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => '[group] (this tab\'s group)',
         'ro' => '[group] (grupul acestei file)',
     ],
-    'travel_core.fm_outside_group' => [
-        'en' => 'Not in the [group] group: it is in [current].',
-        'ro' => 'Nu este în grupul [group]: este în [current].',
-    ],
-    'travel_core.fm_outside_group_none' => [
-        'en' => 'Not in the [group] group: it is in no group.',
-        'ro' => 'Nu este în grupul [group]: nu este în niciun grup.',
-    ],
     'travel_core.fm_change_group' => [
         'en' => 'Change its group in Products › Features',
         'ro' => 'Schimbați-i grupul în Produse › Caracteristici',
+    ],
+    'travel_core.fg_check_any' => [
+        'en' => 'No group chosen: every feature is listed alike, none is marked',
+        'ro' => 'Niciun grup ales: toate caracteristicile sunt listate la fel, niciuna nu este marcată',
+    ],
+    'travel_core.fg_check_empty' => [
+        'en' => 'No feature chosen yet',
+        'ro' => 'Nicio caracteristică aleasă încă',
+    ],
+    'travel_core.fg_check_all_in' => [
+        'en' => 'All [count] chosen features are in [group]',
+        'ro' => 'Toate cele [count] caracteristici alese sunt în [group]',
+    ],
+    'travel_core.fg_check_one_in' => [
+        'en' => 'The chosen feature is in [group]',
+        'ro' => 'Caracteristica aleasă este în [group]',
+    ],
+    'travel_core.fg_check_out' => [
+        'en' => '[count] of [total] chosen features are not in [group]',
+        'ro' => '[count] din [total] caracteristici alese nu sunt în [group]',
+    ],
+    'travel_core.fg_check_out_one' => [
+        'en' => '1 of [total] chosen features is not in [group]',
+        'ro' => '1 din [total] caracteristici alese nu este în [group]',
+    ],
+    'travel_core.fg_check_one_out' => [
+        'en' => 'The chosen feature is not in [group]',
+        'ro' => 'Caracteristica aleasă nu este în [group]',
+    ],
+    'travel_core.fg_home_all' => [
+        'en' => 'They are all in [group].',
+        'ro' => 'Toate sunt în [group].',
+    ],
+    'travel_core.fg_home_one' => [
+        'en' => 'It is in [group].',
+        'ro' => 'Este în [group].',
+    ],
+    'travel_core.fg_use' => [
+        'en' => 'Use [group]',
+        'ro' => 'Folosiți [group]',
+    ],
+    'travel_core.fg_tag_in' => [
+        'en' => 'In [group]',
+        'ro' => 'În [group]',
+    ],
+    'travel_core.fg_tag_out' => [
+        'en' => 'In [current], not [group]',
+        'ro' => 'În [current], nu în [group]',
+    ],
+    'travel_core.fg_tag_out_none' => [
+        'en' => 'In no group, not [group]',
+        'ro' => 'În niciun grup, nu în [group]',
+    ],
+    'travel_core.fg_tag_none' => [
+        'en' => 'In no group',
+        'ro' => 'În niciun grup',
+    ],
+    'travel_core.fg_change' => [
+        'en' => 'Change its group',
+        'ro' => 'Schimbați-i grupul',
+    ],
+    'travel_core.fg_unsaved' => [
+        'en' => 'Not saved yet',
+        'ro' => 'Nesalvat încă',
+    ],
+    'travel_core.fg_undo' => [
+        'en' => 'Undo',
+        'ro' => 'Anulați',
     ],
     'travel_core.fm_feature_missing' => [
         'en' => 'Feature #[id] no longer exists. Choose another one.',

@@ -12,10 +12,18 @@ use Tygh\Addons\TravelCore\Tests\Support\SourceCode;
  * Feature groups on the Feature Mappings tabs (docs/packages-features-seo-plan.md
  * §2): the hotel feature settings moved from Settings › Travel Core to a card
  * on the Hotels tab, keeping their values; every tab lists the features by its
- * group and flags one outside it, linking to Products › Features.
+ * group, chosen in a bar that checks the chosen features against it, and tags
+ * one outside it on its row, linking to Products › Features.
  */
 final class FeatureGroupsWiringTest extends TestCase
 {
+    /** The Hotels, Circuits and Packages tabs' forms */
+    private const array TABS = [
+        'views/travel_feature_mappings/components/dashboard.tpl',
+        'views/travel_circuit_features/manage.tpl',
+        'views/travel_circuit_features/packages.tpl',
+    ];
+
     private static function addonPath(string $path): string
     {
         return dirname(__DIR__, 3) . '/' . $path;
@@ -73,7 +81,7 @@ final class FeatureGroupsWiringTest extends TestCase
         self::assertStringNotContainsString('selected_section=general"|fn_url}">{__("travel_core.fm_attention_choose_feature")', $page, 'not the settings any more');
     }
 
-    public function testBothTabsListEveryFeatureByTheirGroup(): void
+    public function testEveryTabListsEveryFeatureByItsGroup(): void
     {
         $circuits = SourceCode::code(self::addonPath('controllers/backend/travel_circuit_features.php'));
         self::assertStringContainsString('$features = FeatureCatalog::features($lang);', $circuits, 'every feature, not only the group\'s');
@@ -81,13 +89,56 @@ final class FeatureGroupsWiringTest extends TestCase
         self::assertStringContainsString('FeatureGroupChoice::placement($featureId, $features, $groupId)', $circuits);
 
         $component = 'addons/travel_core/components/feature_select.tpl';
-        self::assertStringContainsString('{include file="' . $component . '"', self::design('views/travel_circuit_features/manage.tpl'));
-        self::assertStringContainsString('{include file="' . $component . '"', self::design('views/travel_feature_mappings/components/dashboard.tpl'));
+        foreach (self::TABS as $tab) {
+            self::assertStringContainsString('{include file="' . $component . '"', self::design($tab), $tab);
+        }
 
         $select = self::design('components/feature_select.tpl');
-        self::assertStringContainsString('<optgroup label="{$optgroup_label|escape:"html"}">', $select);
-        self::assertStringContainsString('{if $placement == "outside"}', $select);
+        self::assertStringContainsString(
+            '<optgroup label="{$optgroup_label|escape:"html"}" data-travel-fg-group="{$optgroup.group_id}" data-travel-fg-sort="{$optgroup.sort}"',
+            $select,
+            'the script puts a group chosen on the page first and the others back in their place',
+        );
+        self::assertStringContainsString('{elseif $placement == "outside"}', $select);
+        self::assertStringContainsString('<span class="travel-fg-tag is-out">', $select, 'a tag on the row, not a red line');
         self::assertStringContainsString('{if $feature.name}{$feature.name|escape:"html"} {/if}#{$feature_id}</option>', $select, 'name and id, as Products › Features shows them');
         self::assertStringContainsString('{"product_features.update?feature_id=`$selected`"|fn_url}', $select, 'its group is changed in Products › Features');
+    }
+
+    public function testEveryTabChoosesItsGroupInTheBar(): void
+    {
+        $bar = 'addons/travel_core/components/feature_group_bar.tpl';
+        $names = ['hotel_features[group_id]', 'circuit_features[group_id]', 'package_features[group_id]'];
+        $summaries = ['summary=$hotel_card.summary', 'summary=$circuit_summary', 'summary=$pp.summary'];
+        foreach (self::TABS as $i => $tab) {
+            $page = self::design($tab);
+            self::assertStringContainsString('{include file="' . $bar . '"', $page, $tab);
+            self::assertStringContainsString('name="' . $names[$i] . '"', $page, $tab . ' posts its group as before');
+            self::assertStringContainsString($summaries[$i], $page, $tab . ': the check as saved');
+            self::assertStringContainsString('<span class="travel-fg-unsaved" data-travel-fg-unsaved hidden>', $page, $tab . ': "Not saved yet" beside Save too');
+            self::assertStringNotContainsString('<select name="' . $names[$i] . '"', $page, $tab . ': no second group choice');
+        }
+
+        $circuits = SourceCode::code(self::addonPath('controllers/backend/travel_circuit_features.php'));
+        self::assertStringContainsString("\$view->assign('circuit_summary', FeatureGroupChoice::summary(\$config['features'], \$features, \$groupId));", $circuits);
+
+        $template = self::design('components/feature_group_bar.tpl');
+        self::assertStringContainsString('{script src="js/addons/travel_core/feature-group-bar.js"}', $template);
+        self::assertStringContainsString('<button type="submit" class="btn btn-primary">{__("save")}</button>', $template, 'Save in the bar submits the tab\'s form');
+    }
+
+    public function testTheScriptReadsOnlyTextsTheBarCarries(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 6) . '/js/addons/travel_core/feature-group-bar.js');
+        $template = self::design('components/feature_group_bar.tpl');
+
+        self::assertGreaterThan(0, (int) preg_match_all("/text\\(bar, '([a-z-]+)'\\)/", $script, $plain), 'texts read by name');
+        $names = $plain[1];
+        self::assertSame(1, preg_match_all("/text\\(bar, total === 1 \\? '([a-z-]+)' : '([a-z-]+)'\\)/", $script, $either));
+        $names = array_unique(array_merge($names, $either[1], $either[2]));
+        self::assertGreaterThan(15, count($names));
+        foreach ($names as $name) {
+            self::assertStringContainsString(' data-travel-fg-' . $name . '="', $template, $name);
+        }
     }
 }

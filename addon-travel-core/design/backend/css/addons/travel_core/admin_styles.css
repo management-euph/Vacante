@@ -1397,7 +1397,7 @@ summary.travel-fold::-webkit-details-marker {
     color: #4b5563;
 }
 
-/* A chosen feature outside the tab's group, or one that no longer exists */
+/* A chosen feature that no longer exists; a package fact's feature that holds a hotel detail */
 .travel-fm-flag {
     margin-top: 4px;
     font-size: 12px;
@@ -1834,60 +1834,32 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
 
 .travel-fm-details__head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px 24px;
-    padding: 18px 20px;
-}
-
-.travel-fm-details__intro {
-    flex: 1 1 420px;
-    display: flex;
     flex-direction: column;
     gap: 4px;
+    padding: 18px 20px 14px;
 }
 
-.travel-fm-details__intro h3 {
+.travel-fm-details__head h3 {
     margin: 0;
     font-size: 17px;
     line-height: 1.3;
     color: #1f2933;
 }
 
-.travel-fm-details__intro p {
+.travel-fm-details__head p {
     margin: 0;
     font-size: 13.5px;
     line-height: 1.5;
     color: #5b6573;
 }
 
-.travel-fm-details__group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    max-width: 360px;
+/* The group bar under the card's title */
+.travel-fm-details__bar {
+    padding: 0 20px 18px;
 }
 
-.travel-fm-details__group label {
+.travel-fm-details__bar .travel-fg-bar {
     margin: 0;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #4a5563;
-}
-
-.travel-fm-details__group select {
-    width: auto;
-    min-width: 240px;
-    max-width: 100%;
-    margin: 0;
-}
-
-.travel-fm-details__hint {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.45;
-    color: #5b6573;
 }
 
 .travel-fm-details__scroll {
@@ -1933,30 +1905,15 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     border-bottom: 0;
 }
 
+/* One width whatever the row's tag says, so the columns stay put as the
+   group or a feature changes (the tag and its link wrap under the list) */
 .travel-fm-details__feature {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+    width: 300px;
 }
 
 .travel-fm-details__feature select {
     width: 100%;
-    max-width: 320px;
     margin: 0;
-}
-
-.travel-fm-details__feature.is-unset select {
-    border-color: #c98a00;
-}
-
-.travel-fm-details__style {
-    font-size: 12px;
-    color: #5b6573;
-}
-
-.travel-fm-details__style.is-warn {
-    font-weight: 500;
-    color: #7a4f00;
 }
 
 .travel-fm-details__values {
@@ -1970,9 +1927,199 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
 
 .travel-fm-details__foot {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: 12px;
     padding: 14px 20px;
     border-top: 1px solid #e9edf2;
+}
+
+/* The feature group a Feature Mappings tab lists first, in a bar at the top
+   of its form (components/feature_group_bar.tpl): the choice, the check of
+   where the chosen features stand, and "Not saved yet" with Undo and Save.
+   Under each feature, its group tag (components/feature_select.tpl).
+   feature-group-bar.js keeps them up to date before Save. */
+.travel-fg-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    background: #f6f8fb;
+    border: 1px solid #e1e6ec;
+    border-radius: 8px;
+}
+
+.travel-fg-bar__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+}
+
+.travel-fg-bar__label {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1f2933;
+}
+
+.travel-fg-bar__select {
+    width: auto;
+    min-width: 210px;
+    max-width: 100%;
+    margin: 0;
+}
+
+.travel-fg-bar__hint {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #5b6573;
+}
+
+.travel-fg-check,
+.travel-fg-check__home,
+.travel-fg-bar__unsaved {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.travel-fg-check__home {
+    font-size: 13px;
+    color: #3b4048;
+}
+
+.travel-fg-bar__unsaved {
+    margin-left: auto;
+}
+
+.travel-fg-check__home[hidden],
+.travel-fg-bar__unsaved[hidden],
+.travel-fg-unsaved[hidden],
+.travel-fg-meta__note[hidden] {
+    display: none;
+}
+
+.travel-fg-check__chip,
+.travel-fg-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #eef1f4;
+    color: #4a5563;
+    font-weight: 600;
+}
+
+.travel-fg-check__chip {
+    padding: 4px 11px;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.travel-fg-check__chip.is-in,
+.travel-fg-tag.is-in {
+    background: #e7f6ec;
+    color: #0f6a36;
+}
+
+.travel-fg-check__chip.is-out,
+.travel-fg-tag.is-out {
+    background: #fef3c7;
+    border-color: #f5c66b;
+    color: #8a3b0c;
+}
+
+/* A check mark, drawn in the text's colour */
+.travel-fg-check__chip.is-in::before,
+.travel-fg-tag.is-in::before {
+    content: "";
+    flex: none;
+    width: 4px;
+    height: 8px;
+    margin: 0 2px 2px 1px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.travel-fg-check__chip.is-out::before {
+    content: "!";
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #b45309;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+}
+
+.travel-fg-unsaved {
+    font-size: 13px;
+    font-weight: 600;
+    color: #8a3b0c;
+}
+
+.buttons-container .travel-fg-unsaved {
+    margin-right: 12px;
+}
+
+/* One feature choice: its list, then its note and group tag */
+.travel-fg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.travel-fg-field.is-unset select {
+    border-color: #c98a00;
+}
+
+.travel-fg-meta,
+.travel-fg-meta__tag {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.travel-fg-meta__tag:empty {
+    display: none;
+}
+
+.travel-fg-meta__note {
+    color: #5b6573;
+}
+
+.travel-fg-meta__note.is-warn {
+    font-weight: 500;
+    color: #7a4f00;
+}
+
+.travel-fg-tag {
+    gap: 5px;
+    padding: 1px 8px;
+    font-size: 12px;
+}
+
+.travel-fg-tag.is-in::before {
+    width: 3px;
+    height: 7px;
+}
+
+.travel-fg-change {
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 /* Raw values no alias maps, and the facilities scan */

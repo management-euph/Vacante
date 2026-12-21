@@ -53,14 +53,17 @@ final class HotelFeaturesCardViewTest extends TestCase
         self::assertSame('N', $rows['stars']['style']);
         self::assertSame(5, $rows['stars']['values']);
         self::assertSame(FeatureGroupChoice::OUTSIDE, $rows['city']['placement'], 'in no group');
-        self::assertSame('', $rows['city']['feature_group']);
         self::assertSame(FeatureGroupChoice::OUTSIDE, $rows['beach_access']['placement']);
-        self::assertSame('Packages', $rows['beach_access']['feature_group'], 'the flag names where it is');
         self::assertSame(FeatureGroupChoice::MISSING, $rows['room_type']['placement']);
         self::assertSame('', $rows['room_type']['style']);
         self::assertSame(FeatureGroupChoice::NONE, $rows['resort']['placement']);
         self::assertSame(0, $rows['resort']['feature_id']);
         self::assertSame(2, $card['outside'], 'city and beach access; a deleted feature is not "outside"');
+        self::assertSame(
+            ['total' => 4, 'outside' => 2, 'home_id' => 0, 'home_name' => ''],
+            $card['summary'],
+            'the check beside the group: four chosen, two outside it, the deleted one in neither',
+        );
     }
 
     public function testTheValuesNoteSaysHowAValueIsMadeWhenItIsNotMapped(): void
@@ -109,6 +112,7 @@ final class HotelFeaturesCardViewTest extends TestCase
         self::assertSame(0, $card['group_id'], 'the stored group was deleted in CS-Cart');
         self::assertSame('', $card['group_name']);
         self::assertSame(0, $card['outside']);
+        self::assertSame(['total' => 2, 'outside' => 0, 'home_id' => 0, 'home_name' => ''], $card['summary']);
         self::assertSame([10, 20, 0], array_column($card['optgroups'], 'group_id'));
         self::assertSame(self::GROUPS, $card['groups']);
     }

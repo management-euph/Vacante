@@ -14,11 +14,12 @@ use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
  * per hotel detail with the feature it is written to, where that feature
  * stands against the tab's group, its style, how many values it has and how
  * many are not linked to a CS-Cart variant yet, which providers send them,
- * and how its values are made.
+ * and how its values are made; and the check beside the group
+ * (FeatureGroupChoice::summary()).
  *
  * @phpstan-import-type Feature from FeatureGroupChoice
  * @phpstan-type Chip array{provider: string, label: string, state: string, count: int}
- * @phpstan-type Row array{type: string, setting: string, feature_id: int, placement: string, feature_group: string, style: string, values: int, unlinked: int, providers: list<Chip>, note: string}
+ * @phpstan-type Row array{type: string, setting: string, feature_id: int, placement: string, style: string, values: int, unlinked: int, providers: list<Chip>, note: string}
  */
 final class HotelFeaturesCardView
 {
@@ -47,9 +48,10 @@ final class HotelFeaturesCardView
      *     group_id: int,
      *     group_name: string,
      *     groups: array<int, string>,
-     *     optgroups: list<array{group_id: int, name: string, chosen: bool, features: array<int, Feature>}>,
+     *     optgroups: list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>,
      *     rows: list<Row>,
-     *     outside: int
+     *     outside: int,
+     *     summary: array{total: int, outside: int, home_id: int, home_name: string}
      * }
      */
     public static function load(string $lang, array $typeStats): array
@@ -87,9 +89,10 @@ final class HotelFeaturesCardView
      *     group_id: int,
      *     group_name: string,
      *     groups: array<int, string>,
-     *     optgroups: list<array{group_id: int, name: string, chosen: bool, features: array<int, Feature>}>,
+     *     optgroups: list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>,
      *     rows: list<Row>,
-     *     outside: int
+     *     outside: int,
+     *     summary: array{total: int, outside: int, home_id: int, home_name: string}
      * }
      */
     public function build(array $chosen, int $groupId, array $features, array $groups, array $values, array $unlinked = [], array $coverage = []): array
@@ -110,7 +113,6 @@ final class HotelFeaturesCardView
                 'setting' => $setting,
                 'feature_id' => $featureId,
                 'placement' => $placement,
-                'feature_group' => $feature['group'] ?? '',
                 'style' => $feature['style'] ?? '',
                 'values' => max(0, $values[$type] ?? 0),
                 'unlinked' => max(0, $unlinked[$type] ?? 0),
@@ -126,6 +128,7 @@ final class HotelFeaturesCardView
             'optgroups' => FeatureGroupChoice::optgroups($features, $groups, $groupId),
             'rows' => $rows,
             'outside' => $outside,
+            'summary' => FeatureGroupChoice::summary(array_column($rows, 'feature_id'), $features, $groupId),
         ];
     }
 

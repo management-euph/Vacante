@@ -104,27 +104,28 @@
 
     {* CS-Cart features for hotel details, moved here from the addon's
        settings (still its feature_id_* settings, hidden there now): the
-       feature each detail is written to, listed by the tab's group, with
-       that detail's values. *}
+       feature each detail is written to, listed by the tab's group (the bar
+       under the title, components/feature_group_bar.tpl), with that
+       detail's values. *}
     <section class="travel-fm-details" id="hotel_features" aria-labelledby="fmh_title">
         <form action="{"travel_feature_mappings.update_features"|fn_url}" method="post" name="hotel_features_form">
             <input type="hidden" name="security_hash" value="{$security_hash}">
 
             <div class="travel-fm-details__head">
-                <div class="travel-fm-details__intro">
-                    <h3 id="fmh_title">{__("travel_core.fmh_title")}</h3>
-                    <p>{__("travel_core.fmd_details_intro")}</p>
-                </div>
-                <div class="travel-fm-details__group">
-                    <label for="fmh_group">{__("travel_core.fmh_group")}</label>
-                    <select id="fmh_group" name="hotel_features[group_id]" aria-describedby="fmh_group_hint">
-                        <option value="0">{__("travel_core.fmc_group_any")}</option>
-                        {foreach $hotel_card.groups as $group_id => $group_name}
-                            <option value="{$group_id}"{if $hotel_card.group_id == $group_id} selected="selected"{/if}>{$group_name|default:"#`$group_id`"|escape:"html"}</option>
-                        {/foreach}
-                    </select>
-                    <p class="travel-fm-details__hint" id="fmh_group_hint">{__("travel_core.fm_group_hint")}</p>
-                </div>
+                <h3 id="fmh_title">{__("travel_core.fmh_title")}</h3>
+                <p>{__("travel_core.fmd_details_intro")}</p>
+            </div>
+
+            <div class="travel-fm-details__bar">
+                {include file="addons/travel_core/components/feature_group_bar.tpl"
+                    id="fmh_group"
+                    name="hotel_features[group_id]"
+                    label=__("travel_core.fmh_group")
+                    groups=$hotel_card.groups
+                    group_id=$hotel_card.group_id
+                    group_name=$hotel_card.group_name
+                    summary=$hotel_card.summary
+                }
             </div>
 
             <div class="travel-fm-details__scroll">
@@ -147,21 +148,29 @@
                                     {if $row.values > 0}<a href="{$values_url}">{$detail}</a>{else}{$detail}{/if}
                                 </th>
                                 <td>
-                                    <div class="travel-fm-details__feature{if $row.feature_id <= 0} is-unset{/if}">
+                                    {* The style of the saved feature, or a warning while none is
+                                       chosen, on the line of its group tag *}
+                                    {$row_unset = $row.feature_id <= 0}
+                                    {if $row_unset}
+                                        {$row_note = __("travel_core.fmd_not_written")}
+                                    {elseif $row.style}
+                                        {$row_note = __("travel_core.fmc_type_`$row.style`")}
+                                    {else}
+                                        {$row_note = ""}
+                                    {/if}
+                                    <div class="travel-fm-details__feature">
                                         {include file="addons/travel_core/components/feature_select.tpl"
                                             name="hotel_features[features][`$row.type`]"
                                             selected=$row.feature_id
                                             optgroups=$hotel_card.optgroups
                                             placement=$row.placement
                                             label=__("travel_core.fmd_feature_for", ["[detail]" => $detail])
+                                            group_id=$hotel_card.group_id
                                             group_name=$hotel_card.group_name
-                                            feature_group=$row.feature_group
+                                            note=$row_note
+                                            note_warn=$row_unset
+                                            mark_unset=true
                                         }
-                                        {if $row.feature_id <= 0}
-                                            <span class="travel-fm-details__style is-warn">{__("travel_core.fmd_not_written")}</span>
-                                        {elseif $row.style}
-                                            <span class="travel-fm-details__style">{__("travel_core.fmc_type_`$row.style`")}</span>
-                                        {/if}
                                     </div>
                                 </td>
                                 <td>
@@ -211,6 +220,7 @@
             </div>
 
             <div class="travel-fm-details__foot">
+                <span class="travel-fg-unsaved" data-travel-fg-unsaved hidden>{__("travel_core.fg_unsaved")}</span>
                 <button type="submit" class="btn btn-primary">{__("save")}</button>
             </div>
         </form>

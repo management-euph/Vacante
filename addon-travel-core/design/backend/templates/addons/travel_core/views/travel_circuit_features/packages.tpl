@@ -8,7 +8,8 @@
  * airports get a value created when it is missing. A feature that already
  * holds a hotel detail (Feature Mappings › Hotels) is flagged and never
  * written. Every feature is offered, the tab's group first
- * (components/feature_select.tpl).
+ * (components/feature_select.tpl), chosen in the bar at the top
+ * (components/feature_group_bar.tpl).
  *}
 {capture name="mainbox"}
 
@@ -21,18 +22,15 @@
 <form action="{"travel_circuit_features.update_packages"|fn_url}" method="post" name="package_features_form" class="form-horizontal">
     <input type="hidden" name="security_hash" value="{$security_hash}">
 
-    <div class="control-group">
-        <label class="control-label" for="fmp_group">{__("travel_core.fmp_group")}</label>
-        <div class="controls">
-            <select id="fmp_group" name="package_features[group_id]">
-                <option value="0">{__("travel_core.fmc_group_any")}</option>
-                {foreach $pp.groups as $group_id => $group_name}
-                    <option value="{$group_id}"{if $pp.group_id == $group_id} selected="selected"{/if}>{$group_name}</option>
-                {/foreach}
-            </select>
-            <p class="muted description">{__("travel_core.fm_group_hint")}</p>
-        </div>
-    </div>
+    {include file="addons/travel_core/components/feature_group_bar.tpl"
+        id="fmp_group"
+        name="package_features[group_id]"
+        label=__("travel_core.fmp_group")
+        groups=$pp.groups
+        group_id=$pp.group_id
+        group_name=$pp.group_name
+        summary=$pp.summary
+    }
 
     <div class="table-responsive-wrapper">
     <table class="table table-middle table--relative table-responsive">
@@ -57,8 +55,8 @@
                         optgroups=$pp.optgroups
                         placement=$row.placement
                         label=__("travel_core.fmp_field_`$field`")
+                        group_id=$pp.group_id
                         group_name=$pp.group_name
-                        feature_group=$row.feature_group
                     }
                     {if $row.hotel_detail}
                         {$hotel_detail = $row.hotel_detail}
@@ -128,6 +126,7 @@
     {/if}
 
     <div class="buttons-container">
+        <span class="travel-fg-unsaved" data-travel-fg-unsaved hidden>{__("travel_core.fg_unsaved")}</span>
         <button type="submit" class="btn btn-primary">{__("save")}</button>
     </div>
 </form>
