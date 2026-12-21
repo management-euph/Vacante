@@ -18,8 +18,8 @@ declare(strict_types=1);
  *   - create_products (POST): products for the selected hotels (hotel_keys[])
  *   - check_availability (POST): run the availability check for the selected
  *     hotels' destinations (all listed destinations when none is selected)
- *   - run_job (POST): run one cron job from the dashboard, its log in a new
- *     window (Travel Core's jobs card)
+ *   - run_job (POST): run one cron job from the dashboard (Travel Core's
+ *     jobs card: the job's row shows how it ends, its log behind View log)
  *   - run_sync (POST): run one cron command inline (sync_type param), from
  *     the whitelist editor
  *   - save_whitelist (POST): replace the whitelist (the picker's dest_json)
@@ -139,9 +139,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      * The jobs card's Run and its ⋯ items post here (a CS-Cart POST with its
      * security_hash), so no cron key reaches the browser and a GET cannot
      * start a job. Only the flags of an action the job's menu offers reach
-     * the command (CronPlanBuilder::runParams). The log streams as plain text
-     * in the window the dashboard opened, as the cron URL prints it
-     * (CronRunOutput). Not paced (Api\RequestPacer): only a scheduled run is.
+     * the command (CronPlanBuilder::runParams). The log streams as plain
+     * text, as the cron URL prints it (CronRunOutput), to the job's row
+     * ("View log"); the job runs to its end even if the admin leaves the
+     * page. Not paced (Api\RequestPacer): only a scheduled run is.
      */
     if ($mode === 'run_job') {
         if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
@@ -155,10 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $params = CronPlanBuilder::runParams($job, RequestCoerce::string($_REQUEST, 'job_action'));
 
-        if (function_exists('set_time_limit')) {
-            set_time_limit(0);
-        }
-        header('Content-Type: text/plain; charset=utf-8');
+        CronRunOutput::open();
         echo CronRunOutput::startLine('Eurosite', $job);
         try {
             CronRunOutput::dispatch(new CronDispatcher(), $job, $params);
@@ -674,10 +672,7 @@ if ($mode === 'manage' || empty($mode)) {
     $baseUrl = TypeCoerce::toString(\Tygh\Registry::get('config.http_location')) . '/';
     $plan = new CronPlanBuilder($baseUrl, $cronKey, defined('DIR_ROOT') ? TypeCoerce::toString(constant('DIR_ROOT')) : '');
     $cronModes = CronDispatcher::getAvailableModes();
-    $cronRecords = [];
-    foreach (array_keys($cronModes) as $cronMode) {
-        $cronRecords[$cronMode] = CronRunLog::get(CronPlanBuilder::ADDON, $cronMode);
-    }
+    $cronRecords = CronRunLog::getEach(CronPlanBuilder::ADDON, array_keys($cronModes));
     $generatedOn = date('Y-m-d') . ', server time ' . date_default_timezone_get();
     $cronPlans = [];
     foreach (CronPlanBuilder::PLANS as $planKey) {
@@ -689,6 +684,7 @@ if ($mode === 'manage' || empty($mode)) {
             'cli' => $planCli,
             'url' => $plan->crontabFor($planKey, $cronModes, 'url', $generatedOn),
             'masked' => $cronKey === '' ? $planCli : str_replace($cronKey, '••••••••', $planCli),
+            'count' => CronPlanBuilder::commandCount($planCli),
         ];
     }
     $jobStages = CronPlanBuilder::withCounts($plan->stages($cronModes, $cronRecords, $legacyRuns, time()), $counts);
@@ -698,17 +694,17 @@ if ($mode === 'manage' || empty($mode)) {
     $view->assign('eurosite_cron_key', $cronKey);
     $view->assign('eurosite_cron_plans', $cronPlans);
 
-    // At a glance and Needs attention (Services\DashboardSummary), from the
-    // figures above, the jobs' runs and whether a cron request was refused
-    // for a wrong key since the last good scheduled run (Travel Core's CronHealth).
+    // At a glance and Needs attention (Services\DashboardSummary), from the figures
+    // above, the jobs' runs, a wrong key refused since the last good scheduled run
+    // (CronHealth) and, from three late jobs, one line for them (CronStoppedAlert).
     $view->assign('eurosite_glance', DashboardSummary::glance($destBuilt, $hotelFigures, $jobStages));
-    $cronHealth = CronHealth::assess($cronRecords, CronRunLog::lastWrongKeyRefusal(CronPlanBuilder::ADDON), time());
     $view->assign('eurosite_attention', DashboardSummary::attention(
         $jobStages,
-        $cronHealth['state'] === CronHealth::REFUSED ? $cronHealth['wrong_key_at'] : 0,
+        CronHealth::refusedAt($cronRecords, CronRunLog::lastWrongKeyRefusal(CronPlanBuilder::ADDON), time()),
         $counts['whitelist'],
         $hotelFigures,
     ));
+    $view->assign('eurosite_cron_stopped', \Tygh\Addons\TravelCore\Cron\CronStoppedAlert::build($jobStages));
 
     $apiUser = ConfigProvider::getApiUser();
     $view->assign('eurosite_counts', $counts);

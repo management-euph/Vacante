@@ -65,7 +65,7 @@
                         <td>{$tca_day.hotel|default:"—"|escape:html}{if $tca_day.stars} · {$tca_day.stars}★{/if}</td>
                         <td>{$tca_day.meals|default:"—"|escape:html}</td>
                         <td>{if $tca_day.photos}{$tca_day.photos}{else}<span class="muted">{__("travel_core.circuit_admin_none")}</span>{/if}</td>
-                        <td>{if $tca_day.text}<details><summary><a>{__("travel_core.circuit_admin_show")}</a></summary><div style="white-space: pre-line;">{$tca_day.text|escape:html}</div></details>{else}—{/if}</td>
+                        <td>{if $tca_day.text}<details><summary class="travel-fold">{include file="addons/travel_core/components/fold_chevron.tpl"}<a>{__("travel_core.circuit_admin_show")}</a></summary><div style="white-space: pre-line;">{$tca_day.text|escape:html}</div></details>{else}—{/if}</td>
                     </tr>
                 {/foreach}
             </tbody>

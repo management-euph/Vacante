@@ -148,9 +148,12 @@ abstract class CronJobPlan
     public const array DIAGNOSTIC = [];
 
     /**
-     * sync_log types a job wrote under before Travel Core's run log existed,
-     * so a job that ran last week does not read "no runs yet" on the day its
-     * dashboard ships. The run log wins whenever it has a record.
+     * The sync_log types a job's rows carry when its mode is not the only one
+     * (the list names the mode too): the types it wrote under before Travel
+     * Core's run log existed, so a job that ran last week does not read "no
+     * runs yet" on the day its dashboard ships (the run log wins whenever it
+     * has a record), and the summary rows its work still writes under a name
+     * of its own. A log filtered by job reads the same list (jobOfLogType()).
      *
      * @var array<string, list<string>>
      */
@@ -249,13 +252,53 @@ abstract class CronJobPlan
     }
 
     /**
-     * sync_log types to read for a job's last run before the run log had one.
+     * sync_log types to read for a job's last run before the run log had one,
+     * and the types of the rows a log filtered by that job lists.
      *
      * @return list<string>
      */
     final public static function legacyLogTypes(string $mode): array
     {
         return static::LEGACY_LOG_TYPES[$mode] ?? [$mode];
+    }
+
+    /**
+     * Every job the plan names: the stages' jobs in running order, then the
+     * on-demand ones. Each has a name and a description in the add-on's
+     * language packs (nameKey()); a mode only the dispatcher knows, or a
+     * diagnostic, has neither.
+     *
+     * @return list<string>
+     */
+    final public static function jobs(): array
+    {
+        return [...self::staged(), ...static::ON_DEMAND];
+    }
+
+    /** The label naming a job: LABEL_PREFIX . 'job_' . mode (the packs have it for every job jobs() lists). */
+    final public static function nameKey(string $mode): string
+    {
+        return static::LABEL_PREFIX . 'job_' . $mode;
+    }
+
+    /**
+     * The job a sync_log row belongs to, from the row's type: the type itself
+     * when it is one of jobs(), else the job whose LEGACY_LOG_TYPES list it,
+     * else '' (a type no job of the plan writes, such as one an older version
+     * wrote, or a diagnostic's).
+     */
+    final public static function jobOfLogType(string $type): string
+    {
+        if (in_array($type, self::jobs(), true)) {
+            return $type;
+        }
+        foreach (static::LEGACY_LOG_TYPES as $mode => $types) {
+            if (in_array($type, $types, true)) {
+                return $mode;
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -355,6 +398,19 @@ abstract class CronJobPlan
     }
 
     /**
+     * How many commands a crontab() text holds: the lines that are not
+     * comments. Either format gives the same number (a URL's time is a
+     * comment line), so the commands card can say it while it is folded.
+     */
+    final public static function commandCount(string $crontab): int
+    {
+        return count(array_filter(
+            explode("\n", $crontab),
+            static fn (string $line): bool => trim($line) !== '' && !str_starts_with(ltrim($line), '#'),
+        ));
+    }
+
+    /**
      * A cron expression as words, as a label key plus its placeholders, so the
      * page prints it in the admin's language: "*\/5 * * * *" → every [n] min.
      * Anything this class did not generate comes back as the raw expression.
@@ -397,6 +453,35 @@ abstract class CronJobPlan
         }
 
         return ['key' => 'travel_core.jobs_sched_raw', 'params' => ['[cron]' => $cron]];
+    }
+
+    /**
+     * How long ago a time was, as a label key and its count, for the page to
+     * print in the admin's language with CS-Cart's own plural (the count
+     * passed as [$n] picks "acum 1 zi", "acum 15 zile" or "acum 20 de
+     * zile"): "just now" under a minute, then whole minutes, hours and days.
+     * No key for no time. A time ahead of now (a clock set wrong) is "just
+     * now".
+     *
+     * @return array{key: string, n: int}
+     */
+    final public static function ago(int $at, int $now): array
+    {
+        if ($at <= 0) {
+            return ['key' => '', 'n' => 0];
+        }
+        $seconds = max(0, $now - $at);
+        if ($seconds < 60) {
+            return ['key' => 'travel_core.jobs_ago_now', 'n' => 0];
+        }
+        if ($seconds < 3600) {
+            return ['key' => 'travel_core.jobs_ago_minutes', 'n' => intdiv($seconds, 60)];
+        }
+        if ($seconds < 86400) {
+            return ['key' => 'travel_core.jobs_ago_hours', 'n' => intdiv($seconds, 3600)];
+        }
+
+        return ['key' => 'travel_core.jobs_ago_days', 'n' => intdiv($seconds, 86400)];
     }
 
     /**
@@ -494,8 +579,8 @@ abstract class CronJobPlan
             // Jobs the plan knows have a name and a description in the
             // add-on's language packs; a mode a new command added shows its
             // code and the dispatcher's own description until it gets them.
-            'labelled' => in_array($mode, [...self::staged(), ...static::ON_DEMAND], true),
-            'name_key' => static::LABEL_PREFIX . 'job_' . $mode,
+            'labelled' => in_array($mode, self::jobs(), true),
+            'name_key' => self::nameKey($mode),
             'desc_key' => static::LABEL_PREFIX . 'job_' . $mode . '_desc',
             'recommended' => in_array($mode, static::RECOMMENDED, true),
             'batched' => in_array($mode, static::BATCHED, true),
@@ -509,7 +594,18 @@ abstract class CronJobPlan
             'schedule_params' => $words['params'],
             'state' => $health['state'],
             'at' => $health['at'],
+            // How long ago a finished run ended, printed beside its state (a
+            // date in the store's month/day order is slow to read). A run
+            // still going, or stalled, says when it started under its state.
+            'ago' => in_array($health['state'], ['ok', 'late', 'failed'], true) ? self::ago($health['at'], $now) : ['key' => '', 'n' => 0],
             'error' => $health['error'],
+            // When a late job fell behind (its last finish and the hours it
+            // may go without one), and how its last run was started
+            // (CronRunLog::origin(): cli, http, admin or browser; '' before
+            // the run log knew): what tells a stopped cron from jobs missing
+            // from the crontab (CronStoppedAlert).
+            'late_since' => $health['state'] === 'late' ? $health['at'] + (static::SCHEDULES[$mode]['late_after_hours'] ?? 0) * 3600 : 0,
+            'via' => TypeCoerce::toString($record['via'] ?? ''),
             'url' => $this->url($mode),
             'cli' => $this->cli($mode),
             // A crontab line must be a command; a bare URL is not one.

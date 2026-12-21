@@ -21,6 +21,7 @@ use Tygh\Addons\NovotonHolidays\Constants;
 use Tygh\Addons\NovotonHolidays\NovotonApi;
 use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
 use Tygh\Addons\NovotonHolidays\Services\Container;
+use Tygh\Addons\NovotonHolidays\Services\SyncActivityView;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 
@@ -91,8 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      * links to the public cron URL, carrying the shared cron key: the key went
      * into browser history and Referer headers, and a GET "Reset" could be
      * fired by any page the admin visited. This is a POST (CS-Cart checks its
-     * security_hash) and needs no key. The dashboard opens it in a new tab, where
-     * the job's log streams as plain text, exactly as the cron URL showed it.
+     * security_hash) and needs no key. The job's row posts it in the page and
+     * shows how it ends (cron-jobs.js); the log streams as plain text, exactly
+     * as the cron URL shows it, for the row's "View log" (or a new window,
+     * without JavaScript).
      */
     if ($mode === 'run_job') {
         if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
@@ -115,18 +118,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $params[$action] = '1';
         }
 
-        header('Content-Type: text/plain; charset=utf-8');
+        // Plain text, and the job runs to its end if the admin leaves the page
+        // that started it from the job's row.
+        \Tygh\Addons\TravelCore\Cron\CronRunOutput::open();
         $logger = new \Tygh\Addons\NovotonHolidays\Helpers\SyncLogger($job);
         $logger->outputHeader($job);
         try {
+            // One sync-log row for the run, as from the cron URL, and why a run
+            // failed or did not start, at the end of its log: SyncLogger::finish().
             $dispatcher = new \Tygh\Addons\NovotonHolidays\Cron\CronDispatcher(_nvt_api(), $logger);
-            $result = $dispatcher->dispatch($job, $params);
-            $logger->complete(TypeCoerce::toBool($result['success'] ?? true));
+            $logger->finish($dispatcher->dispatch($job, $params));
         } catch (\Throwable $e) {
-            $logger->output('ERROR: ' . $e->getMessage());
+            $logger->finish(['success' => false, 'error' => $e->getMessage()]);
         }
         $logger->outputFooter();
         exit;
+    }
+
+    /**
+     * Mode: delete_logs — the activity card's "Delete logs…".
+     *
+     * Deletes sync-log rows older than the age chosen, or all of them, never
+     * each sync's last finished run nor its last full run (the batched syncs
+     * resume from them), never a run that may still be going, and the failed
+     * runs only when the box is unticked (SyncLogRepository::clear()). A POST:
+     * CS-Cart checks its security_hash. Only the dialog's own choices are
+     * taken; anything else deletes nothing.
+     */
+    if ($mode === 'delete_logs') {
+        if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
+            return [CONTROLLER_STATUS_DENIED];
+        }
+
+        $scope = RequestCoerce::string($_REQUEST, 'scope');
+        $days = RequestCoerce::int($_REQUEST, 'days');
+        if ($scope === 'all') {
+            $older_than = null;
+        } elseif ($scope === 'older' && in_array($days, \Tygh\Addons\NovotonHolidays\Repository\SyncLogRepository::CLEAR_AGES, true)) {
+            $older_than = $days;
+        } else {
+            fn_set_notification('E', __('error'), __('novoton_holidays.dash_logs_clear_invalid'));
+
+            return [CONTROLLER_STATUS_REDIRECT, 'novoton_holidays.manage'];
+        }
+
+        $deleted = Container::getInstance()->syncLogRepository()->clear($older_than, RequestCoerce::string($_REQUEST, 'keep_failed') === 'Y');
+        fn_set_notification('N', __('notice'), \Tygh\Addons\TravelCore\Services\DestinationPicker::plurals(
+            TypeCoerce::toString(__('novoton_holidays.dash_logs_cleared', ['[n]' => $deleted])),
+        ));
+
+        return [CONTROLLER_STATUS_REDIRECT, 'novoton_holidays.manage'];
     }
 }
 
@@ -383,23 +424,44 @@ if ($mode === 'manage' || empty($mode)) {
     ];
 
     // Recent sync activity, CS-Cart paginated: $search carries page,
-    // items_per_page and total_items for common/pagination.tpl.
+    // items_per_page and total_items for common/pagination.tpl. Narrowed to
+    // the failed runs, and to one job's rows (SyncActivityView: a job's rows
+    // carry its mode or another type it logs under); each row named as the
+    // jobs card names its job, with how long it ran in minutes.
+    $activity_words = static fn (string $key, array $params): string => \Tygh\Addons\TravelCore\Services\DestinationPicker::plurals(TypeCoerce::toString(__($key, $params)));
+    $log_counts = $syncLogRepo->countsByType();
     $activity_status = RequestCoerce::string($_REQUEST, 'activity') === 'failed' ? 'failed' : '';
+    $activity_job = SyncActivityView::selected(RequestCoerce::string($_REQUEST, 'job'), $log_counts);
+    $activity_types = SyncActivityView::types($activity_job);
     $activity = $syncLogRepo->findPaginated(
         max(1, RequestCoerce::int($_REQUEST, 'page', 1)),
         max(1, RequestCoerce::int($_REQUEST, 'items_per_page', 10)),
-        '',
+        $activity_types,
         $activity_status,
     );
-    $view->assign('recent_syncs', $activity['items']);
+    $view->assign('recent_syncs', SyncActivityView::rows(TypeCoerce::toRowList($activity['items']), $activity_words));
     $view->assign('search', [
         'page' => $activity['page'],
         'items_per_page' => $activity['per_page'],
         'total_items' => $activity['total'],
         'activity' => $activity_status,
+        'job' => $activity_job,
     ]);
-    $view->assign('novoton_activity_failed', $syncLogRepo->count('', 'failed'));
-    $view->assign('novoton_activity_all', $activity_status === '' ? $activity['total'] : $syncLogRepo->count());
+    $view->assign('novoton_activity_failed', $syncLogRepo->count($activity_types, 'failed'));
+    $view->assign('novoton_activity_all', TypeCoerce::toInt($activity_status === '' ? $activity['total'] : $syncLogRepo->count($activity_types)));
+    $view->assign('novoton_activity_jobs', SyncActivityView::choices($log_counts, $activity_job, $activity_words));
+    $view->assign('novoton_activity_links', SyncActivityView::links($activity_job));
+
+    // "Delete logs…": how many rows each of its choices deletes, in words.
+    // Of the whole log, whichever job the card shows.
+    $log_total = TypeCoerce::toInt(array_sum($log_counts));
+    if ($log_total > 0) {
+        $view->assign('novoton_logs_clear', \Tygh\Addons\NovotonHolidays\Services\SyncLogClearView::build(
+            $syncLogRepo->clearCounts(),
+            $log_total,
+            $activity_words,
+        ));
+    }
 
     // Through the ConfigProvider, not the raw settings array: the cron key
     // lives in Travel Core now, so a direct read of novoton's own settings
@@ -441,8 +503,8 @@ if ($mode === 'manage' || empty($mode)) {
     $view->assign('novoton_crontab_cli', $crontab_cli);
     $view->assign('novoton_crontab_url', $planner->crontab($cron_modes, 'url', date('Y-m-d')));
     $view->assign('novoton_crontab_masked', $mask($crontab_cli));
+    $view->assign('novoton_crontab_count', \Tygh\Addons\NovotonHolidays\Services\CronPlanBuilder::commandCount($crontab_cli));
     $view->assign('novoton_xml_feed_url', $xml_feed_url);
-    $view->assign('novoton_xml_feed_masked', $mask($xml_feed_url));
 
     // NOT 'stats': CS-Cart's backend index.tpl prints {$stats|default:"" nofilter}
     // at the bottom of every admin page (its own timing text), so an array
@@ -479,6 +541,9 @@ if ($mode === 'manage' || empty($mode)) {
         'total' => $stats['hotels']['total'],
         'with_packages' => $stats['hotels']['with_packages'],
     ]));
+    // From three late jobs, one line for them, saying whether the cron seems to have
+    // stopped (Travel Core's CronStoppedAlert); the page leaves them out of those above.
+    $view->assign('novoton_cron_stopped', \Tygh\Addons\TravelCore\Cron\CronStoppedAlert::build($job_stages));
 }
 
 /**

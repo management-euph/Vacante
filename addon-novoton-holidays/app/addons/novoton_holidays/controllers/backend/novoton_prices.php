@@ -237,7 +237,7 @@ if ($mode === 'check_prices') {
                     if ($resort_idx === 0) {
                         $rawSnippet = substr($rawResponseRaw, 0, 500);
                         $reqSnippet = substr($api->getLastRequest() ?: '', 0, 500);
-                        echo "<details><summary class='debug'>Debug: first resort request/response</summary>";
+                        echo '<details><summary class="travel-fold">' . fn_novoton_holidays_fold_chevron() . 'Debug: first resort request/response</summary>';
                         echo "<div style='font-size:11px;background:#f5f5f5;padding:8px;margin:4px 0;'>";
                         echo "<strong>Request (first 500 chars):</strong><br><code>" . htmlspecialchars($reqSnippet) . "</code><br><br>";
                         echo "<strong>Response (first 500 chars, raw {$raw_kb} KB / cleaned {$response_kb} KB):</strong><br><code>" . htmlspecialchars($rawSnippet) . "</code>";

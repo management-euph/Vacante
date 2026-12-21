@@ -2196,13 +2196,9 @@ msgctxt "Languages::novoton_holidays.dash_on_demand_intro"
 msgid "Not part of the schedule: Full sync repeats jobs from the stages above, and the alternative-request jobs follow bookings."
 msgstr "Not part of the schedule: Full sync repeats jobs from the stages above, and the alternative-request jobs follow bookings."
 
-msgctxt "Languages::novoton_holidays.dash_xml_feed_title"
-msgid "Hotel features XML feed"
-msgstr "Hotel features XML feed"
-
 msgctxt "Languages::novoton_holidays.dash_xml_feed_hint"
-msgid "For CS-Cart Advanced Import → “Link to file”. The address carries the cron key; Copy copies the real one."
-msgstr "For CS-Cart Advanced Import → “Link to file”. The address carries the cron key; Copy copies the real one."
+msgid "The XML feed is for CS-Cart Advanced Import → “Link to file”. Its address carries the cron key."
+msgstr "The XML feed is for CS-Cart Advanced Import → “Link to file”. Its address carries the cron key."
 
 msgctxt "Languages::novoton_holidays.dash_settings_jobs_moved"
 msgid "Scheduled jobs, with their crontab lines, URLs and last runs, are on the dashboard."
@@ -2343,6 +2339,10 @@ msgstr "Hotel features (CSV)"
 msgctxt "Languages::novoton_holidays.dash_tool_features_xml"
 msgid "Hotel features (XML)"
 msgstr "Hotel features (XML)"
+
+msgctxt "Languages::novoton_holidays.dash_tool_copy_xml_feed"
+msgid "Copy XML feed address"
+msgstr "Copy XML feed address"
 
 msgctxt "Languages::novoton_holidays.dash_tools_maintenance"
 msgid "Maintenance"
@@ -2507,6 +2507,90 @@ msgstr "OK"
 msgctxt "Languages::novoton_holidays.dash_activity_none"
 msgid "No sync runs recorded."
 msgstr "No sync runs recorded."
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_all"
+msgid "All jobs"
+msgstr "All jobs"
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_n"
+msgid "[job] ([n])"
+msgstr "[job] ([n])"
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_show"
+msgid "Show"
+msgstr "Show"
+
+msgctxt "Languages::novoton_holidays.dash_activity_none_filtered"
+msgid "No runs match this filter."
+msgstr "No runs match this filter."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_open"
+msgid "Delete logs…"
+msgstr "Delete logs…"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_title"
+msgid "Delete the sync logs"
+msgstr "Delete the sync logs"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_intro"
+msgid "Only the rows of this table. The jobs and their schedule stay as they are."
+msgstr "Only the rows of this table. The jobs and their schedule stay as they are."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_what"
+msgid "What to delete"
+msgstr "What to delete"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_older"
+msgid "Rows older than"
+msgstr "Rows older than"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_age"
+msgid "Age"
+msgstr "Age"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_days"
+msgid "[n] {day|days}"
+msgstr "[n] {day|days}"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_all"
+msgid "All, except the last run of each job"
+msgstr "All, except the last run of each job"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_keep_failed"
+msgid "Keep the failed runs, with their error"
+msgstr "Keep the failed runs, with their error"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_kept"
+msgid "Each job's last finished run always stays: the batched syncs carry on from it. Without it, they would start again from the first hotel."
+msgstr "Each job's last finished run always stays: the batched syncs carry on from it. Without it, they would start again from the first hotel."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_line"
+msgid "Rows to delete: [n] of [total]."
+msgstr "Rows to delete: [n] of [total]."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_none"
+msgid "Nothing to delete with these choices."
+msgstr "Nothing to delete with these choices."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_submit"
+msgid "Delete [n] {row|rows}"
+msgstr "Delete [n] {row|rows}"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_submit_none"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_cancel"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "Languages::novoton_holidays.dash_logs_cleared"
+msgid "Sync log: [n] {row|rows} deleted."
+msgstr "Sync log: [n] {row|rows} deleted."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_invalid"
+msgid "Choose what to delete: nothing was deleted."
+msgstr "Choose what to delete: nothing was deleted."
 
 msgctxt "Languages::novoton_holidays.dash_col_date"
 msgid "Date"

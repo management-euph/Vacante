@@ -70,13 +70,15 @@ try {
             $logger->output("  {$m} - {$desc}");
         }
     } else {
-        $result = $dispatcher->dispatch($mode, TypeCoerce::toStringMap($_REQUEST));
-        $logger->complete(TypeCoerce::toBool($result['success'] ?? true));
+        // The run's one sync-log row (the job's counts, the run's duration and
+        // how it ended) and its report email: SyncLogger::finish().
+        $logger->finish($dispatcher->dispatch($mode, TypeCoerce::toStringMap($_REQUEST)));
     }
 
 } catch (\Exception $e) {
-    $logger->output("ERROR: " . $e->getMessage());
     $logger->logEvent('cron_error', ['error' => $e->getMessage()]);
+    // Prints "ERROR: …" as the log's last line before the footer.
+    $logger->finish(['success' => false, 'error' => $e->getMessage()]);
 }
 
 $logger->outputFooter();

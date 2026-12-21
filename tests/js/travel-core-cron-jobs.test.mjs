@@ -8,11 +8,14 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
  *
  * The rule that must not break: the cron key is masked in the DISPLAY only.
  * Every copy — a row's crontab line, URL or CLI command, or the whole
- * "All commands" block — puts the REAL key on the clipboard, because a
+ * "Cron commands" block — puts the REAL key on the clipboard, because a
  * masked command pasted into a crontab is a refused run nobody sees.
  *
  * And the one the move fixed: an open ⋯ menu is lifted out of the jobs card,
  * whose sideways scroll box cut off the menus of its last rows.
+ *
+ * ⋯ › Run cron URL is the one item that is a link: the browser opens the
+ * job's cron URL in a new window by itself, and the menu gets out of the way.
  */
 
 const KEY = 'realKEY123';
@@ -47,6 +50,13 @@ beforeAll(async () => {
                     <button type="button" class="btn travel-cron-menu-toggle" aria-haspopup="true" aria-expanded="false"
                             aria-controls="travel-cron-menu-resort_list" aria-label="More actions: Resort list">⋯</button>
                     <div class="travel-cron-menu" id="travel-cron-menu-resort_list" role="menu" hidden>
+                        <a role="menuitem" class="travel-cron-menu__item travel-cron-menu__item--link" id="run-url"
+                           href="http://shop.example/index.php?dispatch=novoton_cron.run&amp;access_key=${KEY}&amp;mode=resort_list"
+                           target="_blank" rel="noopener noreferrer">
+                            <span class="travel-cron-menu__label">Rulează cron URL</span>
+                            <span class="travel-cron-menu__sub">Fereastră nouă, cu adresa și cheia reale</span>
+                        </a>
+                        <div class="travel-cron-menu__divider" role="separator"></div>
                         <button type="button" role="menuitem" class="travel-cron-menu__item travel-cron-copy"
                                 data-copy="0 1 * * 0  php cron.php access_key=${KEY} mode=resort_list">Copy crontab line</button>
                         <button type="button" role="menuitem" class="travel-cron-menu__item travel-cron-copy"
@@ -135,7 +145,7 @@ function layout(toggle, menu, rect, size = { width: 220, height: 180 }) {
     Object.defineProperty(menu, 'offsetHeight', { value: size.height, configurable: true });
 }
 
-describe('All commands block', () => {
+describe('Cron commands block', () => {
     it('shows the CLI crontab with the key masked', () => {
         const text = $('#crontab-text').textContent;
         expect(text).toContain('mode=resort_list');
@@ -295,9 +305,41 @@ describe('row menus', () => {
 
             await vi.advanceTimersByTimeAsync(1000);
             expect(menuA().hidden).toBe(true);
+            // Focus was on an item (the arrows left it there): back on ⋯, not in a hidden menu.
+            expect(document.activeElement).toBe(toggleA());
             await vi.advanceTimersByTimeAsync(1000);
             expect(item.textContent).toBe('Copy crontab line');
         } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('Run cron URL is a link the browser opens itself, in a new window, and its menu closes at once', async () => {
+        vi.useFakeTimers();
+        let prevented = null;
+        // Runs after every handler on the page; it stands in for the browser
+        // opening the link (jsdom opens nothing).
+        const browser = (e) => { prevented = e.defaultPrevented; e.preventDefault(); };
+        window.addEventListener('click', browser);
+        try {
+            toggleA().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+            const link = $('#run-url');
+            expect(document.activeElement).toBe(link);  // first in the menu, reached from the keyboard
+            expect(link.getAttribute('href')).toBe(`http://shop.example/index.php?dispatch=novoton_cron.run&access_key=${KEY}&mode=resort_list`);
+            expect(link.getAttribute('target')).toBe('_blank');
+            expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+
+            link.click();
+            expect(prevented).toBe(false);
+            expect(copied).toEqual([]);
+
+            await vi.advanceTimersByTimeAsync(0);
+            expect(menuA().hidden).toBe(true);
+            expect(menuA().parentNode).toBe($('#wrap-a'));
+            expect(toggleA().getAttribute('aria-expanded')).toBe('false');
+            expect(document.activeElement).toBe(toggleA());
+        } finally {
+            window.removeEventListener('click', browser);
             vi.useRealTimers();
         }
     });

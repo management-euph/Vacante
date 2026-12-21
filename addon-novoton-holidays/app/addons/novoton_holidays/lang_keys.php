@@ -259,13 +259,9 @@ return [
         'en' => 'Not part of the schedule: Full sync repeats jobs from the stages above, and the alternative-request jobs follow bookings.',
         'ro' => 'Nu fac parte din program: Sincronizarea completă repetă joburi din etapele de mai sus, iar joburile pentru cereri de alternative urmează rezervările.',
     ],
-    'novoton_holidays.dash_xml_feed_title' => [
-        'en' => 'Hotel features XML feed',
-        'ro' => 'Feed XML cu caracteristicile hotelurilor',
-    ],
     'novoton_holidays.dash_xml_feed_hint' => [
-        'en' => 'For CS-Cart Advanced Import → “Link to file”. The address carries the cron key; Copy copies the real one.',
-        'ro' => 'Pentru CS-Cart Advanced Import → „Link către fișier”. Adresa conține cheia cron; Copiază copiază cheia reală.',
+        'en' => 'The XML feed is for CS-Cart Advanced Import → “Link to file”. Its address carries the cron key.',
+        'ro' => 'Feedul XML este pentru CS-Cart Advanced Import → „Link către fișier”. Adresa lui conține cheia cron.',
     ],
     'novoton_holidays.dash_settings_jobs_moved' => [
         'en' => 'Scheduled jobs, with their crontab lines, URLs and last runs, are on the dashboard.',
@@ -406,6 +402,10 @@ return [
     'novoton_holidays.dash_tool_features_xml' => [
         'en' => 'Hotel features (XML)',
         'ro' => 'Caracteristici hoteluri (XML)',
+    ],
+    'novoton_holidays.dash_tool_copy_xml_feed' => [
+        'en' => 'Copy XML feed address',
+        'ro' => 'Copiază adresa feedului XML',
     ],
     'novoton_holidays.dash_tools_maintenance' => [
         'en' => 'Maintenance',
@@ -570,6 +570,92 @@ return [
     'novoton_holidays.dash_activity_none' => [
         'en' => 'No sync runs recorded.',
         'ro' => 'Nicio sincronizare înregistrată.',
+    ],
+    // The activity card's filter by job (components/activity.tpl, Services\SyncActivityView).
+    'novoton_holidays.dash_activity_job_all' => [
+        'en' => 'All jobs',
+        'ro' => 'Toate joburile',
+    ],
+    'novoton_holidays.dash_activity_job_n' => [
+        'en' => '[job] ([n])',
+        'ro' => '[job] ([n])',
+    ],
+    'novoton_holidays.dash_activity_job_show' => [
+        'en' => 'Show',
+        'ro' => 'Arată',
+    ],
+    'novoton_holidays.dash_activity_none_filtered' => [
+        'en' => 'No runs match this filter.',
+        'ro' => 'Nicio rulare nu corespunde filtrului.',
+    ],
+    // The activity card's "Delete logs…" dialog (components/activity.tpl, Services\SyncLogClearView).
+    'novoton_holidays.dash_logs_clear_open' => [
+        'en' => 'Delete logs…',
+        'ro' => 'Șterge jurnalele…',
+    ],
+    'novoton_holidays.dash_logs_clear_title' => [
+        'en' => 'Delete the sync logs',
+        'ro' => 'Șterge jurnalele de sincronizare',
+    ],
+    'novoton_holidays.dash_logs_clear_intro' => [
+        'en' => 'Only the rows of this table. The jobs and their schedule stay as they are.',
+        'ro' => 'Doar rândurile din acest tabel. Joburile și programul lor rămân neschimbate.',
+    ],
+    'novoton_holidays.dash_logs_clear_what' => [
+        'en' => 'What to delete',
+        'ro' => 'Ce se șterge',
+    ],
+    'novoton_holidays.dash_logs_clear_older' => [
+        'en' => 'Rows older than',
+        'ro' => 'Rândurile mai vechi de',
+    ],
+    'novoton_holidays.dash_logs_clear_age' => [
+        'en' => 'Age',
+        'ro' => 'Vechime',
+    ],
+    'novoton_holidays.dash_logs_clear_days' => [
+        'en' => '[n] {day|days}',
+        'ro' => '[n] {zi|zile|de zile}',
+    ],
+    'novoton_holidays.dash_logs_clear_all' => [
+        'en' => 'All, except the last run of each job',
+        'ro' => 'Toate, în afară de ultima rulare a fiecărui job',
+    ],
+    'novoton_holidays.dash_logs_clear_keep_failed' => [
+        'en' => 'Keep the failed runs, with their error',
+        'ro' => 'Păstrează rulările eșuate, cu motivul erorii',
+    ],
+    'novoton_holidays.dash_logs_clear_kept' => [
+        'en' => 'Each job\'s last finished run always stays: the batched syncs carry on from it. Without it, they would start again from the first hotel.',
+        'ro' => 'Ultima rulare terminată a fiecărui job rămâne mereu: sincronizările pe loturi continuă de la ea. Fără ea, ar reîncepe de la primul hotel.',
+    ],
+    'novoton_holidays.dash_logs_clear_line' => [
+        'en' => 'Rows to delete: [n] of [total].',
+        'ro' => 'Rânduri de șters: [n] din [total].',
+    ],
+    'novoton_holidays.dash_logs_clear_none' => [
+        'en' => 'Nothing to delete with these choices.',
+        'ro' => 'Nimic de șters cu aceste opțiuni.',
+    ],
+    'novoton_holidays.dash_logs_clear_submit' => [
+        'en' => 'Delete [n] {row|rows}',
+        'ro' => 'Șterge [n] {rând|rânduri|de rânduri}',
+    ],
+    'novoton_holidays.dash_logs_clear_submit_none' => [
+        'en' => 'Delete',
+        'ro' => 'Șterge',
+    ],
+    'novoton_holidays.dash_logs_clear_cancel' => [
+        'en' => 'Cancel',
+        'ro' => 'Anulează',
+    ],
+    'novoton_holidays.dash_logs_cleared' => [
+        'en' => 'Sync log: [n] {row|rows} deleted.',
+        'ro' => 'Jurnal de sincronizare: [n] {rând șters|rânduri șterse|de rânduri șterse}.',
+    ],
+    'novoton_holidays.dash_logs_clear_invalid' => [
+        'en' => 'Choose what to delete: nothing was deleted.',
+        'ro' => 'Alege ce să ștergi: nu s-a șters nimic.',
     ],
     'novoton_holidays.dash_col_date' => [
         'en' => 'Date',

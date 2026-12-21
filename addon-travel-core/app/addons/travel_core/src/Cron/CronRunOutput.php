@@ -16,6 +16,30 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  */
 final class CronRunOutput
 {
+    /**
+     * Start the answer to a dashboard's Run (each provider's run_job): plain
+     * text, streamed as it is written, and the job goes on to its end if the
+     * browser goes away.
+     *
+     * The dashboard runs a job from its row (cron-jobs.js) and the admin may
+     * leave the page while it runs. Without ignore_user_abort PHP would stop
+     * the job at its next line of output once nobody reads it, half done,
+     * its run log left "running". X-Accel-Buffering: a proxy in front of
+     * PHP (nginx) passes the log on line by line instead of holding it.
+     */
+    public static function open(): void
+    {
+        ignore_user_abort(true);
+        if (function_exists('set_time_limit')) {
+            set_time_limit(0);
+        }
+        if (!headers_sent()) {
+            header('Content-Type: text/plain; charset=utf-8');
+            header('X-Accel-Buffering: no');
+            header('Cache-Control: no-store');
+        }
+    }
+
     /** The first line of every run: "[time] Sphinx Cron Started - Mode: hotels". */
     public static function startLine(string $provider, string $mode): string
     {

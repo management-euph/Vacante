@@ -59,6 +59,17 @@ final class CronHealthTest extends TestCase
         self::assertSame(CronHealth::REFUSED, $h['state']);
     }
 
+    /** What the providers' Needs attention gets: the refusal while it is news, else 0. */
+    public function testRefusedAtIsTheRefusalOnlyWhileItIsNews(): void
+    {
+        $good = ['hotels' => self::rec(90_000, 89_000, true)];
+
+        self::assertSame(self::NOW - 600, CronHealth::refusedAt($good, self::NOW - 600, self::NOW));
+        self::assertSame(0, CronHealth::refusedAt(['hotels' => self::rec(700, 600, true)], self::NOW - 5000, self::NOW), 'a good scheduled run since');
+        self::assertSame(0, CronHealth::refusedAt($good, 0, self::NOW), 'never refused');
+        self::assertSame(self::NOW - 600, CronHealth::refusedAt(['hotels' => self::rec(120, 60, true, 'admin')], self::NOW - 600, self::NOW), 'an admin run does not clear it');
+    }
+
     public function testAFailedLatestRunIsFailedAndNamed(): void
     {
         $h = CronHealth::assess([
@@ -113,6 +124,14 @@ final class CronHealthTest extends TestCase
         $h = CronHealth::assess(['hotels' => self::rec(120, 60, true, 'admin')], 0, self::NOW);
 
         self::assertSame(CronHealth::QUIET, $h['state']);
+    }
+
+    /** Nor does someone opening a cron URL in their browser ("Run cron URL") make it run. */
+    public function testACronUrlOpenedInABrowserIsNotTheCron(): void
+    {
+        self::assertSame(CronHealth::QUIET, CronHealth::assess(['hotels' => self::rec(120, 60, true, 'browser')], 0, self::NOW)['state']);
+        self::assertSame(self::NOW - 600, CronHealth::refusedAt(['hotels' => self::rec(120, 60, true, 'browser')], self::NOW - 600, self::NOW), 'nor clear a refusal');
+        self::assertSame(0, CronHealth::assess(['hotels' => self::rec(120, 60, true, 'browser')], 0, self::NOW)['last_scheduled_ok'], 'nor tick the new key as working');
     }
 
     public function testRefusedOutranksFailed(): void

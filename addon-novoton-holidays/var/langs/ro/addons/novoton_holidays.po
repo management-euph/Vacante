@@ -2196,13 +2196,9 @@ msgctxt "Languages::novoton_holidays.dash_on_demand_intro"
 msgid "Not part of the schedule: Full sync repeats jobs from the stages above, and the alternative-request jobs follow bookings."
 msgstr "Nu fac parte din program: Sincronizarea completă repetă joburi din etapele de mai sus, iar joburile pentru cereri de alternative urmează rezervările."
 
-msgctxt "Languages::novoton_holidays.dash_xml_feed_title"
-msgid "Hotel features XML feed"
-msgstr "Feed XML cu caracteristicile hotelurilor"
-
 msgctxt "Languages::novoton_holidays.dash_xml_feed_hint"
-msgid "For CS-Cart Advanced Import → “Link to file”. The address carries the cron key; Copy copies the real one."
-msgstr "Pentru CS-Cart Advanced Import → „Link către fișier”. Adresa conține cheia cron; Copiază copiază cheia reală."
+msgid "The XML feed is for CS-Cart Advanced Import → “Link to file”. Its address carries the cron key."
+msgstr "Feedul XML este pentru CS-Cart Advanced Import → „Link către fișier”. Adresa lui conține cheia cron."
 
 msgctxt "Languages::novoton_holidays.dash_settings_jobs_moved"
 msgid "Scheduled jobs, with their crontab lines, URLs and last runs, are on the dashboard."
@@ -2343,6 +2339,10 @@ msgstr "Caracteristici hoteluri (CSV)"
 msgctxt "Languages::novoton_holidays.dash_tool_features_xml"
 msgid "Hotel features (XML)"
 msgstr "Caracteristici hoteluri (XML)"
+
+msgctxt "Languages::novoton_holidays.dash_tool_copy_xml_feed"
+msgid "Copy XML feed address"
+msgstr "Copiază adresa feedului XML"
 
 msgctxt "Languages::novoton_holidays.dash_tools_maintenance"
 msgid "Maintenance"
@@ -2507,6 +2507,90 @@ msgstr "OK"
 msgctxt "Languages::novoton_holidays.dash_activity_none"
 msgid "No sync runs recorded."
 msgstr "Nicio sincronizare înregistrată."
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_all"
+msgid "All jobs"
+msgstr "Toate joburile"
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_n"
+msgid "[job] ([n])"
+msgstr "[job] ([n])"
+
+msgctxt "Languages::novoton_holidays.dash_activity_job_show"
+msgid "Show"
+msgstr "Arată"
+
+msgctxt "Languages::novoton_holidays.dash_activity_none_filtered"
+msgid "No runs match this filter."
+msgstr "Nicio rulare nu corespunde filtrului."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_open"
+msgid "Delete logs…"
+msgstr "Șterge jurnalele…"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_title"
+msgid "Delete the sync logs"
+msgstr "Șterge jurnalele de sincronizare"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_intro"
+msgid "Only the rows of this table. The jobs and their schedule stay as they are."
+msgstr "Doar rândurile din acest tabel. Joburile și programul lor rămân neschimbate."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_what"
+msgid "What to delete"
+msgstr "Ce se șterge"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_older"
+msgid "Rows older than"
+msgstr "Rândurile mai vechi de"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_age"
+msgid "Age"
+msgstr "Vechime"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_days"
+msgid "[n] {day|days}"
+msgstr "[n] {zi|zile|de zile}"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_all"
+msgid "All, except the last run of each job"
+msgstr "Toate, în afară de ultima rulare a fiecărui job"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_keep_failed"
+msgid "Keep the failed runs, with their error"
+msgstr "Păstrează rulările eșuate, cu motivul erorii"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_kept"
+msgid "Each job's last finished run always stays: the batched syncs carry on from it. Without it, they would start again from the first hotel."
+msgstr "Ultima rulare terminată a fiecărui job rămâne mereu: sincronizările pe loturi continuă de la ea. Fără ea, ar reîncepe de la primul hotel."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_line"
+msgid "Rows to delete: [n] of [total]."
+msgstr "Rânduri de șters: [n] din [total]."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_none"
+msgid "Nothing to delete with these choices."
+msgstr "Nimic de șters cu aceste opțiuni."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_submit"
+msgid "Delete [n] {row|rows}"
+msgstr "Șterge [n] {rând|rânduri|de rânduri}"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_submit_none"
+msgid "Delete"
+msgstr "Șterge"
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_cancel"
+msgid "Cancel"
+msgstr "Anulează"
+
+msgctxt "Languages::novoton_holidays.dash_logs_cleared"
+msgid "Sync log: [n] {row|rows} deleted."
+msgstr "Jurnal de sincronizare: [n] {rând șters|rânduri șterse|de rânduri șterse}."
+
+msgctxt "Languages::novoton_holidays.dash_logs_clear_invalid"
+msgid "Choose what to delete: nothing was deleted."
+msgstr "Alege ce să ștergi: nu s-a șters nimic."
 
 msgctxt "Languages::novoton_holidays.dash_col_date"
 msgid "Date"

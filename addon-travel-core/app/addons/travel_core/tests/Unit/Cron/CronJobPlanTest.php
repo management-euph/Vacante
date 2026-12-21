@@ -151,6 +151,22 @@ final class CronJobPlanTest extends TestCase
         }
     }
 
+    /**
+     * The folded commands card says how many commands it holds: the lines
+     * that are not comments, the same number in either form.
+     */
+    public function testTheCommandCountIsTheLinesThatAreNotComments(): void
+    {
+        $plan = self::plan();
+
+        self::assertSame(6, CronJobPlan::commandCount($plan->crontab(self::allModes(), 'cli', '2026-11-08')));
+        self::assertSame(6, CronJobPlan::commandCount($plan->crontab(self::allModes(), 'url', '2026-11-08')));
+        self::assertSame(1, SampleJobPlan::commandCount($plan->crontab(['cleanup' => 'desc'], 'cli')));
+        self::assertSame(0, CronJobPlan::commandCount($plan->crontab([], 'url')), 'only its title: no command');
+        self::assertSame(2, CronJobPlan::commandCount("# a comment\n\n   \n  # an indented comment\n0 1 * * *  php a.php\r\n0 2 * * *  php b.php\n"));
+        self::assertSame(0, CronJobPlan::commandCount(''));
+    }
+
     /** @return iterable<string, array{string, string, array<string, string>}> */
     public static function schedules(): iterable
     {
@@ -234,6 +250,137 @@ final class CronJobPlanTest extends TestCase
 
         self::assertSame(['hotels', 'hotel_sync'], SampleJobPlan::legacyLogTypes('hotels'));
         self::assertSame(['cleanup'], SampleJobPlan::legacyLogTypes('cleanup'));
+    }
+
+    /** @return array<string, array{int, array{key: string, n: int}}> seconds before now => words */
+    public static function ages(): array
+    {
+        return [
+            'seconds' => [59, ['key' => 'travel_core.jobs_ago_now', 'n' => 0]],
+            'a minute' => [60, ['key' => 'travel_core.jobs_ago_minutes', 'n' => 1]],
+            'just under an hour' => [3599, ['key' => 'travel_core.jobs_ago_minutes', 'n' => 59]],
+            'an hour' => [3600, ['key' => 'travel_core.jobs_ago_hours', 'n' => 1]],
+            'just under a day' => [86399, ['key' => 'travel_core.jobs_ago_hours', 'n' => 23]],
+            'a day' => [86400, ['key' => 'travel_core.jobs_ago_days', 'n' => 1]],
+            'fifteen days' => [15 * 86400 + 7200, ['key' => 'travel_core.jobs_ago_days', 'n' => 15]],
+            'a clock set ahead' => [-300, ['key' => 'travel_core.jobs_ago_now', 'n' => 0]],
+        ];
+    }
+
+    /**
+     * @param array{key: string, n: int} $words
+     */
+    #[DataProvider('ages')]
+    public function testHowLongAgoInWholeMinutesHoursAndDays(int $secondsAgo, array $words): void
+    {
+        self::assertSame($words, CronJobPlan::ago(self::NOW - $secondsAgo, self::NOW));
+    }
+
+    public function testNoTimeIsNoWords(): void
+    {
+        self::assertSame(['key' => '', 'n' => 0], CronJobPlan::ago(0, self::NOW));
+    }
+
+    /**
+     * A finished run says how long ago it ended ("Întârziat · acum 15 zile");
+     * a run still going or stalled says when it started under its state, and
+     * a job that never ran has nothing to count from.
+     */
+    public function testARowSaysHowLongAgoItsLastRunEnded(): void
+    {
+        $n = self::NOW;
+        $records = [
+            'hotels' => ['started' => $n - 15 * 86400 - 60, 'finished' => $n - 15 * 86400, 'ok' => true],
+            'circuits' => ['started' => $n - 3 * 3600 - 60, 'finished' => $n - 3 * 3600, 'ok' => false, 'error' => 'API down'],
+            'geocode' => ['started' => $n - 600, 'finished' => $n - 540, 'ok' => true],
+            'order_status' => ['started' => $n - 30, 'finished' => $n - 9000, 'ok' => true],
+            'cleanup' => ['started' => $n - 9 * 3600, 'finished' => 0],
+        ];
+        $rows = self::rowsByMode(self::plan()->stages(self::allModes(), $records, [], $n));
+
+        self::assertSame('late', $rows['hotels']['state']);
+        self::assertSame(['key' => 'travel_core.jobs_ago_days', 'n' => 15], $rows['hotels']['ago']);
+        self::assertSame('failed', $rows['circuits']['state']);
+        self::assertSame(['key' => 'travel_core.jobs_ago_hours', 'n' => 3], $rows['circuits']['ago']);
+        self::assertSame('ok', $rows['geocode']['state']);
+        self::assertSame(['key' => 'travel_core.jobs_ago_minutes', 'n' => 9], $rows['geocode']['ago']);
+
+        self::assertSame('running', $rows['order_status']['state']);
+        self::assertSame(['key' => '', 'n' => 0], $rows['order_status']['ago']);
+        self::assertSame('stalled', $rows['cleanup']['state']);
+        self::assertSame(['key' => '', 'n' => 0], $rows['cleanup']['ago']);
+        self::assertSame('never', $rows['destinations']['state']);
+        self::assertSame(['key' => '', 'n' => 0], $rows['destinations']['ago']);
+    }
+
+    /**
+     * Every "how long ago" is a label in both languages, a plural CS-Cart
+     * picks from the count: English's two forms, Romanian's three ("acum 1
+     * zi", "acum 15 zile", "acum 20 de zile").
+     */
+    public function testEveryHowLongAgoIsAPluralLabel(): void
+    {
+        /** @var array<string, array<string, string>> $lang */
+        $lang = require dirname(__DIR__, 3) . '/lang_keys.php';
+
+        self::assertSame('chiar acum', $lang['travel_core.jobs_ago_now']['ro'] ?? '');
+        foreach (['minutes', 'hours', 'days'] as $unit) {
+            $key = 'travel_core.jobs_ago_' . $unit;
+            self::assertArrayHasKey($key, $lang);
+            self::assertCount(2, explode('|', $lang[$key]['en']), $key);
+            self::assertCount(3, explode('|', $lang[$key]['ro']), $key);
+            self::assertStringContainsString('[n]', $lang[$key]['en']);
+        }
+        self::assertSame('acum [n] zi|acum [n] zile|acum [n] de zile', $lang['travel_core.jobs_ago_days']['ro']);
+    }
+
+    /**
+     * A log filtered by job, and a log row's name: every job the plan names
+     * (stages in running order, then on demand), the label naming it, and
+     * the job a row's type belongs to.
+     */
+    public function testALogRowFindsItsJobFromItsType(): void
+    {
+        self::assertSame(
+            ['destinations', 'hotels', 'circuits', 'geocode', 'order_status', 'cleanup', 'full', 'reassign_features'],
+            SampleJobPlan::jobs(),
+        );
+        self::assertSame('sample_holidays.jobs_job_geocode', SampleJobPlan::nameKey('geocode'));
+
+        self::assertSame('hotels', SampleJobPlan::jobOfLogType('hotels'));
+        self::assertSame('hotels', SampleJobPlan::jobOfLogType('hotel_sync'), 'a type the job wrote under before');
+        self::assertSame('full', SampleJobPlan::jobOfLogType('full'), 'an on-demand job');
+        self::assertSame('', SampleJobPlan::jobOfLogType('diagnose_search'), 'a diagnostic has no name to show');
+        self::assertSame('', SampleJobPlan::jobOfLogType('import_2019'), 'a type no job writes');
+        self::assertSame('', SampleJobPlan::jobOfLogType(''));
+
+        // Every row the jobs card draws for a job the plan names is labelled with that key.
+        $rows = self::rowsByMode(self::plan()->stages(self::allModes(), [], [], self::NOW));
+        foreach ($rows as $mode => $row) {
+            self::assertTrue($row['labelled'], $mode);
+            self::assertSame(SampleJobPlan::nameKey($mode), $row['name_key']);
+        }
+    }
+
+    /**
+     * Each row says when a late job fell behind (its last finish and the
+     * hours it may go without one) and how its last run was started: what
+     * tells a stopped cron from jobs missing from the crontab (CronStoppedAlert).
+     */
+    public function testARowSaysWhenItFellBehindAndHowItsLastRunStarted(): void
+    {
+        $finished = self::NOW - 49 * 3600;
+        $rows = self::rowsByMode(self::plan()->stages(self::allModes(), [
+            'hotels' => ['started' => $finished - 5, 'finished' => $finished, 'ok' => true, 'via' => 'cli'],
+            'order_status' => ['started' => self::NOW - 20, 'finished' => self::NOW - 10, 'ok' => true, 'via' => 'admin'],
+            'geocode' => ['started' => self::NOW - 7 * 3600, 'finished' => self::NOW - 7 * 3600 + 30, 'ok' => true, 'via' => 'http'],
+        ], ['cleanup' => ['at' => self::NOW - 72 * 3600, 'ok' => true]], self::NOW));
+
+        self::assertSame(['late', $finished + 48 * 3600, 'cli'], [$rows['hotels']['state'], $rows['hotels']['late_since'], $rows['hotels']['via']]);
+        self::assertSame(['late', self::NOW - 3600 + 30, 'http'], [$rows['geocode']['state'], $rows['geocode']['late_since'], $rows['geocode']['via']], 'its own 6 hours');
+        self::assertSame(['ok', 0, 'admin'], [$rows['order_status']['state'], $rows['order_status']['late_since'], $rows['order_status']['via']], 'on time: not behind');
+        self::assertSame(['late', self::NOW - 24 * 3600, ''], [$rows['cleanup']['state'], $rows['cleanup']['late_since'], $rows['cleanup']['via']], 'from the sync log: how it started is not known');
+        self::assertSame(['never', 0, ''], [$rows['circuits']['state'], $rows['circuits']['late_since'], $rows['circuits']['via']]);
     }
 
     /** The rows feed the ⋯ menu: which extra actions a job answers, and its real commands. */

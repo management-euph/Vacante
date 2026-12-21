@@ -5251,8 +5251,8 @@ msgid "Scheduled jobs"
 msgstr "Scheduled jobs"
 
 msgctxt "Languages::travel_core.jobs_intro"
-msgid "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job's crontab line, URL or CLI command with the real key."
-msgstr "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job's crontab line, URL or CLI command with the real key."
+msgid "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key stays out of the address bar. ⋯ › Run cron URL opens the job's cron address, real key included, in a new window, and the browser keeps it in its history; the copy items give the crontab line, URL or CLI command with the real key."
+msgstr "In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key stays out of the address bar. ⋯ › Run cron URL opens the job's cron address, real key included, in a new window, and the browser keeps it in its history; the copy items give the crontab line, URL or CLI command with the real key."
 
 msgctxt "Languages::travel_core.jobs_col_job"
 msgid "Job"
@@ -5366,6 +5366,22 @@ msgctxt "Languages::travel_core.jobs_finished_at"
 msgid "Finished [date]"
 msgstr "Finished [date]"
 
+msgctxt "Languages::travel_core.jobs_ago_now"
+msgid "just now"
+msgstr "just now"
+
+msgctxt "Languages::travel_core.jobs_ago_minutes"
+msgid "[n] minute ago|[n] minutes ago"
+msgstr "[n] minute ago|[n] minutes ago"
+
+msgctxt "Languages::travel_core.jobs_ago_hours"
+msgid "[n] hour ago|[n] hours ago"
+msgstr "[n] hour ago|[n] hours ago"
+
+msgctxt "Languages::travel_core.jobs_ago_days"
+msgid "[n] day ago|[n] days ago"
+msgstr "[n] day ago|[n] days ago"
+
 msgctxt "Languages::travel_core.jobs_started_at"
 msgid "Started [date]"
 msgstr "Started [date]"
@@ -5381,6 +5397,42 @@ msgstr "Run"
 msgctxt "Languages::travel_core.jobs_more_actions"
 msgid "More actions"
 msgstr "More actions"
+
+msgctxt "Languages::travel_core.jobs_run_url"
+msgid "Run cron URL"
+msgstr "Run cron URL"
+
+msgctxt "Languages::travel_core.jobs_run_url_hint"
+msgid "New window, with the real address and key"
+msgstr "New window, with the real address and key"
+
+msgctxt "Languages::travel_core.jobs_view_log"
+msgid "View log"
+msgstr "View log"
+
+msgctxt "Languages::travel_core.jobs_log_title"
+msgid "Run log: [job]"
+msgstr "Run log: [job]"
+
+msgctxt "Languages::travel_core.jobs_log_copy"
+msgid "Copy log"
+msgstr "Copy log"
+
+msgctxt "Languages::travel_core.jobs_log_close"
+msgid "Close"
+msgstr "Close"
+
+msgctxt "Languages::travel_core.jobs_log_empty"
+msgid "Nothing printed yet."
+msgstr "Nothing printed yet."
+
+msgctxt "Languages::travel_core.jobs_run_not_started"
+msgid "The run did not start. Reload the page and try again."
+msgstr "The run did not start. Reload the page and try again."
+
+msgctxt "Languages::travel_core.jobs_run_lost"
+msgid "The page lost touch with the run. The job may still be running: its row updates by itself."
+msgstr "The page lost touch with the run. The job may still be running: its row updates by itself."
 
 msgctxt "Languages::travel_core.jobs_copy_crontab_line"
 msgid "Copy crontab line"
@@ -5431,20 +5483,80 @@ msgid "Reset the progress of [job]? Its next run starts again from the first hot
 msgstr "Reset the progress of [job]? Its next run starts again from the first hotel."
 
 msgctxt "Languages::travel_core.jobs_menu_needs_key"
-msgid "Set the cron key in Travel Core to copy commands."
-msgstr "Set the cron key in Travel Core to copy commands."
+msgid "Set the cron key in Travel Core to run the cron URL or copy the commands."
+msgstr "Set the cron key in Travel Core to run the cron URL or copy the commands."
 
 msgctxt "Languages::travel_core.jobs_on_demand_title"
 msgid "Other jobs, run on demand ([n])"
 msgstr "Other jobs, run on demand ([n])"
 
 msgctxt "Languages::travel_core.jobs_commands_title"
-msgid "All commands"
-msgstr "All commands"
+msgid "Cron commands"
+msgstr "Cron commands"
 
 msgctxt "Languages::travel_core.jobs_commands_hint"
 msgid "CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown."
 msgstr "CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown."
+
+msgctxt "Languages::travel_core.jobs_commands_count"
+msgid "[n] command|[n] commands"
+msgstr "[n] command|[n] commands"
+
+msgctxt "Languages::travel_core.jobs_commands_for"
+msgid "for a crontab or a cron service"
+msgstr "for a crontab or a cron service"
+
+msgctxt "Languages::travel_core.jobs_stopped_title"
+msgid "The cron seems to have stopped:"
+msgstr "The cron seems to have stopped:"
+
+msgctxt "Languages::travel_core.jobs_skipped_title"
+msgid "The cron runs, but not every job:"
+msgstr "The cron runs, but not every job:"
+
+msgctxt "Languages::travel_core.jobs_stopped_late"
+msgid "[late] {job is|jobs are} late."
+msgstr "[late] {job is|jobs are} late."
+
+msgctxt "Languages::travel_core.jobs_stopped_late_never_one"
+msgid "[late] {job is|jobs are} late, and [job] has never run."
+msgstr "[late] {job is|jobs are} late, and [job] has never run."
+
+msgctxt "Languages::travel_core.jobs_stopped_late_never_many"
+msgid "[late] {job is|jobs are} late, and [never] have never run."
+msgstr "[late] {job is|jobs are} late, and [never] have never run."
+
+msgctxt "Languages::travel_core.jobs_stopped_last"
+msgid "The cron's last run finished on [date]."
+msgstr "The cron's last run finished on [date]."
+
+msgctxt "Languages::travel_core.jobs_stopped_check"
+msgid "Check the cron commands"
+msgstr "Check the cron commands"
+
+msgctxt "Languages::travel_core.jobs_stopped_show"
+msgid "See the [n] {job|jobs}"
+msgstr "See the [n] {job|jobs}"
+
+msgctxt "Languages::travel_core.duration_s"
+msgid "[s] s"
+msgstr "[s] s"
+
+msgctxt "Languages::travel_core.duration_min"
+msgid "[m] min"
+msgstr "[m] min"
+
+msgctxt "Languages::travel_core.duration_min_s"
+msgid "[m] min [s] s"
+msgstr "[m] min [s] s"
+
+msgctxt "Languages::travel_core.duration_h"
+msgid "[h] h"
+msgstr "[h] h"
+
+msgctxt "Languages::travel_core.duration_h_min"
+msgid "[h] h [m] min"
+msgstr "[h] h [m] min"
 
 msgctxt "Languages::travel_core.jobs_format_label"
 msgid "Command format"

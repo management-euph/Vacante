@@ -26,8 +26,9 @@ namespace Tygh\Addons\TravelCore\Cron;
  *   ok      — none of the above.
  *
  * Only SCHEDULED runs (cron URL or server crontab) count towards refused and
- * quiet: someone pressing "Sync now" in the admin must not make a crontab
- * that stopped working look healthy.
+ * quiet: someone pressing "Sync now" in the admin, or opening a cron URL in
+ * their browser (CronRunLog::origin()), must not make a crontab that stopped
+ * working look healthy.
  */
 final class CronHealth
 {
@@ -120,6 +121,21 @@ final class CronHealth
             // knows an add-on's crontab already works with a new key.
             'last_scheduled_ok' => $lastScheduledOk,
         ];
+    }
+
+    /**
+     * When a request with a wrong key was refused, if that is still news:
+     * the REFUSED verdict of assess() (after the add-on's last good scheduled
+     * run, within RELEVANT_FOR); 0 otherwise. What the providers' Needs
+     * attention says, with the commands to copy again.
+     *
+     * @param array<string, array{started?: int, finished?: int, ok?: bool, error?: string, via?: string}> $records mode => CronRunLog::get()
+     */
+    public static function refusedAt(array $records, int $wrongKeyAt, int $now): int
+    {
+        $health = self::assess($records, $wrongKeyAt, $now);
+
+        return $health['state'] === self::REFUSED ? $health['wrong_key_at'] : 0;
     }
 
     /**

@@ -97,8 +97,9 @@ final class DashboardCronContractTest extends TestCase
         self::assertStringNotContainsString('toStringMap($_REQUEST)', $body, 'the request reaches the job only through runParams()');
         self::assertStringNotContainsString('access_key', $body);
         self::assertStringNotContainsString('RequestPacer', $body, 'only a scheduled run is paced');
-        self::assertStringContainsString("header('Content-Type: text/plain; charset=utf-8');", $body);
-        self::assertStringContainsString("echo CronRunOutput::startLine('Eurosite', \$job);", $body);
+        // Plain text, no time limit, and the job runs to its end if the admin
+        // leaves the page that started it from the job's row.
+        self::assertStringContainsString("CronRunOutput::open();\n        echo CronRunOutput::startLine('Eurosite', \$job);", $body);
     }
 
     /** The URL and the dashboard print a run the same way. */
@@ -157,7 +158,7 @@ final class DashboardCronContractTest extends TestCase
             self::assertStringContainsString("\$view->assign('{$var}', ", $manage, "{$var} is read by the page but never assigned");
         }
         self::assertStringContainsString('new CronPlanBuilder($baseUrl, $cronKey, ', $manage);
-        self::assertStringContainsString('CronRunLog::get(CronPlanBuilder::ADDON, $cronMode)', $manage);
+        self::assertStringContainsString('CronRunLog::getEach(CronPlanBuilder::ADDON, array_keys($cronModes))', $manage);
         self::assertStringContainsString('CronPlanBuilder::legacyRuns($syncLog->getLastPerType())', $manage);
         self::assertStringContainsString('$jobStages = CronPlanBuilder::withCounts($plan->stages($cronModes, $cronRecords, $legacyRuns, time()), $counts);', $manage);
         self::assertStringContainsString("\$view->assign('eurosite_job_stages', \$jobStages);", $manage);
@@ -184,6 +185,7 @@ final class DashboardCronContractTest extends TestCase
             "'cli' => \$planCli,",
             "'url' => \$plan->crontabFor(\$planKey, \$cronModes, 'url', \$generatedOn),",
             "'masked' => \$cronKey === '' ? \$planCli : str_replace(\$cronKey, '••••••••', \$planCli),",
+            "'count' => CronPlanBuilder::commandCount(\$planCli),",
         ] as $field) {
             self::assertStringContainsString($field, $manage);
         }
@@ -304,12 +306,79 @@ final class DashboardCronContractTest extends TestCase
         self::assertSame(array_keys($at), array_keys($sorted));
     }
 
+    /** The whole <div> a marker opens, the divs inside it included. */
+    private static function block(string $tpl, string $open): string
+    {
+        $start = strpos($tpl, $open);
+        self::assertIsInt($start, $open);
+        preg_match_all('/<div\b|<\/div>/', $tpl, $m, PREG_OFFSET_CAPTURE, $start);
+        $depth = 0;
+        foreach ($m[0] as [$tag, $at]) {
+            $depth += $tag === '</div>' ? -1 : 1;
+            if ($depth === 0) {
+                return substr($tpl, $start, $at + 6 - $start);
+            }
+        }
+        self::fail("{$open} does not close");
+    }
+
+    /**
+     * Two columns once the dashboard is wide enough (Travel Core's
+     * travel-cron-layout): Needs attention and the long cards on the left,
+     * the short ones beside them, the tiles across both. Narrower, one
+     * column, in the order above.
+     */
+    public function testTheShortCardsSitBesideTheLongOnes(): void
+    {
+        $tpl = self::pages()['manage.tpl'];
+        self::assertStringContainsString('<div class="eurosite-dashboard travel-cron travel-cron--columns">', $tpl);
+
+        $layout = self::block($tpl, '<div class="travel-cron-layout">');
+        $side = self::block($layout, '<div class="travel-cron-layout__side">');
+        $main = self::block($layout, '<div class="travel-cron-layout__main">');
+        self::assertStringNotContainsString('travel-cron-tiles', $layout, 'the tiles stay across the top');
+        self::assertLessThan(strpos($layout, $side), (int) strpos($layout, 'travel-cron-card travel-cron-attention'), 'Needs attention first');
+        self::assertStringContainsString($side . "\n\n        " . $main, $layout, 'the long cards right after the side column');
+        self::assertSame('</div>', trim(substr($layout, (int) strpos($layout, $main) + strlen($main))), 'and nothing after them');
+
+        foreach (['travel-cron-card travel-cron-tools', 'components/destinations_card.tpl', 'components/availability_card.tpl'] as $short) {
+            self::assertStringContainsString($short, $side);
+        }
+        foreach (['components/jobs_card.tpl', 'components/commands_card.tpl', 'components/activity.tpl', 'aria-labelledby="eurosite-bookings-title"'] as $long) {
+            self::assertStringContainsString($long, $main);
+        }
+    }
+
+    /**
+     * A cron that seems to have stopped is one line of Needs attention
+     * (Travel Core's CronStoppedAlert and components/cron_stopped.tpl), where
+     * the first job it holds was: the jobs it holds get no line of their own,
+     * and its button opens the commands card.
+     */
+    public function testAStoppedCronIsOneLineOfNeedsAttention(): void
+    {
+        $tpl = self::pages()['manage.tpl'];
+        $start = strpos($tpl, '{foreach from=$eurosite_attention item=item}');
+        self::assertIsInt($start);
+
+        self::assertMatchesRegularExpression(
+            '/^\{foreach from=\$eurosite_attention item=item\}\s*'
+            . '\{if isset\(\$eurosite_cron_stopped\.folded\[\$item\.mode\]\) && \$eurosite_cron_stopped\.folded\[\$item\.mode\] == \$item\.kind\}\s*'
+            . '\{if \$item\.mode == \$eurosite_cron_stopped\.jobs\.0\.mode\}\s*'
+            . '\{include file="addons\/travel_core\/components\/cron_stopped\.tpl" alert=\$eurosite_cron_stopped has_key=\$eurosite_cron_has_key commands_id="eurosite-crontab" run_dispatch="eurosite\.run_job"\}\s*'
+            . '\{\/if\}\s*\{continue\}\s*\{\/if\}/',
+            substr($tpl, $start),
+        );
+        self::assertStringContainsString('card_id="eurosite-crontab"', $tpl);
+    }
+
     /** At a glance and Needs attention come from Services\DashboardSummary, fed by the manage branch. */
     public function testTheTopOfThePageComesFromTheSummary(): void
     {
         $manage = self::branch("if (\$mode === 'manage' || empty(\$mode)) {");
         self::assertStringContainsString("\$view->assign('eurosite_glance', DashboardSummary::glance(\$destBuilt, \$hotelFigures, \$jobStages));", $manage);
-        self::assertStringContainsString('CronHealth::assess($cronRecords, CronRunLog::lastWrongKeyRefusal(CronPlanBuilder::ADDON), time())', $manage);
+        self::assertStringContainsString('CronHealth::refusedAt($cronRecords, CronRunLog::lastWrongKeyRefusal(CronPlanBuilder::ADDON), time()),', $manage);
+        self::assertStringContainsString("\$view->assign('eurosite_cron_stopped', \\Tygh\\Addons\\TravelCore\\Cron\\CronStoppedAlert::build(\$jobStages));", $manage);
         self::assertStringContainsString("\$view->assign('eurosite_attention', DashboardSummary::attention(", $manage);
         self::assertStringContainsString("'immediate_without' => \$hotelRepo->countImmediateWithoutProduct(),", $manage);
 
@@ -326,6 +395,25 @@ final class DashboardCronContractTest extends TestCase
             self::assertStringContainsString('{__("eurosite.dash_attention_' . $kind . '", ["[job]" => $_name', $tpl, $kind);
         }
         self::assertStringContainsString('{include file="addons/travel_core/components/run_job.tpl" run_dispatch="eurosite.run_job" job=$item.mode', $tpl, 'a job\'s line runs it as the jobs card does');
+    }
+
+    /**
+     * A job's Needs attention Run runs it in its row, as the jobs card's own
+     * Run (show="row"; Travel Core's cron-jobs.js), and its line names its
+     * job (data-travel-cron-for), so the script says beside its Run that the
+     * job is running, then reads the line again. The lines that are no job's
+     * (refused, nothing sold, no immediate confirmation) name none.
+     */
+    public function testAJobsAttentionRunGoesInItsRow(): void
+    {
+        $tpl = self::pages()['manage.tpl'];
+        self::assertStringContainsString('<li class="travel-cron-attention__item"{if $item.mode} data-travel-cron-for="{$item.mode|escape:html}"{/if}>', $tpl);
+        self::assertSame(1, substr_count($tpl, 'data-travel-cron-for='));
+
+        preg_match_all('/\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*\}/', $tpl, $runs);
+        self::assertCount(1, $runs[0]);
+        self::assertStringContainsString('job=$item.mode', $runs[0][0]);
+        self::assertStringEndsWith(' show="row"}', $runs[0][0]);
     }
 
     /** The Tools card: the API connection and the probe; every POST carries CS-Cart's CSRF token. */

@@ -416,8 +416,26 @@ function fn_novoton_holidays_stream_page_open(string $title, string $extra_css =
         .summary-table th, .summary-table td { border: 1px solid #dee2e6; padding: 6px 10px; text-align: left; font-size: 12px; }
         .summary-table th { background: #f8f9fa; color: #003580; }
         .hint { color: #666; font-size: 13px; }
+        summary.travel-fold { display: flex; align-items: center; gap: 4px; list-style: none; cursor: pointer; }
+        summary.travel-fold::-webkit-details-marker { display: none; }
+        .travel-fold-chevron { flex: none; transition: transform 0.15s ease; }
+        details[open] > summary > .travel-fold-chevron { transform: rotate(90deg); }
+        @media (prefers-reduced-motion: reduce) { .travel-fold-chevron { transition: none; } }
         ' . $extra_css . '
     </style></head><body><div class="container"><h1>' . htmlspecialchars($title) . '</h1>';
+}
+
+/**
+ * The admin's fold arrow, for the pages these controllers print themselves
+ * (the price comparison, the price check's debug fold): the same drawing as
+ * Travel Core's components/fold_chevron.tpl, right while folded and down
+ * when unfolded. The page's CSS turns it: a summary.travel-fold of a
+ * <details> on a stream page (above), a .collapsible-toggle given the class
+ * open on the price comparison.
+ */
+function fn_novoton_holidays_fold_chevron(): string
+{
+    return '<svg class="travel-fold-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
 }
 
 /**

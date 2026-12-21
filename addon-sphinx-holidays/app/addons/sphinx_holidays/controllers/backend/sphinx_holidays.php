@@ -100,8 +100,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      * no cron key reaches the browser and a GET cannot start a job. Only what
      * CronPlan::runParams() allows reaches the command: the job's own
      * parameters, the flags of an action its menu offers, the scope and hotel
-     * fields. The log streams as plain text in the window the dashboard
-     * opened, as the cron URL prints it (CronRunOutput).
+     * fields. The log streams as plain text, as the cron URL prints it, to
+     * the job's row ("View log"); the job ends even if the page is left.
      */
     if ($mode === 'run_job') {
         if (!fn_check_permissions('manage_catalog', 'update', 'admin')) {
@@ -114,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $params = CronPlan::runParams($job, RequestCoerce::string($_REQUEST, 'job_action'), $_REQUEST);
 
-        header('Content-Type: text/plain; charset=utf-8');
+        CronRunOutput::open();
         echo CronRunOutput::startLine('Sphinx', $job);
         try {
             CronRunOutput::dispatch(new CronDispatcher(), $job, $params);
@@ -592,10 +592,7 @@ if ($mode === 'manage') {
     $base_url = TypeCoerce::toString(\Tygh\Registry::get('config.http_location')) . '/';
     $planner = new CronPlan($base_url, $cron_key, defined('DIR_ROOT') ? TypeCoerce::toString(DIR_ROOT) : '');
     $cron_modes = CronDispatcher::getAvailableModes();
-    $cron_records = [];
-    foreach (array_keys($cron_modes) as $cron_mode) {
-        $cron_records[$cron_mode] = CronRunLog::get(CronPlan::ADDON, $cron_mode);
-    }
+    $cron_records = CronRunLog::getEach(CronPlan::ADDON, array_keys($cron_modes));
     $crontab_cli = $planner->crontab($cron_modes, 'cli', date('Y-m-d'));
     $job_stages = $planner->stages($cron_modes, $cron_records, [], time());
     $view->assign('sphinx_job_stages', $job_stages);
@@ -605,21 +602,22 @@ if ($mode === 'manage') {
     $view->assign('sphinx_crontab_cli', $crontab_cli);
     $view->assign('sphinx_crontab_url', $planner->crontab($cron_modes, 'url', date('Y-m-d')));
     $view->assign('sphinx_crontab_masked', $cron_key === '' ? $crontab_cli : str_replace($cron_key, '••••••••', $crontab_cli));
+    $view->assign('sphinx_crontab_count', CronPlan::commandCount($crontab_cli));
 
-    // At a glance and Needs attention (Services\DashboardSummary), from the
-    // figures above, the jobs' runs and whether a cron request was refused
-    // for a wrong key since the last good scheduled run (Travel Core's CronHealth).
+    // At a glance and Needs attention (Services\DashboardSummary), from the figures
+    // above, the jobs' runs, a wrong key refused since the last good scheduled run
+    // (CronHealth) and, from three late jobs, one line for them (CronStoppedAlert).
     $view->assign('sphinx_glance', DashboardSummary::glance(
         ['total' => $totalHotels, 'linked' => $linkedCount, 'waiting' => $waitingCount, 'skipped' => $skippedCount],
         $destBuilt,
         $job_stages,
     ));
-    $cron_health = CronHealth::assess($cron_records, CronRunLog::lastWrongKeyRefusal(CronPlan::ADDON), time());
     $view->assign('sphinx_attention', DashboardSummary::attention(
         $job_stages,
         $skippedCount,
-        $cron_health['state'] === CronHealth::REFUSED ? $cron_health['wrong_key_at'] : 0,
+        CronHealth::refusedAt($cron_records, CronRunLog::lastWrongKeyRefusal(CronPlan::ADDON), time()),
     ));
+    $view->assign('sphinx_cron_stopped', \Tygh\Addons\TravelCore\Cron\CronStoppedAlert::build($job_stages));
 
 } elseif ($mode === 'destinations') {
     $repository = Container::getDestinationRepository();

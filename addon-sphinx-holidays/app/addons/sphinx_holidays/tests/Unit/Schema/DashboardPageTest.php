@@ -51,6 +51,49 @@ final class DashboardPageTest extends TestCase
         return substr($page, $start, $end - $start);
     }
 
+    /** The whole <div> a marker opens, the divs inside it included. */
+    private static function block(string $tpl, string $open): string
+    {
+        $start = strpos($tpl, $open);
+        self::assertIsInt($start, $open);
+        preg_match_all('/<div\b|<\/div>/', $tpl, $m, PREG_OFFSET_CAPTURE, $start);
+        $depth = 0;
+        foreach ($m[0] as [$tag, $at]) {
+            $depth += $tag === '</div>' ? -1 : 1;
+            if ($depth === 0) {
+                return substr($tpl, $start, $at + 6 - $start);
+            }
+        }
+        self::fail("{$open} does not close");
+    }
+
+    /**
+     * Two columns once the dashboard is wide enough (Travel Core's
+     * travel-cron-layout): Needs attention and the long cards on the left,
+     * the short ones beside them, the tiles across both. Narrower, one
+     * column, in the order below.
+     */
+    public function testTheShortCardsSitBesideTheLongOnes(): void
+    {
+        $page = self::page();
+        self::assertStringContainsString('<div class="sphinx-dashboard travel-cron travel-cron--columns">', $page);
+
+        $layout = self::block($page, '<div class="travel-cron-layout">');
+        $side = self::block($layout, '<div class="travel-cron-layout__side">');
+        $main = self::block($layout, '<div class="travel-cron-layout__main">');
+        self::assertStringNotContainsString('travel-cron-tiles', $layout, 'the tiles stay across the top');
+        self::assertLessThan(strpos($layout, $side), (int) strpos($layout, 'travel-cron-card travel-cron-attention'), 'Needs attention first');
+        self::assertStringContainsString($side . "\n\n        " . $main, $layout, 'the long cards right after the side column');
+        self::assertSame('</div>', trim(substr($layout, (int) strpos($layout, $main) + strlen($main))), 'and nothing after them');
+
+        foreach (['travel-cron-card travel-cron-tools', 'components/destinations_card.tpl', 'components/availability_card.tpl'] as $short) {
+            self::assertStringContainsString($short, $side);
+        }
+        foreach (['components/jobs_card.tpl', 'components/image_scope.tpl', 'components/commands_card.tpl', 'components/activity.tpl'] as $long) {
+            self::assertStringContainsString($long, $main);
+        }
+    }
+
     public function testTheSectionsComeInTheProposedOrder(): void
     {
         $page = self::page();
@@ -118,6 +161,29 @@ final class DashboardPageTest extends TestCase
         self::assertStringContainsString('__($item.schedule_key, $item.schedule_params)', $attention, '"is late" says the job\'s schedule');
     }
 
+    /**
+     * A cron that seems to have stopped is one line of Needs attention
+     * (Travel Core's CronStoppedAlert and components/cron_stopped.tpl), where
+     * the first job it holds was: the jobs it holds get no line of their own,
+     * and its button opens the commands card.
+     */
+    public function testAStoppedCronIsOneLineOfNeedsAttention(): void
+    {
+        $tpl = self::page();
+        $start = strpos($tpl, '{foreach from=$sphinx_attention item=item}');
+        self::assertIsInt($start);
+
+        self::assertMatchesRegularExpression(
+            '/^\{foreach from=\$sphinx_attention item=item\}\s*'
+            . '\{if isset\(\$sphinx_cron_stopped\.folded\[\$item\.mode\]\) && \$sphinx_cron_stopped\.folded\[\$item\.mode\] == \$item\.kind\}\s*'
+            . '\{if \$item\.mode == \$sphinx_cron_stopped\.jobs\.0\.mode\}\s*'
+            . '\{include file="addons\/travel_core\/components\/cron_stopped\.tpl" alert=\$sphinx_cron_stopped has_key=\$sphinx_cron_has_key commands_id="sphinx-crontab" run_dispatch="sphinx_holidays\.run_job"\}\s*'
+            . '\{\/if\}\s*\{continue\}\s*\{\/if\}/',
+            substr($tpl, $start),
+        );
+        self::assertStringContainsString('card_id="sphinx-crontab"', $tpl);
+    }
+
     /** Fix products: each button only when it has something to do, each a POST that asks first. */
     public function testTheToolsCardFixesProductsAndChecksOneHotel(): void
     {
@@ -163,7 +229,7 @@ final class DashboardPageTest extends TestCase
         self::assertStringContainsString('{if $_job.mode == "sync_images"}{$_queue = $_job}{/if}', $tpl);
         self::assertStringContainsString('{if $sphinx_cron_has_key && $_queue}', $tpl);
         self::assertSame(2, preg_match_all('/<button type="button" class="btn travel-cron-copy" data-copy="\{\$_queue\.(url|cli)\|escape:html\}" data-sphinx-scope-base="\{\$_queue\.\1\|escape:html\}" data-sphinx-scope-format="\1">/', $tpl), 'Copy URL and Copy CLI command, buttons that never submit the run');
-        self::assertStringContainsString('class="travel-cron-run-form travel-cron-form" data-sphinx-scope>', $tpl);
+        self::assertStringContainsString('class="travel-cron-run-form travel-cron-form" data-travel-cron-show="row" data-sphinx-scope>', $tpl, 'Run goes in Queue images\' row (DashboardJobsTest)');
         self::assertStringContainsString('{script src="js/addons/sphinx_holidays/image-scope.js"}', $tpl);
         self::assertFileExists(dirname(__DIR__, 6) . '/js/addons/sphinx_holidays/image-scope.js');
     }
@@ -174,8 +240,8 @@ final class DashboardPageTest extends TestCase
 
         self::assertStringContainsString("\$view->assign('sphinx_glance', DashboardSummary::glance(", $manage);
         self::assertStringContainsString("\$view->assign('sphinx_attention', DashboardSummary::attention(", $manage);
-        self::assertStringContainsString('CronHealth::assess($cron_records, CronRunLog::lastWrongKeyRefusal(CronPlan::ADDON), time())', $manage);
-        self::assertStringContainsString("\$cron_health['state'] === CronHealth::REFUSED ? \$cron_health['wrong_key_at'] : 0", $manage);
+        self::assertStringContainsString('CronHealth::refusedAt($cron_records, CronRunLog::lastWrongKeyRefusal(CronPlan::ADDON), time()),', $manage);
+        self::assertStringContainsString("\$view->assign('sphinx_cron_stopped', \\Tygh\\Addons\\TravelCore\\Cron\\CronStoppedAlert::build(\$job_stages));", $manage);
         self::assertStringContainsString("SyncActivity::page(Container::getSyncLogRepository(), \$_REQUEST, time())", $manage);
         foreach (['counts_by_type', 'dest_last_synced', 'hotel_last_synced', 'unlinked_hotels', 'skipped_hotels', 'sphinx_activity', 'search'] as $var) {
             self::assertStringContainsString("\$view->assign('{$var}', ", $manage, "{$var} is read by the page");

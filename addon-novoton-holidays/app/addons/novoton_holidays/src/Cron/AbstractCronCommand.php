@@ -26,7 +26,8 @@ abstract class AbstractCronCommand extends BaseCommand
      * NovotonApi facade methods directly.
      */
     protected \Tygh\Addons\NovotonHolidays\Api\Contracts\NovotonApiKitInterface $api;
-    protected ?\Tygh\Addons\NovotonHolidays\Helpers\SyncLogger $logger;
+    /** The runner's (cron URL, admin Run); null from the server crontab. */
+    protected ?\Tygh\Addons\NovotonHolidays\Helpers\SyncLogger $logger = null;
     /** @var array<string, mixed> */
     protected array $params = [];
 
@@ -71,8 +72,23 @@ abstract class AbstractCronCommand extends BaseCommand
         ]);
     }
 
+    /**
+     * The job's counts for this run's sync-log row: one row per run. Started
+     * from the cron URL or the admin's Run, the runner's SyncLogger writes
+     * that row when the run ends (finish()), with these counts, the run's
+     * duration and how it ended; the job only hands them over. From the
+     * server crontab (no logger) the job writes the row itself, as $type.
+     */
     protected function logToSyncTable(string $type, int $updated, int $failed = 0): void
     {
+        $logger = $this->logger;
+        if ($logger !== null) {
+            $logger->increment('updated', $updated);
+            $logger->increment('failed', $failed);
+
+            return;
+        }
+
         $syncRepo = Container::getInstance()->syncLogRepository();
         $syncRepo->create($type, [
             'updated' => $updated,

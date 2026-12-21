@@ -215,6 +215,87 @@
     max-width: 1200px;
 }
 
+/* A providers' dashboard (travel-cron--columns, its cards in
+ * .travel-cron-layout): two columns once the dashboard is 1500 px wide, the
+ * long cards (Needs attention, the jobs, Cron commands, the activity) on the
+ * left and the short ones (Tools, Destinations, Hotel availability) in a
+ * 460 px column beside them, the tiles across both. Capped at 1760 px, so a
+ * 2560 px monitor does not stretch the tables again. Narrower, one column,
+ * as before: each block capped at 1200 px. Measured on the dashboard's own
+ * width (a container query), not the window's: the admin's menu and
+ * sidebar take their share of it. The order on the page does not change,
+ * so the keyboard and a screen reader meet the cards in the same order in
+ * either layout. */
+.travel-cron--columns {
+    max-width: 1760px;
+}
+
+.travel-cron--columns > * {
+    max-width: 1200px;
+}
+
+/* A container only on a screen where two columns can fit. A container's
+ * width cannot follow its content (size containment), so were it ever
+ * placed in a box that is as wide as what it holds, it would fold to
+ * nothing: below 1500 px the dashboard stays exactly as it was, and above
+ * it such a box gets 900 px of it, one column (contain-intrinsic-inline-
+ * size only stands in for the content's width; where the dashboard takes
+ * the width it is given, as in the admin's content area, it changes
+ * nothing). The name keeps the query below to this dashboard, whatever
+ * else in the admin is a container. */
+@media (min-width: 1500px) {
+    .travel-cron--columns {
+        container: travel-cron / inline-size;
+        contain-intrinsic-inline-size: 900px;
+    }
+}
+
+@container travel-cron (min-width: 1500px) {
+    .travel-cron--columns > * {
+        max-width: none;
+    }
+
+    /* Row 1 holds Needs attention, row 2 the long cards; the side column
+     * spans both, and a side taller than them only lengthens row 2 (1fr),
+     * so no gap opens under Needs attention. */
+    .travel-cron-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 460px;
+        grid-template-rows: auto 1fr;
+        column-gap: 16px;
+        align-items: start;
+    }
+
+    .travel-cron-layout > * {
+        grid-column: 1;
+        min-width: 0;
+    }
+
+    .travel-cron-layout > .travel-cron-layout__side {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    /* The short cards in 460 px: the tool groups one under another, a
+     * card's button on one line, and the destinations table's headings,
+     * countries and "what we sell" wrapping, so it fits without scrolling
+     * sideways (it needs 680 px on one line). */
+    .travel-cron-layout__side .travel-cron-tools__groups {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .travel-cron-layout__side .travel-cron-card__head > .btn {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    .travel-cron-layout__side .travel-dest-card__table th,
+    .travel-cron-layout__side .travel-dest-card__table td:first-child,
+    .travel-cron-layout__side .travel-dest-card__table td:nth-child(2) {
+        white-space: normal;
+    }
+}
+
 .travel-cron-subtitle {
     color: #555;
     margin: 0 0 16px;
@@ -621,6 +702,141 @@
     margin: 0;
 }
 
+/* A run started from its row (cron-jobs.js): the row's clock, "View log"
+ * under its state, its run buttons unavailable while it runs, and the status
+ * line a screen reader hears when it starts and ends. */
+.travel-cron-elapsed {
+    font-variant-numeric: tabular-nums;
+}
+
+.travel-cron-log-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1767c7;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.travel-cron-log-open:hover {
+    color: #0f4c96;
+}
+
+.travel-cron-log-open:focus-visible {
+    outline: 2px solid #1767c7;
+    outline-offset: 2px;
+}
+
+.travel-cron-run-form [aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+/* Beside a job's Run outside its row (a Needs attention line, the stopped
+ * cron's list, a tool): the row's state while the job runs and how it
+ * ended, and "View log" (cron-jobs.js). */
+.travel-cron-run-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    vertical-align: middle;
+}
+
+.travel-cron-run-status[hidden] {
+    display: none;
+}
+
+.travel-cron-run-status .travel-cron-hint {
+    margin-top: 0;
+}
+
+/* Under a tool's form, as Queue images for a scope. */
+.travel-cron-form + .travel-cron-run-status {
+    margin-top: 10px;
+}
+
+.travel-cron-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* The log window: a run's text, or a report (Check status), inside the page. */
+.travel-cron-log {
+    width: min(880px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    padding: 0;
+    border: 1px solid #d5dae1;
+    border-radius: 10px;
+    background: #fff;
+    color: #1b1d21;
+    box-shadow: 0 18px 48px rgba(16, 21, 28, 0.28);
+}
+
+.travel-cron-log[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.travel-cron-log::backdrop {
+    background: rgba(16, 21, 28, 0.45);
+}
+
+/* A browser without showModal(): pinned over the page all the same. */
+.travel-cron-log--pinned {
+    position: fixed;
+    top: 32px;
+    left: 50%;
+    z-index: 1100;
+    margin: 0;
+    transform: translateX(-50%);
+}
+
+.travel-cron-log__title {
+    margin: 0;
+    padding: 16px 20px 10px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.travel-cron-log__text {
+    flex: 1 1 auto;
+    min-height: 120px;
+    max-height: 60vh;
+    margin: 0 20px;
+    padding: 12px 14px;
+    overflow: auto;
+    background: #10151c;
+    color: #e6edf6;
+    border: 0;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.travel-cron-log__text:focus-visible {
+    outline: 2px solid #1767c7;
+    outline-offset: 2px;
+}
+
+.travel-cron-log__foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 20px 16px;
+}
+
 .travel-cron-menu-wrap {
     position: relative;
     display: inline-block;
@@ -673,6 +889,35 @@
     background: #f2f6fc;
 }
 
+/* ⋯ › Run cron URL: a link styled as the menu's buttons, its words on
+ * two lines (what it does, then where it opens). The admin's link colours
+ * and underline would mark it out from the items around it. */
+a.travel-cron-menu__item,
+a.travel-cron-menu__item:hover,
+a.travel-cron-menu__item:focus {
+    box-sizing: border-box;
+    color: #1c2330;
+    text-decoration: none;
+}
+
+.travel-cron-menu__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.travel-cron-menu__icon {
+    flex: none;
+}
+
+.travel-cron-menu__sub {
+    display: block;
+    margin-top: 1px;
+    font-size: 11px;
+    color: #4a5360;
+}
+
 .travel-cron-menu__item--danger {
     color: #a3161b;
     font-weight: 600;
@@ -699,6 +944,101 @@
     cursor: pointer;
     padding: 10px 0;
     font-weight: 600;
+}
+
+/* The admin's fold arrow (components/fold_chevron.tpl), wherever Travel
+ * Core and its providers fold something: right while folded, down when
+ * unfolded. It turns with its parent: a button's aria-expanded (Cron
+ * commands, a country of the Destinations picker, a booking's technical
+ * details) or an open <details>, whose summary (.travel-fold) shows it in
+ * place of the browser's marker. */
+.travel-fold-chevron {
+    flex: none;
+    vertical-align: middle;
+    transition: transform 0.15s ease;
+}
+
+[aria-expanded="true"] > .travel-fold-chevron,
+details[open] > summary > .travel-fold-chevron {
+    transform: rotate(90deg);
+}
+
+summary.travel-fold {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+}
+
+summary.travel-fold::-webkit-details-marker {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .travel-fold-chevron {
+        transition: none;
+    }
+}
+
+/* Cron commands, folded on load (commands_card.tpl): its heading is the
+ * button that unfolds it, the count beside it, and the CLI / URL switch and
+ * Copy all stay on the folded line. */
+.travel-cron-commands__head {
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 0;
+}
+
+.travel-cron-card h3.travel-cron-commands__heading {
+    margin: 0;
+    min-width: 0;
+}
+
+.travel-cron-commands__toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    min-height: 36px;
+    margin: 0 -6px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.travel-cron-commands__toggle:hover {
+    background: #f2f4f7;
+}
+
+.travel-cron-commands__toggle:focus-visible {
+    outline: 2px solid #2457c5;
+    outline-offset: 2px;
+}
+
+.travel-cron-commands__summary {
+    font-size: 13px;
+    font-weight: 400;
+    color: #555;
+}
+
+.travel-cron-commands__body {
+    margin-top: 12px;
+}
+
+.travel-cron-commands__hint {
+    margin: 0 0 10px;
+}
+
+@media (max-width: 768px) {
+    .travel-cron-commands__head {
+        align-items: flex-start;
+    }
 }
 
 .travel-cron-commands__tools {
@@ -858,6 +1198,56 @@
 .travel-cron-attention__text .travel-cron-hint--bad {
     display: block;
     font-size: 12px;
+}
+
+/* The words take the room left, so a line's Run and the job's state beside
+ * it (cron-jobs.js) stay together on the right. */
+.travel-cron-attention__text,
+.travel-cron-stopped__what {
+    flex: 1 1 auto;
+}
+
+/* A stopped cron's line (components/cron_stopped.tpl): the words and the
+ * fix as any attention line, the jobs it holds folded under them, full
+ * width, a row each with its Run. */
+.travel-cron-stopped {
+    flex-wrap: wrap;
+}
+
+.travel-cron-stopped__jobs {
+    flex: 1 0 100%;
+}
+
+.travel-cron-stopped__jobs > summary {
+    cursor: pointer;
+    color: #2457c5;
+    font-size: 13px;
+}
+
+.travel-cron-stopped__list {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+}
+
+.travel-cron-stopped__job {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 6px 0;
+    border-top: 1px solid #f2dcdd;
+}
+
+.travel-cron-stopped__what .travel-cron-pill,
+.travel-cron-stopped__what .travel-cron-hint {
+    margin-left: 6px;
+}
+
+/* "Finished 21/11/2025, 05:46" moves to its own line whole, not split in the date. */
+.travel-cron-stopped__what .travel-cron-hint {
+    white-space: nowrap;
 }
 
 .travel-cron-tools__groups {
@@ -2779,9 +3169,6 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
 .travel-bv__xstep:focus-visible,
 .travel-bv__viewer:focus-visible,
 .travel-bv__tech-copy:focus-visible { outline: 2px solid var(--bv-tech-accent); outline-offset: 2px; }
-
-.travel-bv__chevron { flex: none; transition: transform .15s; }
-.travel-bv__tech-toggle[aria-expanded="false"] .travel-bv__chevron { transform: rotate(-90deg); }
 
 .travel-bv__chips { display: flex; flex: 1 1 320px; flex-wrap: wrap; gap: 8px; }
 

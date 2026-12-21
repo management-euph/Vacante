@@ -147,6 +147,24 @@ final class CronRunLog
         return $out;
     }
 
+    /**
+     * The stored record of each of $modes, by mode: what a dashboard's jobs
+     * card and its health checks read.
+     *
+     * @param list<string> $modes
+     *
+     * @return array<string, array{started?: int, finished?: int, ok?: bool, error?: string, via?: string}>
+     */
+    public static function getEach(string $addon, array $modes): array
+    {
+        $records = [];
+        foreach ($modes as $mode) {
+            $records[$mode] = self::get($addon, $mode);
+        }
+
+        return $records;
+    }
+
     /** When a wrong-key request was last refused for $addon, 0 if never. */
     public static function lastWrongKeyRefusal(string $addon): int
     {
@@ -168,18 +186,40 @@ final class CronRunLog
     }
 
     /**
-     * How this run was started: 'cli' (server crontab), 'http' (a cron URL)
-     * or 'admin' (someone pressed a button). Health looks at scheduled runs
-     * only — an admin clicking "Sync now" must not make a broken crontab look
+     * How a run was started, from the PHP SAPI, the CS-Cart area and the
+     * request's headers ($_SERVER):
+     *
+     * - 'cli'     the server crontab;
+     * - 'admin'   someone pressed a button in the admin;
+     * - 'browser' someone opened a cron URL in their browser (the jobs card's
+     *             "Run cron URL", or the address pasted): the browser says a
+     *             person started that page load (Sec-Fetch-User), which a
+     *             cron service never does. Browsers send it to HTTPS and
+     *             localhost addresses only; elsewhere such a run reads 'http';
+     * - 'http'    a cron service calling a cron URL.
+     *
+     * Health looks at scheduled runs (cli, http) only: someone clicking "Sync
+     * now", or opening a cron URL, must not make a broken crontab look
      * healthy.
+     *
+     * @param array<array-key, mixed> $server
      */
-    private static function via(): string
+    public static function origin(string $sapi, string $area, array $server): string
     {
-        if (PHP_SAPI === 'cli') {
+        if ($sapi === 'cli') {
             return 'cli';
         }
+        if ($area === 'A') {
+            return 'admin';
+        }
 
-        return defined('AREA') && AREA === 'A' ? 'admin' : 'http';
+        return ($server['HTTP_SEC_FETCH_USER'] ?? '') === '?1' ? 'browser' : 'http';
+    }
+
+    /** How this run was started: origin() of this request. */
+    private static function via(): string
+    {
+        return self::origin(PHP_SAPI, defined('AREA') ? TypeCoerce::toString(AREA) : '', $_SERVER);
     }
 
     /** @param array<string, bool|int|string> $fields */

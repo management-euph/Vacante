@@ -110,8 +110,9 @@ final class DashboardJobsTest extends TestCase
         self::assertSame(1, substr_count($body, '$_REQUEST);'), 'the request reaches the job only through CronPlan::runParams()');
         self::assertStringNotContainsString('toStringMap($_REQUEST)', $body);
         self::assertStringNotContainsString('access_key', $body);
-        self::assertStringContainsString("header('Content-Type: text/plain; charset=utf-8');", $body);
-        self::assertStringContainsString('echo CronRunOutput::startLine(\'Sphinx\', $job);', $body);
+        // Plain text, and the job runs to its end if the admin leaves the
+        // page that started it from the job's row.
+        self::assertStringContainsString("CronRunOutput::open();\n        echo CronRunOutput::startLine('Sphinx', \$job);", $body);
     }
 
     /** The URL and the dashboard print a run the same way. */
@@ -140,7 +141,7 @@ final class DashboardJobsTest extends TestCase
         $tpl = self::pages()['manage.tpl'];
 
         self::assertMatchesRegularExpression('/\{include file="addons\/travel_core\/components\/jobs_card\.tpl"[^}]*card_id="sphinx-cron-commands"[^}]*stages=\$sphinx_job_stages[^}]*on_demand=\$sphinx_on_demand_jobs[^}]*has_key=\$sphinx_cron_has_key[^}]*run_dispatch="sphinx_holidays\.run_job"/s', $tpl);
-        self::assertMatchesRegularExpression('/\{if \$sphinx_cron_has_key\}\s*\{include file="addons\/travel_core\/components\/commands_card\.tpl"[^}]*cli=\$sphinx_crontab_cli[^}]*url=\$sphinx_crontab_url[^}]*masked=\$sphinx_crontab_masked[^}]*key=\$sphinx_cron_key/s', $tpl);
+        self::assertMatchesRegularExpression('/\{if \$sphinx_cron_has_key\}\s*\{include file="addons\/travel_core\/components\/commands_card\.tpl"[^}]*cli=\$sphinx_crontab_cli[^}]*url=\$sphinx_crontab_url[^}]*masked=\$sphinx_crontab_masked[^}]*count=\$sphinx_crontab_count[^}]*key=\$sphinx_cron_key/s', $tpl);
         self::assertStringContainsString('{include file="addons/sphinx_holidays/components/image_scope.tpl"}', $tpl);
         self::assertStringContainsString('{include file="addons/sphinx_holidays/components/check_hotel.tpl"}', $tpl);
     }
@@ -155,7 +156,7 @@ final class DashboardJobsTest extends TestCase
             self::assertStringContainsString("\$view->assign('{$var}', ", $manage, "{$var} is read by the page but never assigned");
         }
         self::assertStringContainsString('new CronPlan(', $manage);
-        self::assertStringContainsString('CronRunLog::get(CronPlan::ADDON, $cron_mode)', $manage);
+        self::assertStringContainsString('CronRunLog::getEach(CronPlan::ADDON, array_keys($cron_modes))', $manage);
         self::assertStringContainsString("str_replace(\$cron_key, '••••••••', \$crontab_cli)", $manage, 'the commands are shown masked');
     }
 
@@ -172,6 +173,32 @@ final class DashboardJobsTest extends TestCase
             self::assertStringContainsString('<input type="hidden" name="dispatch" value="sphinx_holidays.run_job" />', $tpl, $name);
             self::assertStringContainsString('<input type="hidden" name="security_hash" value="{$security_hash}" />', $tpl, $name);
         }
+    }
+
+    /**
+     * Queue images for a scope and a Needs attention Run run the job in its
+     * row, as the jobs card's own Run (data-travel-cron-show="row"; Travel
+     * Core's cron-jobs.js): Queue images is on the jobs card. A job's line
+     * names its job (data-travel-cron-for), so the script says beside its
+     * Run that the job is running, then reads the line again; the lines that
+     * are no job's name none. Check one hotel's checks have no row: their
+     * log still opens in a new window.
+     */
+    public function testTheScopeAndAttentionRunsGoInTheJobsRow(): void
+    {
+        $pages = self::pages();
+        self::assertSame(1, preg_match('/<form\b[^>]*>/', $pages['image_scope.tpl'], $scope));
+        self::assertStringContainsString(' data-travel-cron-show="row"', $scope[0]);
+        self::assertContains('sync_images', array_merge(...array_values(CronPlan::STAGES)), 'Queue images\' row is on the jobs card');
+        self::assertSame(1, preg_match('/<form\b[^>]*>/', $pages['check_hotel.tpl'], $check));
+        self::assertStringNotContainsString('data-travel-cron-show', $check[0], 'a one-hotel check has no row');
+
+        $manage = $pages['manage.tpl'];
+        self::assertStringContainsString('<li class="travel-cron-attention__item"{if $item.mode} data-travel-cron-for="{$item.mode|escape:html}"{/if}>', $manage);
+        preg_match_all('/\{include file="addons\/travel_core\/components\/run_job\.tpl"[^}]*\}/', $manage, $runs);
+        self::assertCount(1, $runs[0]);
+        self::assertStringContainsString('job=$item.mode', $runs[0][0]);
+        self::assertStringEndsWith(' show="row"}', $runs[0][0]);
     }
 
     /** The forms send nothing runParams() would drop, and runParams() reads every field they send. */

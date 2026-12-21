@@ -81,6 +81,12 @@ class SyncLogger implements SyncLoggerInterface
     private bool $emailSent = false;
 
     /**
+     * Whether this run's sync-log row was written (complete(), finish()):
+     * a run has one row, however many times it is closed.
+     */
+    private bool $closed = false;
+
+    /**
      * Statistics for the current sync
      * @var array<string, mixed>
      */
@@ -297,13 +303,15 @@ class SyncLogger implements SyncLoggerInterface
     /**
      * Log to database sync_log table
      *
-     * @param string|null $status Status: 'completed', 'failed', 'in_progress'
+     * @param string|null $status Status: 'completed', 'failed', 'running'
      * @param array<string, mixed> $extra Extra data to store in notes
+     * @param string $error What made the run fail (the activity card shows it under "failed")
      * @return int|false Log ID or false on failure
      */
-    public function logToDatabase(?string $status = 'completed', array $extra = []): int|false
+    public function logToDatabase(?string $status = 'completed', array $extra = [], string $error = ''): int|false
     {
-        $duration = round($this->getElapsedTime(), 1);
+        // To the nearest second: a run of 0.6 s took 1 s, not 0.
+        $duration = (int) round($this->getElapsedTime());
         $stats = $this->stats;
 
         $notes = !empty($extra) ? json_encode($extra) : '';
@@ -324,7 +332,8 @@ class SyncLogger implements SyncLoggerInterface
              products_failed = ?i,
              duration_seconds = ?i,
              status = ?s,
-             notes = ?s',
+             notes = ?s,
+             error_message = ?s',
             $this->syncType,
             $total,
             $updated,
@@ -332,6 +341,7 @@ class SyncLogger implements SyncLoggerInterface
             $duration,
             $status,
             $notes,
+            $error,
         );
 
         return is_int($result) ? $result : false;
@@ -399,6 +409,10 @@ class SyncLogger implements SyncLoggerInterface
     /**
      * Complete sync: log to database and optionally send email
      *
+     * A run that counted errors still completed: its row says how many items
+     * failed. ('completed_with_errors' is not a status the table takes: MySQL
+     * refused the row, or stored it with an empty status.)
+     *
      * @param bool $sendEmail Whether to send email report
      * @param string $country Country for email
      * @param array<string, mixed> $extra Extra data for database log
@@ -406,9 +420,57 @@ class SyncLogger implements SyncLoggerInterface
      */
     public function complete(bool $sendEmail = true, string $country = '', array $extra = []): array
     {
-        $status = ($this->stats['errors'] ?? 0) > 0 ? 'completed_with_errors' : 'completed';
+        return $this->close('completed', '', $sendEmail, $country, $extra);
+    }
 
-        $logId = $this->logToDatabase($status, $extra);
+    /**
+     * End a run the cron URL or the admin's Run started (novoton_cron.run,
+     * novoton_holidays.run_job): its one sync-log row, with the counts the
+     * job gave (AbstractCronCommand::logToSyncTable()), the run's duration,
+     * and for a failed run the failed status and why. A request that was no
+     * run (CronDispatcher: the job was already running, or only its status
+     * was asked) leaves no row and sends no email, as CronRunLog does not
+     * count it. The report email as before: once, and not for a failed run.
+     *
+     * A run that failed, or never started because the job was already
+     * running, says why on its log's last line: the dashboard shows the log
+     * from the job's row ("View log"), where a log that only opened and
+     * closed would read as a run that went well.
+     *
+     * @param array<string, mixed> $result CronDispatcher::dispatch()
+     * @return array<string, mixed> Result with log_id and email_sent
+     */
+    public function finish(array $result): array
+    {
+        $error = TypeCoerce::toString($result['error'] ?? '');
+        if (!$this->closed && $error !== '' && !TypeCoerce::toBool($result['success'] ?? true)) {
+            $this->output('ERROR: ' . $error);
+        }
+
+        if ($this->closed || ($result['run'] ?? true) === false) {
+            return [
+                'log_id' => false,
+                'email_sent' => false,
+                'duration' => $this->getFormattedDuration(),
+                'stats' => $this->stats,
+            ];
+        }
+
+        return TypeCoerce::toBool($result['success'] ?? true)
+            ? $this->close('completed', '', true)
+            : $this->close('failed', $error, false);
+    }
+
+    /**
+     * The run's one row, then its report email unless one was sent.
+     *
+     * @param array<string, mixed> $extra
+     * @return array<string, mixed>
+     */
+    private function close(string $status, string $error, bool $sendEmail, string $country = '', array $extra = []): array
+    {
+        $this->closed = true;
+        $logId = $this->logToDatabase($status, $extra, $error);
 
         $emailSent = false;
         if ($sendEmail && !$this->emailSent) {

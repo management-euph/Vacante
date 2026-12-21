@@ -30,6 +30,49 @@ final class DashboardPageTest extends TestCase
         return (string) file_get_contents(dirname(__DIR__, 3) . '/controllers/backend/novoton_holidays.php');
     }
 
+    /** The whole <div> a marker opens, the divs inside it included. */
+    private static function block(string $tpl, string $open): string
+    {
+        $start = strpos($tpl, $open);
+        self::assertIsInt($start, $open);
+        preg_match_all('/<div\b|<\/div>/', $tpl, $m, PREG_OFFSET_CAPTURE, $start);
+        $depth = 0;
+        foreach ($m[0] as [$tag, $at]) {
+            $depth += $tag === '</div>' ? -1 : 1;
+            if ($depth === 0) {
+                return substr($tpl, $start, $at + 6 - $start);
+            }
+        }
+        self::fail("{$open} does not close");
+    }
+
+    /**
+     * Two columns once the dashboard is wide enough (Travel Core's
+     * travel-cron-layout): Needs attention and the long cards on the left,
+     * the short ones beside them, the tiles across both. Narrower, one
+     * column, in the order the page always had.
+     */
+    public function testTheShortCardsSitBesideTheLongOnes(): void
+    {
+        $tpl = self::code('views/novoton_holidays/manage.tpl');
+        self::assertStringContainsString('<div class="novoton-dashboard travel-cron travel-cron--columns">', $tpl);
+
+        $layout = self::block($tpl, '<div class="travel-cron-layout">');
+        $side = self::block($layout, '<div class="travel-cron-layout__side">');
+        $main = self::block($layout, '<div class="travel-cron-layout__main">');
+        self::assertStringNotContainsString('travel-cron-tiles', $layout, 'the tiles stay across the top');
+        self::assertLessThan(strpos($layout, $side), (int) strpos($layout, 'travel-cron-card travel-cron-attention'), 'Needs attention first');
+        self::assertStringContainsString($side . "\n\n        " . $main, $layout, 'the long cards right after the side column');
+        self::assertSame('</div>', trim(substr($layout, (int) strpos($layout, $main) + strlen($main))), 'and nothing after them');
+
+        foreach (['travel-cron-card travel-cron-tools', 'components/destinations_card.tpl', 'components/availability_card.tpl'] as $short) {
+            self::assertStringContainsString($short, $side);
+        }
+        foreach (['components/jobs_card.tpl', 'components/commands_card.tpl', 'components/activity.tpl'] as $long) {
+            self::assertStringContainsString($long, $main);
+        }
+    }
+
     /** Each attention item carries the one action that fixes it: a Run of its job. */
     public function testEveryAttentionItemRunsItsJob(): void
     {
@@ -43,6 +86,30 @@ final class DashboardPageTest extends TestCase
             self::assertStringContainsString('$item.kind == "' . $kind . '"', $loop);
         }
         self::assertStringContainsString('{$item.error|escape:html}', $loop);
+    }
+
+    /**
+     * A cron that seems to have stopped is one line of Needs attention
+     * (Travel Core's CronStoppedAlert and components/cron_stopped.tpl), where
+     * the first job it holds was: the jobs it holds get no line of their own,
+     * and its button opens the commands card.
+     */
+    public function testAStoppedCronIsOneLineOfNeedsAttention(): void
+    {
+        $tpl = self::code('views/novoton_holidays/manage.tpl');
+        $start = strpos($tpl, '{foreach from=$novoton_attention item=item}');
+        self::assertIsInt($start);
+
+        self::assertMatchesRegularExpression(
+            '/^\{foreach from=\$novoton_attention item=item\}\s*'
+            . '\{if isset\(\$novoton_cron_stopped\.folded\[\$item\.mode\]\) && \$novoton_cron_stopped\.folded\[\$item\.mode\] == \$item\.kind\}\s*'
+            . '\{if \$item\.mode == \$novoton_cron_stopped\.jobs\.0\.mode\}\s*'
+            . '\{include file="addons\/travel_core\/components\/cron_stopped\.tpl" alert=\$novoton_cron_stopped has_key=\$novoton_cron_has_key commands_id="novoton-crontab" run_dispatch="novoton_holidays\.run_job"\}\s*'
+            . '\{\/if\}\s*\{continue\}\s*\{\/if\}/',
+            substr($tpl, $start),
+        );
+        self::assertStringContainsString('card_id="novoton-crontab"', $tpl);
+        self::assertStringContainsString("\$view->assign('novoton_cron_stopped', \\Tygh\\Addons\\TravelCore\\Cron\\CronStoppedAlert::build(\$job_stages));", self::controller());
     }
 
     /** Recompute calendar prices rewrites every hotel: a confirmed POST, never a link. */
@@ -124,7 +191,8 @@ final class DashboardPageTest extends TestCase
         self::assertCount(2, $m[0], 'common/pagination.tpl opens and closes: included exactly twice');
         self::assertLessThan((int) strpos($tpl, '<table'), $m[0][0][1]);
         self::assertGreaterThan((int) strrpos($tpl, '</table>'), $m[0][1][1]);
-        self::assertStringContainsString('{$log.error_message|escape:html|truncate:160}', $tpl);
+        // Cut first, then escaped: cut after escaping, an entity could lose its end.
+        self::assertStringContainsString('{$log.error|truncate:160|escape:html}', $tpl);
 
         $controller = self::controller();
         self::assertMatchesRegularExpression("/\\\$view->assign\\('search', \\[\\s*'page' => \\\$activity\\['page'\\],\\s*'items_per_page' => \\\$activity\\['per_page'\\],\\s*'total_items' => \\\$activity\\['total'\\],/", $controller);

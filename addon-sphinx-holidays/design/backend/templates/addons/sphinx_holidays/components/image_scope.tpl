@@ -3,10 +3,12 @@
 
    It replaces the four scoped rows of the old Image sync table, whose URLs
    carried the cron key and ran with sample values (country=HR, destination
-   1234, region 5678). Run opens the log in a new window (cron-jobs.js, loaded
-   by the jobs card). Copy URL and Copy CLI command copy Queue images' command
-   with the same scope, to schedule it: the real commands ride only in data-*,
-   and image-scope.js adds the scope's parameters as the form changes. **}
+   1234, region 5678). Run goes in Queue images' row, as its own Run does,
+   and beside it the job's state while it runs and how it ended
+   (cron-jobs.js, loaded by the jobs card). Copy URL and Copy CLI command
+   copy Queue images' command with the same scope, to schedule it: the real
+   commands ride only in data-*, and image-scope.js adds the scope's
+   parameters as the form changes. **}
 {$_queue = []}
 {foreach from=$sphinx_job_stages item=_stage}
     {foreach from=$_stage.jobs item=_job}
@@ -21,7 +23,7 @@
             <p class="muted">{__("sphinx_holidays.jobs_scope_intro")}</p>
         </div>
     </div>
-    <form action="{""|fn_url}" method="post" target="_blank" class="travel-cron-run-form travel-cron-form" data-sphinx-scope>
+    <form action="{""|fn_url}" method="post" target="_blank" class="travel-cron-run-form travel-cron-form" data-travel-cron-show="row" data-sphinx-scope>
         <input type="hidden" name="dispatch" value="sphinx_holidays.run_job" />
         <input type="hidden" name="security_hash" value="{$security_hash}" />
         <input type="hidden" name="job" value="sync_images" />

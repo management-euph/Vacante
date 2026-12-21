@@ -4686,8 +4686,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Joburi programate',
     ],
     'travel_core.jobs_intro' => [
-        'en' => 'In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key never goes into the browser. ⋯ copies a job\'s crontab line, URL or CLI command with the real key.',
-        'ro' => 'În ordinea în care rulează: fiecare etapă are nevoie de cea dinainte. Rulează funcționează ca acțiune de administrator autentificat, așa că cheia cron nu ajunge niciodată în browser. ⋯ copiază linia crontab, URL-ul sau comanda CLI a jobului, cu cheia reală.',
+        'en' => 'In the order the jobs run: each stage needs the one before it. Run works as a signed-in admin action, so the cron key stays out of the address bar. ⋯ › Run cron URL opens the job\'s cron address, real key included, in a new window, and the browser keeps it in its history; the copy items give the crontab line, URL or CLI command with the real key.',
+        'ro' => 'În ordinea în care rulează: fiecare etapă are nevoie de cea dinainte. Rulează funcționează ca acțiune de administrator autentificat, așa că cheia cron nu apare în bara de adrese. ⋯ › Rulează cron URL deschide adresa cron a jobului, cu cheia reală, într-o fereastră nouă, iar browserul o păstrează în istoric; opțiunile de copiere dau linia crontab, URL-ul sau comanda CLI, cu cheia reală.',
     ],
     'travel_core.jobs_col_job' => [
         'en' => 'Job',
@@ -4801,6 +4801,23 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Finished [date]',
         'ro' => 'Terminat [date]',
     ],
+    // How long ago a job's last run finished, beside its state (CronJobPlan::ago(); CS-Cart's plural: the count passed as [$n]).
+    'travel_core.jobs_ago_now' => [
+        'en' => 'just now',
+        'ro' => 'chiar acum',
+    ],
+    'travel_core.jobs_ago_minutes' => [
+        'en' => '[n] minute ago|[n] minutes ago',
+        'ro' => 'acum [n] minut|acum [n] minute|acum [n] de minute',
+    ],
+    'travel_core.jobs_ago_hours' => [
+        'en' => '[n] hour ago|[n] hours ago',
+        'ro' => 'acum [n] oră|acum [n] ore|acum [n] de ore',
+    ],
+    'travel_core.jobs_ago_days' => [
+        'en' => '[n] day ago|[n] days ago',
+        'ro' => 'acum [n] zi|acum [n] zile|acum [n] de zile',
+    ],
     'travel_core.jobs_started_at' => [
         'en' => 'Started [date]',
         'ro' => 'Pornit [date]',
@@ -4816,6 +4833,44 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.jobs_more_actions' => [
         'en' => 'More actions',
         'ro' => 'Mai multe acțiuni',
+    ],
+    // ⋯ › Run cron URL: the job's cron address, opened in a new window (job_row.tpl).
+    'travel_core.jobs_run_url' => [
+        'en' => 'Run cron URL',
+        'ro' => 'Rulează cron URL',
+    ],
+    'travel_core.jobs_run_url_hint' => [
+        'en' => 'New window, with the real address and key',
+        'ro' => 'Fereastră nouă, cu adresa și cheia reale',
+    ],
+    // A run started from the job's row (cron-jobs.js): its log, and what the row says when the page cannot follow it.
+    'travel_core.jobs_view_log' => [
+        'en' => 'View log',
+        'ro' => 'Vezi jurnalul',
+    ],
+    'travel_core.jobs_log_title' => [
+        'en' => 'Run log: [job]',
+        'ro' => 'Jurnalul rulării: [job]',
+    ],
+    'travel_core.jobs_log_copy' => [
+        'en' => 'Copy log',
+        'ro' => 'Copiază jurnalul',
+    ],
+    'travel_core.jobs_log_close' => [
+        'en' => 'Close',
+        'ro' => 'Închide',
+    ],
+    'travel_core.jobs_log_empty' => [
+        'en' => 'Nothing printed yet.',
+        'ro' => 'Nimic afișat încă.',
+    ],
+    'travel_core.jobs_run_not_started' => [
+        'en' => 'The run did not start. Reload the page and try again.',
+        'ro' => 'Rularea nu a pornit. Reîncarcă pagina și încearcă din nou.',
+    ],
+    'travel_core.jobs_run_lost' => [
+        'en' => 'The page lost touch with the run. The job may still be running: its row updates by itself.',
+        'ro' => 'Pagina a pierdut legătura cu rularea. Jobul poate rula în continuare: rândul lui se actualizează singur.',
     ],
     'travel_core.jobs_copy_crontab_line' => [
         'en' => 'Copy crontab line',
@@ -4866,20 +4921,84 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Resetezi progresul pentru [job]? Următoarea rulare începe din nou de la primul hotel.',
     ],
     'travel_core.jobs_menu_needs_key' => [
-        'en' => 'Set the cron key in Travel Core to copy commands.',
-        'ro' => 'Setează cheia cron în Travel Core pentru a copia comenzile.',
+        'en' => 'Set the cron key in Travel Core to run the cron URL or copy the commands.',
+        'ro' => 'Setează cheia cron în Travel Core ca să rulezi URL-ul cron sau să copiezi comenzile.',
     ],
     'travel_core.jobs_on_demand_title' => [
         'en' => 'Other jobs, run on demand ([n])',
         'ro' => 'Alte joburi, rulate la cerere ([n])',
     ],
     'travel_core.jobs_commands_title' => [
-        'en' => 'All commands',
-        'ro' => 'Toate comenzile',
+        'en' => 'Cron commands',
+        'ro' => 'Comenzi cron',
     ],
     'travel_core.jobs_commands_hint' => [
         'en' => 'CLI (php): paste into the server crontab or cPanel → Cron Jobs. URL: for a cron service; add each one at the time shown.',
         'ro' => 'CLI (php): lipește în crontab-ul serverului sau în cPanel → Cron Jobs. URL: pentru un serviciu cron; adaugă fiecare adresă la ora arătată.',
+    ],
+    'travel_core.jobs_commands_count' => [
+        'en' => '[n] command|[n] commands',
+        'ro' => '[n] comandă|[n] comenzi|[n] de comenzi',
+    ],
+    'travel_core.jobs_commands_for' => [
+        'en' => 'for a crontab or a cron service',
+        'ro' => 'pentru crontab sau un serviciu cron',
+    ],
+    // Needs attention's one line for the jobs the cron no longer runs
+    // (components/cron_stopped.tpl, Cron\CronStoppedAlert): stopped, or running
+    // but not every job; each {a|b} is DestinationPicker::plurals()'s.
+    'travel_core.jobs_stopped_title' => [
+        'en' => 'The cron seems to have stopped:',
+        'ro' => 'Cronul pare oprit:',
+    ],
+    'travel_core.jobs_skipped_title' => [
+        'en' => 'The cron runs, but not every job:',
+        'ro' => 'Cronul rulează, dar nu toate joburile:',
+    ],
+    'travel_core.jobs_stopped_late' => [
+        'en' => '[late] {job is|jobs are} late.',
+        'ro' => '[late] {job este întârziat|joburi sunt întârziate|de joburi sunt întârziate}.',
+    ],
+    'travel_core.jobs_stopped_late_never_one' => [
+        'en' => '[late] {job is|jobs are} late, and [job] has never run.',
+        'ro' => '[late] {job este întârziat|joburi sunt întârziate|de joburi sunt întârziate}, iar [job] n-a rulat niciodată.',
+    ],
+    'travel_core.jobs_stopped_late_never_many' => [
+        'en' => '[late] {job is|jobs are} late, and [never] have never run.',
+        'ro' => '[late] {job este întârziat|joburi sunt întârziate|de joburi sunt întârziate}, iar [never] n-au rulat niciodată.',
+    ],
+    'travel_core.jobs_stopped_last' => [
+        'en' => 'The cron\'s last run finished on [date].',
+        'ro' => 'Ultima rulare din cron s-a terminat la [date].',
+    ],
+    'travel_core.jobs_stopped_check' => [
+        'en' => 'Check the cron commands',
+        'ro' => 'Verifică comenzile cron',
+    ],
+    'travel_core.jobs_stopped_show' => [
+        'en' => 'See the [n] {job|jobs}',
+        'ro' => 'Vezi cele [n] {job|joburi|de joburi}',
+    ],
+    // How long a run took (Cron\RunDuration): seconds, minutes and seconds, hours and minutes.
+    'travel_core.duration_s' => [
+        'en' => '[s] s',
+        'ro' => '[s] s',
+    ],
+    'travel_core.duration_min' => [
+        'en' => '[m] min',
+        'ro' => '[m] min',
+    ],
+    'travel_core.duration_min_s' => [
+        'en' => '[m] min [s] s',
+        'ro' => '[m] min [s] s',
+    ],
+    'travel_core.duration_h' => [
+        'en' => '[h] h',
+        'ro' => '[h] h',
+    ],
+    'travel_core.duration_h_min' => [
+        'en' => '[h] h [m] min',
+        'ro' => '[h] h [m] min',
     ],
     'travel_core.jobs_format_label' => [
         'en' => 'Command format',

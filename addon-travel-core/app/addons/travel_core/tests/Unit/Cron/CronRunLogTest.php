@@ -119,6 +119,22 @@ final class CronRunLogTest extends TestCase
         self::assertCount(2, $this->store);
     }
 
+    /** A dashboard reads every job's record at once, by mode, a job never run included (empty). */
+    public function testGetEachReadsEveryJobsRecordByMode(): void
+    {
+        CronRunLog::record('sphinx_holidays', 'hotels', fn (): array => ['success' => true]);
+        CronRunLog::record('sphinx_holidays', 'circuits', fn (): array => ['success' => false, 'error' => 'x']);
+        CronRunLog::record('eurosite', 'cleanup', fn (): array => ['success' => true]);
+
+        $records = CronRunLog::getEach('sphinx_holidays', ['hotels', 'circuits', 'cleanup']);
+
+        self::assertSame(['hotels', 'circuits', 'cleanup'], array_keys($records));
+        self::assertSame(CronRunLog::get('sphinx_holidays', 'hotels'), $records['hotels']);
+        self::assertFalse($records['circuits']['ok'] ?? null);
+        self::assertSame([], $records['cleanup'], "another add-on's job of the same name is not this one's");
+        self::assertSame([], CronRunLog::getEach('sphinx_holidays', []));
+    }
+
     /** A long error cannot bloat the row. */
     public function testErrorsAreClipped(): void
     {
@@ -163,5 +179,21 @@ final class CronRunLogTest extends TestCase
         $r = CronRunLog::get('eurosite', 'hotels');
         self::assertSame(500, $r['started']);
         self::assertSame(800, $r['finished']);
+    }
+
+    /**
+     * How a run was started. A browser says a person started a page load
+     * (Sec-Fetch-User: ?1, as the jobs card's "Run cron URL" sends it); a
+     * cron service never does.
+     */
+    public function testHowARunWasStarted(): void
+    {
+        self::assertSame('cli', CronRunLog::origin('cli', '', []), 'the server crontab');
+        self::assertSame('admin', CronRunLog::origin('fpm-fcgi', 'A', ['HTTP_SEC_FETCH_USER' => '?1']), 'a button in the admin');
+        self::assertSame('http', CronRunLog::origin('fpm-fcgi', 'C', ['HTTP_USER_AGENT' => 'curl/8.5.0']), 'a cron service');
+        self::assertSame('browser', CronRunLog::origin('fpm-fcgi', 'C', ['HTTP_SEC_FETCH_USER' => '?1']), 'a person opened the cron URL');
+        self::assertSame('browser', CronRunLog::origin('apache2handler', '', ['HTTP_SEC_FETCH_USER' => '?1']), 'the area not set yet');
+        self::assertSame('http', CronRunLog::origin('fpm-fcgi', 'C', ['HTTP_SEC_FETCH_USER' => '?0']), 'a page load no person started');
+        self::assertSame('http', CronRunLog::origin('fpm-fcgi', 'C', ['HTTP_SEC_FETCH_USER' => ['?1']]), 'not a header value');
     }
 }

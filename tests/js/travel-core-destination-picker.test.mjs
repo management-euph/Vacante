@@ -84,7 +84,7 @@ function country(shape, key, label, mode, inner, { lazy = false, empty = false, 
         <section class="travel-dest-country" data-country="${key}" data-label="${label}" data-search="${label.toLowerCase()} ${key.toLowerCase()}"
                  data-new="${isNew}"${facet ? ` data-facet="${facet}"` : ''}${lazy ? ' data-lazy="1"' : ''}${empty ? ' data-empty="1"' : ''} ${flags} ${attrs}>
             <div class="travel-dest-country__head">
-                <button type="button" class="travel-dest-country__toggle" aria-expanded="false"><span class="travel-dest-country__arrow">▶</span>${label}</button>
+                <button type="button" class="travel-dest-country__toggle" aria-expanded="false"><svg class="travel-fold-chevron" aria-hidden="true"></svg>${label}</button>
                 <span class="travel-dest-badge" data-dest-badge></span>
                 <fieldset class="travel-dest-mode">${radios}</fieldset>
             </div>
@@ -288,15 +288,28 @@ describe('Eurosite shape (bodies loaded on open, an Own cities mode)', () => {
     });
 
     it('opening a country loads its body once', async () => {
-        $('.travel-dest-country__toggle', section(es(), 'TR')).click();
+        const toggle = $('.travel-dest-country__toggle', section(es(), 'TR'));
+        toggle.click();
         await tick(); await tick();
         expect(section(es(), 'TR').hasAttribute('data-loaded')).toBe(true);
         expect(box(es(), 'TR', 'TRAY')).not.toBeNull();
         expect(box(es(), 'TR', 'TRAY').disabled).toBe(true, 'Own cities decides; nothing to tick');
         expect(fetchCalls.filter((u) => u.includes('country=TR'))).toHaveLength(1);
-        $('.travel-dest-country__toggle', section(es(), 'TR')).click();
-        $('.travel-dest-country__toggle', section(es(), 'TR')).click();
+        toggle.click();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        toggle.click();
         expect(fetchCalls.filter((u) => u.includes('country=TR'))).toHaveLength(1);
+    });
+
+    it('aria-expanded alone turns a country\'s fold arrow', () => {
+        const toggle = $('.travel-dest-country__toggle', section(es(), 'TR'));
+        const was = toggle.getAttribute('aria-expanded');
+        toggle.click();
+        expect(toggle.getAttribute('aria-expanded')).toBe(was === 'true' ? 'false' : 'true', 'admin_styles.css turns the arrow');
+        expect(toggle.firstElementChild.classList.contains('travel-fold-chevron')).toBe(true, 'the arrow is left as drawn');
+        expect(toggle.textContent).not.toMatch(/[\u25B6\u25BC]/);
+        toggle.click();
+        expect(toggle.getAttribute('aria-expanded')).toBe(was);
     });
 
     it('Own cities -> Only selected ticks the own cities', () => {

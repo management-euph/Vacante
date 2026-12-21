@@ -14,7 +14,7 @@ function page() {
     document.body.innerHTML = `
         <section class="travel-bv__tech">
             <div class="travel-bv__tech-head">
-                <h3><button type="button" id="toggle" aria-expanded="false" aria-controls="travel_bv_tech_body" data-ca-travel-bv-toggle><svg></svg><span>Detalii tehnice</span></button></h3>
+                <h3><button type="button" id="toggle" aria-expanded="false" aria-controls="travel_bv_tech_body" data-ca-travel-bv-toggle><svg class="travel-fold-chevron" aria-hidden="true"></svg><span>Detalii tehnice</span></button></h3>
                 <button type="button" id="copy-all" data-ca-travel-copy="Booking #1" data-ca-travel-copied="Copiat"><svg class="icon"></svg><span data-ca-travel-copy-label>Copiază tot pentru suport</span></button>
             </div>
             <div id="travel_bv_tech_body" hidden>

@@ -34,6 +34,8 @@ $schema['novoton_categories'] = [
 $schema['novoton_holidays'] = [
     'modes' => [
         'manage'                     => ['permissions' => 'manage_catalog'],
+        // The dashboard's "Delete logs…" (a POST, like the dashboard's Run).
+        'delete_logs'                => ['permissions' => 'manage_catalog'],
         'hotels'                     => ['permissions' => 'manage_catalog'],
         'view_hotel'                 => ['permissions' => 'manage_catalog'],
         'list_facilities'            => ['permissions' => 'manage_catalog'],
