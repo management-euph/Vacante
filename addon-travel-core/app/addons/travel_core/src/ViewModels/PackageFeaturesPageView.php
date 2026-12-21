@@ -17,7 +17,8 @@ use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
  * feature stands against the tab's group, its style and the style the fact
  * needs when it cannot hold it, the hotel detail it already holds (then it
  * is never written), and the suppliers whose routes give the fact; the
- * transport and month values to link.
+ * check beside the group (FeatureGroupChoice::summary()); the transport and
+ * month values to link.
  *
  * @phpstan-import-type Feature from FeatureGroupChoice
  */
@@ -32,8 +33,9 @@ final class PackageFeaturesPageView
      *     group_id: int,
      *     group_name: string,
      *     groups: array<int, string>,
-     *     optgroups: list<array{group_id: int, name: string, chosen: bool, features: array<int, Feature>}>,
-     *     rows: list<array{field: string, feature_id: int, placement: string, feature_group: string, style: string, needs: string, hotel_detail: string, suppliers: list<string>}>,
+     *     optgroups: list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>,
+     *     rows: list<array{field: string, feature_id: int, placement: string, style: string, needs: string, hotel_detail: string, suppliers: list<string>}>,
+     *     summary: array{total: int, outside: int, home_id: int, home_name: string},
      *     transports: list<string>,
      *     transport_variants: array<int, string>,
      *     month_variants: array<int, string>
@@ -68,8 +70,9 @@ final class PackageFeaturesPageView
      *     group_id: int,
      *     group_name: string,
      *     groups: array<int, string>,
-     *     optgroups: list<array{group_id: int, name: string, chosen: bool, features: array<int, Feature>}>,
-     *     rows: list<array{field: string, feature_id: int, placement: string, feature_group: string, style: string, needs: string, hotel_detail: string, suppliers: list<string>}>,
+     *     optgroups: list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>,
+     *     rows: list<array{field: string, feature_id: int, placement: string, style: string, needs: string, hotel_detail: string, suppliers: list<string>}>,
+     *     summary: array{total: int, outside: int, home_id: int, home_name: string},
      *     transports: list<string>,
      *     transport_variants: array<int, string>,
      *     month_variants: array<int, string>
@@ -99,7 +102,6 @@ final class PackageFeaturesPageView
                 'field' => $field,
                 'feature_id' => $featureId,
                 'placement' => FeatureGroupChoice::placement($featureId, $features, $groupId),
-                'feature_group' => $feature['group'] ?? '',
                 'style' => $feature['style'] ?? '',
                 'needs' => $feature !== null ? PackageFeatureAssigner::styleNeeded($field, $feature['type']) : '',
                 'hotel_detail' => $featureId > 0 ? ($hotelDetails[$featureId] ?? '') : '',
@@ -114,6 +116,7 @@ final class PackageFeaturesPageView
             'groups' => $groups,
             'optgroups' => FeatureGroupChoice::optgroups($features, $groups, $groupId),
             'rows' => $rows,
+            'summary' => FeatureGroupChoice::summary(array_column($rows, 'feature_id'), $features, $groupId),
             'transports' => PackageFeatureConfig::TRANSPORTS,
             'transport_variants' => $transportVariants,
             'month_variants' => $monthVariants,

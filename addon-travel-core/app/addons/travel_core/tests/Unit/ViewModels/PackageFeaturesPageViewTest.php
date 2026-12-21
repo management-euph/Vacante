@@ -67,6 +67,11 @@ final class PackageFeaturesPageViewTest extends TestCase
         self::assertSame(501, $page['config']['values']['transport']['bus']);
         self::assertSame([501 => 'Autocar', 502 => 'Avion'], $page['transport_variants']);
         self::assertSame(3, $page['optgroups'][0]['group_id'], 'the tab\'s group first');
+        self::assertSame(
+            ['total' => 4, 'outside' => 2, 'home_id' => 0, 'home_name' => ''],
+            $page['summary'],
+            'the check beside the group: Stele (Hotels) and Cu transport (no group) are outside it; the deleted one counts in neither',
+        );
     }
 
     public function testWhereEachFeatureStands(): void
@@ -74,8 +79,8 @@ final class PackageFeaturesPageViewTest extends TestCase
         $rows = self::rows();
 
         self::assertSame(
-            ['feature_id' => 10, 'placement' => FeatureGroupChoice::OK, 'feature_group' => 'Packages', 'style' => 'M', 'needs' => '', 'hotel_detail' => ''],
-            array_intersect_key($rows['transport'], array_flip(['feature_id', 'placement', 'feature_group', 'style', 'needs', 'hotel_detail'])),
+            ['feature_id' => 10, 'placement' => FeatureGroupChoice::OK, 'style' => 'M', 'needs' => '', 'hotel_detail' => ''],
+            array_intersect_key($rows['transport'], array_flip(['feature_id', 'placement', 'style', 'needs', 'hotel_detail'])),
         );
         self::assertSame([FeatureGroupChoice::OUTSIDE, 'checkbox'], [$rows['available']['placement'], $rows['available']['needs']], 'a one-value list cannot say yes or no');
         self::assertSame('stars', $rows['departure_city']['hotel_detail'], 'it holds the hotel\'s stars: never written');

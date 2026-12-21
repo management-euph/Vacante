@@ -19,7 +19,8 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * Eurosite's offer list), and Feature Mappings' old dashboard and list
  * (their tiles and columns, the "With selected" buttons and their notices),
  * then the delete dialog's lines about a fixed list, whose values can't be
- * deleted any more.
+ * deleted any more, and the red line under a feature outside a tab's group
+ * (a tag on its row now, components/feature_select.tpl).
  *
  * A label removed later goes on the list too, and VERSION changes, so every
  * store deletes it once. Runs from init.php in the admin area, once per
@@ -28,7 +29,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 final class RetiredLabels
 {
     /** The self-heal stamp: change it whenever NAMES grows. */
-    public const string VERSION = '3';
+    public const string VERSION = '4';
 
     /** @var list<string> */
     public const array NAMES = [
@@ -139,6 +140,9 @@ final class RetiredLabels
         'travel_core.fml_del_hotels_lose',
         'travel_core.fml_del_kept_one',
         'travel_core.fml_del_kept',
+        // A feature outside a Feature Mappings tab's group: its red line, now a tag on its row.
+        'travel_core.fm_outside_group',
+        'travel_core.fm_outside_group_none',
     ];
 
     /** @param string $tablePrefix the store's table prefix (config.table_prefix) */

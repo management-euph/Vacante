@@ -4,7 +4,8 @@
  * storefront filters stay CS-Cart's. Transport and month are linked to the
  * values the admin created; countries, departure cities and tags get a
  * value created when it is missing. Every feature is offered, the tab's
- * group first (components/feature_select.tpl).
+ * group first (components/feature_select.tpl), chosen in the bar at the top
+ * (components/feature_group_bar.tpl).
  *}
 {capture name="mainbox"}
 
@@ -15,18 +16,15 @@
 <form action="{"travel_circuit_features.update"|fn_url}" method="post" name="circuit_features_form" class="form-horizontal">
     <input type="hidden" name="security_hash" value="{$security_hash}">
 
-    <div class="control-group">
-        <label class="control-label" for="fmc_group">{__("travel_core.fmc_group")}</label>
-        <div class="controls">
-            <select id="fmc_group" name="circuit_features[group_id]">
-                <option value="0">{__("travel_core.fmc_group_any")}</option>
-                {foreach $circuit_groups as $group_id => $group_name}
-                    <option value="{$group_id}"{if $circuit_config.group_id == $group_id} selected="selected"{/if}>{$group_name}</option>
-                {/foreach}
-            </select>
-            <p class="muted description">{__("travel_core.fm_group_hint")}</p>
-        </div>
-    </div>
+    {include file="addons/travel_core/components/feature_group_bar.tpl"
+        id="fmc_group"
+        name="circuit_features[group_id]"
+        label=__("travel_core.fmc_group")
+        groups=$circuit_groups
+        group_id=$circuit_group_id
+        group_name=$circuit_group_name
+        summary=$circuit_summary
+    }
 
     <div class="table-responsive-wrapper">
     <table class="table table-middle table--relative table-responsive">
@@ -50,8 +48,8 @@
                         optgroups=$circuit_optgroups
                         placement=$circuit_placement.$field
                         label=__("travel_core.fmc_field_`$field`")
+                        group_id=$circuit_group_id
                         group_name=$circuit_group_name
-                        feature_group=$circuit_feature_groups.$field
                     }
                 </td>
                 <td data-th="{__("travel_core.fmc_col_type")}">
@@ -104,6 +102,7 @@
     {/if}
 
     <div class="buttons-container">
+        <span class="travel-fg-unsaved" data-travel-fg-unsaved hidden>{__("travel_core.fg_unsaved")}</span>
         <button type="submit" class="btn btn-primary">{__("save")}</button>
     </div>
 </form>
