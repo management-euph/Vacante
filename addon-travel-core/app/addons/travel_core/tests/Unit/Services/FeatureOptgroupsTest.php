@@ -17,7 +17,7 @@ final class FeatureOptgroupsTest extends TestCase
     private const array GROUPS = [30 => 'Circuits', 10 => 'Hotels', 20 => 'Packages'];
 
     /**
-     * @return array<int, array{name: string, type: string, style: string, group_id: int, group: string}>
+     * @return array<int, array{name: string, type: string, style: string, group_id: int}>
      */
     private static function features(): array
     {
@@ -26,7 +26,6 @@ final class FeatureOptgroupsTest extends TestCase
             'type' => 'S',
             'style' => 'S',
             'group_id' => $groupId,
-            'group' => self::GROUPS[$groupId] ?? '',
         ];
 
         return [

@@ -88,8 +88,11 @@
         if (undo) {
             undo.form.reset();
             refresh(undo.form);
-            // Undo hides with the note: keep the focus beside it, on Save.
-            undo.form.querySelector('[type="submit"]').focus();
+            // Undo hides with the note. The focus stays in the same place, so
+            // Tab goes to Save, but not on Save: a second Enter must not save.
+            var foot = undo.closest(UNSAVED).parentElement;
+            foot.tabIndex = -1;
+            foot.focus();
         }
     });
 

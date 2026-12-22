@@ -1896,8 +1896,8 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     border-bottom: 0;
 }
 
-/* One width whatever the row's tag says, so the columns stay put as the
-   group or a feature changes (the tag and its link wrap under the list) */
+/* One width whatever the line under the list says, so the columns stay put
+   as a feature changes (its group and Edit wrap) */
 .travel-fm-details__feature {
     width: 300px;
 }

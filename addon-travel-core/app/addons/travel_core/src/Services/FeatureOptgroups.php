@@ -13,7 +13,7 @@ namespace Tygh\Addons\TravelCore\Services;
  * its features show on the storefront and which categories they apply to;
  * that is set in Products › Features, where each row's Edit link goes.
  *
- * @phpstan-type Feature array{name: string, type: string, style: string, group_id: int, group: string}
+ * @phpstan-type Feature array{name: string, type: string, style: string, group_id: int}
  * @phpstan-type Optgroup array{group_id: int, name: string, features: array<int, Feature>}
  */
 final class FeatureOptgroups

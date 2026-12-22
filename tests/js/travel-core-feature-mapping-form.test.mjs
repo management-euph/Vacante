@@ -57,8 +57,10 @@ function page(rows = '') {
                 <option value="81" selected="selected">By plane</option>
                 <option value="82">By coach</option>
             </select>
-            <span id="unsaved" data-travel-fg-unsaved hidden>Not saved yet <button type="button" id="undo" data-travel-fg-undo>Undo</button></span>
-            <button type="submit" id="save">Save</button>
+            <div id="foot">
+                <span id="unsaved" data-travel-fg-unsaved hidden>Not saved yet <button type="button" id="undo" data-travel-fg-undo>Undo</button></span>
+                <button type="submit" id="save">Save</button>
+            </div>
         </form>`;
 }
 
@@ -165,7 +167,7 @@ describe('"Not saved yet"', () => {
         expect($('unsaved').hidden).toBe(true);
     });
 
-    it('Undo puts every list and line back, and moves the focus to Save', () => {
+    it('Undo puts every list and line back, and keeps the focus beside Save, where Enter saves nothing', () => {
         choose('stars', 9);
         choose('city', 5);
         choose('flight', 0);
@@ -178,7 +180,7 @@ describe('"Not saved yet"', () => {
         expect($('stars_note').hidden).toBe(false);
         expect($('city_field').classList.contains('is-unset')).toBe(true);
         expect($('unsaved').hidden).toBe(true);
-        expect(document.activeElement).toBe($('save'));
+        expect(document.activeElement).toBe($('foot'));
     });
 
     it('shows for choices the browser restored on Back or reload', () => {

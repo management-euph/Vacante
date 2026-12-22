@@ -38,8 +38,8 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
   "CS-Cart features for hotel details" card on Feature Mappings › Hotels.
   They keep the same `addons.travel_core.feature_id_*` values, so there is
   nothing to migrate. The settings section becomes a link to the page, and
-  the "Choose feature" link under Needs attention, which opens the add-on's
-  settings today, points to the card.
+  the "Choose feature" link under Needs attention, which opened the add-on's
+  settings, points to the card.
 
 As built:
 
@@ -58,10 +58,9 @@ As built:
   deletes the Hotels tab's row, and `FeatureMappingDocument` ignores the
   `group_id` in the other two until the next save writes them without it.
 - Hotels: `HotelFeatureSettings` (the 11 settings) and
-  `HotelFeaturesCardView`. The card is a grid, not a table, because the
-  page's only table is the paginated list. Its Values column links to each
-  detail's mapped values, and says when values are worked out from the
-  facilities (travel group) or written by name (city, region).
+  `HotelFeaturesCardView`. The card's Values column links to each detail's
+  mapped values, and says when values are worked out from the facilities
+  (travel group) or written by name (city, region).
 - Settings: in `addon.xml` the 11 items are `hidden` and the old header is
   a `template` row (`settings/feature_mapping_link.tpl`) linking to the
   card. `SettingsMigrator::repairType()` applies both types to an installed

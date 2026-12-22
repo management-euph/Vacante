@@ -53,17 +53,17 @@ final class FeatureCatalogTest extends TestCase
             $queries[] = [$query, $params];
 
             return [
-                ['feature_id' => '5', 'feature_type' => 'S', 'feature_name' => 'City', 'group_id' => null, 'group_name' => null],
-                ['feature_id' => '2', 'feature_type' => 'N', 'feature_name' => 'Stars', 'group_id' => '10', 'group_name' => 'Hotels'],
-                ['feature_id' => '8', 'feature_type' => 'R', 'feature_name' => 'Odd style', 'group_id' => '10', 'group_name' => 'Hotels'],
+                ['feature_id' => '5', 'feature_type' => 'S', 'feature_name' => 'City', 'group_id' => null],
+                ['feature_id' => '2', 'feature_type' => 'N', 'feature_name' => 'Stars', 'group_id' => '10'],
+                ['feature_id' => '8', 'feature_type' => 'R', 'feature_name' => 'Odd style', 'group_id' => '10'],
             ];
         };
 
         $features = FeatureCatalog::features('ro');
 
         self::assertSame([5, 2, 8], array_keys($features), 'in the order the query sorts them (by name)');
-        self::assertSame(['name' => 'City', 'type' => 'S', 'style' => 'S', 'group_id' => 0, 'group' => ''], $features[5]);
-        self::assertSame(['name' => 'Stars', 'type' => 'N', 'style' => 'N', 'group_id' => 10, 'group' => 'Hotels'], $features[2]);
+        self::assertSame(['name' => 'City', 'type' => 'S', 'style' => 'S', 'group_id' => 0], $features[5]);
+        self::assertSame(['name' => 'Stars', 'type' => 'N', 'style' => 'N', 'group_id' => 10], $features[2]);
         self::assertSame('other', $features[8]['style'], 'a style the pages do not name');
 
         self::assertCount(1, $queries);
@@ -71,8 +71,8 @@ final class FeatureCatalogTest extends TestCase
         self::assertStringContainsString('WHERE f.feature_type <> ?s', $query, 'the groups themselves are not features to map');
         self::assertStringNotContainsString('f.parent_id = ?i', $query, 'no longer limited to one group');
         self::assertStringContainsString("gf.feature_type = ?s", $query, 'the group a feature names must be a group');
-        self::assertStringContainsString('ORDER BY feature_name, group_name, f.feature_id', $query);
-        self::assertSame(['ro', 'G', 'ro', 'G'], $params);
+        self::assertStringContainsString('ORDER BY feature_name, f.feature_id', $query);
+        self::assertSame(['ro', 'G', 'G'], $params);
     }
 
     public function testTheGroupsAreTheGroupFeatures(): void
@@ -98,7 +98,6 @@ final class FeatureCatalogTest extends TestCase
         FeatureCatalog::groups('en');
 
         self::assertStringContainsString(self::ADMIN_NAME . ' AS feature_name', $queries[0], 'several features may share a storefront name');
-        self::assertStringContainsString("COALESCE(NULLIF(g.internal_name, ''), g.description) AS group_name", $queries[0]);
         self::assertStringContainsString(self::ADMIN_NAME . ' AS feature_name', $queries[1]);
     }
 

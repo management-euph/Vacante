@@ -85,6 +85,7 @@ final class FeatureGroupsWiringTest extends TestCase
         $circuits = SourceCode::code(self::addonPath('controllers/backend/travel_circuit_features.php'));
         self::assertStringContainsString('$features = FeatureCatalog::features($lang);', $circuits, 'every feature');
         self::assertStringContainsString("\$view->assign('circuit_optgroups', FeatureOptgroups::build(\$features, FeatureCatalog::groups(\$lang)));", $circuits);
+        self::assertStringContainsString('$missing[$field] = FeatureOptgroups::isMissing($featureId, $features);', $circuits);
         self::assertStringContainsString("\$view->assign('circuit_missing', \$missing);", $circuits);
 
         $missing = ['missing=$row.missing', 'missing=$circuit_missing.$field', 'missing=$row.missing'];
@@ -97,6 +98,7 @@ final class FeatureGroupsWiringTest extends TestCase
         $select = self::design('components/feature_select.tpl');
         self::assertStringContainsString('<optgroup label="{$optgroup_name|escape:"html"}" data-travel-fg-in="{$optgroup_in|escape:"html"}">', $select);
         self::assertStringContainsString('{if $feature.name}{$feature.name|escape:"html"} {/if}#{$feature_id}</option>', $select, 'name and id, as Products › Features shows them');
+        self::assertMatchesRegularExpression('/\{if \$missing\}\s*<div class="travel-fm-flag" data-travel-fg-saved-note><span class="travel-fm-bad">\{__\("travel_core\.fm_feature_missing", \["\[id\]" => \$selected\]\)\}/', $select, 'the flag of a feature that no longer exists');
         self::assertStringContainsString('<a class="travel-fg-edit" href="{"product_features.update?feature_id=`$selected`"|fn_url}" target="_blank" rel="noopener noreferrer"', $select, 'its group is changed in Products › Features');
         self::assertStringContainsString('aria-label="{__("edit")}: {$label}"', $select, 'each row\'s Edit has its own name for a screen reader');
     }

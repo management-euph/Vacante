@@ -20,15 +20,15 @@ final class HotelFeaturesCardViewTest extends TestCase
     private const array GROUPS = [10 => 'Hotels', 20 => 'Packages'];
 
     /**
-     * @return array<int, array{name: string, type: string, style: string, group_id: int, group: string}>
+     * @return array<int, array{name: string, type: string, style: string, group_id: int}>
      */
     private static function features(): array
     {
         return [
-            5 => ['name' => 'City', 'type' => 'S', 'style' => 'S', 'group_id' => 0, 'group' => ''],
-            1 => ['name' => 'Meal plan', 'type' => 'M', 'style' => 'M', 'group_id' => 10, 'group' => 'Hotels'],
-            2 => ['name' => 'Stars', 'type' => 'N', 'style' => 'N', 'group_id' => 10, 'group' => 'Hotels'],
-            7 => ['name' => 'Transport', 'type' => 'S', 'style' => 'S', 'group_id' => 20, 'group' => 'Packages'],
+            5 => ['name' => 'City', 'type' => 'S', 'style' => 'S', 'group_id' => 0],
+            1 => ['name' => 'Meal plan', 'type' => 'M', 'style' => 'M', 'group_id' => 10],
+            2 => ['name' => 'Stars', 'type' => 'N', 'style' => 'N', 'group_id' => 10],
+            7 => ['name' => 'Transport', 'type' => 'S', 'style' => 'S', 'group_id' => 20],
         ];
     }
 
@@ -96,7 +96,7 @@ final class HotelFeaturesCardViewTest extends TestCase
     {
         DbStub::reset();
         DbStub::$getArray = static fn (string $query): array => str_contains($query, 'f.feature_type <> ?s')
-            ? [['feature_id' => '2', 'feature_type' => 'N', 'feature_name' => 'Stars', 'group_id' => '10', 'group_name' => 'Hotels']]
+            ? [['feature_id' => '2', 'feature_type' => 'N', 'feature_name' => 'Stars', 'group_id' => '10']]
             : [['feature_id' => '10', 'feature_name' => 'Hotels']];
         Registry::set('addons.travel_core.feature_id_property_rating', '2');
 

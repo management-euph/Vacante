@@ -20,10 +20,10 @@ final class PackageFeaturesPageViewTest extends TestCase
     private static function page(): array
     {
         $features = [
-            10 => ['name' => 'Transport', 'type' => 'M', 'style' => 'M', 'group_id' => 3, 'group' => 'Packages'],
-            20 => ['name' => 'Stele', 'type' => 'S', 'style' => 'S', 'group_id' => 1, 'group' => 'Hotels'],
-            50 => ['name' => 'Cu transport', 'type' => 'S', 'style' => 'S', 'group_id' => 0, 'group' => ''],
-            60 => ['name' => 'Aeroport plecare', 'type' => 'S', 'style' => 'S', 'group_id' => 3, 'group' => 'Packages'],
+            10 => ['name' => 'Transport', 'type' => 'M', 'style' => 'M', 'group_id' => 3],
+            20 => ['name' => 'Stele', 'type' => 'S', 'style' => 'S', 'group_id' => 1],
+            50 => ['name' => 'Cu transport', 'type' => 'S', 'style' => 'S', 'group_id' => 0],
+            60 => ['name' => 'Aeroport plecare', 'type' => 'S', 'style' => 'S', 'group_id' => 3],
         ];
         $config = PackageFeatureConfig::normalize([
             'features' => ['transport' => 10, 'departure_city' => 20, 'nights' => 99, 'available' => 50, 'departure_airport' => 60],
