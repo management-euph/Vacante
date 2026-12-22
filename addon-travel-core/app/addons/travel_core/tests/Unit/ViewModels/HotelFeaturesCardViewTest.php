@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Tests\Unit\ViewModels;
 
 use PHPUnit\Framework\TestCase;
-use Tygh\Addons\TravelCore\Services\FeatureGroupChoice;
 use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\Tests\Support\DbStub;
 use Tygh\Addons\TravelCore\ViewModels\HotelFeaturesCardView;
@@ -13,8 +12,8 @@ use Tygh\Registry;
 
 /**
  * Feature Mappings › Hotels, "CS-Cart features for hotel details": a row per
- * detail, the feature it is written to and where that feature stands against
- * the tab's group (docs/packages-features-seo-plan.md §2).
+ * detail with the feature it is written to, and the lists of features
+ * (docs/packages-features-seo-plan.md §2).
  */
 final class HotelFeaturesCardViewTest extends TestCase
 {
@@ -33,42 +32,30 @@ final class HotelFeaturesCardViewTest extends TestCase
         ];
     }
 
-    public function testEachDetailShowsItsFeatureAndWhereItStands(): void
+    public function testEachDetailShowsItsFeature(): void
     {
         $card = (new HotelFeaturesCardView())->build(
             ['stars' => 2, 'board' => 1, 'city' => 5, 'beach_access' => 7, 'room_type' => 66],
-            10,
             self::features(),
             self::GROUPS,
             ['stars' => 5, 'board' => 9, 'travel_group' => 4],
         );
 
-        self::assertSame(10, $card['group_id']);
-        self::assertSame('Hotels', $card['group_name']);
+        self::assertSame([10, 20, 0], array_column($card['optgroups'], 'group_id'), 'every feature, by CS-Cart group');
         self::assertSame(array_keys(HotelFeatureSettings::FIELDS), array_column($card['rows'], 'type'), 'every detail, in the card order');
         self::assertSame(array_values(HotelFeatureSettings::FIELDS), array_column($card['rows'], 'setting'));
 
         $rows = array_column($card['rows'], null, 'type');
-        self::assertSame(FeatureGroupChoice::OK, $rows['stars']['placement']);
-        self::assertSame('N', $rows['stars']['style']);
-        self::assertSame(5, $rows['stars']['values']);
-        self::assertSame(FeatureGroupChoice::OUTSIDE, $rows['city']['placement'], 'in no group');
-        self::assertSame(FeatureGroupChoice::OUTSIDE, $rows['beach_access']['placement']);
-        self::assertSame(FeatureGroupChoice::MISSING, $rows['room_type']['placement']);
-        self::assertSame('', $rows['room_type']['style']);
-        self::assertSame(FeatureGroupChoice::NONE, $rows['resort']['placement']);
+        self::assertSame([2, 'N', 5], [$rows['stars']['feature_id'], $rows['stars']['style'], $rows['stars']['values']]);
+        self::assertSame([7, 'S'], [$rows['beach_access']['feature_id'], $rows['beach_access']['style']], 'any feature can be chosen, whatever its group');
+        self::assertSame([66, ''], [$rows['room_type']['feature_id'], $rows['room_type']['style']]);
         self::assertSame(0, $rows['resort']['feature_id']);
-        self::assertSame(2, $card['outside'], 'city and beach access; a deleted feature is not "outside"');
-        self::assertSame(
-            ['total' => 4, 'outside' => 2, 'home_id' => 0, 'home_name' => ''],
-            $card['summary'],
-            'the check beside the group: four chosen, two outside it, the deleted one in neither',
-        );
+        self::assertSame(['room_type'], array_column(array_filter($card['rows'], static fn (array $row): bool => $row['missing']), 'type'), 'only the deleted one');
     }
 
     public function testTheValuesNoteSaysHowAValueIsMadeWhenItIsNotMapped(): void
     {
-        $card = (new HotelFeaturesCardView())->build([], 0, self::features(), self::GROUPS, []);
+        $card = (new HotelFeaturesCardView())->build([], self::features(), self::GROUPS, []);
         $notes = array_column($card['rows'], 'note', 'type');
 
         self::assertSame(HotelFeaturesCardView::NOTE_DERIVED, $notes['travel_group']);
@@ -105,18 +92,6 @@ final class HotelFeaturesCardViewTest extends TestCase
         self::assertSame(0, $rows['resort']['unlinked'], 'no values yet');
     }
 
-    public function testWithoutAGroupNothingIsFlaggedAndEveryGroupIsListed(): void
-    {
-        $card = (new HotelFeaturesCardView())->build(['beach_access' => 7, 'city' => 5], 99, self::features(), self::GROUPS, []);
-
-        self::assertSame(0, $card['group_id'], 'the stored group was deleted in CS-Cart');
-        self::assertSame('', $card['group_name']);
-        self::assertSame(0, $card['outside']);
-        self::assertSame(['total' => 2, 'outside' => 0, 'home_id' => 0, 'home_name' => ''], $card['summary']);
-        self::assertSame([10, 20, 0], array_column($card['optgroups'], 'group_id'));
-        self::assertSame(self::GROUPS, $card['groups']);
-    }
-
     public function testTheTabLoadsTheSavedSettingsAndTheDashboardCounts(): void
     {
         DbStub::reset();
@@ -136,7 +111,7 @@ final class HotelFeaturesCardViewTest extends TestCase
         self::assertSame(2, $rows['stars']['feature_id']);
         self::assertSame(4, $rows['stars']['values']);
         self::assertSame(0, $rows['board']['values']);
-        self::assertSame(FeatureGroupChoice::OK, $rows['stars']['placement'], 'no group saved: nothing is outside');
-        self::assertSame([10 => 'Hotels'], $card['groups']);
+        self::assertFalse($rows['stars']['missing']);
+        self::assertSame(['Hotels'], array_column($card['optgroups'], 'name'));
     }
 }

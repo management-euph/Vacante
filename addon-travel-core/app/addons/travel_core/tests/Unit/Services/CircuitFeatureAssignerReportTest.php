@@ -51,7 +51,7 @@ final class CircuitFeatureAssignerReportTest extends TestCase
      * @param array<string, int> $features field => feature_id
      * @param array<string, array<array-key, int>> $values
      *
-     * @return array{group_id: int, features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}}
+     * @return array{features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}}
      */
     private static function config(array $features, array $values = []): array
     {

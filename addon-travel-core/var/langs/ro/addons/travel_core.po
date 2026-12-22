@@ -5642,14 +5642,6 @@ msgctxt "Languages::travel_core.fmc_intro"
 msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al circuitului. Caracteristica își păstrează stilul (număr, text sau listă de valori), deci filtrele din magazin rămân cele configurate în CS-Cart."
 
-msgctxt "Languages::travel_core.fmc_group"
-msgid "Feature group for circuits"
-msgstr "Grupul de caracteristici pentru circuite"
-
-msgctxt "Languages::travel_core.fmc_group_any"
-msgid "Any group (nothing marked)"
-msgstr "Orice grup (nimic marcat)"
-
 msgctxt "Languages::travel_core.fmc_col_fact"
 msgid "Circuit detail"
 msgstr "Detaliu circuit"
@@ -6143,14 +6135,6 @@ msgctxt "Languages::travel_core.fmh_title"
 msgid "CS-Cart features for hotel details"
 msgstr "Caracteristici CS-Cart pentru detaliile hotelurilor"
 
-msgctxt "Languages::travel_core.fmh_group"
-msgid "Feature group for hotels"
-msgstr "Grupul de caracteristici pentru hoteluri"
-
-msgctxt "Languages::travel_core.fm_group_hint"
-msgid "Its features come first in every list below. A chosen feature from another group is marked on its row."
-msgstr "Caracteristicile lui apar primele în fiecare listă de mai jos. O caracteristică aleasă din alt grup este marcată pe rândul ei."
-
 msgctxt "Languages::travel_core.fmh_col_detail"
 msgid "Hotel detail"
 msgstr "Detaliu hotel"
@@ -6219,77 +6203,17 @@ msgctxt "Languages::travel_core.fmh_saved"
 msgid "The CS-Cart features for hotel details were saved."
 msgstr "Caracteristicile CS-Cart pentru detaliile hotelurilor au fost salvate."
 
-msgctxt "Languages::travel_core.fmh_attention_outside"
-msgid "[count] hotel details are written to a feature outside the [group] group."
-msgstr "[count] detalii ale hotelului se scriu într-o caracteristică din afara grupului [group]."
-
-msgctxt "Languages::travel_core.fm_optgroup_chosen"
-msgid "[group] (this tab's group)"
-msgstr "[group] (grupul acestei file)"
-
-msgctxt "Languages::travel_core.fm_change_group"
-msgid "Change its group in Products › Features"
-msgstr "Schimbați-i grupul în Produse › Caracteristici"
-
-msgctxt "Languages::travel_core.fg_check_any"
-msgid "No group chosen: every feature is listed alike, none is marked"
-msgstr "Niciun grup ales: toate caracteristicile sunt listate la fel, niciuna nu este marcată"
-
-msgctxt "Languages::travel_core.fg_check_empty"
-msgid "No feature chosen yet"
-msgstr "Nicio caracteristică aleasă încă"
-
-msgctxt "Languages::travel_core.fg_check_all_in"
-msgid "All [count] chosen features are in [group]"
-msgstr "Toate cele [count] caracteristici alese sunt în [group]"
-
-msgctxt "Languages::travel_core.fg_check_one_in"
-msgid "The chosen feature is in [group]"
-msgstr "Caracteristica aleasă este în [group]"
-
-msgctxt "Languages::travel_core.fg_check_out"
-msgid "[count] of [total] chosen features are not in [group]"
-msgstr "[count] din [total] caracteristici alese nu sunt în [group]"
-
-msgctxt "Languages::travel_core.fg_check_out_one"
-msgid "1 of [total] chosen features is not in [group]"
-msgstr "1 din [total] caracteristici alese nu este în [group]"
-
-msgctxt "Languages::travel_core.fg_check_one_out"
-msgid "The chosen feature is not in [group]"
-msgstr "Caracteristica aleasă nu este în [group]"
-
-msgctxt "Languages::travel_core.fg_home_all"
-msgid "They are all in [group]."
-msgstr "Toate sunt în [group]."
-
-msgctxt "Languages::travel_core.fg_home_one"
-msgid "It is in [group]."
-msgstr "Este în [group]."
-
-msgctxt "Languages::travel_core.fg_use"
-msgid "Use [group]"
-msgstr "Folosiți [group]"
-
 msgctxt "Languages::travel_core.fg_tag_in"
 msgid "In [group]"
 msgstr "În [group]"
-
-msgctxt "Languages::travel_core.fg_tag_out"
-msgid "In [current], not [group]"
-msgstr "În [current], nu în [group]"
-
-msgctxt "Languages::travel_core.fg_tag_out_none"
-msgid "In no group, not [group]"
-msgstr "În niciun grup, nu în [group]"
 
 msgctxt "Languages::travel_core.fg_tag_none"
 msgid "In no group"
 msgstr "În niciun grup"
 
-msgctxt "Languages::travel_core.fg_change"
-msgid "Change its group"
-msgstr "Schimbați-i grupul"
+msgctxt "Languages::travel_core.fg_edit"
+msgid "Edit this feature in Products › Features"
+msgstr "Editează caracteristica în Produse › Caracteristici"
 
 msgctxt "Languages::travel_core.fg_unsaved"
 msgid "Not saved yet"
@@ -6318,10 +6242,6 @@ msgstr "Deschideți Mapare Caracteristici"
 msgctxt "Languages::travel_core.fmp_intro"
 msgid "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Un pachet este un hotel vândut cu transport, deci detaliile lui se scriu în produsul hotelului. Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al pachetului. Caracteristica își păstrează stilul, deci filtrele din magazin rămân cele configurate în CS-Cart."
-
-msgctxt "Languages::travel_core.fmp_group"
-msgid "Feature group for packages"
-msgstr "Grupul de caracteristici pentru pachete"
 
 msgctxt "Languages::travel_core.fmp_col_fact"
 msgid "Package detail"

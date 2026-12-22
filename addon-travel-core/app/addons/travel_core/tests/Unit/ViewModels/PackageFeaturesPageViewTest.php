@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Tests\Unit\ViewModels;
 
 use PHPUnit\Framework\TestCase;
-use Tygh\Addons\TravelCore\Services\FeatureGroupChoice;
 use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 use Tygh\Addons\TravelCore\ViewModels\PackageFeaturesPageView;
 
 /**
  * Feature Mappings › Packages: a row per package fact with the feature it is
- * written to, where that feature stands against the tab's group, the style
- * the fact needs when the feature cannot hold it, the hotel detail the
- * feature already holds, and the suppliers whose routes give the fact.
+ * written to, the style the fact needs when the feature cannot hold it, the
+ * hotel detail the feature already holds, and the suppliers whose routes
+ * give the fact.
  */
 final class PackageFeaturesPageViewTest extends TestCase
 {
@@ -27,7 +26,6 @@ final class PackageFeaturesPageViewTest extends TestCase
             60 => ['name' => 'Aeroport plecare', 'type' => 'S', 'style' => 'S', 'group_id' => 3, 'group' => 'Packages'],
         ];
         $config = PackageFeatureConfig::normalize([
-            'group_id' => 3,
             'features' => ['transport' => 10, 'departure_city' => 20, 'nights' => 99, 'available' => 50, 'departure_airport' => 60],
             'values' => ['transport' => ['bus' => 501]],
         ]);
@@ -35,7 +33,7 @@ final class PackageFeaturesPageViewTest extends TestCase
         return (new PackageFeaturesPageView())->build(
             $config,
             $features,
-            [3 => 'Packages', 1 => 'Hotels'],
+            [1 => 'Hotels', 3 => 'Packages'],
             ['stars' => 20, 'board' => 0],
             [
                 'sphinx' => ['label' => 'Sphinx', 'fields' => PackageFeatureConfig::FIELDS],
@@ -62,30 +60,24 @@ final class PackageFeaturesPageViewTest extends TestCase
         $page = self::page();
 
         self::assertSame(PackageFeatureConfig::FIELDS, array_column($page['rows'], 'field'), 'every fact, in the page\'s order');
-        self::assertSame([3, 'Packages'], [$page['group_id'], $page['group_name']]);
         self::assertSame(['bus', 'flight'], $page['transports']);
         self::assertSame(501, $page['config']['values']['transport']['bus']);
         self::assertSame([501 => 'Autocar', 502 => 'Avion'], $page['transport_variants']);
-        self::assertSame(3, $page['optgroups'][0]['group_id'], 'the tab\'s group first');
-        self::assertSame(
-            ['total' => 4, 'outside' => 2, 'home_id' => 0, 'home_name' => ''],
-            $page['summary'],
-            'the check beside the group: Stele (Hotels) and Cu transport (no group) are outside it; the deleted one counts in neither',
-        );
+        self::assertSame(['Hotels', 'Packages', ''], array_column($page['optgroups'], 'name'), 'every feature, by CS-Cart group');
     }
 
-    public function testWhereEachFeatureStands(): void
+    public function testWhatEachFeatureHolds(): void
     {
         $rows = self::rows();
 
         self::assertSame(
-            ['feature_id' => 10, 'placement' => FeatureGroupChoice::OK, 'style' => 'M', 'needs' => '', 'hotel_detail' => ''],
-            array_intersect_key($rows['transport'], array_flip(['feature_id', 'placement', 'style', 'needs', 'hotel_detail'])),
+            ['feature_id' => 10, 'missing' => false, 'style' => 'M', 'needs' => '', 'hotel_detail' => ''],
+            array_intersect_key($rows['transport'], array_flip(['feature_id', 'missing', 'style', 'needs', 'hotel_detail'])),
         );
-        self::assertSame([FeatureGroupChoice::OUTSIDE, 'checkbox'], [$rows['available']['placement'], $rows['available']['needs']], 'a one-value list cannot say yes or no');
+        self::assertSame([false, 'checkbox'], [$rows['available']['missing'], $rows['available']['needs']], 'a one-value list cannot say yes or no');
         self::assertSame('stars', $rows['departure_city']['hotel_detail'], 'it holds the hotel\'s stars: never written');
-        self::assertSame([FeatureGroupChoice::MISSING, '', ''], [$rows['nights']['placement'], $rows['nights']['style'], $rows['nights']['needs']]);
-        self::assertSame([FeatureGroupChoice::NONE, 0], [$rows['month']['placement'], $rows['month']['feature_id']]);
+        self::assertSame([true, '', ''], [$rows['nights']['missing'], $rows['nights']['style'], $rows['nights']['needs']], 'deleted in CS-Cart');
+        self::assertSame([false, 0], [$rows['month']['missing'], $rows['month']['feature_id']], 'none chosen');
     }
 
     public function testTheSuppliersThatGiveEachFact(): void

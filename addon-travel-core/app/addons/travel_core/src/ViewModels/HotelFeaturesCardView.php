@@ -6,20 +6,20 @@ namespace Tygh\Addons\TravelCore\ViewModels;
 
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FeatureCatalog;
-use Tygh\Addons\TravelCore\Services\FeatureGroupChoice;
+use Tygh\Addons\TravelCore\Services\FeatureOptgroups;
 use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 
 /**
  * Feature Mappings › Hotels, "CS-Cart features for hotel details": one row
- * per hotel detail with the feature it is written to, where that feature
- * stands against the tab's group, its style, how many values it has and how
- * many are not linked to a CS-Cart variant yet, which providers send them,
- * and how its values are made; and the check beside the group
- * (FeatureGroupChoice::summary()).
+ * per hotel detail with the feature it is written to (or that it no longer
+ * exists), its style, how many values it has and how many are not linked to
+ * a CS-Cart variant yet, which providers send them, and how its values are
+ * made; and the lists of features, by CS-Cart group (FeatureOptgroups).
  *
- * @phpstan-import-type Feature from FeatureGroupChoice
+ * @phpstan-import-type Feature from FeatureOptgroups
+ * @phpstan-import-type Optgroup from FeatureOptgroups
  * @phpstan-type Chip array{provider: string, label: string, state: string, count: int}
- * @phpstan-type Row array{type: string, setting: string, feature_id: int, placement: string, style: string, values: int, unlinked: int, providers: list<Chip>, note: string}
+ * @phpstan-type Row array{type: string, setting: string, feature_id: int, missing: bool, style: string, values: int, unlinked: int, providers: list<Chip>, note: string}
  */
 final class HotelFeaturesCardView
 {
@@ -37,22 +37,14 @@ final class HotelFeaturesCardView
     ];
 
     /**
-     * The card for the Hotels tab: the saved settings and group, the store's
-     * features, and each detail's values from the dashboard's per-type stats
+     * The card for the Hotels tab: the saved settings, the store's features,
+     * and each detail's values from the dashboard's per-type stats
      * ('total', 'unmapped' and 'coverage', FeatureMappingsView::coverage()):
      * how many, how many are not linked yet, and the providers that send them.
      *
      * @param array<array-key, array<string, mixed>> $typeStats the dashboard's per-type stats
      *
-     * @return array{
-     *     group_id: int,
-     *     group_name: string,
-     *     groups: array<int, string>,
-     *     optgroups: list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>,
-     *     rows: list<Row>,
-     *     outside: int,
-     *     summary: array{total: int, outside: int, home_id: int, home_name: string}
-     * }
+     * @return array{optgroups: list<Optgroup>, rows: list<Row>}
      */
     public static function load(string $lang, array $typeStats): array
     {
@@ -67,7 +59,6 @@ final class HotelFeaturesCardView
 
         return (new self())->build(
             HotelFeatureSettings::features(),
-            HotelFeatureSettings::groupId(),
             FeatureCatalog::features($lang),
             FeatureCatalog::groups($lang),
             $values,
@@ -78,42 +69,25 @@ final class HotelFeaturesCardView
 
     /**
      * @param array<string, int> $chosen HotelFeatureSettings::features()
-     * @param int $groupId HotelFeatureSettings::groupId()
      * @param array<int, Feature> $features FeatureCatalog::features()
      * @param array<int, string> $groups FeatureCatalog::groups()
      * @param array<string, int> $values feature type => how many mapped values it has
      * @param array<string, int> $unlinked feature type => how many have no CS-Cart variant yet
      * @param array<string, list<Chip>> $coverage feature type => the providers that send its values, or should
      *
-     * @return array{
-     *     group_id: int,
-     *     group_name: string,
-     *     groups: array<int, string>,
-     *     optgroups: list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>,
-     *     rows: list<Row>,
-     *     outside: int,
-     *     summary: array{total: int, outside: int, home_id: int, home_name: string}
-     * }
+     * @return array{optgroups: list<Optgroup>, rows: list<Row>}
      */
-    public function build(array $chosen, int $groupId, array $features, array $groups, array $values, array $unlinked = [], array $coverage = []): array
+    public function build(array $chosen, array $features, array $groups, array $values, array $unlinked = [], array $coverage = []): array
     {
-        $groupId = FeatureGroupChoice::groupOf($groupId, $groups);
-
         $rows = [];
-        $outside = 0;
         foreach (HotelFeatureSettings::FIELDS as $type => $setting) {
             $featureId = $chosen[$type] ?? 0;
-            $placement = FeatureGroupChoice::placement($featureId, $features, $groupId);
-            if ($placement === FeatureGroupChoice::OUTSIDE) {
-                $outside++;
-            }
-            $feature = $features[$featureId] ?? null;
             $rows[] = [
                 'type' => $type,
                 'setting' => $setting,
                 'feature_id' => $featureId,
-                'placement' => $placement,
-                'style' => $feature['style'] ?? '',
+                'missing' => FeatureOptgroups::isMissing($featureId, $features),
+                'style' => $features[$featureId]['style'] ?? '',
                 'values' => max(0, $values[$type] ?? 0),
                 'unlinked' => max(0, $unlinked[$type] ?? 0),
                 'providers' => $coverage[$type] ?? [],
@@ -122,13 +96,8 @@ final class HotelFeaturesCardView
         }
 
         return [
-            'group_id' => $groupId,
-            'group_name' => $groups[$groupId] ?? '',
-            'groups' => $groups,
-            'optgroups' => FeatureGroupChoice::optgroups($features, $groups, $groupId),
+            'optgroups' => FeatureOptgroups::build($features, $groups),
             'rows' => $rows,
-            'outside' => $outside,
-            'summary' => FeatureGroupChoice::summary(array_column($rows, 'feature_id'), $features, $groupId),
         ];
     }
 

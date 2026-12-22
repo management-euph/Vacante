@@ -34,7 +34,7 @@ final class CircuitFeatureAssigner
     private readonly FeatureValueWriter $writer;
 
     /**
-     * @param array{group_id: int, features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}}|null $config the mapping; null reads the saved one
+     * @param array{features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}}|null $config the mapping; null reads the saved one
      */
     public function __construct(private ?array $config = null, ?FeatureValueWriter $writer = null)
     {

@@ -5642,14 +5642,6 @@ msgctxt "Languages::travel_core.fmc_intro"
 msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 
-msgctxt "Languages::travel_core.fmc_group"
-msgid "Feature group for circuits"
-msgstr "Feature group for circuits"
-
-msgctxt "Languages::travel_core.fmc_group_any"
-msgid "Any group (nothing marked)"
-msgstr "Any group (nothing marked)"
-
 msgctxt "Languages::travel_core.fmc_col_fact"
 msgid "Circuit detail"
 msgstr "Circuit detail"
@@ -6143,14 +6135,6 @@ msgctxt "Languages::travel_core.fmh_title"
 msgid "CS-Cart features for hotel details"
 msgstr "CS-Cart features for hotel details"
 
-msgctxt "Languages::travel_core.fmh_group"
-msgid "Feature group for hotels"
-msgstr "Feature group for hotels"
-
-msgctxt "Languages::travel_core.fm_group_hint"
-msgid "Its features come first in every list below. A chosen feature from another group is marked on its row."
-msgstr "Its features come first in every list below. A chosen feature from another group is marked on its row."
-
 msgctxt "Languages::travel_core.fmh_col_detail"
 msgid "Hotel detail"
 msgstr "Hotel detail"
@@ -6219,77 +6203,17 @@ msgctxt "Languages::travel_core.fmh_saved"
 msgid "The CS-Cart features for hotel details were saved."
 msgstr "The CS-Cart features for hotel details were saved."
 
-msgctxt "Languages::travel_core.fmh_attention_outside"
-msgid "[count] hotel details are written to a feature outside the [group] group."
-msgstr "[count] hotel details are written to a feature outside the [group] group."
-
-msgctxt "Languages::travel_core.fm_optgroup_chosen"
-msgid "[group] (this tab's group)"
-msgstr "[group] (this tab's group)"
-
-msgctxt "Languages::travel_core.fm_change_group"
-msgid "Change its group in Products › Features"
-msgstr "Change its group in Products › Features"
-
-msgctxt "Languages::travel_core.fg_check_any"
-msgid "No group chosen: every feature is listed alike, none is marked"
-msgstr "No group chosen: every feature is listed alike, none is marked"
-
-msgctxt "Languages::travel_core.fg_check_empty"
-msgid "No feature chosen yet"
-msgstr "No feature chosen yet"
-
-msgctxt "Languages::travel_core.fg_check_all_in"
-msgid "All [count] chosen features are in [group]"
-msgstr "All [count] chosen features are in [group]"
-
-msgctxt "Languages::travel_core.fg_check_one_in"
-msgid "The chosen feature is in [group]"
-msgstr "The chosen feature is in [group]"
-
-msgctxt "Languages::travel_core.fg_check_out"
-msgid "[count] of [total] chosen features are not in [group]"
-msgstr "[count] of [total] chosen features are not in [group]"
-
-msgctxt "Languages::travel_core.fg_check_out_one"
-msgid "1 of [total] chosen features is not in [group]"
-msgstr "1 of [total] chosen features is not in [group]"
-
-msgctxt "Languages::travel_core.fg_check_one_out"
-msgid "The chosen feature is not in [group]"
-msgstr "The chosen feature is not in [group]"
-
-msgctxt "Languages::travel_core.fg_home_all"
-msgid "They are all in [group]."
-msgstr "They are all in [group]."
-
-msgctxt "Languages::travel_core.fg_home_one"
-msgid "It is in [group]."
-msgstr "It is in [group]."
-
-msgctxt "Languages::travel_core.fg_use"
-msgid "Use [group]"
-msgstr "Use [group]"
-
 msgctxt "Languages::travel_core.fg_tag_in"
 msgid "In [group]"
 msgstr "In [group]"
-
-msgctxt "Languages::travel_core.fg_tag_out"
-msgid "In [current], not [group]"
-msgstr "In [current], not [group]"
-
-msgctxt "Languages::travel_core.fg_tag_out_none"
-msgid "In no group, not [group]"
-msgstr "In no group, not [group]"
 
 msgctxt "Languages::travel_core.fg_tag_none"
 msgid "In no group"
 msgstr "In no group"
 
-msgctxt "Languages::travel_core.fg_change"
-msgid "Change its group"
-msgstr "Change its group"
+msgctxt "Languages::travel_core.fg_edit"
+msgid "Edit this feature in Products › Features"
+msgstr "Edit this feature in Products › Features"
 
 msgctxt "Languages::travel_core.fg_unsaved"
 msgid "Not saved yet"
@@ -6318,10 +6242,6 @@ msgstr "Open Feature Mappings"
 msgctxt "Languages::travel_core.fmp_intro"
 msgid "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
-
-msgctxt "Languages::travel_core.fmp_group"
-msgid "Feature group for packages"
-msgstr "Feature group for packages"
 
 msgctxt "Languages::travel_core.fmp_col_fact"
 msgid "Package detail"

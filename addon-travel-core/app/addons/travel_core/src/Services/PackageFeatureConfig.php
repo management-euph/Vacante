@@ -9,9 +9,9 @@ use Tygh\Addons\TravelCore\Dto\Package\PackageRoute;
 /**
  * The admin's mapping of a hotel's package facts to CS-Cart product
  * features (Feature Mappings › Packages; docs/packages-features-seo-plan.md
- * §3): the feature group, one feature per fact, and the feature value each
- * transport and each month is linked to. Stored as Circuits' is
- * (FeatureMappingDocument), under its own key.
+ * §3): one feature per fact, and the feature value each transport and each
+ * month is linked to. Stored as Circuits' is (FeatureMappingDocument), under
+ * its own key.
  *
  * @phpstan-import-type Mapping from FeatureMappingDocument
  */

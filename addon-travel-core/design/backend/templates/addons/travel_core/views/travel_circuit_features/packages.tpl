@@ -7,9 +7,8 @@
  * and month are linked to the values the admin created; departure cities and
  * airports get a value created when it is missing. A feature that already
  * holds a hotel detail (Feature Mappings › Hotels) is flagged and never
- * written. Every feature is offered, the tab's group first
- * (components/feature_select.tpl), chosen in the bar at the top
- * (components/feature_group_bar.tpl).
+ * written. Every feature is offered, by CS-Cart feature group
+ * (components/feature_select.tpl).
  *}
 {capture name="mainbox"}
 
@@ -21,16 +20,6 @@
 
 <form action="{"travel_circuit_features.update_packages"|fn_url}" method="post" name="package_features_form" class="form-horizontal">
     <input type="hidden" name="security_hash" value="{$security_hash}">
-
-    {include file="addons/travel_core/components/feature_group_bar.tpl"
-        id="fmp_group"
-        name="package_features[group_id]"
-        label=__("travel_core.fmp_group")
-        groups=$pp.groups
-        group_id=$pp.group_id
-        group_name=$pp.group_name
-        summary=$pp.summary
-    }
 
     <div class="table-responsive-wrapper">
     <table class="table table-middle table--relative table-responsive">
@@ -52,11 +41,9 @@
                     {include file="addons/travel_core/components/feature_select.tpl"
                         name="package_features[features][`$field`]"
                         selected=$row.feature_id
+                        missing=$row.missing
                         optgroups=$pp.optgroups
-                        placement=$row.placement
                         label=__("travel_core.fmp_field_`$field`")
-                        group_id=$pp.group_id
-                        group_name=$pp.group_name
                     }
                     {if $row.hotel_detail}
                         {$hotel_detail = $row.hotel_detail}
@@ -126,8 +113,7 @@
     {/if}
 
     <div class="buttons-container">
-        <span class="travel-fg-unsaved" data-travel-fg-unsaved hidden>{__("travel_core.fg_unsaved")}</span>
-        <button type="submit" class="btn btn-primary">{__("save")}</button>
+        {include file="addons/travel_core/components/feature_form_foot.tpl"}
     </div>
 </form>
 

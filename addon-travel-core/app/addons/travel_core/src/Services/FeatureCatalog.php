@@ -9,8 +9,8 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 /**
  * The CS-Cart features the Feature Mappings tabs offer: the feature groups,
  * every feature with the group it sits in, and the values of one feature.
- * Shared by the Hotels card and the Circuits tab; FeatureGroupChoice orders
- * the features by the tab's group.
+ * Shared by the Hotels card and the Circuits and Packages tabs, whose lists
+ * FeatureOptgroups builds.
  *
  * A feature is named as Products › Features names it: by its Name, which
  * only the admin panel shows (CS-Cart 4.13+, internal_name), else by its

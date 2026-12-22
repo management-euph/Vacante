@@ -62,29 +62,23 @@ final class HotelFeatureSettingsTest extends TestCase
 
     public function testThePostedCardIsBroughtToWhatIsSaved(): void
     {
-        $features = [12 => [], 31 => [], 40 => []];
-        $groups = [10 => 'Hotels', 20 => 'Packages'];
-
         $saved = HotelFeatureSettings::normalize([
-            'group_id' => '10',
             'features' => ['stars' => '12', 'board' => '99', 'room_type' => '-31', 'city' => '40', 'unknown' => '12'],
-        ], $features, $groups);
+        ], [12 => [], 31 => [], 40 => []]);
 
-        self::assertSame(10, $saved['group_id']);
-        self::assertSame(array_keys(HotelFeatureSettings::FIELDS), array_keys($saved['features']), 'every detail, nothing else');
-        self::assertSame(12, $saved['features']['stars']);
-        self::assertSame(0, $saved['features']['board'], 'no such feature');
-        self::assertSame(0, $saved['features']['room_type'], 'a negative id is not a feature');
-        self::assertSame(40, $saved['features']['city']);
-        self::assertSame(0, $saved['features']['beach_access'], 'not posted: none');
+        self::assertSame(array_keys(HotelFeatureSettings::FIELDS), array_keys($saved), 'every detail, nothing else');
+        self::assertSame(12, $saved['stars']);
+        self::assertSame(0, $saved['board'], 'no such feature');
+        self::assertSame(0, $saved['room_type'], 'a negative id is not a feature');
+        self::assertSame(40, $saved['city']);
+        self::assertSame(0, $saved['beach_access'], 'not posted: none');
     }
 
-    public function testAnUnknownGroupOrNoInputSavesNone(): void
+    public function testNoInputSavesNone(): void
     {
-        $saved = HotelFeatureSettings::normalize(['group_id' => '77', 'features' => 'not a list'], [12 => []], [10 => 'Hotels']);
+        $none = array_fill_keys(array_keys(HotelFeatureSettings::FIELDS), 0);
 
-        self::assertSame(0, $saved['group_id']);
-        self::assertSame(array_fill_keys(array_keys(HotelFeatureSettings::FIELDS), 0), $saved['features']);
-        self::assertSame(0, HotelFeatureSettings::groupId(), 'nothing stored yet');
+        self::assertSame($none, HotelFeatureSettings::normalize(['features' => 'not a list'], [12 => []]));
+        self::assertSame($none, HotelFeatureSettings::normalize([], [12 => []]));
     }
 }

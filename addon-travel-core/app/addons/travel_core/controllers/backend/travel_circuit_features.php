@@ -17,7 +17,7 @@ use Tygh\Tygh;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\CircuitFeatureConfig;
 use Tygh\Addons\TravelCore\Services\FeatureCatalog;
-use Tygh\Addons\TravelCore\Services\FeatureGroupChoice;
+use Tygh\Addons\TravelCore\Services\FeatureOptgroups;
 use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 use Tygh\Addons\TravelCore\Services\PackageFeatures;
 use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
@@ -91,31 +91,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // ── GET: Circuits tab — one feature per circuit fact ──
-// Every feature is offered, the tab's group first and the other groups after
-// it (FeatureGroupChoice); a mapped feature outside the group is marked, and
-// the check beside the group counts them (FeatureGroupChoice::summary()).
+// Every feature is offered, by CS-Cart group (FeatureOptgroups).
 if ($mode === 'manage') {
     $lang = TypeCoerce::toString(DESCR_SL);
     $config = CircuitFeatureConfig::load();
-    $groups = FeatureCatalog::groups($lang);
     $features = FeatureCatalog::features($lang);
-    $groupId = FeatureGroupChoice::groupOf($config['group_id'], $groups);
-    $placement = [];
+    $missing = [];
     foreach ($config['features'] as $field => $featureId) {
-        $placement[$field] = FeatureGroupChoice::placement($featureId, $features, $groupId);
+        $missing[$field] = FeatureOptgroups::isMissing($featureId, $features);
     }
 
     $view->assign('fm_tab', 'circuits');
     $view->assign('circuit_config', $config);
     $view->assign('circuit_fields', CircuitFeatureConfig::FIELDS);
     $view->assign('circuit_transports', CircuitFeatureConfig::TRANSPORTS);
-    $view->assign('circuit_groups', $groups);
-    $view->assign('circuit_group_id', $groupId);
-    $view->assign('circuit_group_name', $groups[$groupId] ?? '');
     $view->assign('circuit_feature_list', $features);
-    $view->assign('circuit_optgroups', FeatureGroupChoice::optgroups($features, $groups, $groupId));
-    $view->assign('circuit_placement', $placement);
-    $view->assign('circuit_summary', FeatureGroupChoice::summary($config['features'], $features, $groupId));
+    $view->assign('circuit_optgroups', FeatureOptgroups::build($features, FeatureCatalog::groups($lang)));
+    $view->assign('circuit_missing', $missing);
     $view->assign('transport_variants', FeatureCatalog::variants($config['features']['transport'], $lang));
     $view->assign('month_variants', FeatureCatalog::variants($config['features']['month'], $lang));
 }

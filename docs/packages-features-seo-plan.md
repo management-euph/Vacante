@@ -17,7 +17,7 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
 | Area | Today |
 |---|---|
 | Hotel features | Settings › Travel Core › "Feature Mapping": 11 selectboxes (`feature_id_*` in `addon.xml`), each listing every CS-Cart feature (`fn_travel_core_get_feature_variants()`), with no grouping. The values, aliases and raw values are on Travel › Feature Mappings › Hotels (`travel_feature_mappings`). Step 2 moved the selectboxes to that page (§2). |
-| Circuit features | Feature Mappings › Circuits (`travel_circuit_features.manage`): `CircuitFeatureConfig`, one JSON document in `?:storage_data` (`travel_core_circuit_features`), with a "Feature group for circuits" filter, 11 facts, transport and month values linked by hand, and "Apply to all circuits" (`CircuitFeatureAssigner`). |
+| Circuit features | Feature Mappings › Circuits (`travel_circuit_features.manage`): `CircuitFeatureConfig`, one JSON document in `?:storage_data` (`travel_core_circuit_features`), with a "Feature group for circuits" filter (gone since 2026-12-21, §2), 11 facts, transport and month values linked by hand, and "Apply to all circuits" (`CircuitFeatureAssigner`). |
 | Package features | Feature Mappings › Packages (`travel_circuit_features.packages`): "Nothing to map for packages yet." Step 3 built it (§3). |
 | Packages | **No product of their own.** Hotels and circuits become CS-Cart products because the suppliers list them (Sphinx `static/hotels`, `static/circuits`), each with its own id. There is no such list of packages: Sphinx lists package routes (`static/package-routes`: a transport, a departure city, a destination, dates and nights), and a package with its price exists only as the answer to a search for a date (`packages/search`). So a package is a way to buy a hotel: a Sphinx or Eurosite hotel product is sold accommodation only, by coach or by plane, "Doar cazare / Cu autocarul / Cu avionul" (board 16.2, `PackageModesProviderInterface`). The data is the saved routes: `?:sphinx_package_routes` (transport, departure id, name, IATA, arrival id, name, IATA, dates, nights), matched to the hotel's destination or the nearest place above it with routes of its own (`PackageDepartures::reaching()`, §9), and `?:eurosite_package_routes` (transport, departure city, destination city, zone and country, dates; nights from the add-on's package-nights setting). Offers (price, flights, transfers, services) are asked live when a guest searches and are not saved in the database. Sphinx's `packages_category_id` setting exists, but no package product is ever created. |
 | SEO templates | One page per supplier add-on (Eurosite, Novoton, Sphinx), each under its own admin menu, all drawn by Travel Core (`components/seo_templates_page.tpl`, `functions/seo.php`), with a row of links to the other suppliers' pages at the top. Each is stored in `travel_core_seo_<addon>`. Six fields per language. **Hotels only.** A circuit product gets its name and the supplier's summary and description (`CircuitProductFactory`), with no page title, meta description or keywords. Only Sphinx sells circuits; Sphinx and Eurosite sell packages. Step 4 made them sets per supplier and type, step 5 added the packages: Sphinx's page has a Hotels, a Packages and a Circuits tab, Eurosite's a Hotels and a Packages tab (§4). |
@@ -25,19 +25,15 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
 
 ## 2. Feature groups (canvas row 1) — built
 
-- Each Feature Mappings tab gets a **"Feature group for …"** selector. The
-  Circuits tab already has one, and the Hotels and Packages tabs get the same.
-  Its features come first in every list. The other groups follow, one
-  `<optgroup>` each, so a feature shared by two types can still be picked (a
-  CS-Cart feature sits in one group only).
-- The groups Hotels, Circuits and Packages are created by hand in
-  Products › Features (decision 2): the page lists the groups there are and
-  creates none.
-- A mapped feature outside its tab's group is tagged on its row ("In Hotel,
-  not Package"), with a link to the feature in Products › Features, where
-  its group is changed. The page never
-  changes a CS-Cart feature itself: moving one changes the group it shows
-  under on the storefront and the categories it applies to.
+- Hotels, circuits and packages are distinct products and share no feature
+  (decision 7). Each type has its own CS-Cart group, created by hand in
+  Products › Features (decision 2). A fact two types have, such as Transport
+  or Nights, gets a feature in each type's group, with its own values.
+- Feature Mappings itself chooses no group (decision 6). Every list offers
+  every feature, one `<optgroup>` per CS-Cart group, and each row names the
+  group its feature is in, with an Edit link to it in Products › Features.
+  The page never creates or changes a CS-Cart feature: moving one changes the
+  group it shows under on the storefront and the categories it applies to.
 - **The 11 hotel selectboxes move** (decision 1) from the add-on settings to a
   "CS-Cart features for hotel details" card on Feature Mappings › Hotels.
   They keep the same `addons.travel_core.feature_id_*` values, so there is
@@ -48,27 +44,24 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
 As built:
 
 - `FeatureCatalog` (was `CircuitFeatureMappingsPage`) lists every feature
-  with its group; `FeatureGroupChoice` orders them (the tab's group, the
-  other groups by name, then the features in no group) and says where a
-  chosen one stands: none, missing (deleted in CS-Cart), outside the group,
-  or fine. A group deleted in CS-Cart counts as none chosen. The dropdown is
-  one component, `components/feature_select.tpl`, on every tab.
-- The group is chosen in one bar across the top of each tab
-  (`components/feature_group_bar.tpl`), with a check beside it
-  (`FeatureGroupChoice::summary()`): every chosen feature in the group, how
-  many are not, or no group chosen; and "Use …" when every chosen feature
-  sits in one other group. `feature-group-bar.js` keeps the check, each
-  row's tag and the lists' order up to date as the group or a feature
-  changes, before Save, and shows "Not saved yet" with Undo and Save. Before
-  it, a saved group showed only in the lists' order and on rows outside it,
-  so a group that held every chosen feature looked unchanged.
-- Hotels: `HotelFeatureSettings` (the 11 settings, and the tab's group in
-  `?:storage_data`, `travel_core_hotel_features`) and
+  with its group; `FeatureOptgroups` lists them by group, by name, then the
+  features in no group. The dropdown is one component on every tab,
+  `components/feature_select.tpl`, and so is the end of each form,
+  `components/feature_form_foot.tpl`: Save, with "Not saved yet" and Undo
+  while a choice differs from what was loaded. `feature-mapping-form.js`
+  shows them, and keeps each row's group and Edit link on the feature chosen
+  now, before Save.
+- Until 2026-12-21 each tab also chose a group of its own: that group came
+  first in the lists, and a feature outside it was tagged. It changed nothing
+  that is written, and each list and row already show a feature's group.
+  Nothing reads what the tabs had saved: `fn_travel_core_ensure_schema()`
+  deletes the Hotels tab's row, and `FeatureMappingDocument` ignores the
+  `group_id` in the other two until the next save writes them without it.
+- Hotels: `HotelFeatureSettings` (the 11 settings) and
   `HotelFeaturesCardView`. The card is a grid, not a table, because the
   page's only table is the paginated list. Its Values column links to each
   detail's mapped values, and says when values are worked out from the
-  facilities (travel group) or written by name (city, region). Needs
-  attention also counts the details whose feature is outside the group.
+  facilities (travel group) or written by name (city, region).
 - Settings: in `addon.xml` the 11 items are `hidden` and the old header is
   a `template` row (`settings/feature_mapping_link.tpl`) linking to the
   card. `SettingsMigrator::repairType()` applies both types to an installed
@@ -76,8 +69,6 @@ As built:
   one settings page drawn before that heal runs.
 - Circuits: every feature is listed now, by group, where the tab showed only
   its group's.
-- Packages: its group selector came with step 3, with the facts it orders
-  (§3).
 
 ## 3. Package features (canvas: Feature Mappings › Packages) — built
 
@@ -109,10 +100,10 @@ As built:
 
 - `PackageFeatureConfig`: one JSON document in `?:storage_data`
   (`travel_core_package_features`), the same shape as the circuits'
-  (`FeatureMappingDocument`): the tab's group, a feature per fact, and the
-  transport (bus, flight) and month values.
+  (`FeatureMappingDocument`): a feature per fact, and the transport (bus,
+  flight) and month values.
 - The tab (`PackageFeaturesPageView`, `travel_circuit_features.packages`):
-  the group selector and the feature lists of §2. Each fact's row shows the
+  the feature lists of §2. Each fact's row shows the
   feature's style, and flags a style that cannot hold the fact ("Package
   available" needs a single checkbox, Nights a number, a text or a list, the
   others a list). It also flags a feature that already holds one of the 11
@@ -347,13 +338,26 @@ Whatever is chosen:
 
 The order of the steps below is agreed.
 
+Added on 2026-12-21 (mockup, private until shared:
+https://claude.ai/artifact/QsUFcinM1hy6hcx5AeZEb9):
+
+6. The tabs' own feature group choice is removed: it changed nothing that is
+   written (§2).
+7. Hotels, circuits and packages share no feature. A fact two of them have
+   gets one feature per type, in that type's CS-Cart group, so each keeps its
+   own values.
+8. The page does not create a missing feature either: features are made by
+   hand in Products › Features, as the groups are (decision 2).
+
+Still open: which categories the Packages group applies to.
+
 ## 7. Steps
 
 | # | Step | Status |
 |---|---|---|
 | 1 | Packages tab (read-only): `PackageRoutesProviderInterface` (Sphinx, Eurosite), `PackageRouteSet`, `PackageAdminView`, the tab and its empty state. It comes first because it shows each hotel's real route data before anything is written from it. | built |
-| 2 | Feature groups: the group selector on the Hotels and Circuits tabs, other groups as optgroups, a link to a feature outside its tab's group, the hotel selectboxes moved out of Settings. | built |
-| 3 | Package features: `PackageFeatureFacts`, the Packages tab's group selector, the writer (single checkbox included), the Packages tab's "Features written" table, Apply, and the run after each routes sync. | built |
+| 2 | Feature groups: every feature listed by its CS-Cart group on the Hotels and Circuits tabs, a link to edit the chosen one, the hotel selectboxes moved out of Settings. (The tabs' own group choice came with it and went on 2026-12-21.) | built |
+| 3 | Package features: `PackageFeatureFacts`, the Packages tab's feature lists, the writer (single checkbox included), the Packages tab's "Features written" table, Apply, and the run after each routes sync. | built |
 | 4 | SEO: template sets in the engine (`sphinx_holidays:circuits`…), type tabs on each supplier's SEO Templates page, the circuits templates. | built |
 | 5 | SEO: the packages templates (three fields, the hotel's text as fallback, given back when routes end; §4). | built |
 | 6 | Stored Sphinx package offers (nightly), then the price, airline and transfer features and placeholders. | next |
