@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Tests\Unit\Schema;
 
 use PHPUnit\Framework\TestCase;
-use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 use Tygh\Addons\TravelCore\Tests\Support\SourceCode;
 
@@ -37,7 +36,7 @@ final class PackageFeaturesTabWiringTest extends TestCase
         self::assertStringContainsString('return fn_travel_core_run_long_task(', $controller, 'with the progress bar');
         self::assertStringContainsString("->applyAll(date('Y-m-d'))", $controller);
         self::assertStringContainsString("in_array(\$mode, ['update_packages', 'apply_packages'], true) ? 'travel_circuit_features.packages'", $controller, 'back to the Packages tab');
-        self::assertStringContainsString("\$view->assign('package_page', PackageFeaturesPageView::load(TypeCoerce::toString(DESCR_SL)));", $controller);
+        self::assertStringContainsString("\$view->assign('package_page', PackageFeaturesPageView::build(\$checks, TravelProviderRegistry::packageFeatureProviders()));", $controller);
     }
 
     public function testTheTabPostsToItsOwnModes(): void
@@ -55,7 +54,7 @@ final class PackageFeaturesTabWiringTest extends TestCase
         self::assertStringNotContainsString('style="', $template);
     }
 
-    /** The labels made from a fact's name, a needed style or a hotel detail exist in both languages. */
+    /** The labels made from a fact's name exist in both languages. */
     public function testEveryBuiltLabelIsSeeded(): void
     {
         /** @var array<string, array<string, string>> $keys */
@@ -67,18 +66,12 @@ final class PackageFeaturesTabWiringTest extends TestCase
             $built[] = 'travel_core.fmp_field_' . $field;
             $built[] = 'travel_core.fmp_rule_' . $field;
         }
-        foreach (['checkbox', 'number', 'list'] as $needs) {
-            $built[] = 'travel_core.fmp_needs_' . $needs;
-        }
-        foreach (array_keys(HotelFeatureSettings::FIELDS) as $detail) {
-            $built[] = 'travel_core.fmh_field_' . $detail;
-        }
         foreach ($built as $key) {
             self::assertNotSame('', $keys[$key]['en'] ?? '', $key);
             self::assertNotSame('', $keys[$key]['ro'] ?? '', $key);
         }
 
-        foreach (['__("travel_core.fmp_field_`$field`")', '__("travel_core.fmp_rule_`$field`")', '__("travel_core.fmp_needs_`$needs`")', '__("travel_core.fmh_field_`$hotel_detail`")'] as $label) {
+        foreach (['__("travel_core.fmp_field_`$field`")', '__("travel_core.fmp_rule_`$field`")'] as $label) {
             self::assertStringContainsString($label, $template, 'the label the checks above stand for');
         }
     }

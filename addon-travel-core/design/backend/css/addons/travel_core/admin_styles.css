@@ -1397,15 +1397,69 @@ summary.travel-fold::-webkit-details-marker {
     color: #4b5563;
 }
 
-/* A chosen feature that no longer exists; a package fact's feature that holds a hotel detail */
+/* What is wrong with a row's feature: used twice, a style that cannot hold
+   the detail, no value linked, or gone (components/feature_select.tpl) */
 .travel-fm-flag {
     margin-top: 4px;
     font-size: 12px;
+    line-height: 1.4;
 }
 
-/* "Apply to all hotels with packages" (Packages tab), under the Save button */
+/* The product type tabs, each with its number of details to check */
+.travel-fm-tabs {
+    margin-bottom: 15px;
+}
+
+.travel-fm-tabs__count {
+    display: inline-block;
+    min-width: 12px;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #fdecc8;
+    color: #7a4f00;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* "Apply to all circuits" / "Apply to all hotels with packages", under the
+   Save button, with what it writes and skips */
 .travel-fm-apply {
-    margin-top: 15px;
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #e1e6ec;
+    border-radius: 10px;
+}
+
+.travel-fm-apply__check {
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #3d4650;
+}
+
+.travel-fm-apply__check strong {
+    color: #1f2933;
+}
+
+.travel-fm-apply__check ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.travel-fm-apply__save {
+    display: inline-block;
+    margin-top: 6px;
+    font-weight: 600;
+    color: #8a3b0c;
+}
+
+.travel-fm-apply__save[hidden] {
+    display: none;
 }
 
 .travel-fm-table td,
@@ -1794,6 +1848,12 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     color: #3d4650;
 }
 
+/* On the Circuits and Packages tabs, between the intro and the rows (the
+   Hotels dashboard spaces its parts itself) */
+.travel-fm-intro + .travel-fm-attention {
+    margin-bottom: 16px;
+}
+
 .travel-fm-attention__title {
     color: #1f2933;
 }
@@ -1927,8 +1987,9 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
 
 /* A Feature Mappings tab's form: "Not saved yet" with Undo beside its Save
    (components/feature_form_foot.tpl), and one feature choice per row
-   (components/feature_select.tpl): its list, then its note, the group the
-   feature is in and Edit. feature-mapping-form.js keeps them up to date. */
+   (components/feature_select.tpl): its list, then the feature's style and
+   group with Edit, then what is wrong with it. feature-mapping-form.js keeps
+   them up to date. */
 .travel-fg-unsaved {
     display: inline-flex;
     align-items: center;
@@ -2577,15 +2638,19 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     margin: 0 0 12px;
 }
 
-.travel-fm-panel label.travel-fm-field {
+.travel-fm-panel .travel-fm-field {
     display: block;
     margin-bottom: 10px;
-    font-weight: 600;
     color: #4b5563;
 }
 
-.travel-fm-panel label.travel-fm-field input[type="text"],
-.travel-fm-panel label.travel-fm-field select {
+.travel-fm-panel label.travel-fm-field,
+.travel-fm-panel .travel-fm-field label {
+    font-weight: 600;
+}
+
+.travel-fm-panel .travel-fm-field input[type="text"],
+.travel-fm-panel .travel-fm-field select {
     display: block;
     width: 100%;
     box-sizing: border-box;

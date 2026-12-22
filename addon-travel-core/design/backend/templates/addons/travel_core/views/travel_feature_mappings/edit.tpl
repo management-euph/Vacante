@@ -1,8 +1,10 @@
 {*
- * Travel Core - Feature Mapping Edit Page
+ * Travel Core - Feature Mapping Edit Page (FeatureMappingEditView)
  * Left: what the shop shows (names, CS-Cart feature + variant, AJAX variant
- * loading). Right: one card per provider with the values it sends for this
- * mapping (its aliases), flagged when a provider that needs one has none.
+ * loading). The feature's list says what each feature is used for already,
+ * as on the tabs (components/feature_select.tpl). Right: one card per
+ * provider with the values it sends for this mapping (its aliases), flagged
+ * when a provider that needs one has none.
  *}
 
 {capture name="mainbox"}
@@ -33,25 +35,17 @@
             <input type="text" name="mapping_data[display_name_ro]" id="display_name_ro" value="{$mapping.display_name_ro|escape:'html'}" />
         </label>
 
-        <label class="travel-fm-field" for="cscart_feature_id">{__("travel_core.fm_cs_feature")}
-            <select name="mapping_data[cscart_feature_id]" id="cscart_feature_id" onchange="loadVariants(this.value)">
-                <option value="0">-- {__("travel_core.fm_not_mapped")} --</option>
-                {foreach from=$all_features item=f}
-                    {assign var="type_label_f" value=""}
-                    {if $f.feature_type == 'M'}{assign var="type_label_f" value="Multi"}
-                    {elseif $f.feature_type == 'S'}{assign var="type_label_f" value="Select"}
-                    {elseif $f.feature_type == 'C'}{assign var="type_label_f" value="Checkbox"}
-                    {elseif $f.feature_type == 'T'}{assign var="type_label_f" value="Text"}
-                    {elseif $f.feature_type == 'N'}{assign var="type_label_f" value="Number"}
-                    {elseif $f.feature_type == 'O'}{assign var="type_label_f" value="Date"}
-                    {else}{assign var="type_label_f" value=$f.feature_type}{/if}
-                    <option value="{$f.feature_id}" {if $mapping.cscart_feature_id == $f.feature_id}selected{/if}>
-                        {$f.feature_name|escape:'html'|default:"Feature"} #{$f.feature_id} ({$type_label_f})
-                    </option>
-                {/foreach}
-            </select>
-            <span class="muted" style="font-weight: normal;">{__("travel_core.fm_feature_hint")}</span>
-        </label>
+        <div class="travel-fm-field">
+            <label for="cscart_feature_id">{__("travel_core.fm_cs_feature")}</label>
+            {include file="addons/travel_core/components/feature_select.tpl"
+                name="mapping_data[cscart_feature_id]"
+                select_id="cscart_feature_id"
+                choice=$feature_choice
+                optgroups=$feature_optgroups
+                label=__("travel_core.fm_cs_feature")
+            }
+            <span class="muted">{__("travel_core.fm_feature_hint")}</span>
+        </div>
 
         <label class="travel-fm-field" for="cscart_variant_id">{__("travel_core.fm_variant")}
             <select name="mapping_data[cscart_variant_id]" id="cscart_variant_id">
@@ -92,6 +86,7 @@
 
         <button type="submit" class="btn btn-primary"><i class="icon-ok"></i> {__("save")}</button>
         <a href="{"travel_feature_mappings.manage?feature_type=`$mapping.feature_type`"|fn_url}" class="btn">{__("cancel")}</a>
+        {include file="addons/travel_core/components/feature_form_texts.tpl"}
     </form>
 
     {* ── What each provider sends ── *}
@@ -179,6 +174,10 @@
 }
 
 <script>
+document.getElementById('cscart_feature_id').addEventListener('change', function () {
+    loadVariants(this.value);
+});
+
 function loadVariants(featureId) {
     var select = document.getElementById('cscart_variant_id');
     select.innerHTML = '<option value="0">Loading...</option>';

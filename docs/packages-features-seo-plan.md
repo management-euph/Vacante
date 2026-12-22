@@ -34,6 +34,9 @@ https://claude.ai/artifact/GXkMKzvt7NESrNfKUqu49r
   group its feature is in, with an Edit link to it in Products › Features.
   The page never creates or changes a CS-Cart feature: moving one changes the
   group it shows under on the storefront and the categories it applies to.
+- The page keeps the types apart (decision 9): a feature another tab uses is
+  greyed out in the lists, a row whose feature is used twice or cannot hold
+  it says so, and each tab counts its details to check.
 - **The 11 hotel selectboxes move** (decision 1) from the add-on settings to a
   "CS-Cart features for hotel details" card on Feature Mappings › Hotels.
   They keep the same `addons.travel_core.feature_id_*` values, so there is
@@ -68,6 +71,33 @@ As built:
   one settings page drawn before that heal runs.
 - Circuits: every feature is listed now, by group, where the tab showed only
   its group's.
+- **Checks on the three tabs** (2026-12-22, decision 9):
+  - `FeatureUses`: who writes each feature. A detail's row on any tab, and
+    a hotel value with a feature of its own (its Edit page). Two details may
+    share one only when both are facility details of a hotel, which are
+    written together.
+  - `FeatureMappingChecks`: what keeps a detail from its products, from what
+    is saved, by the rules the writers follow: no feature, a feature that no
+    longer exists, one used by another detail, one whose style cannot hold
+    the detail (`FeatureValueWriter::STYLES`), and a transport or month with
+    no linked value of that feature.
+  - `FeatureTabView` puts them on the page: the "used by" note in the lists,
+    the red lines under a row, "Needs attention", the number on each tab, and
+    the Apply check: how many details "Apply" writes, and what it skips and
+    why. `feature-mapping-form.js` follows the choices before Save, and holds
+    Apply until they are saved, because Apply writes the saved ones.
+  - A feature another tab uses can't be chosen, except the one saved in the
+    row: a browser does not send a disabled option, so Save would unmap it.
+    Two rows of one tab are told, not stopped, so they can swap features.
+  - The writers follow the same rules. A transport or month writes only a
+    link to a value of the feature chosen now (`FeatureValueWriter::ownLinks()`):
+    until then a changed feature could get the old one's value. Package facts
+    are not written to a feature a hotel value uses, not only to the 11
+    details'. A circuit's feature style is checked before anything is made.
+  - City and Region: with no feature chosen, the sync looked for one named
+    "City" or "Region" and saved it by itself. That is gone
+    (`FeatureMapper::getFeatureId()`): the feature is the one chosen on the
+    page. Stores that have one saved keep it.
 
 ## 3. Package features (canvas: Feature Mappings › Packages) — built
 
@@ -102,13 +132,12 @@ As built:
   (`FeatureMappingDocument`): a feature per fact, and the transport (bus,
   flight) and month values.
 - The tab (`PackageFeaturesPageView`, `travel_circuit_features.packages`):
-  the feature lists of §2. Each fact's row shows the
-  feature's style, and flags a style that cannot hold the fact ("Package
-  available" needs a single checkbox, Nights a number, a text or a list, the
-  others a list). It also flags a feature that already holds one of the 11
-  hotel details: that feature is never written, or the hotel sync and the
-  routes would overwrite each other. A last column names the suppliers that
-  give the fact: Eurosite names no airport.
+  the feature lists and checks of §2. Each fact's row names the style it
+  needs ("Package available" a single checkbox, Nights a number, a text or a
+  list, the others a list). A feature that already holds a hotel detail is
+  never written, or the hotel sync and the routes would overwrite each other.
+  A last column names the suppliers that give the fact: Eurosite names no
+  airport.
 - `PackageFeatureFacts::fromRoutes()`, the same for every supplier: only a
   departure ahead counts, as on the hotel's page. Months run from this month
   to a year ahead. Airports come only from flights, as "OTP – București".
@@ -347,6 +376,12 @@ https://claude.ai/artifact/QsUFcinM1hy6hcx5AeZEb9):
    own values.
 8. The page does not create a missing feature either: features are made by
    hand in Products › Features, as the groups are (decision 2).
+
+Added on 2026-12-22:
+
+9. The page checks the mapping before it is written: a feature another tab
+   uses can't be chosen, what is wrong shows on its row and on its tab, and
+   "Apply" says what it writes and skips (§2). **Yes, built.**
 
 Still open: which categories the Packages group applies to.
 

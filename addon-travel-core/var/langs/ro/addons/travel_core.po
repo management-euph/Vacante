@@ -5651,8 +5651,8 @@ msgid "CS-Cart feature"
 msgstr "Caracteristică CS-Cart"
 
 msgctxt "Languages::travel_core.fmc_col_type"
-msgid "Feature style"
-msgstr "Stilul caracteristicii"
+msgid "Style it needs"
+msgstr "Stilul necesar"
 
 msgctxt "Languages::travel_core.fmc_col_rule"
 msgid "How the value is made"
@@ -5847,12 +5847,12 @@ msgid "Each \"not included\" item of the circuit, by its title, as one value of 
 msgstr "Fiecare element „neinclus” al circuitului, după titlu, ca o valoare a caracteristicii (folosiți o caracteristică cu căsuțe). O valoare lipsă este creată; un titlu este tăiat la 255 de litere."
 
 msgctxt "Languages::travel_core.fmc_type_C"
-msgid "Single checkbox (yes/no): cannot hold these values"
-msgstr "O singură căsuță (da/nu): nu poate păstra aceste valori"
+msgid "Single checkbox (yes/no)"
+msgstr "O singură căsuță (da/nu)"
 
 msgctxt "Languages::travel_core.fmc_type_D"
-msgid "Date: cannot hold these values"
-msgstr "Dată: nu poate păstra aceste valori"
+msgid "Date"
+msgstr "Dată"
 
 msgctxt "Languages::travel_core.fmc_type_other"
 msgid "Style not supported here"
@@ -6223,6 +6223,118 @@ msgctxt "Languages::travel_core.fg_undo"
 msgid "Undo"
 msgstr "Anulați"
 
+msgctxt "Languages::travel_core.fgu_used"
+msgid "used by [use]"
+msgstr "folosită de [use]"
+
+msgctxt "Languages::travel_core.fgu_values"
+msgid "[detail] ([count] values)"
+msgstr "[detail] ([count] valori)"
+
+msgctxt "Languages::travel_core.fgu_also_one"
+msgid "Also used by [use]. Change one of the two."
+msgstr "Folosită și de [use]. Schimbați una dintre cele două."
+
+msgctxt "Languages::travel_core.fgu_also_many"
+msgid "Also used by [use]. Each detail needs a feature of its own."
+msgstr "Folosită și de [use]. Fiecare detaliu are nevoie de caracteristica lui."
+
+msgctxt "Languages::travel_core.fgu_not_linked_transport"
+msgid "None of its values is linked to flight or bus yet. Link them under Transport values."
+msgstr "Nicio valoare a ei nu este legată încă de flight sau bus. Legați-le la „Valori pentru transport”."
+
+msgctxt "Languages::travel_core.fgu_not_linked_month"
+msgid "None of its values is linked to a month yet. Link them under Month values."
+msgstr "Nicio valoare a ei nu este legată încă de o lună. Legați-le la „Valori pentru lună”."
+
+msgctxt "Languages::travel_core.fgu_tab_count"
+msgid "To check: [count]"
+msgstr "De verificat: [count]"
+
+msgctxt "Languages::travel_core.fgu_attention_unset"
+msgid "No CS-Cart feature yet: [details]."
+msgstr "Fără caracteristică CS-Cart încă: [details]."
+
+msgctxt "Languages::travel_core.fgu_attention_own_values"
+msgid "[detail] has no CS-Cart feature. [count] of its values have a feature of their own; the others reach no hotel."
+msgstr "[detail] nu are o caracteristică CS-Cart. [count] dintre valorile lui au o caracteristică proprie; celelalte nu ajung la niciun hotel."
+
+msgctxt "Languages::travel_core.fgu_attention_none_circuits"
+msgid "None of the [count] circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is."
+msgstr "Niciunul dintre cele [count] detalii ale circuitelor nu se scrie încă la circuite. „Aplică tuturor circuitelor” nu scrie nimic până nu alegeți o caracteristică."
+
+msgctxt "Languages::travel_core.fgu_attention_none_packages"
+msgid "None of the [count] package details is written to hotels yet. “Apply to all hotels with packages” writes nothing until one is."
+msgstr "Niciunul dintre cele [count] detalii ale pachetelor nu se scrie încă la hoteluri. „Aplică la toate hotelurile cu pachete” nu scrie nimic până nu alegeți o caracteristică."
+
+msgctxt "Languages::travel_core.fgu_style_list"
+msgid "a list"
+msgstr "o listă"
+
+msgctxt "Languages::travel_core.fgu_style_list_many"
+msgid "a list, best with checkboxes"
+msgstr "o listă, ideal cu căsuțe"
+
+msgctxt "Languages::travel_core.fgu_style_number"
+msgid "a number, a text or a list"
+msgstr "un număr, un text sau o listă"
+
+msgctxt "Languages::travel_core.fgu_style_checkbox"
+msgid "a single checkbox"
+msgstr "o singură căsuță"
+
+msgctxt "Languages::travel_core.fga_title"
+msgid "Apply check"
+msgstr "Verificare înainte de aplicare"
+
+msgctxt "Languages::travel_core.fga_writes"
+msgid "Writes [count] of [total]: [features]."
+msgstr "Scrie [count] din [total]: [features]."
+
+msgctxt "Languages::travel_core.fga_writes_none"
+msgid "Writes nothing yet."
+msgstr "Nu scrie nimic încă."
+
+msgctxt "Languages::travel_core.fga_skips_all"
+msgid "Skips all [count]: no feature chosen."
+msgstr "Le omite pe toate cele [count]: nicio caracteristică aleasă."
+
+msgctxt "Languages::travel_core.fga_skips_rest"
+msgid "Skips the other [count]: no feature chosen."
+msgstr "Omite celelalte [count]: nicio caracteristică aleasă."
+
+msgctxt "Languages::travel_core.fga_skips_no_feature"
+msgid "Skips [details]: no feature chosen."
+msgstr "Omite [details]: nicio caracteristică aleasă."
+
+msgctxt "Languages::travel_core.fga_skips_gone"
+msgid "Skips [details]: the chosen feature no longer exists."
+msgstr "Omite [details]: caracteristica aleasă nu mai există."
+
+msgctxt "Languages::travel_core.fga_skips_shared"
+msgid "Skips [details]: the chosen feature holds a hotel detail."
+msgstr "Omite [details]: caracteristica aleasă păstrează un detaliu al hotelului."
+
+msgctxt "Languages::travel_core.fga_skips_style"
+msgid "Skips [details]: the chosen feature's style cannot hold it."
+msgstr "Omite [details]: stilul caracteristicii alese nu îl poate păstra."
+
+msgctxt "Languages::travel_core.fga_skips_not_linked"
+msgid "Skips [details]: none of the feature's values is linked."
+msgstr "Omite [details]: nicio valoare a caracteristicii nu este legată."
+
+msgctxt "Languages::travel_core.fga_partly"
+msgid "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped."
+msgstr "[detail]: [linked] este legat, [unlinked] nu, deci [unlinked] se omite."
+
+msgctxt "Languages::travel_core.fga_months"
+msgid "[detail]: [count] of 12 months are linked; the others are skipped."
+msgstr "[detail]: [count] din 12 luni sunt legate; celelalte se omit."
+
+msgctxt "Languages::travel_core.fga_save_first"
+msgid "Save first: Apply writes the saved choices."
+msgstr "Salvați mai întâi: se aplică alegerile salvate."
+
 msgctxt "Languages::travel_core.fm_feature_missing"
 msgid "Feature #[id] no longer exists. Choose another one."
 msgstr "Caracteristica #[id] nu mai există. Alegeți alta."
@@ -6307,10 +6419,6 @@ msgctxt "Languages::travel_core.fmp_rule_arrival_airport"
 msgid "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
 msgstr "Doar zboruri: unde aterizează zborul (AYT – Antalya). O valoare lipsă este creată."
 
-msgctxt "Languages::travel_core.fmp_style_checkbox"
-msgid "Single checkbox (yes/no)"
-msgstr "O singură căsuță (da/nu)"
-
 msgctxt "Languages::travel_core.fmp_needs_checkbox"
 msgid "Cannot hold this detail: choose a single checkbox feature."
 msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică cu o singură căsuță."
@@ -6322,10 +6430,6 @@ msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică Număr, Text 
 msgctxt "Languages::travel_core.fmp_needs_list"
 msgid "Cannot hold this detail: choose a list feature (one value or checkboxes)."
 msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică listă (o valoare sau căsuțe)."
-
-msgctxt "Languages::travel_core.fmp_hotel_detail"
-msgid "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
-msgstr "Păstrează deja un detaliu al hotelului ([detail], Mapare Caracteristici › Hoteluri), deci nu se scrie aici. Alegeți altă caracteristică."
 
 msgctxt "Languages::travel_core.fmp_later"
 msgid "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."

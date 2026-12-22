@@ -173,6 +173,15 @@ interface FeatureMapRepositoryInterface
     public function getAliasCountsBySource(): array;
 
     /**
+     * The CS-Cart features the active values are written to themselves,
+     * their detail's choice included: one row per detail and feature, with
+     * how many values and, when it is one, its name.
+     *
+     * @return list<array{feature_type: string, feature_id: int, values: int, name: string}>
+     */
+    public function getValueFeatures(string $langCode): array;
+
+    /**
      * Aliases of several mappings (the list page's per-provider values).
      *
      * @param list<int> $mapIds
@@ -311,14 +320,6 @@ interface FeatureMapRepositoryInterface
      * @return list<array<string, mixed>>
      */
     public function findHotelsBatchForScan(string $table, string $idCol, string $jsonCol, int $offset, int $limit): array;
-
-    /**
-     * Get all CS-Cart product features (feature_id, feature_type,
-     * feature_name), each named as Products › Features names it.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function findAllCsCartFeatures(string $langCode): array;
 
     /**
      * Get variants for a CS-Cart feature with localized name.

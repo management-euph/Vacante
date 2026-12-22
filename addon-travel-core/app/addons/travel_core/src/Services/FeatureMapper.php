@@ -389,27 +389,14 @@ class FeatureMapper implements FeatureMapperInterface
         self::$cache = [];
     }
 
-    /**
-     * Known display names of the OPEN-ENDED location features. City/region
-     * values are assigned by NAME (no canonical mapping), so when the
-     * feature_id_* setting was never configured we can still bind to the
-     * store's existing feature by its description — and persist the id so
-     * the lookup runs once, not per call.
-     */
-    private const array LOCATION_FEATURE_NAMES = [
-        'city' => ['City', 'Oraș', 'Oras'],
-        'region' => ['Region', 'Regiune'],
-    ];
-
     /** @var array<string, int> In-request feature-id cache */
     private static array $featureIdCache = [];
 
     /**
-     * Get CS-Cart feature_id for a travel feature type from addon settings.
-     *
-     * For the location types (city/region) an unset setting self-heals from
-     * the feature's display name — without it, every location assignment
-     * silently no-ops on stores where those settings were never filled.
+     * The CS-Cart feature a hotel detail is written to: its travel_core
+     * setting, as Feature Mappings › Hotels edits it (HotelFeatureSettings).
+     * None chosen is 0, for City and Region too: no feature is looked for by
+     * its name, and the page lists the detail under "Needs attention".
      *
      * @return int feature_id or 0 if not configured
      */
@@ -420,35 +407,9 @@ class FeatureMapper implements FeatureMapperInterface
             return self::$featureIdCache[$featureType];
         }
 
-        // Feature type → its travel_core setting, as Feature Mappings ›
-        // Hotels edits it (HotelFeatureSettings).
-        $settingKey = HotelFeatureSettings::FIELDS[$featureType]
-                      ?? ('feature_id_' . $featureType);
-        $value = TravelCoreConfig::getSetting($settingKey);
-        $featureId = is_numeric($value) ? (int) $value : 0;
+        $value = TravelCoreConfig::getSetting(HotelFeatureSettings::FIELDS[$featureType] ?? ('feature_id_' . $featureType));
 
-        if ($featureId <= 0 && isset(self::LOCATION_FEATURE_NAMES[$featureType])) {
-            // By its admin Name or its storefront name: a store may give
-            // every hotel feature the same storefront name (FeatureCatalog).
-            $featureId = TypeCoerce::toInt(db_get_field(
-                'SELECT fd.feature_id FROM ?:product_features_descriptions fd
-                 JOIN ?:product_features f ON f.feature_id = fd.feature_id
-                 WHERE (fd.description IN (?a) OR ' . FeatureCatalog::nameSql('fd') . ' IN (?a))
-                 ORDER BY fd.feature_id ASC LIMIT 1',
-                self::LOCATION_FEATURE_NAMES[$featureType],
-                self::LOCATION_FEATURE_NAMES[$featureType],
-            ));
-            if ($featureId > 0) {
-                // Persist for future requests; $featureIdCache covers the
-                // rest of this one (Registry stays untouched — src/ boundary).
-                $settings = \Tygh\Settings::instance();
-                if (is_object($settings) && method_exists($settings, 'updateValue')) {
-                    $settings->updateValue($settingKey, (string) $featureId, 'travel_core', true);
-                }
-            }
-        }
-
-        return self::$featureIdCache[$featureType] = $featureId;
+        return self::$featureIdCache[$featureType] = is_numeric($value) ? (int) $value : 0;
     }
 
     /**

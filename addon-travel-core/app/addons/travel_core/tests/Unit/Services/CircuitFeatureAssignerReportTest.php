@@ -34,6 +34,8 @@ final class CircuitFeatureAssignerReportTest extends TestCase
         DbStub::$getField = static function (string $q, ...$p) use ($types): mixed {
             return str_contains($q, 'feature_type FROM') ? ($types[(int) ($p[0] ?? 0)] ?? '') : null;
         };
+        // the values of feature 10, the ones that can be linked
+        DbStub::$getFields = static fn (string $q, mixed ...$p): array => $q === 'SELECT variant_id FROM ?:product_feature_variants WHERE feature_id = ?i' && ($p[0] ?? 0) === 10 ? ['501', '605'] : [];
         DbStub::$query = function (string $q, ...$p): int {
             $this->queries[] = $q;
             $this->params[] = $p;
@@ -106,6 +108,16 @@ final class CircuitFeatureAssignerReportTest extends TestCase
         self::assertSame(CircuitFeatureAssigner::REPORT_WRITTEN, $assigner->report()['month']);
     }
 
+    /** The feature was changed: 301 and 401 are values of the one it had before. */
+    public function testAValueLinkedWhileTheFactHadAnotherFeatureIsNotWritten(): void
+    {
+        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 10, 'month' => 10], ['transport' => ['flight' => 301], 'month' => [5 => 401]]));
+
+        self::assertSame(0, $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', months: [5])));
+        self::assertSame(['transport' => CircuitFeatureAssigner::REPORT_NOT_LINKED, 'month' => CircuitFeatureAssigner::REPORT_NOT_LINKED], $assigner->report());
+        self::assertSame([], $this->queries, 'nothing written under the new feature');
+    }
+
     public function testAMonthNotLinkedForTheCircuitSaysNoDepartureInALinkedMonth(): void
     {
         $assigner = new CircuitFeatureAssigner(self::config(['month' => 10], ['month' => [5 => 605]]));
@@ -125,6 +137,19 @@ final class CircuitFeatureAssignerReportTest extends TestCase
         self::assertSame(CircuitFeatureAssigner::REPORT_STYLE, $assigner->report()['countries']);
         self::assertSame(CircuitFeatureAssigner::REPORT_STYLE, $assigner->report()['included']);
         self::assertSame(0, $this->createdVariants(), 'no value is made on a single checkbox');
+    }
+
+    /** Transport, the numbers and the months too, before anything is read or made. */
+    public function testTheStyleIsCheckedFirstForEveryFact(): void
+    {
+        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 13, 'duration' => 11, 'stars' => 11, 'month' => 12], ['transport' => ['flight' => 501], 'month' => [5 => 605]]));
+
+        self::assertSame(0, $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', nights: 7, months: [5])));
+        self::assertSame(array_fill_keys(['transport', 'duration', 'month', 'stars'], CircuitFeatureAssigner::REPORT_STYLE), $assigner->report(), 'the stars too, though the circuit has none');
+        self::assertSame([], $this->queries);
+
+        self::assertSame(['duration', 'difficulty', 'group_size', 'stars'], array_values(array_filter(CircuitFeatureConfig::FIELDS, static fn (string $field): bool => CircuitFeatureAssigner::need($field) === 'number')));
+        self::assertSame('list', CircuitFeatureAssigner::need('transport'));
     }
 
     public function testAnOpenListWritesAndIsReportedWritten(): void

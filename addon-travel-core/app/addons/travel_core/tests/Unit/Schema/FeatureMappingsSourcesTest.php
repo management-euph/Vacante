@@ -44,8 +44,8 @@ final class FeatureMappingsSourcesTest extends TestCase
     {
         self::assertStringContainsString('$alias_gaps', self::template());
 
-        $controller = file_get_contents(dirname(__DIR__, 3) . '/controllers/backend/travel_feature_mappings.php');
-        self::assertIsString($controller);
-        self::assertStringContainsString("'alias_gaps'", $controller);
+        $page = file_get_contents(dirname(__DIR__, 3) . '/src/ViewModels/FeatureDashboardView.php');
+        self::assertIsString($page);
+        self::assertStringContainsString("'alias_gaps' => AliasCoverage::gaps(\$aliasCounts),", $page);
     }
 }

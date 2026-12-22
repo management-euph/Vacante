@@ -71,30 +71,7 @@
         </a>
     </div>
 
-    {* Needs attention: providers with NO alias for a type they need (their
-       hotels never get that feature, AliasCoverage), and hotel details with
-       no CS-Cart feature (their values reach no hotel). *}
-    {$attention = $alias_gaps|count}
-    {foreach from=$type_stats item=stat}{if $stat.feature_id <= 0 && $stat.total > 0}{$attention = $attention + 1}{/if}{/foreach}
-    {if $attention > 0}
-        <div class="travel-fm-attention" role="region" aria-labelledby="fm_attention_title">
-            <strong class="travel-fm-attention__title" id="fm_attention_title">{__("travel_core.fm_needs_attention")}</strong>
-            <ul>
-                {foreach from=$alias_gaps item=gap}
-                    {$gap_type = $gap.feature_type}
-                    <li>{__("travel_core.fm_alias_gap", ["[provider]" => $gap.provider|capitalize, "[feature]" => $type_labels.$gap_type|default:$gap_type])}
-                        &middot; <a href="{"travel_feature_mappings.manage?feature_type=`$gap_type`&provider=!`$gap.provider`"|fn_url}">{__("travel_core.fm_alias_gap_open")} &rarr;</a></li>
-                {/foreach}
-                {foreach from=$type_stats key=ft item=stat}
-                    {if $stat.feature_id <= 0 && $stat.total > 0}
-                        <li>{__("travel_core.fmd_attention_no_feature", ["[detail]" => __("travel_core.fmh_field_`$ft`")])}
-                            &middot; <a href="#hotel_features">{__("travel_core.fm_attention_choose_feature")} &darr;</a></li>
-                    {/if}
-                {/foreach}
-            </ul>
-            {if $alias_gaps}<span class="muted">{__("travel_core.fm_alias_gaps_hint")}</span>{/if}
-        </div>
-    {/if}
+    {include file="addons/travel_core/components/feature_attention.tpl" lines=$hotel_card.attention choose_href="#hotel_features" alias_gaps=$alias_gaps type_labels=$type_labels}
 
     {* CS-Cart features for hotel details, moved here from the addon's
        settings (still its feature_id_* settings, hidden there now): the
@@ -128,26 +105,13 @@
                                     {if $row.values > 0}<a href="{$values_url}">{$detail}</a>{else}{$detail}{/if}
                                 </th>
                                 <td>
-                                    {* The style of the saved feature, or a warning while none is
-                                       chosen, on the line that names its group *}
-                                    {$row_unset = $row.feature_id <= 0}
-                                    {if $row_unset}
-                                        {$row_note = __("travel_core.fmd_not_written")}
-                                    {elseif $row.style}
-                                        {$row_note = __("travel_core.fmc_type_`$row.style`")}
-                                    {else}
-                                        {$row_note = ""}
-                                    {/if}
                                     <div class="travel-fm-details__feature">
                                         {include file="addons/travel_core/components/feature_select.tpl"
                                             name="hotel_features[features][`$row.type`]"
-                                            selected=$row.feature_id
-                                            missing=$row.missing
+                                            choice=$row.choice
                                             optgroups=$hotel_card.optgroups
                                             label=__("travel_core.fmd_feature_for", ["[detail]" => $detail])
-                                            note=$row_note
-                                            note_warn=$row_unset
-                                            mark_unset=true
+                                            unset_note=__("travel_core.fmd_not_written")
                                         }
                                     </div>
                                 </td>
@@ -161,7 +125,7 @@
                                 <td>
                                     {if $row.note == "by_name"}
                                         <span class="travel-fm-details__note">{__("travel_core.fmh_note_by_name")}</span>
-                                    {elseif $row.values <= 0 || $row.feature_id <= 0}
+                                    {elseif $row.values <= 0 || $row.choice.feature_id <= 0}
                                         <span class="muted">&mdash;</span>
                                     {elseif $row.unlinked > 0}
                                         <a class="travel-fm-variant is-pending" href="{$values_url}"><span class="travel-fm-ring" aria-hidden="true"></span>{__("travel_core.fmd_unlinked", ["[count]" => $row.unlinked])}</a>
