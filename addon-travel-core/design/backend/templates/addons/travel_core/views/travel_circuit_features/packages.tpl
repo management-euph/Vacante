@@ -27,11 +27,11 @@
     <table class="table table-middle table--relative table-responsive">
         <thead>
             <tr>
-                <th width="16%">{__("travel_core.fmp_col_fact")}</th>
-                <th width="24%">{__("travel_core.fmc_col_feature")}</th>
-                <th width="14%">{__("travel_core.fmc_col_type")}</th>
+                <th width="14%">{__("travel_core.fmp_col_fact")}</th>
+                <th width="28%">{__("travel_core.fmc_col_feature")}</th>
+                <th width="13%">{__("travel_core.fmc_col_type")}</th>
                 <th>{__("travel_core.fmc_col_rule")}</th>
-                <th width="12%">{__("travel_core.fmp_col_suppliers")}</th>
+                <th width="11%">{__("travel_core.fmp_col_suppliers")}</th>
             </tr>
         </thead>
         <tbody>

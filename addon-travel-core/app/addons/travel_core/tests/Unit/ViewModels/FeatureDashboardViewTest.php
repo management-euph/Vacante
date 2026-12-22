@@ -55,7 +55,7 @@ final class FeatureDashboardViewTest extends TestCase
         $repo->method('findVariantsForFeature')->willReturnCallback(static function (int $featureId, string $lang) use (&$asked): array {
             $asked['variants'] = [$featureId, $lang];
 
-            return [['variant_id' => 12, 'variant' => 'Spa']];
+            return [['variant_id' => 12, 'name' => 'Spa']];
         });
         $checks = FeatureChecks::store(hotels: ['stars' => 9], hotelValues: [['feature_type' => 'hotel_facility', 'feature_id' => 50, 'values' => 1, 'name' => 'Spa']]);
         $spa = ['map_id' => '77', 'feature_type' => 'hotel_facility', 'cscart_feature_id' => '50', 'mapping_source' => 'manual'];
@@ -65,7 +65,7 @@ final class FeatureDashboardViewTest extends TestCase
         self::assertSame($spa, $page['mapping']);
         self::assertSame([50, false, ''], [$page['feature_choice']['feature_id'], $page['feature_choice']['misfit'], $page['feature_choice']['also']]);
         self::assertSame(['Hotel', 'Package', 'Circuit', ''], array_column($page['feature_optgroups'], 'name'), 'every feature, as on the tabs');
-        self::assertSame([['variant_id' => 12, 'variant' => 'Spa']], $page['feature_variants']);
+        self::assertSame([['variant_id' => 12, 'name' => 'Spa']], $page['feature_variants']);
         self::assertSame(['variants' => [50, 'ro'], 'aliases' => 77], $asked);
         self::assertSame(['novoton'], array_column($page['alias_cards'], 'provider'));
 

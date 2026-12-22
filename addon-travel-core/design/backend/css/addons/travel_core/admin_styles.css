@@ -2006,7 +2006,11 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
 .travel-fg-field {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+}
+
+/* Only what shows takes room: a row with nothing to say ends at its list */
+.travel-fg-meta > * {
+    margin-top: 5px;
 }
 
 .travel-fg-field.is-unset select {
