@@ -57,7 +57,7 @@
         <div class="travel-fm-tile{if $mapping_stats.unmapped > 0} travel-fm-tile--warn{/if}">
             <span class="travel-fm-tile__label">{__("travel_core.fmd_tile_unlinked")}</span>
             <span class="travel-fm-tile__value">{$mapping_stats.unmapped}</span>
-            <span class="travel-fm-tile__hint">{if $mapping_stats.unmapped > 0}{__("travel_core.fmd_tile_unlinked_hint")}{else}{__("travel_core.fmd_tile_unlinked_none")}{/if}</span>
+            <span class="travel-fm-tile__hint">{if $hotel_card.waiting}{__("travel_core.fmd_tile_unlinked_waiting")}{elseif $mapping_stats.unmapped > 0}{__("travel_core.fmd_tile_unlinked_hint")}{else}{__("travel_core.fmd_tile_unlinked_none")}{/if}</span>
         </div>
         <div class="travel-fm-tile">
             <span class="travel-fm-tile__label">{__("travel_core.fmd_tile_aliases")}</span>

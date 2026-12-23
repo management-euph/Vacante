@@ -254,8 +254,12 @@ class FeatureMapper implements FeatureMapperInterface
             return null;
         }
 
-        // Determine cscart_feature_id from addon settings
+        // The feature chosen for the detail; not one the page flags, which
+        // the value would keep after another is chosen
         $featureId = self::getFeatureId($featureType);
+        if (HotelFeatureSettings::misfit($featureId) !== '') {
+            $featureId = 0;
+        }
         $repo = self::getRepository();
 
         // Insert mapping row

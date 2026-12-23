@@ -51,6 +51,25 @@ final class HotelFeatureSettings
     }
 
     /**
+     * Why the syncs write no hotel detail to a feature, in the words of a
+     * cron command; '' when they do, and for 0 (none chosen). Feature
+     * Mappings flags the detail's row by the same rule (FeatureMappingChecks).
+     */
+    public static function misfit(int $featureId): string
+    {
+        if ($featureId <= 0) {
+            return '';
+        }
+        $type = (new FeatureValueWriter())->type($featureId);
+
+        return match (true) {
+            $type === '' => 'no longer exists in CS-Cart, so nothing is written to it',
+            in_array($type, FeatureValueWriter::STYLES['list'], true) => '',
+            default => 'cannot hold this detail, so nothing is written to it',
+        };
+    }
+
+    /**
      * What the card posted, brought to what is saved: every detail present,
      * and a feature the store does not have read as none.
      *

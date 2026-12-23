@@ -353,15 +353,14 @@ if ($mode === 'manage') {
 
     if (in_array($featureTypeFilter, $validFeatureTypes, true)) {
         // ── List mode (feature_type selected, paginated) ──
-        $featureId = FeatureMapper::getFeatureId($featureTypeFilter);
         $pageVars = FeatureMappingsListView::build(
             $repo,
+            $checks,
             FeatureMapListQuery::fromRequest($_REQUEST),
             $lang,
             $registered,
             static fn (string $provider): bool => fn_travel_core_self_heal_known($provider . '_aliases'),
             TypeCoerce::toInt(Registry::get('settings.Appearance.admin_elements_per_page')) ?: 25,
-            ['id' => $featureId, 'name' => $checks->features[$featureId]['name'] ?? ''],
         );
     } else {
         // ── Dashboard mode (no feature_type selected) ──

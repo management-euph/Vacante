@@ -61,7 +61,8 @@ class VariantResolver implements VariantResolverInterface
             $featureType = $mapping['feature_type'] ?? '';
             if ($featureType !== '') {
                 $featureId = FeatureMapper::getFeatureId(TypeCoerce::toString($featureType));
-                if ($featureId > 0) {
+                // Not one the page flags: the value would keep it after another is chosen
+                if ($this->holdsWords($featureId)) {
                     $this->repo->updateFeatureId($mapId, $featureId);
                 }
             }

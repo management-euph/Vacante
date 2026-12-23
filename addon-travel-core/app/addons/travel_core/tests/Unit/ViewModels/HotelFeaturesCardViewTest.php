@@ -69,4 +69,17 @@ final class HotelFeaturesCardViewTest extends TestCase
         self::assertSame([8, 0, []], [$rows['board']['values'], $rows['board']['unlinked'], $rows['board']['providers']]);
         self::assertSame([0, 0], [$rows['resort']['values'], $rows['resort']['unlinked']], 'no values yet');
     }
+
+    /** The tile "Not linked yet" says that a sync links them, or that some wait for a feature first. */
+    public function testSomeValuesWaitForAFeatureThatCanHoldThem(): void
+    {
+        $stats = ['stars' => ['total' => 5, 'unmapped' => 2], 'board' => ['total' => 9, 'unmapped' => 0]];
+        $waiting = static fn (array $hotels): bool => HotelFeaturesCardView::build(FeatureChecks::store(hotels: $hotels), $stats)['waiting'];
+
+        self::assertFalse($waiting(['stars' => 9]), 'the meal plans have no feature, but no value to link either');
+        self::assertTrue($waiting(['board' => 13]), 'no feature is chosen for the stars');
+        self::assertTrue($waiting(['stars' => 44]), 'a number cannot hold them');
+        self::assertTrue($waiting(['stars' => 66]), 'the feature is gone');
+        self::assertFalse(HotelFeaturesCardView::build(FeatureChecks::store(), [])['waiting'], 'no values');
+    }
 }

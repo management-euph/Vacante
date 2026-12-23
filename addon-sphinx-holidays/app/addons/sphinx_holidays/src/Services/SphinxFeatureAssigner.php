@@ -395,9 +395,12 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
             $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
             $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
 
-            if (!$this->holdsWords($featureId)) {
+            if ($featureId <= 0) {
                 $unmapped[] = $entry['id'] . ':' . $entry['name'];
                 continue;
+            }
+            if (!$this->holdsWords($featureId)) {
+                continue; // It is mapped: Feature Mappings flags its feature
             }
 
             if ($variantId <= 0) {

@@ -5967,6 +5967,10 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'linked when a hotel first gets them',
         'ro' => 'se leagă când un hotel le primește prima dată',
     ],
+    'travel_core.fmd_tile_unlinked_waiting' => [
+        'en' => 'some wait for a feature that fits',
+        'ro' => 'unele așteaptă o caracteristică potrivită',
+    ],
     'travel_core.fmd_tile_unlinked_none' => [
         'en' => 'every value has a CS-Cart variant',
         'ro' => 'fiecare valoare are o variantă CS-Cart',

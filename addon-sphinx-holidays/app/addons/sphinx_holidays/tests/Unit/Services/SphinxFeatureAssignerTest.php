@@ -399,6 +399,28 @@ class SphinxFeatureAssignerTest extends TestCase
         $this->assertEqualsCanonicalizing($fits ? [10, 11, 13, 14, 15, 16, 17] : [], $made);
     }
 
+    /** The log names the facilities an admin has to map; one whose feature is flagged on the page is mapped already. */
+    public function testTheLogNamesOnlyFacilitiesThatAreNotMapped(): void
+    {
+        $features = ['5' => 30, '6' => 17, '7' => 0];
+        $this->repo->method('findByAlias')->willReturnCallback(static fn (string $source, string $type, string $value): ?array => isset($features[$value]) ? [
+            'map_id' => 1,
+            'canonical_code' => $value,
+            'cscart_feature_id' => $features[$value],
+            'cscart_variant_id' => 70,
+        ] : null);
+        DbStub::$getField = static fn (string $query, mixed ...$params): ?string => str_contains($query, 'SELECT feature_type FROM ?:product_features') ? ($params === [30] ? 'O' : 'M') : null;
+        DbStub::$getFields = static fn (string $query): array => str_contains($query, '?:languages') ? ['en'] : [];
+        $logged = [];
+        DbStub::$logEvent = static function (string $type, string $action, array $data) use (&$logged): void {
+            $logged[] = $data['message'];
+        };
+
+        $this->assigner->assignAll(42, ['facilities_json' => '[{"id":"5","name":"Pool"},{"id":"6","name":"Spa"},{"id":"7","name":"Gym"},{"id":"8","name":"Bar"}]']);
+
+        $this->assertSame(['Sphinx: product 42 has 2 unmapped facilities: 7:Gym, 8:Bar'], $logged, 'not the pool, which is mapped to a number');
+    }
+
     public function testARegionWhoseOwnFeatureCannotHoldItGoesToTheRowsFeatureByName(): void
     {
         Registry::set('addons.travel_core.feature_id_region', 20);

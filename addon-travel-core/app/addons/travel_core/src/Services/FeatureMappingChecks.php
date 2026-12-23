@@ -117,6 +117,12 @@ final readonly class FeatureMappingChecks
         return array_filter($links, static fn (int $variantId): bool => isset($own[$variantId]));
     }
 
+    /** Whether a hotel detail's values can be written to a feature, and linked in it (VariantResolver). */
+    public function holdsHotelValues(int $featureId): bool
+    {
+        return in_array($this->features[$featureId]['type'] ?? '', FeatureValueWriter::STYLES['list'], true);
+    }
+
     /** The style a detail's feature needs, a key of FeatureValueWriter::STYLES. */
     public static function need(string $tab, string $field): string
     {
@@ -192,10 +198,10 @@ final readonly class FeatureMappingChecks
     }
 
     /**
-     * Why "Apply" and the syncs leave a detail of circuits or packages
-     * unwritten; '' when they write it. A package detail shares its product
-     * with the hotel, so a feature written for the hotels is never written
-     * for a package (PackageFeatureAssigner).
+     * Why "Apply" and the syncs leave a detail unwritten; '' when they write
+     * it. A package detail shares its product with the hotel, so a feature
+     * written for the hotels is never written for a package
+     * (PackageFeatureAssigner).
      *
      * @return string NO_FEATURE, GONE, SHARED, STYLE, NOT_LINKED or ''
      */

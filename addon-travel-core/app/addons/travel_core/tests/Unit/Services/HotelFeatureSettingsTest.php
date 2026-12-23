@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\TravelCore\Tests\Unit\Services;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
 use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
+use Tygh\Addons\TravelCore\Tests\Support\DbStub;
 use Tygh\Registry;
 
 /**
@@ -23,6 +25,7 @@ final class HotelFeatureSettingsTest extends TestCase
             Registry::del('addons.travel_core.' . $setting);
         }
         FeatureMapper::clearCache();
+        DbStub::reset();
     }
 
     public function testTheCardHasTheElevenSettingsThatWereOnTheSettingsPage(): void
@@ -80,5 +83,38 @@ final class HotelFeatureSettingsTest extends TestCase
 
         self::assertSame($none, HotelFeatureSettings::normalize(['features' => 'not a list'], [12 => []]));
         self::assertSame($none, HotelFeatureSettings::normalize([], [12 => []]));
+    }
+
+    /** @return array<string, array{0: ?string, 1: string}> the feature's style => why nothing is written to it */
+    public static function styles(): array
+    {
+        $cannot = 'cannot hold this detail, so nothing is written to it';
+
+        return [
+            'a list of one value' => ['S', ''],
+            'a brand' => ['E', ''],
+            'checkboxes' => ['M', ''],
+            'a number list' => ['N', $cannot],
+            'a number' => ['O', $cannot],
+            'a text' => ['T', $cannot],
+            'a single checkbox' => ['C', $cannot],
+            'a date' => ['D', $cannot],
+            'a feature that is gone' => [null, 'no longer exists in CS-Cart, so nothing is written to it'],
+        ];
+    }
+
+    #[DataProvider('styles')]
+    public function testItSaysWhyNothingIsWrittenToAFeature(?string $style, string $why): void
+    {
+        DbStub::$getField = static fn (string $query, mixed ...$params): ?string => str_starts_with($query, 'SELECT feature_type FROM ?:product_features') && $params === [23] ? $style : 'M';
+
+        self::assertSame($why, HotelFeatureSettings::misfit(23));
+    }
+
+    public function testNoFeatureChosenIsForTheCallerToSay(): void
+    {
+        DbStub::$getField = static fn (): never => self::fail('there is no feature to look up');
+
+        self::assertSame('', HotelFeatureSettings::misfit(0));
     }
 }

@@ -8,6 +8,7 @@ use Tygh\Addons\NovotonHolidays\Services\Container;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 use Tygh\Addons\TravelCore\Services\FeatureMapper as CoreFeatureMapper;
+use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 
 /**
  * Cron command: explain feature assignment for ONE hotel.
@@ -75,7 +76,8 @@ class DiagnoseFeaturesCommand extends ReassignFeaturesCommand
             'hotel_facility', 'room_facility', 'beach_access', 'city', 'region',
         ] as $type) {
             $fid = CoreFeatureMapper::getFeatureId($type);
-            $this->output('  ' . str_pad($type, 15) . ($fid > 0 ? '#' . $fid : '0  ← not configured'));
+            $misfit = HotelFeatureSettings::misfit($fid);
+            $this->output('  ' . str_pad($type, 15) . ($fid > 0 ? '#' . $fid . ($misfit === '' ? '' : '  ← ' . $misfit) : '0  ← not configured'));
         }
         $this->output('');
 

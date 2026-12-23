@@ -46,10 +46,12 @@
             {if $fm_total == 1}{__("travel_core.fml_count_one")}{else}{__("travel_core.fml_count", ["[count]" => $fm_total])}{/if}
             &middot;
             {if $configured_feature_id > 0}
-                {__("travel_core.fml_written_to")}
+                {if !$fm_list.not_written}{__("travel_core.fml_written_to")}{/if}
                 <a href="{"product_features.update?feature_id=`$configured_feature_id`"|fn_url}">{$fm_feature|escape:'html'}</a>
-            {else}
-                <a class="travel-fm-warn-link" href="{"travel_feature_mappings.manage"|fn_url}#hotel_features">{__("travel_core.fml_no_feature")}</a>
+                {if $fm_list.not_written}&middot;{/if}
+            {/if}
+            {if $fm_list.not_written}
+                <a class="travel-fm-warn-link" href="{"travel_feature_mappings.manage"|fn_url}#hotel_features">{$fm_list.not_written|escape:'html'}</a>
             {/if}
         </p>
     </div>
@@ -259,9 +261,9 @@
                                 </span>
                             {else}
                                 <span class="travel-fm-variant is-pending"><span class="travel-fm-ring" aria-hidden="true"></span>{__("travel_core.fml_not_linked")}</span>
-                                {if !$m.can_link}
+                                {if $m.kept}
                                     <span class="travel-fm-variant__hint">{__("travel_core.fm_variant_kept")}</span>
-                                {elseif $m.status == 'A' && $fm_list.can_link}
+                                {elseif $m.status == 'A' && $m.can_link}
                                     <span class="travel-fm-variant__hint">{__("travel_core.fml_not_linked_hint")}</span>
                                 {/if}
                             {/if}

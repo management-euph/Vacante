@@ -10,6 +10,7 @@ use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\ValidationHelpers;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\Services\TravelCoreConfig;
 
 /**
@@ -346,10 +347,11 @@ class AddProductsCommand extends AbstractSyncCommand
 
         // 4. Show feature IDs for region/city
         $this->output('--- Region and city features (Feature Mappings › Hotels) ---');
-        $regionFeatureId = TravelCoreConfig::getFeatureId('region');
-        $cityFeatureId = TravelCoreConfig::getFeatureId('city');
-        $this->output("  feature_id_region = {$regionFeatureId}" . ($regionFeatureId > 0 ? ' (OK)' : ' (NOT CONFIGURED)'));
-        $this->output("  feature_id_city = {$cityFeatureId}" . ($cityFeatureId > 0 ? ' (OK)' : ' (NOT CONFIGURED)'));
+        foreach (['region', 'city'] as $type) {
+            $featureId = TravelCoreConfig::getFeatureId($type);
+            $status = $featureId > 0 ? (HotelFeatureSettings::misfit($featureId) ?: 'OK') : 'NOT CONFIGURED';
+            $this->output("  feature_id_{$type} = {$featureId} ({$status})");
+        }
         $this->output('');
 
         // 5. Show existing sub-categories under hotel root

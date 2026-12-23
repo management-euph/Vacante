@@ -8,8 +8,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
+use Tygh\Addons\TravelCore\Services\FeatureMapper;
 use Tygh\Addons\TravelCore\Services\VariantResolver;
 use Tygh\Addons\TravelCore\Tests\Support\DbStub;
+use Tygh\Registry;
 
 #[CoversClass(VariantResolver::class)]
 class VariantResolverTest extends TestCase
@@ -28,6 +30,8 @@ class VariantResolverTest extends TestCase
 
     protected function tearDown(): void
     {
+        Registry::del('addons.travel_core.feature_id_location');
+        FeatureMapper::clearCache();
         DbStub::reset();
     }
 
@@ -49,14 +53,38 @@ class VariantResolverTest extends TestCase
         ]));
     }
 
-    public function testEnsureVariantStaticFeatureMapperPathDeferred(): void
+    /** A value with no feature of its own takes the one chosen for its detail, and keeps it. */
+    public function testAValueTakesTheFeatureChosenForItsDetail(): void
     {
-        // The feature_id=0 + feature_type!='' branch calls the static
-        // FeatureMapper::getFeatureId() and — on success — the repo's
-        // updateFeatureId(). Covered by integration-level tests; flipping
-        // this to a real assertion requires extracting a
-        // FeatureIdResolverInterface (tracked separately).
-        $this->markTestSkipped('static FeatureMapper::getFeatureId dep — see plan gap note');
+        $this->chooseLocationFeature(11);
+        DbStub::$getField = static fn (string $query): int|string|null => match (true) {
+            self::isStyleQuery($query) => 'M',
+            str_contains($query, 'vd.variant = ?s') => 99,
+            default => null,
+        };
+        $this->repo->expects($this->once())->method('updateFeatureId')->with(7, 11);
+        $this->repo->expects($this->once())->method('updateVariantId')->with(7, 99, 'auto');
+
+        $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side']));
+    }
+
+    /** Not one the page flags: once another is chosen, the value goes there. */
+    public function testAValueDoesNotTakeAFeatureThatCannotHoldIt(): void
+    {
+        $this->repo->expects($this->never())->method('updateFeatureId');
+        $this->repo->expects($this->never())->method('updateVariantId');
+
+        foreach (['O', 'T', 'N', 'C', ''] as $style) {
+            $this->chooseLocationFeature(11);
+            DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? $style : null;
+            $this->assertSame(0, (new VariantResolver($this->repo))->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side']), $style);
+        }
+    }
+
+    private function chooseLocationFeature(int $featureId): void
+    {
+        Registry::set('addons.travel_core.feature_id_location', $featureId);
+        FeatureMapper::clearCache();
     }
 
     // ── ensureVariantExists: stored-variant paths ───────────────────────────

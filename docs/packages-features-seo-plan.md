@@ -101,6 +101,13 @@ As built:
     (`CsCartFeatureAssignment::holdsWords()`), and by "Link variants": a
     feature the page flags gets no value and none is made in it. A brand is
     fine for all three.
+  - The rest says so too. A detail's list of values gives the reason and
+    offers no "Link variants", and a value that is new is not tied to a
+    flagged feature, which it would keep after another is chosen. Sphinx's
+    nightly `assign_boards` writes the hotels' other details, then fails with
+    the reason (it is the job for the meal plan). It and the diagnosis
+    commands of Sphinx and Novoton take the reason from
+    `HotelFeatureSettings::misfit()`.
   - A number list (CS-Cart's "Select box: Number") holds numbers, and its
     filter reads the number (`value_int`). So it is flagged, and not written,
     for a detail made of words: every hotel detail ("4 Stars" too), a

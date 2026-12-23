@@ -61,7 +61,10 @@ if (!function_exists('__')) {
 if (!function_exists('fn_log_event')) {
     function fn_log_event(string $type, string $action, array $data = []): void
     {
-        // no-op in tests
+        $fn = \Tygh\Addons\SphinxHolidays\Tests\Support\DbStub::$logEvent;
+        if ($fn !== null) {
+            $fn($type, $action, $data);
+        }
     }
 }
 

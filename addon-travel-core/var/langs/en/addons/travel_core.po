@@ -6723,6 +6723,10 @@ msgctxt "Languages::travel_core.fmd_tile_unlinked_hint"
 msgid "linked when a hotel first gets them"
 msgstr "linked when a hotel first gets them"
 
+msgctxt "Languages::travel_core.fmd_tile_unlinked_waiting"
+msgid "some wait for a feature that fits"
+msgstr "some wait for a feature that fits"
+
 msgctxt "Languages::travel_core.fmd_tile_unlinked_none"
 msgid "every value has a CS-Cart variant"
 msgstr "every value has a CS-Cart variant"

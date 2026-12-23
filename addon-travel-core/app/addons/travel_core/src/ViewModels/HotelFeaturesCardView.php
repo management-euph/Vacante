@@ -15,8 +15,9 @@ use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
  * per hotel detail with the feature it is written to and what is wrong with
  * it (FeatureTabView), how many values it has and how many are not linked to
  * a CS-Cart variant yet, which providers send them, and how its values are
- * made; the lists of features, by CS-Cart group (FeatureOptgroups); and the
- * lines of "Needs attention" about the features.
+ * made; the lists of features, by CS-Cart group (FeatureOptgroups); the
+ * lines of "Needs attention" about the features; and whether some of the
+ * values not linked yet wait for a feature that can hold them.
  *
  * @phpstan-import-type Optgroup from FeatureOptgroups
  * @phpstan-import-type FeatureChoice from FeatureTabView
@@ -46,19 +47,22 @@ final class HotelFeaturesCardView
      *
      * @param array<array-key, array<string, mixed>> $typeStats the dashboard's per-type stats
      *
-     * @return array{optgroups: list<Optgroup>, rows: list<Row>, attention: list<string>}
+     * @return array{optgroups: list<Optgroup>, rows: list<Row>, attention: list<string>, waiting: bool}
      */
     public static function build(FeatureMappingChecks $checks, array $typeStats): array
     {
         $tab = new FeatureTabView($checks, FeatureUses::HOTELS);
         $rows = [];
+        $waiting = false;
         foreach (array_keys(HotelFeatureSettings::FIELDS) as $type) {
             $stat = $typeStats[$type] ?? [];
+            $unlinked = max(0, TypeCoerce::toInt($stat['unmapped'] ?? 0));
+            $waiting = $waiting || ($unlinked > 0 && $checks->skipped(FeatureUses::HOTELS, $type) !== '');
             $rows[] = [
                 'type' => $type,
                 'choice' => $tab->choice($type),
                 'values' => max(0, TypeCoerce::toInt($stat['total'] ?? 0)),
-                'unlinked' => max(0, TypeCoerce::toInt($stat['unmapped'] ?? 0)),
+                'unlinked' => $unlinked,
                 'providers' => self::chips($stat['coverage'] ?? []),
                 'note' => self::NOTES[$type] ?? '',
             ];
@@ -68,6 +72,7 @@ final class HotelFeaturesCardView
             'optgroups' => FeatureOptgroups::build($checks->features, $checks->groups),
             'rows' => $rows,
             'attention' => $tab->attention(),
+            'waiting' => $waiting,
         ];
     }
 

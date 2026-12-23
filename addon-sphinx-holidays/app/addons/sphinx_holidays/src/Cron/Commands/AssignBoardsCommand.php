@@ -8,6 +8,7 @@ use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\ValidationHelpers;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\Services\TravelCoreConfig;
 
 /**
@@ -24,6 +25,10 @@ use Tygh\Addons\TravelCore\Services\TravelCoreConfig;
  * - Respects time limits to avoid PHP timeout
  *
  * Diff-based: adds new board variants, removes stale ones.
+ *
+ * Each hotel's other details are written with its boards. With a feature
+ * that cannot hold the meal plan the job still writes those, then fails
+ * with the reason, so that the dashboard shows it.
  *
  * Usage:
  *   php cron.php access_key=KEY mode=assign_boards
@@ -99,7 +104,15 @@ class AssignBoardsCommand extends AbstractSyncCommand
             return ['success' => false, 'error' => 'feature_id_meals not configured'];
         }
 
-        $this->output("Using CS-Cart feature ID: {$featureId} for board/meals");
+        $problem = '';
+        $misfit = HotelFeatureSettings::misfit($featureId);
+        if ($misfit === '') {
+            $this->output("Using CS-Cart feature ID: {$featureId} for board/meals");
+        } else {
+            $problem = "Meal plan: feature #{$featureId} {$misfit}. Choose another on Feature Mappings › Hotels.";
+            $this->output('ERROR: ' . $problem);
+            $this->output("The hotels' other details are still written.");
+        }
 
         // Load existing state
         $state = $this->loadState();
@@ -115,7 +128,7 @@ class AssignBoardsCommand extends AbstractSyncCommand
                 $sProcessed = ValidationHelpers::toInt($state['processed'] ?? 0);
                 $pct = $sTotal > 0 ? round($sProcessed / $sTotal * 100, 1) : 0;
                 $this->output("Resuming board assignment: {$sProcessed}/{$sTotal} ({$pct}%) done");
-                return $this->processBatch($state, $params);
+                return self::reported($this->processBatch($state, $params), $problem);
             }
         }
 
@@ -146,7 +159,19 @@ class AssignBoardsCommand extends AbstractSyncCommand
         $this->saveState($state);
         $this->output("Starting board assignment: {$total} hotels");
 
-        return $this->processBatch($state, $params);
+        return self::reported($this->processBatch($state, $params), $problem);
+    }
+
+    /**
+     * The run's result: a failed one when no meal plan could be written.
+     *
+     * @param array<string, mixed> $result
+     * @param string $problem why none could be, '' when they were
+     * @return array<string, mixed>
+     */
+    private static function reported(array $result, string $problem): array
+    {
+        return $problem === '' ? $result : ['success' => false, 'error' => $problem] + $result;
     }
 
     /**
