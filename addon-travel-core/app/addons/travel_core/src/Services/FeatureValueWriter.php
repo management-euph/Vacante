@@ -13,11 +13,12 @@ use Tygh\Addons\TravelCore\Traits\CsCartFeatureAssignment;
  * PackageFeatureAssigner): the feature decides the shape, never the caller,
  * so the storefront filters stay CS-Cart's own.
  *
- *  - a list of values (S, N, E, M): the values asked for, several for
+ *  - a list of values (S, E, M): the values asked for, several for
  *    checkboxes, the first for a one-value list; a value named but missing
  *    is created (cut to the 255 letters a value name holds);
  *  - numbers: a Number feature holds the lowest, a Text feature their words,
- *    a list the value that starts with each number, made when missing;
+ *    a list the value that starts with each number, made when missing. Only
+ *    numbers go to a Number list (N);
  *  - a single checkbox (C): ticked, or cleared.
  *
  * It remembers each feature's type and values for its own life, the values
@@ -38,10 +39,11 @@ final class FeatureValueWriter
 
     /**
      * What a detail can be written to, by the style it needs: a list of
-     * values; a number, a text or a list; a single checkbox.
+     * words, so not a Number list; a number, a text or any list; a single
+     * checkbox.
      */
     public const array STYLES = [
-        'list' => self::VARIANT_TYPES,
+        'list' => ['S', 'E', 'M'],
         'number' => self::NUMBER_TYPES,
         'checkbox' => [self::CHECKBOX],
     ];

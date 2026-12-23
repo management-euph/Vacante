@@ -14,8 +14,8 @@ use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
 
 /**
  * One hotel detail (stars, property type, resort) is written to its CS-Cart
- * feature whatever list that is: Feature Mappings says every list style can
- * hold it.
+ * feature in each style Feature Mappings says can hold it: a list, a brand or
+ * checkboxes.
  */
 final class FeatureMapperTest extends TestCase
 {
@@ -46,7 +46,7 @@ final class FeatureMapperTest extends TestCase
 
         return [
             'a list of one value' => ['S', $oneValue],
-            'a number list' => ['N', $oneValue],
+            'a number list: "4 Stars" is no number' => ['N', []],
             'a brand' => ['E', $oneValue],
             'checkboxes' => ['M', ['INSERT INTO']],
             'a number' => ['O', []],
@@ -58,7 +58,7 @@ final class FeatureMapperTest extends TestCase
 
     /** @param list<string> $expected */
     #[DataProvider('styles')]
-    public function testADetailIsWrittenInEveryListStyle(string $style, array $expected): void
+    public function testADetailIsWrittenInTheStylesThatHoldIt(string $style, array $expected): void
     {
         DbStub::$getField = static fn (string $q): mixed => match (true) {
             str_contains($q, 'SELECT feature_type FROM ?:product_features') => $style,

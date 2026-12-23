@@ -71,7 +71,7 @@ final class EurositeFeatureAssignerTest extends TestCase
 
         return [
             'a list of one value' => ['S', $oneValue],
-            'a number list' => ['N', $oneValue],
+            'a number list: "4 Stars" is no number' => ['N', []],
             'a brand' => ['E', $oneValue],
             'checkboxes' => ['M', ['INSERT INTO']],
             'a number' => ['O', []],
@@ -81,12 +81,13 @@ final class EurositeFeatureAssignerTest extends TestCase
     }
 
     /**
-     * Feature Mappings says every list style can hold a hotel detail.
+     * The styles Feature Mappings says can hold a hotel detail: a list, a
+     * brand or checkboxes.
      *
      * @param list<string> $expected
      */
     #[DataProvider('styles')]
-    public function testADetailIsWrittenInEveryListStyle(string $style, array $expected): void
+    public function testADetailIsWrittenInTheStylesThatHoldIt(string $style, array $expected): void
     {
         $repository = self::createStub(FeatureMapRepositoryInterface::class);
         $repository->method('findByAlias')->willReturnCallback(static fn (string $source, string $type): ?array => $type === 'stars'

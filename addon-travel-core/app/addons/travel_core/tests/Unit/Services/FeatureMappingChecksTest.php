@@ -47,6 +47,17 @@ final class FeatureMappingChecksTest extends TestCase
         self::assertSame([FeatureMappingChecks::SHARED], self::kinds($checks, FeatureUses::CIRCUITS, 'group_size'), 'the same number feature, which can hold it');
     }
 
+    /** #45 is a number list: the circuits write the stars as a number, the hotels as "4 Stars". */
+    public function testANumberListHoldsNumbersNotWords(): void
+    {
+        $hotels = FeatureChecks::store(hotels: ['stars' => 45]);
+        self::assertSame(['kind' => FeatureMappingChecks::STYLE, 'clashes' => [], 'need' => 'list'], $hotels->problems(FeatureUses::HOTELS, 'stars')[0]);
+
+        self::assertSame([], self::kinds(FeatureChecks::store(circuits: ['features' => ['stars' => 45]]), FeatureUses::CIRCUITS, 'stars'));
+        self::assertSame([], self::kinds(FeatureChecks::store(packages: ['features' => ['nights' => 45]]), FeatureUses::PACKAGES, 'nights'));
+        self::assertSame([FeatureMappingChecks::STYLE], self::kinds(FeatureChecks::store(packages: ['features' => ['arrival_airport' => 45]]), FeatureUses::PACKAGES, 'arrival_airport'));
+    }
+
     public function testATransportOrAMonthNeedsALinkedValueOfTheFeatureItself(): void
     {
         $none = FeatureChecks::store(packages: ['features' => ['transport' => 21, 'month' => 24, 'departure_city' => 22]]);

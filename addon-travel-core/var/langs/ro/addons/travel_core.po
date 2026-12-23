@@ -6432,8 +6432,8 @@ msgid "Cannot hold this detail: choose a Number, Text or list feature."
 msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică Număr, Text sau listă."
 
 msgctxt "Languages::travel_core.fmp_needs_list"
-msgid "Cannot hold this detail: choose a list feature (one value or checkboxes)."
-msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică listă (o valoare sau căsuțe)."
+msgid "Cannot hold this detail: choose a list of words (one value or checkboxes)."
+msgstr "Nu poate păstra acest detaliu: alegeți o listă de cuvinte (o valoare sau căsuțe)."
 
 msgctxt "Languages::travel_core.fmp_later"
 msgid "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."

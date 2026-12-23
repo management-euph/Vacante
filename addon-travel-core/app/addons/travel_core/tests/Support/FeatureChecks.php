@@ -12,7 +12,7 @@ use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 
 /**
  * A store for the Feature Mappings tests: hotel features #4–#13 in the group
- * Hotel, #21–#25 in Package, #40–#44 in Circuit, #50 in no group, and what
+ * Hotel, #21–#25 in Package, #40–#45 in Circuit, #50 in no group, and what
  * the three tabs map to them.
  */
 final class FeatureChecks
@@ -33,6 +33,7 @@ final class FeatureChecks
         41 => ['Transport', 'S', 3],
         42 => ['Tour date', 'D', 3],
         44 => ['Group size', 'O', 3],
+        45 => ['Hotel stars', 'N', 3],
         50 => ['Spa', 'M', 0],
     ];
 

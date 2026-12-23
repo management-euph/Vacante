@@ -20,8 +20,8 @@ use Tygh\Registry;
  */
 final class PackageFeatureAssignerTest extends TestCase
 {
-    /** Feature => its CS-Cart type: lists, a number, a text, single checkboxes, a date. */
-    private const array TYPES = [10 => 'M', 20 => 'M', 30 => 'O', 40 => 'M', 50 => 'C', 60 => 'S', 70 => 'S', 12 => 'T', 14 => 'S', 15 => 'D', 11 => 'C'];
+    /** Feature => its CS-Cart type: lists, a number, a text, single checkboxes, a date, a number list. */
+    private const array TYPES = [10 => 'M', 20 => 'M', 30 => 'O', 40 => 'M', 50 => 'C', 60 => 'S', 70 => 'S', 12 => 'T', 14 => 'S', 15 => 'D', 11 => 'C', 16 => 'N'];
 
     /** Feature => its own values, for the features whose values are linked. */
     private const array VALUES = [10 => [501, 502], 40 => [605, 606]];
@@ -192,14 +192,20 @@ final class PackageFeatureAssignerTest extends TestCase
 
         self::assigner(['nights' => 14])->assign(7, self::sold());
         self::assertSame(4, $this->queriesLike('INSERT INTO ?:product_feature_variants '), 'a one-value list: the shortest only');
+
+        $this->queries = [];
+        self::assigner(['nights' => 16])->assign(8, self::sold());
+        $names = array_values(array_filter($this->queries, static fn (array $q): bool => str_contains($q[0], 'INSERT INTO ?:product_feature_variant_descriptions')));
+        self::assertSame(['5', '5'], array_map(static fn (array $q): mixed => $q[1][2], $names), 'a number list: the bare number, in both languages');
+        self::assertSame(['UPDATE ?:product_features_values SET value_int = ?d WHERE feature_id = ?i AND product_id = ?i', [5, 16, 8]], $this->queries[count($this->queries) - 1], 'its filter reads the number, not the value\'s id');
     }
 
     public function testAStyleThatCannotHoldTheFactWritesNothing(): void
     {
-        $assigner = self::assigner(['available' => 14, 'departure_city' => 11, 'nights' => 15, 'month' => 99], ['month' => [5 => 605]]);
+        $assigner = self::assigner(['available' => 14, 'departure_city' => 11, 'nights' => 15, 'month' => 99, 'arrival_airport' => 16], ['month' => [5 => 605]]);
 
         self::assertSame(0, $assigner->assign(5, self::sold()));
-        self::assertSame(array_fill_keys(['departure_city', 'nights', 'month', 'available'], PackageFeatureAssigner::REPORT_STYLE), $assigner->report(), 'a feature that no longer exists cannot hold it either');
+        self::assertSame(array_fill_keys(['departure_city', 'nights', 'month', 'available', 'arrival_airport'], PackageFeatureAssigner::REPORT_STYLE), $assigner->report(), 'a feature that no longer exists cannot hold it either, nor a number list an airport');
         self::assertSame([], $this->queries, 'no stray value, nothing cleared');
 
         self::assertSame(
@@ -207,7 +213,7 @@ final class PackageFeatureAssignerTest extends TestCase
             array_map(PackageFeatureAssigner::need(...), array_combine(PackageFeatureConfig::FIELDS, PackageFeatureConfig::FIELDS)),
         );
         self::assertSame(['C'], FeatureValueWriter::STYLES['checkbox']);
-        self::assertSame(['S', 'N', 'E', 'M'], FeatureValueWriter::STYLES['list']);
+        self::assertSame(['S', 'E', 'M'], FeatureValueWriter::STYLES['list'], 'words: no number list');
         self::assertEqualsCanonicalizing(['O', 'T', 'S', 'N', 'E', 'M'], FeatureValueWriter::STYLES['number']);
     }
 

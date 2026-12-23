@@ -58,7 +58,7 @@ final class FeatureTabViewTest extends TestCase
             ],
             $choice['uses'],
         );
-        self::assertSame([0, 'Transport', '', 'list', 'S N E M', false, ''], [$choice['feature_id'], $choice['name'], $choice['style'], $choice['need'], $choice['styles'], $choice['facility'], $choice['values']]);
+        self::assertSame([0, 'Transport', '', 'list', 'S E M', false, ''], [$choice['feature_id'], $choice['name'], $choice['style'], $choice['need'], $choice['styles'], $choice['facility'], $choice['values']]);
         self::assertSame([false, '', false, ''], [$choice['gone'], $choice['also'], $choice['misfit'], $choice['unlinked']], 'none chosen: nothing to say under the list');
     }
 
@@ -103,7 +103,7 @@ final class FeatureTabViewTest extends TestCase
                 'No CS-Cart feature yet: Departure month, Tags, Not included in the price, Difficulty, Group size, Hotel stars.',
                 'Transport: Also used by Packages › Transport. Change one of the two.',
                 'Duration (nights): Also used by Countries visited. Change one of the two.',
-                'Countries visited: Also used by Duration (nights). Change one of the two. Cannot hold this detail: choose a list feature (one value or checkboxes).',
+                'Countries visited: Also used by Duration (nights). Change one of the two. Cannot hold this detail: choose a list of words (one value or checkboxes).',
                 'Departure city: Also used by Hotels › Hotel facilities: Spa. Change one of the two.',
             ],
             $some->attention(),
@@ -123,7 +123,7 @@ final class FeatureTabViewTest extends TestCase
                 'Location has no CS-Cart feature, so its values reach no hotel.',
                 'Beach access has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: 4.',
                 'Room type: Feature #99 no longer exists. Choose another one.',
-                'Property type: Cannot hold this detail: choose a list feature (one value or checkboxes).',
+                'Property type: Cannot hold this detail: choose a list of words (one value or checkboxes).',
                 'City: Also used by Packages › Departure city. Change one of the two.',
             ],
             (new FeatureTabView($checks, FeatureUses::HOTELS))->attention(),

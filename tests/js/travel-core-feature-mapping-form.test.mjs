@@ -43,7 +43,7 @@ const LISTS = (selected, uses) => GROUPS.map((group) => {
 }).join('');
 
 /** A row as the server writes it: the saved feature, its style and group, and what is wrong with it. */
-function row(key, selected, { name = key, uses = USED, fits = 'S N E M', values = null, facility = false, unset = true, gone = false, unlinked = false, also = '' } = {}) {
+function row(key, selected, { name = key, uses = USED, fits = 'S E M', values = null, facility = false, unset = true, gone = false, unlinked = false, also = '' } = {}) {
     const group = GROUPS.find(({ features }) => features.some(([id]) => id === selected));
     const style = group?.features.find(([id]) => id === selected)[2];
 

@@ -29,8 +29,8 @@ final class CircuitFeatureAssignerReportTest extends TestCase
         DbStub::reset();
         $this->queries = [];
         $this->params = [];
-        // feature 10: multiple checkboxes, 11: single checkbox (yes/no), 12: text, 13: number, 14: list (one value)
-        $types = [10 => 'M', 11 => 'C', 12 => 'T', 13 => 'O', 14 => 'S'];
+        // feature 10: multiple checkboxes, 11: single checkbox (yes/no), 12: text, 13: number, 14: list (one value), 15: number list
+        $types = [10 => 'M', 11 => 'C', 12 => 'T', 13 => 'O', 14 => 'S', 15 => 'N'];
         DbStub::$getField = static function (string $q, ...$p) use ($types): mixed {
             return str_contains($q, 'feature_type FROM') ? ($types[(int) ($p[0] ?? 0)] ?? '') : null;
         };
@@ -147,10 +147,10 @@ final class CircuitFeatureAssignerReportTest extends TestCase
     /** Transport, the numbers and the months too, before anything is read or made. */
     public function testTheStyleIsCheckedFirstForEveryFact(): void
     {
-        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 13, 'duration' => 11, 'stars' => 11, 'month' => 12], ['transport' => ['flight' => 501], 'month' => [5 => 605]]));
+        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 13, 'duration' => 11, 'stars' => 11, 'month' => 12, 'tags' => 15], ['transport' => ['flight' => 501], 'month' => [5 => 605]]));
 
-        self::assertSame(0, $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', nights: 7, months: [5])));
-        self::assertSame(array_fill_keys(['transport', 'duration', 'month', 'stars'], CircuitFeatureAssigner::REPORT_STYLE), $assigner->report(), 'the stars too, though the circuit has none');
+        self::assertSame(0, $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', nights: 7, months: [5], tags: ['City break'])));
+        self::assertSame(array_fill_keys(['transport', 'duration', 'month', 'tags', 'stars'], CircuitFeatureAssigner::REPORT_STYLE), $assigner->report(), 'the stars too, though the circuit has none');
         self::assertSame([], $this->queries);
 
         self::assertSame(['duration', 'difficulty', 'group_size', 'stars'], array_values(array_filter(CircuitFeatureConfig::FIELDS, static fn (string $field): bool => CircuitFeatureAssigner::need($field) === 'number')));

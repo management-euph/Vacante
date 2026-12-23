@@ -123,7 +123,7 @@ final readonly class FeatureMappingChecks
         return match ($tab) {
             FeatureUses::CIRCUITS => CircuitFeatureAssigner::need($field),
             FeatureUses::PACKAGES => PackageFeatureAssigner::need($field),
-            // A hotel's details are values chosen from a list.
+            // A hotel's details are words chosen from a list ("4 Stars").
             default => 'list',
         };
     }

@@ -5673,8 +5673,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică Număr, Text sau listă.',
     ],
     'travel_core.fmp_needs_list' => [
-        'en' => 'Cannot hold this detail: choose a list feature (one value or checkboxes).',
-        'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică listă (o valoare sau căsuțe).',
+        'en' => 'Cannot hold this detail: choose a list of words (one value or checkboxes).',
+        'ro' => 'Nu poate păstra acest detaliu: alegeți o listă de cuvinte (o valoare sau căsuțe).',
     ],
     'travel_core.fmp_later' => [
         'en' => 'Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now.',

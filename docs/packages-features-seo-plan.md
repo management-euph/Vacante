@@ -97,10 +97,16 @@ As built:
     until then a changed feature could get the old one's value. Package facts
     are not written to a feature a hotel value uses, not only to the 11
     details'. A circuit's feature style is checked before anything is made.
-    Novoton and Eurosite write a hotel detail to every list style, a brand
-    and a number list included, as Sphinx does. On a number list all three
-    store the value's id where its filter reads the number (`value_int`);
-    circuits and packages store the number.
+    Novoton and Eurosite write a hotel detail to a brand too, as Sphinx does.
+  - A number list (CS-Cart's "Select box: Number") holds numbers, and its
+    filter reads the number (`value_int`). So it is flagged, and not written,
+    for a detail made of words: every hotel detail ("4 Stars" too), a
+    transport, a month, a city, an airport, a tag. The nights, the
+    difficulty, the group size and the stars of a circuit's hotels go there
+    as numbers.
+  - Not covered yet: Sphinx does not look at the style of a hotel feature,
+    and Sphinx and Novoton write every meal plan and facility even to a list
+    of one value, where Eurosite writes the first.
   - City and Region: with no feature chosen, the sync looked for one named
     "City" or "Region" and saved it by itself. That is gone
     (`FeatureMapper::getFeatureId()`): the feature is the one chosen on the
