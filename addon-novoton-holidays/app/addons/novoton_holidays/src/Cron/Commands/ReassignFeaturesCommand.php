@@ -23,7 +23,7 @@ use Tygh\Addons\TravelCore\Services\TravelGroupResolver;
  *
  * Use this after:
  *   - The travel_api_alias schema was migrated (map_id added to unique key)
- *   - Configuring feature IDs in Travel Core
+ *   - Choosing another feature for a hotel detail on Feature Mappings › Hotels
  *   - Any time features are empty on existing products
  *
  * Scope filters:

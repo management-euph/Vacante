@@ -97,6 +97,25 @@ final class FeatureUsesTest extends TestCase
         self::assertSame(0, $uses->ownValues('stars'));
     }
 
+    /** As the page's script writes them, whatever order the values are read in. */
+    public function testHotelValuesOnOneFeatureComeInTheOrderOfTheRows(): void
+    {
+        $uses = new FeatureUses(
+            [FeatureUses::HOTELS => ['stars' => 9, 'board' => 0, 'city' => 0, 'beach_access' => 0]],
+            [
+                ['feature_type' => 'an_older_type', 'feature_id' => 50, 'values' => 2, 'name' => ''],
+                ['feature_type' => 'beach_access', 'feature_id' => 50, 'values' => 1, 'name' => 'Blue Flag'],
+                ['feature_type' => 'board', 'feature_id' => 50, 'values' => 3, 'name' => ''],
+                ['feature_type' => 'stars', 'feature_id' => 50, 'values' => 1, 'name' => '5 Stars'],
+            ],
+        );
+
+        self::assertSame(
+            ['hotels.stars x1 5 Stars', 'hotels.board x3 ', 'hotels.beach_access x1 Blue Flag', 'hotels.an_older_type x2 '],
+            self::named($uses->clashes(FeatureUses::HOTELS, 'city', 50)),
+        );
+    }
+
     public function testTheStoreAsSaved(): void
     {
         $documents = [

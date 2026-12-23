@@ -176,7 +176,7 @@ final class FeatureGroupsWiringTest extends TestCase
         $edit = self::design('views/travel_feature_mappings/edit.tpl');
         self::assertStringContainsString('{include file="addons/travel_core/components/feature_form_texts.tpl"}', $edit, 'the list of a value\'s Edit page follows its choice too');
         self::assertStringNotContainsString('feature_form_foot.tpl', $edit, 'that page has a Save of its own');
-        self::assertStringContainsString("if (document.getElementById('cscart_feature_id').value !== String(featureId)) {", $edit, 'a slow answer for another feature never fills the list of values');
+        self::assertStringContainsString('variantsRequest.abort();', $edit, 'a slow answer to an earlier choice never fills the list of values');
     }
 
     public function testTheScriptLooksForWhatTheTemplatesWrite(): void

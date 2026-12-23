@@ -345,7 +345,7 @@ class AddProductsCommand extends AbstractSyncCommand
         $this->output('');
 
         // 4. Show feature IDs for region/city
-        $this->output('--- Feature IDs (from travel_core settings) ---');
+        $this->output('--- Region and city features (Feature Mappings › Hotels) ---');
         $regionFeatureId = TravelCoreConfig::getFeatureId('region');
         $cityFeatureId = TravelCoreConfig::getFeatureId('city');
         $this->output("  feature_id_region = {$regionFeatureId}" . ($regionFeatureId > 0 ? ' (OK)' : ' (NOT CONFIGURED)'));

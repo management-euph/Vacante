@@ -68,6 +68,6 @@ final class FeatureNotChosenMessagesTest extends TestCase
         });
 
         self::assertSame(['success' => false, 'error' => 'feature_id_meals not configured'], $command->execute());
-        self::assertSame(['ERROR: Meals has no CS-Cart feature.', 'Choose it on Feature Mappings › Hotels.'], $lines);
+        self::assertSame(['ERROR: Meal plan has no CS-Cart feature.', 'Choose it on Feature Mappings › Hotels.'], $lines);
     }
 }

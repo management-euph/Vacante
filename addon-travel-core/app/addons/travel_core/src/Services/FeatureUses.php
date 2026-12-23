@@ -48,6 +48,9 @@ final readonly class FeatureUses
                 }
             }
         }
+        // In the order of the rows, as the page's script names them.
+        $order = array_flip(array_keys($rows[self::HOTELS] ?? []));
+        usort($hotelValues, static fn (array $a, array $b): int => ($order[$a['feature_type']] ?? count($order)) <=> ($order[$b['feature_type']] ?? count($order)));
         $values = [];
         foreach ($hotelValues as $own) {
             if ($own['feature_id'] <= 0) {
