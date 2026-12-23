@@ -105,9 +105,17 @@ As built:
     offers no "Link variants", and a value that is new is not tied to a
     flagged feature, which it would keep after another is chosen. Sphinx's
     nightly `assign_boards` writes the hotels' other details, then fails with
-    the reason (it is the job for the meal plan). It and the diagnosis
+    the reason (it is the job for the meal plan), in the sync log too. When
+    another feature is chosen for the meal plan, a run that stopped at its
+    time limit starts again from the first hotel. It and the diagnosis
     commands of Sphinx and Novoton take the reason from
     `HotelFeatureSettings::misfit()`.
+  - A value with no feature of its own takes the one chosen for its detail
+    the first time a sync gives a hotel that value, together with a variant
+    there (`VariantResolver::ensureVariantExists()`), and is written in that
+    same sync. Sphinx does so for regions and facilities too, but still makes
+    no facility in a feature before one is linked there. It links a value to
+    the variant that has its name before it makes one.
   - A number list (CS-Cart's "Select box: Number") holds numbers, and its
     filter reads the number (`value_int`). So it is flagged, and not written,
     for a detail made of words: every hotel detail ("4 Stars" too), a

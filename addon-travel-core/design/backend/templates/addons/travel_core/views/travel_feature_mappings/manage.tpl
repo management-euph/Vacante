@@ -88,12 +88,12 @@
 
     {* Values with no CS-Cart variant yet: a sync links each one the first
        time it gives a hotel that value; "Link variants now" does it here. *}
-    {if $type_stats.unmapped > 0 && $fm_list.can_link}
+    {if $fm_list.unlinked > 0}
         <div class="travel-fm-callout">
             <div class="travel-fm-callout__body">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 <div class="travel-fm-callout__text">
-                    <strong>{if $type_stats.unmapped == 1}{__("travel_core.fml_unlinked_one")}{else}{__("travel_core.fml_unlinked", ["[count]" => $type_stats.unmapped])}{/if}</strong>
+                    <strong>{if $fm_list.unlinked == 1}{__("travel_core.fml_unlinked_one")}{else}{__("travel_core.fml_unlinked", ["[count]" => $fm_list.unlinked])}{/if}</strong>
                     <span>{__("travel_core.fml_unlinked_text", ["[feature]" => $configured_feature_name|default:$fm_feature|escape:'html'])}</span>
                 </div>
             </div>

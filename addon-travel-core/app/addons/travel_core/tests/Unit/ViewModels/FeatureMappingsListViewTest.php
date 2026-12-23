@@ -43,7 +43,7 @@ final class FeatureMappingsListViewTest extends TestCase
         $repo->method('countMappings')->willReturnCallback(function (string $condition): int {
             $this->counted[] = $condition;
 
-            return 2;
+            return 2 * count($this->counted);
         });
 
         return $repo;
@@ -87,7 +87,7 @@ final class FeatureMappingsListViewTest extends TestCase
     {
         $view = $this->build(
             $this->repo([self::row(1, 'seed', 44), self::row(2, 'auto'), self::row(3, 'seed', 0, 'manual')], 3),
-            new FeatureMapListQuery('stars', status: 'A'),
+            new FeatureMapListQuery('stars', q: 'star', status: 'D'),
             FeatureChecks::store(hotels: ['stars' => 9]),
         );
 
@@ -111,13 +111,17 @@ final class FeatureMappingsListViewTest extends TestCase
         self::assertSame(2, $list['linkable'], 'of every value the filters match');
         self::assertTrue($list['can_link']);
         self::assertSame([9, 'Property rating', ''], [$view['configured_feature_id'], $view['configured_feature_name'], $list['not_written']]);
-        self::assertSame(['feature_type' => 'stars', 'status' => 'A'], $list['params']);
+        self::assertSame(['feature_type' => 'stars', 'q' => 'star', 'status' => 'D'], $list['params']);
         self::assertSame('travel_feature_mappings.manage?feature_type=stars', $list['reset_url']);
 
-        self::assertCount(1, $this->counted, 'only what Link variants would link');
-        self::assertStringStartsWith(" AND m.feature_type = 'stars' AND m.status = 'A' AND ", $this->counted[0], 'the list\'s own filters');
-        self::assertStringContainsString("(m.variant_source IS NULL OR m.variant_source <> 'manual')", $this->counted[0]);
-        self::assertStringContainsString("(m.cscart_feature_id IS NULL OR m.cscart_feature_id = 0 OR EXISTS (SELECT 1 FROM ?:product_features f WHERE f.feature_id = m.cscart_feature_id AND f.feature_type IN ('S', 'E', 'M')))", $this->counted[0], 'the ones with a feature of their own, by its style');
+        $links = ' AND (m.cscart_variant_id IS NULL OR m.cscart_variant_id = 0)'
+            . " AND (m.variant_source IS NULL OR m.variant_source <> 'manual')"
+            . " AND (m.cscart_feature_id IS NULL OR m.cscart_feature_id = 0 OR EXISTS (SELECT 1 FROM ?:product_features f WHERE f.feature_id = m.cscart_feature_id AND f.feature_type IN ('S', 'E', 'M')))";
+        self::assertCount(2, $this->counted, 'only what Link variants would link: a value with a feature of its own, by its style');
+        self::assertStringStartsWith(" AND m.feature_type = 'stars' AND m.status = 'D' AND (m.canonical_code LIKE ", $this->counted[0], 'the bar: the list\'s own filters');
+        self::assertStringEndsWith($links, $this->counted[0]);
+        self::assertSame(" AND m.feature_type = 'stars' AND m.status = 'A'" . $links, $this->counted[1], 'the box above the list: every value in use, as its button does');
+        self::assertSame(4, $list['unlinked']);
 
         self::assertSame('travel_core.fmh_field_stars', $view['type_label'], 'the dashboard\'s name, in the admin\'s language');
         self::assertSame(['novoton' => 'Novoton', 'sphinx' => 'Sphinx'], $view['providers']);
@@ -137,7 +141,7 @@ final class FeatureMappingsListViewTest extends TestCase
         self::assertFalse($list['fixed']);
         self::assertTrue($list['can_delete'], 'it grows from what providers send');
         self::assertFalse($list['filtered']);
-        self::assertSame(0, $list['linkable']);
+        self::assertSame([0, 0], [$list['linkable'], $list['unlinked']]);
         self::assertFalse($list['can_link'], 'no CS-Cart feature to link to');
         self::assertSame([], $this->counted, 'nothing to count');
         self::assertSame([0, '', 'travel_core.fml_no_feature'], [$view['configured_feature_id'], $view['configured_feature_name'], $list['not_written']]);
@@ -164,7 +168,7 @@ final class FeatureMappingsListViewTest extends TestCase
         );
 
         self::assertSame([$name === '' ? 0 : $featureId, $name], [$view['configured_feature_id'], $view['configured_feature_name']]);
-        self::assertSame([$why, false, 0], [$view['fm_list']['not_written'], $view['fm_list']['can_link'], $view['fm_list']['linkable']]);
+        self::assertSame([$why, false, 0, 0], [$view['fm_list']['not_written'], $view['fm_list']['can_link'], $view['fm_list']['linkable'], $view['fm_list']['unlinked']]);
         self::assertSame([false, false], array_column($view['mappings'], 'can_link'));
         self::assertSame([false, false], array_column($view['mappings'], 'kept'), 'not because an admin locked it');
         self::assertSame([], $this->counted, 'nothing to count');

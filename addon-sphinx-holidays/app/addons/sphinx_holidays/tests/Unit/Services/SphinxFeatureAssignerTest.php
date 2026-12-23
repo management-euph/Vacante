@@ -42,6 +42,7 @@ class SphinxFeatureAssignerTest extends TestCase
         // last_used_at hits the mock rather than the lazy real repo.
         $this->repo = $this->createMock(FeatureMapRepositoryInterface::class);
         FeatureMapper::setRepository($this->repo);
+        FeatureMapper::setVariantResolver(null);
         FeatureMapper::clearCache();
 
         // Clear any feature_id registry entries from prior tests. Keys
@@ -69,6 +70,7 @@ class SphinxFeatureAssignerTest extends TestCase
         // lazy real repo when setRepository(null) takes effect.
         FeatureMapper::clearCache();
         FeatureMapper::setRepository(null);
+        FeatureMapper::setVariantResolver(null);
         DbStub::reset();
     }
 
@@ -399,12 +401,25 @@ class SphinxFeatureAssignerTest extends TestCase
         $this->assertEqualsCanonicalizing($fits ? [10, 11, 13, 14, 15, 16, 17] : [], $made);
     }
 
-    /** The log names the facilities an admin has to map; one whose feature is flagged on the page is mapped already. */
-    public function testTheLogNamesOnlyFacilitiesThatAreNotMapped(): void
+    /** @return array<string, array{0: int|null, 1: string}> the feature chosen for the facilities => the ones the log names */
+    public static function chosenForTheFacilities(): array
     {
+        return [
+            'a number, which the page flags' => [30, '1 unmapped facilities: 8:Bar'],
+            'one that fits: the pool keeps the number, which the page does not show' => [17, '3 unmapped facilities: 5:Pool, 7:Gym, 8:Bar'],
+            'none' => [null, '3 unmapped facilities: 5:Pool, 7:Gym, 8:Bar'],
+        ];
+    }
+
+    /** The log names the facilities a hotel does not get, unless Feature Mappings says why: it flags the feature chosen for them. */
+    #[DataProvider('chosenForTheFacilities')]
+    public function testTheLogNamesTheFacilitiesNoPageFlags(?int $chosen, string $named): void
+    {
+        Registry::set('addons.travel_core.feature_id_hotel_facility', $chosen);
         $features = ['5' => 30, '6' => 17, '7' => 0];
         $this->repo->method('findByAlias')->willReturnCallback(static fn (string $source, string $type, string $value): ?array => isset($features[$value]) ? [
             'map_id' => 1,
+            'feature_type' => 'hotel_facility',
             'canonical_code' => $value,
             'cscart_feature_id' => $features[$value],
             'cscart_variant_id' => 70,
@@ -418,7 +433,127 @@ class SphinxFeatureAssignerTest extends TestCase
 
         $this->assigner->assignAll(42, ['facilities_json' => '[{"id":"5","name":"Pool"},{"id":"6","name":"Spa"},{"id":"7","name":"Gym"},{"id":"8","name":"Bar"}]']);
 
-        $this->assertSame(['Sphinx: product 42 has 2 unmapped facilities: 7:Gym, 8:Bar'], $logged, 'not the pool, which is mapped to a number');
+        $this->assertSame(['Sphinx: product 42 has ' . $named], $logged);
+    }
+
+    // ── A value with no feature of its own ──────────────────────────────────
+
+    /**
+     * One met while the chosen feature could not hold it, or a standard one
+     * no hotel had yet: it takes the feature chosen for its detail and keeps
+     * it, so the next hotel finds it there. The variant it had may be in
+     * another feature, so it does not count.
+     */
+    #[DataProvider('valuesWithNoFeature')]
+    public function testAValueWithNoFeatureOfItsOwnTakesTheOneChosen(string $type, array $hotel): void
+    {
+        Registry::set('addons.travel_core.feature_id_' . $type, 20);
+        $value = ['map_id' => 1, 'feature_type' => $type, 'display_name_en' => 'A value'];
+        $this->repo->method('findByAlias')->willReturnOnConsecutiveCalls($value + ['cscart_feature_id' => null, 'cscart_variant_id' => 300], $value + ['cscart_feature_id' => 20, 'cscart_variant_id' => 7]);
+        $this->repo->expects($this->once())->method('updateFeatureId')->with(1, 20);
+        $this->repo->expects($this->once())->method('updateVariantId')->with(1, 7, 'auto');
+        DbStub::$getField = self::listFeature(static fn (string $query): ?int => match (true) {
+            str_contains($query, 'SELECT COUNT(*) FROM ?:travel_feature_map') => 1,
+            str_contains($query, 'vd.variant = ?s') => 7,
+            default => null,
+        }, 'M');
+        DbStub::$getFields = static fn (string $query): array => str_contains($query, '?:languages') ? ['en'] : [];
+        $written = self::writtenTo();
+
+        $this->assigner->assignAll(42, $hotel);
+        $this->assigner->assignAll(43, $hotel);
+
+        $this->assertSame([[42, 20, 7], [43, 20, 7]], $written->getArrayCopy());
+    }
+
+    /** @return array<string, array{0: string, 1: array<string, mixed>}> */
+    public static function valuesWithNoFeature(): array
+    {
+        return [
+            'a facility' => ['hotel_facility', ['facilities_json' => '[{"id":"5","name":"Pool"}]']],
+            'a region' => ['region', ['region_id' => '55', 'region_name' => 'Burgas']],
+        ];
+    }
+
+    /** One the admin pinned with no variant stays as it is; the hotel gets the region by its name. */
+    public function testAPinnedRegionWithNoVariantIsLeftAlone(): void
+    {
+        Registry::set('addons.travel_core.feature_id_region', 20);
+        $this->repo->method('findByAlias')->willReturn(['map_id' => 1, 'feature_type' => 'region', 'display_name_en' => 'The coast', 'cscart_feature_id' => null, 'cscart_variant_id' => null, 'variant_source' => 'manual']);
+        $this->repo->expects($this->never())->method('updateFeatureId');
+        $this->repo->expects($this->never())->method('updateVariantId');
+        DbStub::$getField = self::listFeature(static fn (string $query, mixed ...$params): ?int => ($params[0] ?? null) === 'Burgas' ? 7 : null);
+        DbStub::$getFields = static fn (string $query): array => str_contains($query, '?:languages') ? ['en'] : [];
+        $written = self::writtenTo();
+
+        $this->assigner->assignAll(42, ['region_id' => '55', 'region_name' => 'Burgas']);
+
+        $this->assertSame([[42, 20, 7]], $written->getArrayCopy());
+    }
+
+    /** As with one that has a feature: none is made before the admin, or another supplier's sync, linked a first one there. */
+    public function testNoFacilityIsMadeInAFeatureWithNoneLinked(): void
+    {
+        Registry::set('addons.travel_core.feature_id_hotel_facility', 20);
+        $this->repo->method('findByAlias')->willReturn(['map_id' => 1, 'feature_type' => 'hotel_facility', 'display_name_en' => 'Pool', 'cscart_feature_id' => null]);
+        $this->repo->expects($this->never())->method('updateFeatureId');
+        DbStub::$getField = self::listFeature(static fn (): ?int => null, 'M');
+        DbStub::$query = fn (string $query): int => $this->fail('nothing is written: ' . $query);
+        $logged = [];
+        DbStub::$logEvent = static function (string $type, string $action, array $data) use (&$logged): void {
+            $logged[] = $data['message'];
+        };
+
+        $this->assigner->assignAll(42, ['facilities_json' => '[{"id":"5","name":"Pool"}]']);
+
+        $this->assertSame(['Sphinx: product 42 has 1 unmapped facilities: 5:Pool'], $logged);
+    }
+
+    /** The feature may have a variant of that name: the admin's, another supplier's, or the previous hotel's. */
+    public function testAValueIsLinkedToTheVariantOfItsNameBeforeOneIsMade(): void
+    {
+        Registry::set('addons.travel_core.feature_id_region', 20);
+        // The first hotel of a region registers it, and gets it by its name
+        $this->repo->method('insertMapping')->willReturn(1);
+        $this->repo->method('findByAlias')->willReturnOnConsecutiveCalls(null, ['map_id' => 1, 'feature_type' => 'region', 'display_name_en' => 'Kos', 'cscart_feature_id' => 20, 'cscart_variant_id' => null]);
+        $made = [];
+        $written = [];
+        DbStub::$query = static function (string $query, mixed ...$params) use (&$made, &$written): int {
+            if (str_contains($query, 'INSERT INTO ?:product_feature_variant_descriptions')) {
+                $made[] = $params[2];
+            } elseif (str_contains($query, 'INSERT INTO ?:product_features_values') && is_array($params[0])) {
+                $written[] = [$params[0]['product_id'], $params[0]['feature_id'], $params[0]['variant_id']];
+            } elseif (str_contains($query, 'UPDATE ?:travel_feature_map')) {
+                $written[] = $params;
+            }
+
+            return 900;
+        };
+        DbStub::$getField = self::listFeature(static function (string $query) use (&$made): ?int {
+            return $made !== [] && str_contains($query, 'variant = ?s') ? 900 : null;
+        });
+        DbStub::$getFields = static fn (string $query): array => str_contains($query, '?:languages') ? ['en'] : [];
+
+        $this->assigner->assignAll(41, ['region_id' => '77', 'region_name' => 'Kos']);
+        $this->assigner->assignAll(42, ['region_id' => '77', 'region_name' => 'Kos']);
+
+        $this->assertSame(['Kos'], $made, 'one, for both');
+        $this->assertSame([[41, 20, 900], [900, 1], [42, 20, 900]], $written, 'and the value is linked to it');
+    }
+
+    /** @return \ArrayObject<int, array{0: mixed, 1: mixed, 2: mixed}> the product, the feature and the variant of each value written */
+    private static function writtenTo(): \ArrayObject
+    {
+        $written = new \ArrayObject();
+        DbStub::$query = static function (string $query, mixed ...$params) use ($written): int {
+            if (str_contains($query, 'INSERT INTO ?:product_features_values') && is_array($params[0])) {
+                $written->append([$params[0]['product_id'], $params[0]['feature_id'], $params[0]['variant_id']]);
+            }
+
+            return 1;
+        };
+
+        return $written;
     }
 
     public function testARegionWhoseOwnFeatureCannotHoldItGoesToTheRowsFeatureByName(): void

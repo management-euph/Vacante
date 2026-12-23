@@ -159,7 +159,7 @@ class FeatureMapper implements FeatureMapperInterface
      *
      * Respects variant_source='manual' — never auto-overwrites admin-locked mappings.
      *
-     * @return array<string, mixed>|null The mapping with guaranteed cscart_variant_id (if resolvable)
+     * @return array<string, mixed>|null The mapping with guaranteed cscart_variant_id (if resolvable) and the feature that variant is in
      */
     #[\Override]
     public static function resolveWithVariant(string $apiSource, string $featureType, string $apiValue): ?array
@@ -172,6 +172,10 @@ class FeatureMapper implements FeatureMapperInterface
         $variantId = self::getVariantResolver()->ensureVariantExists($mapping);
         if ($variantId > 0) {
             $mapping['cscart_variant_id'] = $variantId;
+            if (TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0) <= 0) {
+                // A value with none of its own: in the one chosen for its detail
+                $mapping['cscart_feature_id'] = self::getFeatureId($featureType);
+            }
         }
 
         return $mapping;

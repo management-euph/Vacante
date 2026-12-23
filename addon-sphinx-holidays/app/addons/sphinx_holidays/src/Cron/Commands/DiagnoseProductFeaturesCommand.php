@@ -104,7 +104,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
         $this->output("  source      : region_id={$regionId}, region_name={$regionName}");
         if ($regionId !== '' && $regionId !== '0') {
             $mapping = FeatureMapper::resolve(self::API_SOURCE, 'region', $regionId);
-            $this->outputMapping('region', $mapping);
+            $this->outputMapping('region', $mapping, $regionName);
         } else {
             $this->output('  resolve     : SKIP (region_id empty)');
         }
@@ -288,16 +288,19 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
     /**
      * What a sync does with a value that has no CS-Cart variant yet, by the
      * rules of SphinxFeatureAssigner: a region goes to its own feature when
-     * it has one, a resort is written only once an admin linked it.
+     * it has one, or by its name to the one chosen when its own cannot hold
+     * it; a resort is written only once an admin linked it.
      *
      * @param array<string, mixed> $mapping
      */
-    private static function unlinked(string $featureType, array $mapping): string
+    private static function unlinked(string $featureType, array $mapping, string $regionName): string
     {
         $own = $featureType === 'region' ? TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0) : 0;
+        $written = self::isWritten($own)
+            || (($own <= 0 || $regionName !== '') && self::isWritten(FeatureMapper::getFeatureId($featureType)));
 
         return match (true) {
-            !self::isWritten($own > 0 ? $own : FeatureMapper::getFeatureId($featureType)) => 'none',
+            !$written => 'none',
             $featureType === 'resort' => 'none — link it with "Link variants" on Feature Mappings › Hotels › Location',
             default => 'not yet — will be auto-created',
         };
@@ -306,7 +309,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
     /**
      * @param array<string, mixed>|null $mapping
      */
-    private function outputMapping(string $featureType, ?array $mapping): void
+    private function outputMapping(string $featureType, ?array $mapping, string $regionName = ''): void
     {
         if ($mapping === null) {
             $this->output('  resolve     : UNRESOLVED (no alias row in travel_api_alias — re-seeding may fix this)');
@@ -316,7 +319,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
         $mapId = TypeCoerce::toString($mapping['map_id'] ?? '');
         $canonical = TypeCoerce::toString($mapping['canonical_code'] ?? '');
         $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-        $variantStr = $variantId > 0 ? (string) $variantId : self::unlinked($featureType, $mapping);
+        $variantStr = $variantId > 0 ? (string) $variantId : self::unlinked($featureType, $mapping, $regionName);
         $this->output("  resolve     : OK (map_id={$mapId}, canonical={$canonical}, variant_id={$variantStr})");
     }
 }

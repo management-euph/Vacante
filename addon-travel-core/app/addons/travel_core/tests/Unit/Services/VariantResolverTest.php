@@ -76,9 +76,25 @@ class VariantResolverTest extends TestCase
 
         foreach (['O', 'T', 'N', 'C', ''] as $style) {
             $this->chooseLocationFeature(11);
-            DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? $style : null;
-            $this->assertSame(0, (new VariantResolver($this->repo))->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side']), $style);
+            DbStub::$getField = static fn (string $query): int|string|null => match (true) {
+                self::isStyleQuery($query) => $style,
+                str_contains($query, 'variant_id = ?i AND feature_id = ?i') => 50,
+                default => null,
+            };
+            $value = ['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side'];
+            $this->assertSame(0, (new VariantResolver($this->repo))->ensureVariantExists($value), $style);
+            $this->assertSame(50, (new VariantResolver($this->repo))->ensureVariantExists(['cscart_variant_id' => 50] + $value), $style . ': linked there before its style was changed');
         }
+    }
+
+    /** Nor without a variant there: Sphinx would then write the one an admin pinned, which is in another feature or gone. */
+    public function testAPinnedValueDoesNotTakeAFeatureItsVariantIsNotIn(): void
+    {
+        $this->chooseLocationFeature(11);
+        DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? 'M' : null;
+        $this->repo->expects($this->never())->method('updateFeatureId');
+
+        $this->assertSame(0, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'cscart_variant_id' => 50, 'variant_source' => 'manual', 'display_name_en' => 'Side']));
     }
 
     private function chooseLocationFeature(int $featureId): void

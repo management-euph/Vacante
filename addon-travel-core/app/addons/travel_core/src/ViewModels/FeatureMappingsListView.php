@@ -114,6 +114,8 @@ final class FeatureMappingsListView
                 // Of every value the filters match ("Select all N values"):
                 // the ones Link variants would link
                 'linkable' => $notWritten === '' ? $repo->countMappings($condition . self::linkable()) : 0,
+                // Of every value in use: the ones "Link variants now" links
+                'unlinked' => $notWritten === '' ? $repo->countMappings((new FeatureMapListQuery($type, status: 'A'))->condition() . self::linkable()) : 0,
                 'can_link' => $notWritten === '',
                 'not_written' => $notWritten,
                 'params' => $shown->params(),

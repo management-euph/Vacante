@@ -42,34 +42,47 @@ class VariantResolver implements VariantResolverInterface
      * 4. Try 3-pass name matching against existing CS-Cart variants.
      * 5. Auto-create the variant if no match found.
      *
+     * A value with no feature of its own is looked for in the one chosen for
+     * its detail, and keeps that one from then on: together with a variant,
+     * and not one Feature Mappings flags, which it would keep after another
+     * is chosen.
+     *
      * @param array<string, mixed> $mapping
      * @return int variant_id or 0
      */
     #[\Override]
     public function ensureVariantExists(array $mapping): int
     {
-        $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-        $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
         $mapId = TypeCoerce::toInt($mapping['map_id'] ?? 0);
-        $variantSource = $mapping['variant_source'] ?? 'auto';
-
         if ($mapId <= 0) {
             return 0;
         }
 
+        $ownFeature = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
+        $featureType = TypeCoerce::toString($mapping['feature_type'] ?? '');
+        $featureId = $ownFeature > 0 || $featureType === '' ? $ownFeature : FeatureMapper::getFeatureId($featureType);
         if ($featureId <= 0) {
-            $featureType = $mapping['feature_type'] ?? '';
-            if ($featureType !== '') {
-                $featureId = FeatureMapper::getFeatureId(TypeCoerce::toString($featureType));
-                // Not one the page flags: the value would keep it after another is chosen
-                if ($this->holdsWords($featureId)) {
-                    $this->repo->updateFeatureId($mapId, $featureId);
-                }
-            }
-            if ($featureId <= 0) {
-                return 0;
-            }
+            return 0;
         }
+
+        $variantId = $this->variantIn($featureId, $mapId, $mapping);
+        if ($variantId > 0 && $ownFeature <= 0 && $this->holdsWords($featureId)) {
+            $this->repo->updateFeatureId($mapId, $featureId);
+        }
+
+        return $variantId;
+    }
+
+    /**
+     * The mapping's variant in the feature: the stored one, one of its name,
+     * or a new one; 0 when there is none.
+     *
+     * @param array<string, mixed> $mapping
+     */
+    private function variantIn(int $featureId, int $mapId, array $mapping): int
+    {
+        $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
+        $variantSource = $mapping['variant_source'] ?? 'auto';
 
         // Check if stored variant still exists in CS-Cart
         if ($variantId > 0) {
