@@ -61,7 +61,8 @@ class FeatureMapper
         );
 
         return match ($csFeatureType) {
-            'S' => $this->assignSelectBox($productId, $featureId, $variantId),
+            // One value: a list, a brand or a number list.
+            'S', 'E', 'N' => $this->assignSelectBox($productId, $featureId, $variantId),
             'M' => $this->assignCheckbox($productId, $featureId, $variantId),
             default => false,
         };

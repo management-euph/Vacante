@@ -73,9 +73,9 @@ As built:
   its group's.
 - **Checks on the three tabs** (2026-12-22, decision 9):
   - `FeatureUses`: who writes each feature. A detail's row on any tab, and
-    a hotel value with a feature of its own (its Edit page). Two details may
-    share one only when both are facility details of a hotel, which are
-    written together.
+    a hotel value with a feature of its own (its Edit page, or left from the
+    detail's earlier feature). Two details may share one only when both are
+    facility details of a hotel, which are written together.
   - `FeatureMappingChecks`: what keeps a detail from its products, from what
     is saved, by the rules the writers follow: no feature, a feature that no
     longer exists, one used by another detail, one whose style cannot hold
@@ -83,9 +83,12 @@ As built:
     no linked value of that feature.
   - `FeatureTabView` puts them on the page: the "used by" note in the lists,
     the red lines under a row, "Needs attention", the number on each tab, and
-    the Apply check: how many details "Apply" writes, and what it skips and
-    why. `feature-mapping-form.js` follows the choices before Save, and holds
-    Apply until they are saved, because Apply writes the saved ones.
+    the Apply check: how many details "Apply" writes, which of them go to one
+    feature (a product keeps at most one), and what it skips and why.
+    `feature-mapping-form.js` follows the choices before Save, and holds
+    Apply until they are saved, because Apply writes the saved ones. A hotel
+    detail's values keep the feature they have when its row gets another, so
+    the lists go on naming that one.
   - A feature another tab uses can't be chosen, except the one saved in the
     row: a browser does not send a disabled option, so Save would unmap it.
     Two rows of one tab are told, not stopped, so they can swap features.
@@ -94,6 +97,10 @@ As built:
     until then a changed feature could get the old one's value. Package facts
     are not written to a feature a hotel value uses, not only to the 11
     details'. A circuit's feature style is checked before anything is made.
+    Novoton and Eurosite write a hotel detail to every list style, a brand
+    and a number list included, as Sphinx does. On a number list all three
+    store the value's id where its filter reads the number (`value_int`);
+    circuits and packages store the number.
   - City and Region: with no feature chosen, the sync looked for one named
     "City" or "Region" and saved it by itself. That is gone
     (`FeatureMapper::getFeatureId()`): the feature is the one chosen on the

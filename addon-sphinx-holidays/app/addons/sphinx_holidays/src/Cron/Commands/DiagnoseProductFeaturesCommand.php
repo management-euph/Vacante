@@ -13,7 +13,7 @@ use Tygh\Addons\TravelCore\Services\TravelGroupResolver;
  * Cron command: diagnose feature assignment for a specific hotel.
  *
  * For each feature type shows three resolution gates:
- *   1. feature_id — the CS-Cart feature configured in Travel Core settings
+ *   1. feature_id — the CS-Cart feature chosen on Feature Mappings › Hotels
  *   2. source data — what is in the sphinx_hotels row (classification, boards_json, etc.)
  *   3. resolve() — what FeatureMapper::resolve('sphinx', type, value) returns
  *
@@ -34,6 +34,8 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
     }
 
     private const string API_SOURCE = 'sphinx';
+
+    private const string NOT_CHOSEN = 'NOT CONFIGURED (choose it on Feature Mappings › Hotels)';
 
     #[\Override]
     public static function getDescription(): string
@@ -76,21 +78,18 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
 
         $this->diagnoseSelectBox(
             'stars',
-            'feature_id_property_rating',
             TypeCoerce::toString($hotel['classification'] ?? ''),
             $normalizer->normalizeStarRating($hotel['classification'] ?? null),
         );
 
         $this->diagnoseSelectBox(
             'property_type',
-            'feature_id_property_type',
             TypeCoerce::toString($hotel['property_type'] ?? ''),
             $normalizer->normalizePropertyType($hotel['property_type'] ?? null),
         );
 
         $this->diagnoseSelectBox(
             'resort',
-            'feature_id_location',
             TypeCoerce::toString($hotel['destination_name'] ?? ''),
             $normalizer->normalizeResort($hotel['destination_name'] ?? null),
         );
@@ -100,7 +99,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
         $featureIdRegion = FeatureMapper::getFeatureId('region');
         $regionId = TypeCoerce::toString($hotel['region_id'] ?? '');
         $regionName = TypeCoerce::toString($hotel['region_name'] ?? '');
-        $this->output('  feature_id  : ' . ($featureIdRegion > 0 ? (string) $featureIdRegion : 'NOT CONFIGURED (set feature_id_region in Travel Core settings)'));
+        $this->output('  feature_id  : ' . ($featureIdRegion > 0 ? (string) $featureIdRegion : self::NOT_CHOSEN));
         $this->output("  source      : region_id={$regionId}, region_name={$regionName}");
         if ($regionId !== '' && $regionId !== '0') {
             $mapping = FeatureMapper::resolve(self::API_SOURCE, 'region', $regionId);
@@ -114,7 +113,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
         $this->output('--- city ---');
         $featureIdCity = FeatureMapper::getFeatureId('city');
         $cityName = TypeCoerce::toString($hotel['destination_name'] ?? '');
-        $this->output('  feature_id  : ' . ($featureIdCity > 0 ? (string) $featureIdCity : 'NOT CONFIGURED (set feature_id_city in Travel Core settings)'));
+        $this->output('  feature_id  : ' . ($featureIdCity > 0 ? (string) $featureIdCity : self::NOT_CHOSEN));
         $this->output("  source      : destination_name={$cityName}");
         if ($cityName !== '' && $featureIdCity > 0) {
             $variantId = TypeCoerce::toInt(db_get_field(
@@ -140,7 +139,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
         $this->output('--- board ---');
         $featureIdBoard = FeatureMapper::getFeatureId('board');
         $boardsJson = TypeCoerce::toString($hotel['boards_json'] ?? '');
-        $this->output('  feature_id  : ' . ($featureIdBoard > 0 ? (string) $featureIdBoard : 'NOT CONFIGURED (set feature_id_meals in Travel Core settings)'));
+        $this->output('  feature_id  : ' . ($featureIdBoard > 0 ? (string) $featureIdBoard : self::NOT_CHOSEN));
         if ($boardsJson === '' || $boardsJson === '[]') {
             $this->output('  source      : boards_json EMPTY (run discover_boards cron first)');
         } else {
@@ -162,9 +161,9 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
         $featureIdHotelFac = FeatureMapper::getFeatureId('hotel_facility');
         $featureIdRoomFac = FeatureMapper::getFeatureId('room_facility');
         $featureIdBeach = FeatureMapper::getFeatureId('beach_access');
-        $this->output('  feature_id hotel_facility : ' . ($featureIdHotelFac > 0 ? (string) $featureIdHotelFac : 'NOT CONFIGURED'));
-        $this->output('  feature_id room_facility  : ' . ($featureIdRoomFac > 0 ? (string) $featureIdRoomFac : 'NOT CONFIGURED'));
-        $this->output('  feature_id beach_access   : ' . ($featureIdBeach > 0 ? (string) $featureIdBeach : 'NOT CONFIGURED'));
+        $this->output('  feature_id hotel_facility : ' . ($featureIdHotelFac > 0 ? (string) $featureIdHotelFac : self::NOT_CHOSEN));
+        $this->output('  feature_id room_facility  : ' . ($featureIdRoomFac > 0 ? (string) $featureIdRoomFac : self::NOT_CHOSEN));
+        $this->output('  feature_id beach_access   : ' . ($featureIdBeach > 0 ? (string) $featureIdBeach : self::NOT_CHOSEN));
 
         $facilitiesJson = TypeCoerce::toString($hotel['facilities_json'] ?? '');
         $facilityCodes = $this->resolveFacilityCodes($facilitiesJson);
@@ -175,7 +174,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
         $this->output('--- travel_group ---');
         $featureIdTG = FeatureMapper::getFeatureId('travel_group');
         $isAdultsOnly = TypeCoerce::toString($hotel['is_adults_only'] ?? 'N') === 'Y';
-        $this->output('  feature_id  : ' . ($featureIdTG > 0 ? (string) $featureIdTG : 'NOT CONFIGURED (set feature_id_travel_group in Travel Core settings)'));
+        $this->output('  feature_id  : ' . ($featureIdTG > 0 ? (string) $featureIdTG : self::NOT_CHOSEN));
         $this->output('  source      : is_adults_only=' . ($isAdultsOnly ? 'Y' : 'N'));
 
         $groupCodes = TravelGroupResolver::derive($facilityCodes, $isAdultsOnly);
@@ -254,13 +253,12 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
      */
     private function diagnoseSelectBox(
         string $featureType,
-        string $settingKey,
         string $rawValue,
         ?string $normalizedCode,
     ): void {
         $featureId = FeatureMapper::getFeatureId($featureType);
         $this->output("--- {$featureType} ---");
-        $this->output('  feature_id  : ' . ($featureId > 0 ? (string) $featureId : "NOT CONFIGURED (set {$settingKey} in Travel Core settings)"));
+        $this->output('  feature_id  : ' . ($featureId > 0 ? (string) $featureId : self::NOT_CHOSEN));
         $this->output('  source      : ' . ($rawValue !== '' ? $rawValue : '(empty)'));
         $this->output('  normalized  : ' . ($normalizedCode !== null ? $normalizedCode : '(null — no match)'));
 

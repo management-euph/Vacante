@@ -91,11 +91,11 @@ class AssignBoardsCommand extends AbstractSyncCommand
             return $this->showStatus();
         }
 
-        // Check that feature_id_meals is configured in travel_core
+        // The feature chosen for Meals on Feature Mappings › Hotels
         $featureId = TravelCoreConfig::getFeatureId('meals');
         if ($featureId <= 0) {
-            $this->output('ERROR: travel_core setting "feature_id_meals" is not configured (value: 0).');
-            $this->output('Please set the Meals/Board feature ID in Admin > Add-ons > Travel Core settings.');
+            $this->output('ERROR: Meals has no CS-Cart feature.');
+            $this->output('Choose it on Feature Mappings › Hotels.');
             return ['success' => false, 'error' => 'feature_id_meals not configured'];
         }
 

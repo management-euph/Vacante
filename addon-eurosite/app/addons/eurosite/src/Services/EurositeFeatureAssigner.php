@@ -175,8 +175,9 @@ final class EurositeFeatureAssigner
     }
 
     /**
-     * Select box: the first value. Multiple checkboxes: exactly these values
-     * (a value the hotel no longer has is removed).
+     * A list of one value (also a brand or a number list): the first value.
+     * Multiple checkboxes: exactly these values (a value the hotel no longer
+     * has is removed).
      *
      * @param array<int, list<int>> $wanted
      */
@@ -190,7 +191,7 @@ final class EurositeFeatureAssigner
                 $featureId,
             ));
             $count += match ($this->featureTypes[$featureId]) {
-                'S' => $this->assignSelectBoxValue($productId, $featureId, $variantIds[0]) ? 1 : 0,
+                'S', 'E', 'N' => $this->assignSelectBoxValue($productId, $featureId, $variantIds[0]) ? 1 : 0,
                 'M' => $this->syncCheckboxValues($productId, $featureId, $variantIds),
                 default => 0,
             };
