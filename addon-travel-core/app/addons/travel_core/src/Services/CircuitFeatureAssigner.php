@@ -49,7 +49,7 @@ final class CircuitFeatureAssigner
     public const string REPORT_WRITTEN = 'written';
     public const string REPORT_NO_DATA = 'no data stored for the circuit (run a full circuits sync)';
     public const string REPORT_NOT_LINKED = 'value not linked';
-    public const string REPORT_STYLE = 'feature style cannot hold values';
+    public const string REPORT_STYLE = 'feature style cannot hold this detail';
     public const string REPORT_NO_MONTHS = 'no departure on sale in a month you linked';
 
     /**

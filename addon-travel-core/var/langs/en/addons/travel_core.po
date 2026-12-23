@@ -6268,12 +6268,12 @@ msgid "None of the [count] package details is written to hotels yet. “Apply to
 msgstr "None of the [count] package details is written to hotels yet. “Apply to all hotels with packages” writes nothing until one is."
 
 msgctxt "Languages::travel_core.fgu_style_list"
-msgid "a list"
-msgstr "a list"
+msgid "a list of words"
+msgstr "a list of words"
 
 msgctxt "Languages::travel_core.fgu_style_list_many"
-msgid "a list, best with checkboxes"
-msgstr "a list, best with checkboxes"
+msgid "a list of words, best with checkboxes"
+msgstr "a list of words, best with checkboxes"
 
 msgctxt "Languages::travel_core.fgu_style_number"
 msgid "a number, a text or a list"

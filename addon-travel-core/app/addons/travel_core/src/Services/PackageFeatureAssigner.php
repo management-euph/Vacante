@@ -37,7 +37,7 @@ final class PackageFeatureAssigner
     public const string REPORT_CLEARED = 'cleared';
 
     public const string REPORT_NOT_LINKED = 'value not linked';
-    public const string REPORT_STYLE = 'feature style cannot hold values';
+    public const string REPORT_STYLE = 'feature style cannot hold this detail';
     public const string REPORT_HOTEL_DETAIL = 'the feature holds a hotel detail (Feature Mappings › Hotels)';
 
     private readonly FeatureValueWriter $writer;

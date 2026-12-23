@@ -54,9 +54,6 @@ final class FeatureValueWriter
     /** Products cleared per query. */
     private const int CLEAR_BATCH = 500;
 
-    /** @var array<int, string> feature_id => feature_type */
-    private array $types = [];
-
     /** @var array<int, array<int|string, int>> feature_id => variant name => variant_id (a numeric name such as "7" is an int key in PHP) */
     private array $variants = [];
 
@@ -66,7 +63,7 @@ final class FeatureValueWriter
     /** The feature's CS-Cart type (S, M, O, T, C…); '' when it does not exist. */
     public function type(int $featureId): string
     {
-        return $this->types[$featureId] ??= TypeCoerce::toString(db_get_field('SELECT feature_type FROM ?:product_features WHERE feature_id = ?i', $featureId));
+        return $this->featureType($featureId);
     }
 
     /**

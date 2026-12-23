@@ -55,12 +55,7 @@ class FeatureMapper
             return false;
         }
 
-        $csFeatureType = db_get_field(
-            'SELECT feature_type FROM ?:product_features WHERE feature_id = ?i',
-            $featureId,
-        );
-
-        return match ($csFeatureType) {
+        return match ($this->featureType($featureId)) {
             // One value: a list or a brand. A number list holds no words.
             'S', 'E' => $this->assignSelectBox($productId, $featureId, $variantId),
             'M' => $this->assignCheckbox($productId, $featureId, $variantId),
@@ -100,7 +95,7 @@ class FeatureMapper
             $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
             $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
 
-            if ($featureId > 0 && $variantId > 0) {
+            if ($variantId > 0 && $this->holdsWords($featureId)) {
                 $wantedByFeature[$featureId][] = $variantId;
             }
         }
@@ -144,7 +139,7 @@ class FeatureMapper
             $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
             $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
 
-            if ($featureId > 0 && $variantId > 0) {
+            if ($variantId > 0 && $this->holdsWords($featureId)) {
                 $wantedByFeature[$featureId][] = $variantId;
             }
         }
@@ -172,7 +167,8 @@ class FeatureMapper
      * parity (SphinxFeatureAssigner::assignLocationFeature). Locations are
      * open-ended proper nouns, so they bypass the canonical mapping: the
      * variant is looked up by name on the configured feature and created
-     * when missing. No-op when the feature id is not configured.
+     * when missing. No-op when no feature is chosen, or its style cannot
+     * hold a name.
      */
     public function assignLocationByName(int $productId, string $featureType, string $locationName): bool
     {
@@ -182,7 +178,7 @@ class FeatureMapper
         }
 
         $featureId = CoreFeatureMapper::getFeatureId($featureType);
-        if ($featureId <= 0) {
+        if (!$this->holdsWords($featureId)) {
             return false;
         }
 

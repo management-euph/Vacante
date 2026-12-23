@@ -35,9 +35,6 @@ final class EurositeFeatureAssigner
 
     private readonly EurositeNormalizer $normalizer;
 
-    /** @var array<int, string> feature_id => CS-Cart feature type (S, M, …) */
-    private array $featureTypes = [];
-
     public function __construct(?EurositeNormalizer $normalizer = null)
     {
         $this->normalizer = $normalizer ?? new EurositeNormalizer();
@@ -186,11 +183,7 @@ final class EurositeFeatureAssigner
         $count = 0;
         foreach ($wanted as $featureId => $variantIds) {
             $variantIds = array_values(array_unique($variantIds));
-            $this->featureTypes[$featureId] ??= TypeCoerce::toString(db_get_field(
-                'SELECT feature_type FROM ?:product_features WHERE feature_id = ?i',
-                $featureId,
-            ));
-            $count += match ($this->featureTypes[$featureId]) {
+            $count += match ($this->featureType($featureId)) {
                 'S', 'E' => $this->assignSelectBoxValue($productId, $featureId, $variantIds[0]) ? 1 : 0,
                 'M' => $this->syncCheckboxValues($productId, $featureId, $variantIds),
                 default => 0,

@@ -320,14 +320,16 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
                     $featureId = $this->getFeatureId('region');
                 }
 
-                $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-                if ($featureId > 0 && $variantId <= 0) {
-                    $variantId = $this->autoCreateVariant($featureId, $mapping);
-                }
+                if ($this->holdsWords($featureId)) {
+                    $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
+                    if ($variantId <= 0) {
+                        $variantId = $this->autoCreateVariant($featureId, $mapping);
+                    }
 
-                if ($featureId > 0 && $variantId > 0) {
-                    $this->assignSelectBoxValue($productId, $featureId, $variantId);
-                    return;
+                    if ($variantId > 0) {
+                        $this->assignSelectBoxValue($productId, $featureId, $variantId);
+                        return;
+                    }
                 }
             }
         }
@@ -393,7 +395,7 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
             $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
             $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
 
-            if ($featureId <= 0) {
+            if (!$this->holdsWords($featureId)) {
                 $unmapped[] = $entry['id'] . ':' . $entry['name'];
                 continue;
             }
@@ -511,9 +513,15 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
         return $variantId;
     }
 
+    /**
+     * The feature chosen for a detail on Feature Mappings › Hotels; 0 when
+     * none is, or when its style cannot hold the detail (the page flags it).
+     */
     private function getFeatureId(string $featureType): int
     {
-        return FeatureMapper::getFeatureId($featureType);
+        $featureId = FeatureMapper::getFeatureId($featureType);
+
+        return $this->holdsWords($featureId) ? $featureId : 0;
     }
 
     /**

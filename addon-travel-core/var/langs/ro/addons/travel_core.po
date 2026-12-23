@@ -6268,12 +6268,12 @@ msgid "None of the [count] package details is written to hotels yet. “Apply to
 msgstr "Niciunul dintre cele [count] detalii ale pachetelor nu se scrie încă la hoteluri. „Aplică la toate hotelurile cu pachete” nu scrie nimic până nu alegeți o caracteristică."
 
 msgctxt "Languages::travel_core.fgu_style_list"
-msgid "a list"
-msgstr "o listă"
+msgid "a list of words"
+msgstr "o listă de cuvinte"
 
 msgctxt "Languages::travel_core.fgu_style_list_many"
-msgid "a list, best with checkboxes"
-msgstr "o listă, ideal cu căsuțe"
+msgid "a list of words, best with checkboxes"
+msgstr "o listă de cuvinte, ideal cu căsuțe"
 
 msgctxt "Languages::travel_core.fgu_style_number"
 msgid "a number, a text or a list"

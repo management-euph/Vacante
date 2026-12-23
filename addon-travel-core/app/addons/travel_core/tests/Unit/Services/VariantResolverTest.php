@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Tests\Unit\Services;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
@@ -259,7 +260,7 @@ class VariantResolverTest extends TestCase
         ];
 
         // All name-match passes miss.
-        DbStub::$getField = static fn (): mixed => null;
+        DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? 'M' : null;
         DbStub::$getArray = static fn (): array => [];
         // Active languages for createVariant.
         DbStub::$getFields = static fn (): array => ['en', 'ro'];
@@ -287,7 +288,7 @@ class VariantResolverTest extends TestCase
             'display_name_en' => '',
         ];
 
-        DbStub::$getField = static fn (): mixed => null;
+        DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? 'M' : null;
         DbStub::$getArray = static fn (): array => [];
         // If anything reached db_query, createVariant would have been
         // called — guard against that.
@@ -309,14 +310,54 @@ class VariantResolverTest extends TestCase
             'display_name_en' => 'Deluxe',
         ];
 
-        DbStub::$getField = static fn (string $query): ?int =>
-            str_contains($query, 'vd.variant = ?s') ? 99 : null;
+        DbStub::$getField = static fn (string $query): int|string|null => match (true) {
+            self::isStyleQuery($query) => 'S',
+            str_contains($query, 'vd.variant = ?s') => 99,
+            default => null,
+        };
 
         $this->repo->expects($this->once())
             ->method('updateVariantId')
             ->with(5, 99, 'auto');
 
         $this->assertSame(99, $this->resolver->ensureVariantExists($mapping));
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function stylesThatHoldNoWords(): array
+    {
+        return [
+            'a number list' => ['N'],
+            'a number' => ['O'],
+            'a text' => ['T'],
+            'a single checkbox' => ['C'],
+            'a date' => ['D'],
+            'a feature that is gone' => [''],
+        ];
+    }
+
+    /** Feature Mappings flags such a feature: a sync, or Link variants, must not fill it with values. */
+    #[DataProvider('stylesThatHoldNoWords')]
+    public function testNoValueIsLinkedOrMadeInAFeatureThatHoldsNoWords(string $style): void
+    {
+        // It even has a value of that name.
+        DbStub::$getField = static fn (string $query): int|string => self::isStyleQuery($query) ? $style : 99;
+        DbStub::$query = function (): never {
+            $this->fail('no value is made');
+        };
+        $this->repo->expects($this->never())->method('updateVariantId');
+
+        $this->assertSame(0, $this->resolver->ensureVariantExists([
+            'map_id' => 5,
+            'cscart_feature_id' => 10,
+            'cscart_variant_id' => 0,
+            'display_name_en' => '4 Stars',
+        ]));
+    }
+
+    private static function isStyleQuery(string $query): bool
+    {
+        return str_contains($query, 'SELECT feature_type FROM ?:product_features');
     }
 
     public function testMatchNameTriesExactThenCaseInsensitiveThenNormalized(): void

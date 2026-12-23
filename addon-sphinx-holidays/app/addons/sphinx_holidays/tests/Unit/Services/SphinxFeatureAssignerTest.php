@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Services;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\SphinxHolidays\Api\SphinxNormalizer;
@@ -12,6 +13,7 @@ use Tygh\Addons\SphinxHolidays\Services\SphinxFeatureAssigner;
 use Tygh\Addons\SphinxHolidays\Tests\Support\DbStub;
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
 use Tygh\Registry;
 
 /**
@@ -188,9 +190,9 @@ class SphinxFeatureAssignerTest extends TestCase
         // 1st db_get_field: variant-by-name lookup → exists (7);
         // 2nd: currently assigned variant → differs (0) → DELETE + INSERT.
         $calls = 0;
-        DbStub::$getField = static function () use (&$calls): int {
+        DbStub::$getField = self::listFeature(static function () use (&$calls): int {
             return ++$calls === 1 ? 7 : 0;
-        };
+        });
         DbStub::$getFields = static fn (): array => ['en'];
 
         $queries = [];
@@ -215,9 +217,9 @@ class SphinxFeatureAssignerTest extends TestCase
         $this->repo->expects($this->never())->method('trackUnmapped');
 
         $calls = 0;
-        DbStub::$getField = static function () use (&$calls): int {
+        DbStub::$getField = self::listFeature(static function () use (&$calls): int {
             return ++$calls === 1 ? 7 : 0;
-        };
+        });
         DbStub::$getFields = static fn (): array => ['en'];
 
         $queries = [];
@@ -260,7 +262,7 @@ class SphinxFeatureAssignerTest extends TestCase
 
         // assignSelectBoxValue reads the existing variant — returns 50, so
         // skip-if-same optimisation should bail out without any db_query.
-        DbStub::$getField = static fn (): int => 50;
+        DbStub::$getField = self::listFeature(static fn (): int => 50);
         DbStub::$query = function () {
             $this->fail('db_query should not be called when variant is already correct');
         };
@@ -281,7 +283,7 @@ class SphinxFeatureAssignerTest extends TestCase
 
         // Existing variant (25) differs from wanted (77) → DELETE + INSERT
         // per active language (just 'en' in our getFields stub).
-        DbStub::$getField = static fn (): int => 25;
+        DbStub::$getField = self::listFeature(static fn (): int => 25);
         DbStub::$getFields = static fn (): array => ['en'];
 
         $queries = [];
@@ -315,14 +317,120 @@ class SphinxFeatureAssignerTest extends TestCase
 
         // syncCheckboxValues with wanted=[] reads current variants —
         // stub returns [] so toRemove is empty, toAdd is empty, no writes.
-        DbStub::$getFields = static fn (): array => [];
+        $read = [];
+        DbStub::$getField = self::listFeature(static fn (): mixed => null, 'M');
+        DbStub::$getFields = static function (string $query, mixed ...$params) use (&$read): array {
+            $read[] = $params;
+            return [];
+        };
         DbStub::$query = function () {
             $this->fail('db_query should not be called when there is nothing to add or remove');
         };
 
         $this->assigner->assignAll(42, []);
 
-        $this->addToAssertionCount(1);
+        $this->assertSame([[99, 42]], $read, 'the feature\'s values on the product were read');
+    }
+
+    // ── The feature's style: Feature Mappings' rule ─────────────────────────
+
+    /** @return array<string, array{0: string}> */
+    public static function styles(): array
+    {
+        return [
+            'a list of one value' => ['S'],
+            'a brand' => ['E'],
+            'checkboxes' => ['M'],
+            'a number list: "4 Stars" is no number' => ['N'],
+            'a number' => ['O'],
+            'a text' => ['T'],
+            'a single checkbox' => ['C'],
+            'a feature that is gone' => [''],
+        ];
+    }
+
+    /**
+     * Every detail of a hotel, on features of one style: all written in the
+     * styles the page says are fine, and in the others none, with no value
+     * made there either.
+     */
+    #[DataProvider('styles')]
+    public function testEveryDetailIsWrittenOnlyInAStyleThatHoldsIt(string $style): void
+    {
+        foreach (['property_rating' => 10, 'property_type' => 11, 'location' => 12, 'meals' => 13, 'region' => 14, 'city' => 15, 'travel_group' => 16] as $setting => $featureId) {
+            Registry::set('addons.travel_core.feature_id_' . $setting, $featureId);
+        }
+        // Values not linked yet, so they are made; a resort is only linked. A facility names its own feature.
+        $this->repo->method('findByAlias')->willReturnCallback(static fn (string $source, string $type): array => [
+            'map_id' => 1,
+            'feature_type' => $type,
+            'canonical_code' => $type,
+            'display_name_en' => 'A value',
+            'cscart_feature_id' => $type === 'hotel_facility' ? 17 : 0,
+            'cscart_variant_id' => $type === 'resort' ? 70 : 0,
+        ]);
+        DbStub::$getField = self::listFeature(static fn (string $query): ?int => str_contains($query, 'SELECT COUNT(*) FROM ?:travel_feature_map') ? 1 : null, $style);
+        DbStub::$getFields = static fn (string $query): array => str_contains($query, '?:languages') ? ['en'] : [];
+        $made = [];
+        $written = [];
+        DbStub::$query = static function (string $query, mixed ...$params) use (&$made, &$written): int {
+            $featureId = is_array($params[0] ?? null) ? $params[0]['feature_id'] ?? 0 : 0;
+            if (str_contains($query, 'INSERT INTO ?:product_feature_variants ?e')) {
+                $made[] = $featureId;
+            } elseif (str_contains($query, 'INSERT INTO ?:product_features_values')) {
+                $written[] = $featureId;
+            }
+            return 900;
+        };
+
+        $this->assigner->assignAll(42, [
+            'classification' => 4,
+            'property_type' => 'hotel',
+            'destination_name' => 'Sunny Beach',
+            'facilities_json' => '[{"id":"5","name":"Pool"}]',
+            'boards_json' => '["AI"]',
+            'region_id' => '55',
+            'region_name' => 'Burgas',
+            'is_adults_only' => 'Y',
+        ]);
+
+        $fits = in_array($style, FeatureValueWriter::STYLES['list'], true);
+        $this->assertEqualsCanonicalizing($fits ? [10, 11, 12, 13, 14, 15, 16, 17] : [], $written);
+        $this->assertEqualsCanonicalizing($fits ? [10, 11, 13, 14, 15, 16, 17] : [], $made);
+    }
+
+    public function testARegionWhoseOwnFeatureCannotHoldItGoesToTheRowsFeatureByName(): void
+    {
+        Registry::set('addons.travel_core.feature_id_region', 20);
+        $this->repo->method('findByAlias')->willReturn(['map_id' => 1, 'cscart_feature_id' => 30, 'cscart_variant_id' => 300]);
+        DbStub::$getField = static fn (string $query, mixed ...$params): int|string|null => match (true) {
+            str_contains($query, 'SELECT feature_type FROM ?:product_features') => $params === [30] ? 'O' : 'S',
+            str_contains($query, '?:product_feature_variant_descriptions') => 7,
+            default => null,
+        };
+        DbStub::$getFields = static fn (): array => ['en'];
+        $written = [];
+        DbStub::$query = static function (string $query, mixed ...$params) use (&$written): int {
+            if (str_contains($query, 'INSERT INTO') && is_array($params[0])) {
+                $written[] = [$params[0]['feature_id'], $params[0]['variant_id']];
+            }
+            return 1;
+        };
+
+        $this->assigner->assignAll(42, ['region_id' => '55', 'region_name' => 'Burgas']);
+
+        $this->assertSame([[20, 7]], $written);
+    }
+
+    /**
+     * Every feature is of one style (a list of one value unless told); $field
+     * answers the other questions.
+     */
+    private static function listFeature(callable $field, string $style = 'S'): \Closure
+    {
+        return static fn (string $query, mixed ...$params): mixed => str_contains($query, 'SELECT feature_type FROM ?:product_features')
+            ? $style
+            : $field($query, ...$params);
     }
 
     /**

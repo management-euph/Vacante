@@ -38,8 +38,9 @@ class VariantResolver implements VariantResolverInterface
      *
      * 1. If stored variant_id exists in CS-Cart, use it.
      * 2. If variant_source='manual', never auto-resolve (admin locked).
-     * 3. Try 3-pass name matching against existing CS-Cart variants.
-     * 4. Auto-create the variant if no match found.
+     * 3. If the feature cannot hold words (a Number, a Text, a number list…), stop.
+     * 4. Try 3-pass name matching against existing CS-Cart variants.
+     * 5. Auto-create the variant if no match found.
      *
      * @param array<string, mixed> $mapping
      * @return int variant_id or 0
@@ -87,6 +88,11 @@ class VariantResolver implements VariantResolverInterface
         // Never auto-resolve manually locked mappings
         if ($variantSource === 'manual') {
             return $variantId;
+        }
+
+        // Nothing is linked to, or made in, a feature Feature Mappings flags
+        if (!$this->holdsWords($featureId)) {
+            return 0;
         }
 
         // Try 3-pass name match against existing CS-Cart variants

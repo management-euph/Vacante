@@ -5509,12 +5509,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Niciunul dintre cele [count] detalii ale pachetelor nu se scrie încă la hoteluri. „Aplică la toate hotelurile cu pachete” nu scrie nimic până nu alegeți o caracteristică.',
     ],
     'travel_core.fgu_style_list' => [
-        'en' => 'a list',
-        'ro' => 'o listă',
+        'en' => 'a list of words',
+        'ro' => 'o listă de cuvinte',
     ],
     'travel_core.fgu_style_list_many' => [
-        'en' => 'a list, best with checkboxes',
-        'ro' => 'o listă, ideal cu căsuțe',
+        'en' => 'a list of words, best with checkboxes',
+        'ro' => 'o listă de cuvinte, ideal cu căsuțe',
     ],
     'travel_core.fgu_style_number' => [
         'en' => 'a number, a text or a list',

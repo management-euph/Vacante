@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Traits;
 
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
 
 /**
  * Shared CS-Cart product feature assignment methods.
@@ -14,6 +15,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * - Multiple Checkbox (M-type): merge with existence check
  * - Variant creation with per-language descriptions
  * - Active language caching
+ * - A feature's type, and whether it can hold words
  *
  * Used by both Novoton FeatureMapper and Sphinx SphinxFeatureAssigner
  * to eliminate code duplication (DUP-1 through DUP-4).
@@ -22,6 +24,9 @@ trait CsCartFeatureAssignment
 {
     /** @var string[]|null Cached active language codes */
     private ?array $activeLanguages = null;
+
+    /** @var array<int, string> feature_id => its CS-Cart type */
+    private array $featureTypes = [];
 
     /**
      * Get all active language codes from CS-Cart.
@@ -36,6 +41,23 @@ trait CsCartFeatureAssignment
         }
 
         return $this->activeLanguages;
+    }
+
+    /** The feature's CS-Cart type (S, M, O, T, C…); '' when it does not exist. */
+    private function featureType(int $featureId): string
+    {
+        return $this->featureTypes[$featureId] ??= TypeCoerce::toString(db_get_field('SELECT feature_type FROM ?:product_features WHERE feature_id = ?i', $featureId));
+    }
+
+    /**
+     * Whether a hotel detail can be written to the feature. Its values are
+     * words ("4 Stars", a city, a meal plan), so it takes a list, a brand or
+     * checkboxes: the rule Feature Mappings flags a row by. False for 0, no
+     * feature chosen.
+     */
+    private function holdsWords(int $featureId): bool
+    {
+        return $featureId > 0 && in_array($this->featureType($featureId), FeatureValueWriter::STYLES['list'], true);
     }
 
     /**
