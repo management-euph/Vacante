@@ -176,10 +176,10 @@ final class PackageFeatureAssignerTest extends TestCase
         self::assertSame(['transport' => PackageFeatureAssigner::REPORT_NOT_LINKED, 'month' => PackageFeatureAssigner::REPORT_NOT_LINKED], $old->report());
         self::assertSame([], $this->queries, 'neither written nor cleared');
 
-        $half = self::assigner(['transport' => 10], ['transport' => ['bus' => 301, 'flight' => 502]]);
-        self::assertSame(1, $half->assign(5, self::sold()));
+        $half = self::assigner(['transport' => 10, 'month' => 40], ['transport' => ['bus' => 301, 'flight' => 502], 'month' => [5 => 401, 6 => 606]]);
+        self::assertSame(2, $half->assign(5, self::sold()));
         $linked = array_values(array_filter($this->queries, static fn (array $q): bool => str_contains($q[0], 'ON DUPLICATE KEY UPDATE variant_id = ?i')));
-        self::assertSame([502, 502], array_map(static fn (array $q): mixed => is_array($q[1][0]) ? $q[1][0]['variant_id'] : null, $linked), 'the plane only, in both languages');
+        self::assertSame([502, 502, 606, 606], array_map(static fn (array $q): mixed => is_array($q[1][0]) ? $q[1][0]['variant_id'] : null, $linked), 'the plane and June only, in both languages');
     }
 
     public function testTheNightsInTheFeaturesOwnStyle(): void

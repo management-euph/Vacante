@@ -190,6 +190,10 @@ function loadVariants(featureId) {
     var xhr = new XMLHttpRequest();
     xhr.open('GET', '{"travel_feature_mappings.get_variants"|fn_url}' + '&feature_id=' + featureId, true);
     xhr.onreadystatechange = function() {
+        // A slow answer: another feature is chosen by now.
+        if (document.getElementById('cscart_feature_id').value !== String(featureId)) {
+            return;
+        }
         if (xhr.readyState === 4 && xhr.status === 200) {
             var variants = JSON.parse(xhr.responseText);
             select.innerHTML = '';

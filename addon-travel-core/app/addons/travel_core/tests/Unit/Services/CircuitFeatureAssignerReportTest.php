@@ -116,6 +116,11 @@ final class CircuitFeatureAssignerReportTest extends TestCase
         self::assertSame(0, $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', months: [5])));
         self::assertSame(['transport' => CircuitFeatureAssigner::REPORT_NOT_LINKED, 'month' => CircuitFeatureAssigner::REPORT_NOT_LINKED], $assigner->report());
         self::assertSame([], $this->queries, 'nothing written under the new feature');
+
+        $half = new CircuitFeatureAssigner(self::config(['month' => 10], ['month' => [5 => 401, 6 => 605]]));
+        self::assertSame(1, $half->assign(5, new CircuitFeatureFacts(months: [5, 6])));
+        $linked = array_filter(array_map(static fn (array $p): mixed => is_array($p[0] ?? null) ? ($p[0]['variant_id'] ?? null) : null, $this->params));
+        self::assertSame([605], array_values(array_unique($linked)), 'June only');
     }
 
     public function testAMonthNotLinkedForTheCircuitSaysNoDepartureInALinkedMonth(): void

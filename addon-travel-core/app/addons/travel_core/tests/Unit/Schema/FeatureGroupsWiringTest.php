@@ -118,6 +118,7 @@ final class FeatureGroupsWiringTest extends TestCase
         self::assertStringContainsString('{if $choice.feature_id == $feature_id} selected="selected"{elseif $used && $used.blocked} disabled="disabled"{/if}', $select);
         self::assertSame(1, substr_count($select, 'disabled="disabled"'));
         self::assertStringContainsString('{if $used} data-travel-fg-used="{$used.text|escape:"html"}" data-travel-fg-uses="{$used.count}"{/if}', $select);
+        self::assertStringContainsString('{if $choice.values} data-travel-fg-values="{$choice.values|escape:"html"}"{/if}', $select, 'JSON: its quotes must not end the attribute');
     }
 
     /** Beside each tab's name, from the checks its own page shows. */
@@ -175,6 +176,7 @@ final class FeatureGroupsWiringTest extends TestCase
         $edit = self::design('views/travel_feature_mappings/edit.tpl');
         self::assertStringContainsString('{include file="addons/travel_core/components/feature_form_texts.tpl"}', $edit, 'the list of a value\'s Edit page follows its choice too');
         self::assertStringNotContainsString('feature_form_foot.tpl', $edit, 'that page has a Save of its own');
+        self::assertStringContainsString("if (document.getElementById('cscart_feature_id').value !== String(featureId)) {", $edit, 'a slow answer for another feature never fills the list of values');
     }
 
     public function testTheScriptLooksForWhatTheTemplatesWrite(): void
@@ -188,7 +190,7 @@ final class FeatureGroupsWiringTest extends TestCase
         };
         $script = $hooks((string) file_get_contents(dirname(__DIR__, 6) . '/js/addons/travel_core/feature-mapping-form.js'));
 
-        self::assertCount(26, $script);
+        self::assertCount(27, $script);
         $templates = '';
         foreach (['components/feature_select.tpl', 'components/feature_form_foot.tpl', 'components/feature_form_texts.tpl', 'components/feature_apply_check.tpl', 'views/travel_circuit_features/manage.tpl', 'views/travel_circuit_features/packages.tpl'] as $template) {
             $templates .= self::design($template);

@@ -7,9 +7,10 @@
  * The server writes the page as saved. As a choice changes, before Save:
  *
  *  - each list says what a feature is already used for ("Transport #21 ·
- *    used by Packages › Transport"): by another tab, or by a hotel value of
- *    its own, as the server wrote on the option, and by the form's other
- *    rows as they stand now. The chosen one shows its name alone;
+ *    used by Packages › Transport"): by the form's other rows, for the
+ *    feature each holds now and the ones its hotel values have, which keep
+ *    theirs whatever the row holds; and by another tab, as the server wrote
+ *    on the option. The chosen one shows its name alone;
  *  - under the list, the chosen feature's style and group, and Edit opens
  *    it; then, in red, that another detail uses it too, or that its style
  *    cannot hold this detail. A note about the saved feature ("no longer
@@ -68,22 +69,33 @@
                 select: select,
                 chosen: option && option.value !== '0' ? option : null,
                 name: field.getAttribute('data-travel-fg-name'),
-                facility: field.hasAttribute('data-travel-fg-facility')
+                facility: field.hasAttribute('data-travel-fg-facility'),
+                // feature id => the row's hotel values that have it, in words
+                values: JSON.parse(field.getAttribute('data-travel-fg-values') || '{}')
             };
         });
     }
 
     /**
      * What else a row's option is used for: the form's other rows that hold
-     * it now, then what the server wrote on it. The hotel's facility details
-     * may share one feature.
+     * it now, those whose hotel values have it, then what the server wrote
+     * on it. The hotel's facility details may share one feature.
      */
     function usesOf(option, row, rows) {
-        var used = rows.filter(function (other) {
-            return other !== row && other.chosen && other.chosen.value === option.value && !(row.facility && other.facility);
-        }).map(function (other) {
-            return other.name;
+        var holding = [];
+        var values = [];
+        rows.forEach(function (other) {
+            if (other === row || (row.facility && other.facility)) {
+                return;
+            }
+            // Once a row: its values go with its name.
+            if (other.chosen && other.chosen.value === option.value) {
+                holding.push(other.name);
+            } else if (other.values[option.value]) {
+                values.push(other.values[option.value]);
+            }
         });
+        var used = holding.concat(values);
         var count = used.length + Number(option.getAttribute('data-travel-fg-uses') || 0);
         if (option.hasAttribute('data-travel-fg-used')) {
             used.push(option.getAttribute('data-travel-fg-used'));

@@ -19,7 +19,7 @@ use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
  * @phpstan-import-type FeatureUse from FeatureUses
  * @phpstan-import-type FeatureProblem from FeatureMappingChecks
  * @phpstan-type UsedOption array{text: string, count: int, blocked: bool}
- * @phpstan-type FeatureChoice array{feature_id: int, name: string, style: string, need: string, styles: string, facility: bool, uses: array<int, UsedOption>, gone: bool, also: string, misfit: bool, unlinked: string}
+ * @phpstan-type FeatureChoice array{feature_id: int, name: string, style: string, need: string, styles: string, facility: bool, uses: array<int, UsedOption>, values: string, gone: bool, also: string, misfit: bool, unlinked: string}
  * @phpstan-type ApplyCheck array{count: int, lines: list<string>}
  */
 final readonly class FeatureTabView
@@ -53,11 +53,11 @@ final readonly class FeatureTabView
 
     /**
      * One row's list (components/feature_select.tpl): the saved feature with
-     * what is wrong with it, the style the detail needs, and what each
-     * feature is used for by a detail this one may not share it with.
-     * 'blocked': another tab uses it, so it can't be chosen here. A feature
-     * another row of this tab uses is left to the page's script, which
-     * follows the rows as they change.
+     * what is wrong with it, the style the detail needs, and what another
+     * tab uses each feature for, so it can't be chosen here ('blocked').
+     * What this tab uses is left to the page's script, which follows the
+     * rows as they change: the feature a row holds, and the ones its values
+     * have ('values', hotels only), which stay theirs whatever it holds.
      *
      * @return FeatureChoice
      */
@@ -67,11 +67,12 @@ final readonly class FeatureTabView
         foreach (array_keys($this->checks->uses->all()) as $featureId) {
             $uses[$featureId] = array_values(array_filter(
                 $this->checks->uses->clashes($this->tab, $field, $featureId),
-                fn (array $use): bool => $use['tab'] !== $this->tab || $use['values'] > 0,
+                fn (array $use): bool => $use['tab'] !== $this->tab,
             ));
         }
+        $values = $this->tab === FeatureUses::HOTELS ? $this->checks->uses->valuesOf($field) : [];
 
-        return $this->list($field, $this->checks->chosen($this->tab)[$field] ?? 0, $this->checks->problems($this->tab, $field), $uses);
+        return $this->list($field, $this->checks->chosen($this->tab)[$field] ?? 0, $this->checks->problems($this->tab, $field), $uses, $values);
     }
 
     /**
@@ -117,9 +118,9 @@ final readonly class FeatureTabView
     }
 
     /**
-     * What "Apply" writes from the saved mapping, and what it skips and why
-     * (circuits and packages). What a single product has no data for is
-     * known only once it runs.
+     * What "Apply" writes from the saved mapping, which details it writes
+     * to one feature, and what it skips and why (circuits and packages).
+     * What a single product has no data for is known only once it runs.
      *
      * @return ApplyCheck
      */
@@ -132,20 +133,30 @@ final readonly class FeatureTabView
         foreach ($chosen as $field => $featureId) {
             $reason = $this->checks->skipped($this->tab, $field);
             if ($reason === '') {
-                $written[$field] = trim(($this->checks->features[$featureId]['name'] ?? '') . ' #' . $featureId);
+                $written[$featureId][] = FeatureMappingText::detail($this->tab, $field);
                 $notes[] = $this->partlyLinked($field);
             } else {
                 $skipped[$reason][] = FeatureMappingText::detail($this->tab, $field);
             }
         }
 
+        $count = count(array_merge(...array_values($written)));
         $lines = [$written === []
             ? self::text('travel_core.fga_writes_none')
             : self::text('travel_core.fga_writes', [
-                '[count]' => count($written),
+                '[count]' => $count,
                 '[total]' => count($chosen),
-                '[features]' => implode(', ', array_unique($written)),
+                '[features]' => implode(', ', array_map(
+                    fn (int $featureId): string => trim(($this->checks->features[$featureId]['name'] ?? '') . ' #' . $featureId),
+                    array_keys($written),
+                )),
             ])];
+        foreach ($written as $featureId => $details) {
+            // The one written last replaces the others, or clears the feature.
+            if (count($details) > 1) {
+                $lines[] = self::text('travel_core.fga_same_feature', ['[details]' => implode(', ', $details), '[id]' => $featureId]);
+            }
+        }
         $noFeature = $skipped[FeatureMappingChecks::NO_FEATURE] ?? [];
         unset($skipped[FeatureMappingChecks::NO_FEATURE]);
         foreach ($skipped as $reason => $details) {
@@ -160,16 +171,17 @@ final readonly class FeatureTabView
             $lines[] = self::text('travel_core.fga_skips_no_feature', ['[details]' => implode(', ', $noFeature)]);
         }
 
-        return ['count' => count($written), 'lines' => [...$lines, ...array_values(array_filter($notes, static fn (string $note): bool => $note !== ''))]];
+        return ['count' => $count, 'lines' => [...$lines, ...array_values(array_filter($notes, static fn (string $note): bool => $note !== ''))]];
     }
 
     /**
      * @param list<FeatureProblem> $problems
      * @param array<int, list<FeatureUse>> $uses feature_id => who else it is used for, as the list shows it
+     * @param array<int, FeatureUse> $values feature_id => the detail's own values that have it
      *
      * @return FeatureChoice
      */
-    private function list(string $field, int $featureId, array $problems, array $uses): array
+    private function list(string $field, int $featureId, array $problems, array $uses, array $values = []): array
     {
         $texts = [];
         foreach ($problems as $problem) {
@@ -195,6 +207,10 @@ final readonly class FeatureTabView
             'styles' => implode(' ', FeatureValueWriter::STYLES[$need]),
             'facility' => FeatureUses::isFacility($this->tab, $field),
             'uses' => $options,
+            'values' => $values === [] ? '' : (string) json_encode(
+                array_map(fn (array $use): string => FeatureMappingText::uses([$use], $this->tab), $values),
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT,
+            ),
             'gone' => isset($texts[FeatureMappingChecks::GONE]),
             'also' => $texts[FeatureMappingChecks::SHARED] ?? '',
             'misfit' => isset($texts[FeatureMappingChecks::STYLE]),

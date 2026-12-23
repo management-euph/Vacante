@@ -5751,8 +5751,8 @@ msgid "Link each calendar month to one of the values you filled in on the featur
 msgstr "Link each calendar month to one of the values you filled in on the feature (e.g. \"May\" or \"May 2027\")."
 
 msgctxt "Languages::travel_core.fmc_values_first"
-msgid "Choose its feature above and save; the feature's values then appear here to be linked."
-msgstr "Choose its feature above and save; the feature's values then appear here to be linked."
+msgid "Choose its feature above and save; the feature's values then appear here to be linked. If none appear, first add values to the feature in Products › Features."
+msgstr "Choose its feature above and save; the feature's values then appear here to be linked. If none appear, first add values to the feature in Products › Features."
 
 msgctxt "Languages::travel_core.fmc_saved"
 msgid "The circuit feature mapping was saved."
@@ -6256,8 +6256,8 @@ msgid "No CS-Cart feature yet: [details]."
 msgstr "No CS-Cart feature yet: [details]."
 
 msgctxt "Languages::travel_core.fgu_attention_own_values"
-msgid "[detail] has no CS-Cart feature. [count] of its values have a feature of their own; the others reach no hotel."
-msgstr "[detail] has no CS-Cart feature. [count] of its values have a feature of their own; the others reach no hotel."
+msgid "[detail] has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: [count]."
+msgstr "[detail] has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: [count]."
 
 msgctxt "Languages::travel_core.fgu_attention_none_circuits"
 msgid "None of the [count] circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is."
@@ -6295,6 +6295,10 @@ msgctxt "Languages::travel_core.fga_writes_none"
 msgid "Writes nothing yet."
 msgstr "Writes nothing yet."
 
+msgctxt "Languages::travel_core.fga_same_feature"
+msgid "[details] are written to one feature (#[id]), so a product keeps at most one of them."
+msgstr "[details] are written to one feature (#[id]), so a product keeps at most one of them."
+
 msgctxt "Languages::travel_core.fga_skips_all"
 msgid "Skips all [count]: no feature chosen."
 msgstr "Skips all [count]: no feature chosen."
@@ -6328,8 +6332,8 @@ msgid "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped
 msgstr "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped."
 
 msgctxt "Languages::travel_core.fga_months"
-msgid "[detail]: [count] of 12 months are linked; the others are skipped."
-msgstr "[detail]: [count] of 12 months are linked; the others are skipped."
+msgid "[detail]: months linked: [count] of 12; the others are skipped."
+msgstr "[detail]: months linked: [count] of 12; the others are skipped."
 
 msgctxt "Languages::travel_core.fga_save_first"
 msgid "Save first: Apply writes the saved choices."

@@ -107,6 +107,7 @@ final class FeatureMappingTextTest extends TestCase
             'fga_title' => [],
             'fga_writes' => ['[count]', '[total]', '[features]'],
             'fga_writes_none' => [],
+            'fga_same_feature' => ['[details]', '[id]'],
             'fga_skips_all' => ['[count]'],
             'fga_skips_rest' => ['[count]'],
             'fga_skips_no_feature' => ['[details]'],

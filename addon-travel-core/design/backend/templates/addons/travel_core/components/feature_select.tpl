@@ -17,7 +17,8 @@
  * All of it follows the choice before Save (feature-mapping-form.js, loaded
  * by components/feature_form_texts.tpl). The script also says in the list
  * itself what each feature is used for ("Transport #21 · used by Packages ›
- * Transport"), the form's other rows included.
+ * Transport"), the form's other rows included: the feature a row holds, and
+ * on Hotels the ones its values have (data-travel-fg-values).
  *
  * Params: name, choice (FeatureTabView::choice() or valueChoice()),
  * optgroups, label (for the screen reader); optional: select_id, and unset_note
@@ -25,7 +26,7 @@
  *}
 {$unset_note = $unset_note|default:""}
 {$feature_in = ""}
-<div class="travel-fg-field{if $unset_note && $choice.feature_id <= 0} is-unset{/if}" data-travel-fg-field data-travel-fg-name="{$choice.name|escape:"html"}" data-travel-fg-fits="{$choice.styles}"{if $choice.facility} data-travel-fg-facility{/if}{if $choice.gone} data-travel-fg-gone{/if}>
+<div class="travel-fg-field{if $unset_note && $choice.feature_id <= 0} is-unset{/if}" data-travel-fg-field data-travel-fg-name="{$choice.name|escape:"html"}" data-travel-fg-fits="{$choice.styles}"{if $choice.values} data-travel-fg-values="{$choice.values|escape:"html"}"{/if}{if $choice.facility} data-travel-fg-facility{/if}{if $choice.gone} data-travel-fg-gone{/if}>
     <select name="{$name}"{if $select_id|default:""} id="{$select_id}"{/if} aria-label="{$label}" data-travel-fg-feature>
         <option value="0">{__("travel_core.fmc_not_mapped")}</option>
         {foreach $optgroups as $optgroup}

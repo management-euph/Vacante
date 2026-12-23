@@ -58,20 +58,21 @@ final class FeatureTabViewTest extends TestCase
             ],
             $choice['uses'],
         );
-        self::assertSame([0, 'Transport', '', 'list', 'S N E M', false], [$choice['feature_id'], $choice['name'], $choice['style'], $choice['need'], $choice['styles'], $choice['facility']]);
+        self::assertSame([0, 'Transport', '', 'list', 'S N E M', false, ''], [$choice['feature_id'], $choice['name'], $choice['style'], $choice['need'], $choice['styles'], $choice['facility'], $choice['values']]);
         self::assertSame([false, '', false, ''], [$choice['gone'], $choice['also'], $choice['misfit'], $choice['unlinked']], 'none chosen: nothing to say under the list');
     }
 
-    public function testTheTabsOwnRowsAreLeftToTheScriptItsSingleValuesAreNot(): void
+    /** Its rows and their hotel values: the script follows them as the choices change. */
+    public function testWhatTheTabItselfUsesIsLeftToTheScript(): void
     {
         $hotels = new FeatureTabView(self::example(['features' => ['stars' => 9, 'transport' => 21]]), FeatureUses::HOTELS);
 
         self::assertSame(['text' => 'Circuits › Hotel stars', 'count' => 1, 'blocked' => true], $hotels->choice('board')['uses'][9], 'the stars row of this tab is the script\'s');
-        self::assertSame(['text' => 'Hotel facilities: Spa', 'count' => 1, 'blocked' => false], $hotels->choice('board')['uses'][50], 'on its own tab: no tab name, and not closed');
-        self::assertArrayNotHasKey(6, $hotels->choice('board')['uses']);
-        self::assertArrayNotHasKey(50, $hotels->choice('beach_access')['uses'], 'the facilities may share');
-        self::assertTrue($hotels->choice('beach_access')['facility']);
+        self::assertSame([9, 21, 22], array_keys($hotels->choice('board')['uses']), 'only the other tabs\' features');
         self::assertSame(['text' => 'Circuits › Transport, Packages › Transport', 'count' => 2, 'blocked' => true], $hotels->choice('board')['uses'][21]);
+        self::assertSame('{"6":"Hotel facilities (85 values)","50":"Hotel facilities: Spa"}', $hotels->choice('hotel_facility')['values'], 'each feature its values have, in words, without the tab\'s name');
+        self::assertSame('', $hotels->choice('board')['values'], 'none has one');
+        self::assertTrue($hotels->choice('beach_access')['facility']);
     }
 
     public function testWhatIsWrongWithTheSavedFeatureIsSaidUnderItsList(): void
@@ -120,7 +121,7 @@ final class FeatureTabViewTest extends TestCase
         self::assertSame(
             [
                 'Location has no CS-Cart feature, so its values reach no hotel.',
-                'Beach access has no CS-Cart feature. 4 of its values have a feature of their own; the others reach no hotel.',
+                'Beach access has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: 4.',
                 'Room type: Feature #99 no longer exists. Choose another one.',
                 'Property type: Cannot hold this detail: choose a list feature (one value or checkboxes).',
                 'City: Also used by Packages › Departure city. Change one of the two.',
@@ -156,17 +157,19 @@ final class FeatureTabViewTest extends TestCase
         self::assertSame(
             ['count' => 8, 'lines' => [
                 'Writes 8 of 11: Transport #41, Group size #44, Departure month #24, City #10, Included #40.',
+                'Duration (nights), Difficulty, Group size are written to one feature (#44), so a product keeps at most one of them.',
+                'Included in the price, Not included in the price are written to one feature (#40), so a product keeps at most one of them.',
                 "Skips Countries visited: the chosen feature's style cannot hold it.",
                 'Skips Tags: the chosen feature no longer exists.',
                 'Skips Hotel stars: no feature chosen.',
                 'Transport: flight is linked, bus is not, so bus is skipped.',
-                'Departure month: 1 of 12 months are linked; the others are skipped.',
+                'Departure month: months linked: 1 of 12; the others are skipped.',
             ]],
             $apply([
                 'features' => ['transport' => 41, 'duration' => 44, 'countries' => 42, 'month' => 24, 'departure_city' => 10, 'tags' => 99, 'included' => 40, 'not_included' => 40, 'difficulty' => 44, 'group_size' => 44],
                 'values' => ['transport' => ['flight' => 701, 'bus' => 501], 'month' => [5 => 605]],
             ]),
-            'in the order of the rows; a feature two circuit details share is named once',
+            'in the order of the rows; a feature two circuit details share is named once, then said to keep one of them',
         );
     }
 
@@ -210,6 +213,7 @@ final class FeatureTabViewTest extends TestCase
         self::assertSame(['text' => 'Stars / classification', 'count' => 1, 'blocked' => false], $spa['uses'][9], 'another hotel detail: said, not closed');
         self::assertSame(['text' => 'Packages › Transport', 'count' => 1, 'blocked' => true], $spa['uses'][21]);
         self::assertArrayNotHasKey(4, $spa['uses'], 'the room facilities may share');
+        self::assertSame('', $spa['values'], 'the page has no other row to tell');
 
         $city = FeatureTabView::valueChoice(self::example(), 'resort', 10);
         self::assertSame('Also used by City. Change one of the two.', $city['also']);
@@ -226,5 +230,6 @@ final class FeatureTabViewTest extends TestCase
             ['Scrie 2 din 11: Transport #21, Transport #41.', 'Omite celelalte 9: nicio caracteristică aleasă.', 'Transport: flight este legat, bus nu, deci bus se omite.'],
             $view->apply()['lines'],
         );
+        self::assertSame('{"6":"Facilități hotel (valori: 85)","50":"Facilități hotel: Spa"}', (new FeatureTabView(self::example(), FeatureUses::HOTELS))->choice('hotel_facility')['values']);
     }
 }

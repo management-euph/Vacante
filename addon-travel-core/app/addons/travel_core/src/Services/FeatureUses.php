@@ -15,9 +15,10 @@ namespace Tygh\Addons\TravelCore\Services;
  * would replace the other. Only the hotel's three facility details may share
  * one, because their values are written together.
  *
- * A hotel value is written to its own feature when it has one, whatever
- * its detail's row says: chosen on the value's Edit page, or left from the
- * detail's earlier feature.
+ * A hotel value can have a feature of its own, whatever its detail's row
+ * says: chosen on the value's Edit page, or left from the detail's earlier
+ * feature. Novoton and Eurosite write the value there; Sphinx does so for
+ * the facilities and the linked regions, and writes the rest to the row's.
  *
  * @phpstan-type FeatureUse array{tab: string, field: string, values: int, value: string}
  */
@@ -29,6 +30,9 @@ final readonly class FeatureUses
 
     /** @var array<int, list<FeatureUse>> feature_id => who writes it: rows ('values' 0), then single hotel values ('values' how many, 'value' the name when it is one) */
     private array $uses;
+
+    /** @var array<string, array<int, FeatureUse>> hotel detail => feature_id => its values that have this feature */
+    private array $values;
 
     /**
      * @param array<string, array<string, int>> $rows tab => detail => feature_id (0: none)
@@ -44,13 +48,20 @@ final readonly class FeatureUses
                 }
             }
         }
+        $values = [];
         foreach ($hotelValues as $own) {
-            // Written where their detail's row says: that row's use, not one of their own.
-            if ($own['feature_id'] > 0 && $own['feature_id'] !== ($rows[self::HOTELS][$own['feature_type']] ?? 0)) {
-                $uses[$own['feature_id']][] = ['tab' => self::HOTELS, 'field' => $own['feature_type'], 'values' => $own['values'], 'value' => $own['name']];
+            if ($own['feature_id'] <= 0) {
+                continue;
+            }
+            $use = ['tab' => self::HOTELS, 'field' => $own['feature_type'], 'values' => $own['values'], 'value' => $own['name']];
+            $values[$own['feature_type']][$own['feature_id']] = $use;
+            // Where their detail's row says: that row's use, not one of their own.
+            if ($own['feature_id'] !== ($rows[self::HOTELS][$own['feature_type']] ?? 0)) {
+                $uses[$own['feature_id']][] = $use;
             }
         }
         $this->uses = $uses;
+        $this->values = $values;
     }
 
     /** The store as saved. */
@@ -102,7 +113,18 @@ final readonly class FeatureUses
         ));
     }
 
-    /** How many of a hotel detail's values are written to a feature other than the one its row names. */
+    /**
+     * The features a hotel detail's values have, the one its row names
+     * included: they keep it when the row gets another.
+     *
+     * @return array<int, FeatureUse> feature_id => the values
+     */
+    public function valuesOf(string $field): array
+    {
+        return $this->values[$field] ?? [];
+    }
+
+    /** How many of a hotel detail's values have a feature other than the one its row names. */
     public function ownValues(string $field): int
     {
         $count = 0;

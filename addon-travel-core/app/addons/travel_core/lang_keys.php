@@ -5234,8 +5234,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Legați fiecare lună calendaristică de una dintre valorile completate la caracteristică (ex. „Mai” sau „Mai 2027”).',
     ],
     'travel_core.fmc_values_first' => [
-        'en' => 'Choose its feature above and save; the feature\'s values then appear here to be linked.',
-        'ro' => 'Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate.',
+        'en' => 'Choose its feature above and save; the feature\'s values then appear here to be linked. If none appear, first add values to the feature in Products › Features.',
+        'ro' => 'Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate. Dacă nu apare niciuna, adăugați mai întâi valori caracteristicii în Produse › Caracteristici.',
     ],
     'travel_core.fmc_saved' => [
         'en' => 'The circuit feature mapping was saved.',
@@ -5470,7 +5470,7 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     ],
     'travel_core.fgu_values' => [
         'en' => '[detail] ([count] values)',
-        'ro' => '[detail] ([count] valori)',
+        'ro' => '[detail] (valori: [count])',
     ],
     'travel_core.fgu_also_one' => [
         'en' => 'Also used by [use]. Change one of the two.',
@@ -5497,8 +5497,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Fără caracteristică CS-Cart încă: [details].',
     ],
     'travel_core.fgu_attention_own_values' => [
-        'en' => '[detail] has no CS-Cart feature. [count] of its values have a feature of their own; the others reach no hotel.',
-        'ro' => '[detail] nu are o caracteristică CS-Cart. [count] dintre valorile lui au o caracteristică proprie; celelalte nu ajung la niciun hotel.',
+        'en' => '[detail] has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: [count].',
+        'ro' => '[detail] nu are o caracteristică CS-Cart, deci valorile lui pot să nu ajungă la hoteluri. Valori care păstrează o caracteristică proprie: [count].',
     ],
     'travel_core.fgu_attention_none_circuits' => [
         'en' => 'None of the [count] circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is.',
@@ -5536,6 +5536,10 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Writes nothing yet.',
         'ro' => 'Nu scrie nimic încă.',
     ],
+    'travel_core.fga_same_feature' => [
+        'en' => '[details] are written to one feature (#[id]), so a product keeps at most one of them.',
+        'ro' => '[details] se scriu la o singură caracteristică (#[id]), deci un produs păstrează cel mult unul dintre ele.',
+    ],
     'travel_core.fga_skips_all' => [
         'en' => 'Skips all [count]: no feature chosen.',
         'ro' => 'Le omite pe toate cele [count]: nicio caracteristică aleasă.',
@@ -5569,8 +5573,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => '[detail]: [linked] este legat, [unlinked] nu, deci [unlinked] se omite.',
     ],
     'travel_core.fga_months' => [
-        'en' => '[detail]: [count] of 12 months are linked; the others are skipped.',
-        'ro' => '[detail]: [count] din 12 luni sunt legate; celelalte se omit.',
+        'en' => '[detail]: months linked: [count] of 12; the others are skipped.',
+        'ro' => '[detail]: luni legate: [count] din 12; celelalte se omit.',
     ],
     'travel_core.fga_save_first' => [
         'en' => 'Save first: Apply writes the saved choices.',

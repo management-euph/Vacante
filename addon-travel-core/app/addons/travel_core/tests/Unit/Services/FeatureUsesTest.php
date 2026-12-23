@@ -84,6 +84,14 @@ final class FeatureUsesTest extends TestCase
         self::assertSame([], $uses->clashes(FeatureUses::HOTELS, 'resort', 31), 'its own values, from before');
         self::assertSame(['hotels.resort x3 '], self::named($uses->clashes(FeatureUses::HOTELS, 'region', 31)));
 
+        self::assertSame(
+            [6 => 'hotels.hotel_facility x80 ', 50 => 'hotels.hotel_facility x1 Spa', 5 => 'hotels.hotel_facility x2 '],
+            array_map(static fn (array $use): string => self::named([$use])[0], $uses->valuesOf('hotel_facility')),
+            'every feature its values have, the row\'s included',
+        );
+        self::assertSame([9], array_keys($uses->valuesOf('stars')));
+        self::assertSame([], $uses->valuesOf('city'), 'no value has a feature');
+
         self::assertSame(3, $uses->ownValues('resort'));
         self::assertSame(3, $uses->ownValues('hotel_facility'), 'Spa and the two on the beach feature; not the 80 on the row\'s');
         self::assertSame(0, $uses->ownValues('stars'));

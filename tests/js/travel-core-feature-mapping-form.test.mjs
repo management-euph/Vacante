@@ -19,7 +19,11 @@ const GROUPS = [
     { label: 'Ungrouped features', in: 'In no group', features: [[5, 'City', 'M'], [7, 'Spa', 'odd']] },
 ];
 
-/** What another tab, or a hotel value of its own, uses: the text the server writes on the option. */
+/**
+ * What the page's rows do not say themselves: the text the server writes on
+ * the option. Another tab's use closes it; on a hotel value's Edit page the
+ * other hotel details' uses, which don't, are written there too (#7).
+ */
 const USED = {
     9: { text: 'Circuits › Transport', count: 1, blocked: true },
     7: { text: 'Hotel facilities: Spa', count: 1, blocked: false },
@@ -39,12 +43,12 @@ const LISTS = (selected, uses) => GROUPS.map((group) => {
 }).join('');
 
 /** A row as the server writes it: the saved feature, its style and group, and what is wrong with it. */
-function row(key, selected, { name = key, uses = USED, fits = 'S N E M', facility = false, unset = true, gone = false, unlinked = false, also = '' } = {}) {
+function row(key, selected, { name = key, uses = USED, fits = 'S N E M', values = null, facility = false, unset = true, gone = false, unlinked = false, also = '' } = {}) {
     const group = GROUPS.find(({ features }) => features.some(([id]) => id === selected));
     const style = group?.features.find(([id]) => id === selected)[2];
 
     return `
-        <div class="travel-fg-field${unset && !gone && selected <= 0 ? ' is-unset' : ''}" id="${key}_field" data-travel-fg-field data-travel-fg-name="${name}" data-travel-fg-fits="${fits}"${facility ? ' data-travel-fg-facility' : ''}${gone ? ' data-travel-fg-gone' : ''}>
+        <div class="travel-fg-field${unset && !gone && selected <= 0 ? ' is-unset' : ''}" id="${key}_field" data-travel-fg-field data-travel-fg-name="${name}" data-travel-fg-fits="${fits}"${values ? ` data-travel-fg-values="${JSON.stringify(values).replaceAll('"', '&quot;')}"` : ''}${facility ? ' data-travel-fg-facility' : ''}${gone ? ' data-travel-fg-gone' : ''}>
             <select name="hotel_features[features][${key}]" id="${key}" aria-label="${name}" data-travel-fg-feature>
                 <option value="0">Not mapped</option>${LISTS(selected, uses)}
             </select>
@@ -266,12 +270,41 @@ describe('what a feature is used for already', () => {
         expect([$('stars').value, $('board').value]).toEqual(['1', '2']);
     });
 
-    it('a hotel value\'s own feature counts with the rows', () => {
+    it('what the server wrote on an option counts with the rows', () => {
         choose('stars', 7);
         expect(also('stars')).toBe('Also used by Hotel facilities: Spa. Change one of the two.');
 
         choose('board', 7);
         expect(also('stars')).toBe('Also used by board, Hotel facilities: Spa. Each detail needs a feature of its own.');
+    });
+
+    it('a detail\'s hotel values keep their feature when its row gets another', () => {
+        page(row('property_type', 14, { values: { 14: 'property_type (5 values)' } }));
+        expect(option('city', 14)).toBe('Group size #14 · used by property_type');
+
+        choose('property_type', 12);
+        expect(option('city', 14)).toBe('Group size #14 · used by property_type (5 values)');
+        expect(option('city', 12)).toBe('Nights #12 · used by property_type');
+        choose('city', 14);
+        expect(also('city')).toBe('Also used by property_type (5 values). Change one of the two.');
+        expect(also('property_type')).toBeNull();
+
+        choose('property_type', 14);
+        expect(also('city')).toBe('Also used by property_type. Change one of the two.');
+        expect(also('property_type')).toBe('Also used by city. Change one of the two.');
+        expect(option('property_type', 14)).toBe('Group size #14');
+    });
+
+    it('names each other row once: the rows that hold the feature, then those with values on it', () => {
+        page(row('hotel_facility', 14, { name: 'Hotel facilities', facility: true, values: { 14: 'Hotel facilities (85 values)', 12: 'Hotel facilities: <i>Spa</i>' } })
+            + row('beach_access', 12, { name: 'Beach access', facility: true, values: { 12: 'Beach access: Sand' } }));
+
+        expect(option('city', 12)).toBe('Nights #12 · used by Beach access, Hotel facilities: <i>Spa</i>');
+        choose('city', 12);
+        expect(also('city')).toBe('Also used by Beach access, Hotel facilities: <i>Spa</i>. Each detail needs a feature of its own.');
+        expect($('city_also').querySelector('i')).toBeNull();
+        expect(also('beach_access')).toBe('Also used by city. Change one of the two.');
+        expect(option('beach_access', 14)).toBe('Group size #14');
     });
 
     it('the facility details may share one', () => {
