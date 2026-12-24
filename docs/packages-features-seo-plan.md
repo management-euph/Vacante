@@ -127,8 +127,9 @@ As built:
     transport, a month, a city, an airport, a tag. The nights, the
     difficulty, the group size and the stars of a circuit's hotels go there
     as numbers.
-  - Not covered yet: Sphinx and Novoton write every meal plan and facility
-    even to a list of one value, where Eurosite writes the first.
+  - Not covered yet: Novoton writes every meal plan and facility, and Sphinx
+    every facility, even to a list of one value, where Eurosite writes the
+    first.
   - City and Region: with no feature chosen, the sync looked for one named
     "City" or "Region" and saved it by itself. That is gone
     (`FeatureMapper::getFeatureId()`): the feature is the one chosen on the

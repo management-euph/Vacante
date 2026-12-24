@@ -475,6 +475,27 @@ class SphinxFeatureAssignerTest extends TestCase
         ];
     }
 
+    /** Every meal plan goes to checkboxes; a list or a brand holds one, the first. */
+    #[DataProvider('mealPlansByStyle')]
+    public function testMealPlansFitTheFeaturesStyle(string $style, int $expected): void
+    {
+        Registry::set('addons.travel_core.feature_id_meals', 20);
+        $this->repo->method('findByAlias')->willReturnCallback(static fn (string $source, string $type, string $code): array => ['map_id' => 1, 'feature_type' => 'board', 'cscart_feature_id' => 20, 'cscart_variant_id' => $code === 'BB' ? 7 : 8]);
+        DbStub::$getField = self::listFeature(static fn (): ?int => null, $style);
+        DbStub::$getFields = static fn (string $query): array => str_contains($query, '?:languages') ? ['en'] : [];
+        $written = self::writtenTo();
+
+        $this->assigner->assignAll(42, ['boards_json' => '["BB","HB"]']);
+
+        $this->assertSame(array_slice([[42, 20, 7], [42, 20, 8]], 0, $expected), $written->getArrayCopy());
+    }
+
+    /** @return array<string, array{0: string, 1: int}> */
+    public static function mealPlansByStyle(): array
+    {
+        return ['checkboxes' => ['M', 2], 'a list of one value' => ['S', 1], 'a brand' => ['E', 1]];
+    }
+
     /** @return array<string, array{0: string, 1: int|null, 2: array<string, mixed>}> the detail's setting, the value's own feature, the hotel */
     public static function valuesKeptAsNotMapped(): array
     {

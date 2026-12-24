@@ -162,7 +162,9 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
             }
         }
 
-        $this->syncCheckboxValues($productId, $featureId, array_keys($wantedVariants));
+        // A list or a brand holds one value: the first, as Eurosite writes it
+        $limit = $this->featureType($featureId) === 'M' ? null : 1;
+        $this->syncCheckboxValues($productId, $featureId, array_slice(array_keys($wantedVariants), 0, $limit));
     }
 
     /**
