@@ -208,6 +208,9 @@ Key findings:
 
 3.5 Resort / Location
 -----------------------
+  [2026-12-24: removed. City and Region replace it, see "City and Region, one
+  name per place" in docs/packages-features-seo-plan.md.]
+
   Novoton:  "resort" feature type, S (SelectBox), DYNAMIC
             Codes: title-cased city names from novoton_resorts table
             Setting: addons.novoton_holidays.feature_id_resort

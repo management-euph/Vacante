@@ -54,7 +54,7 @@ final class WhitelistPageContractTest extends TestCase
         self::assertStringNotContainsString("\$mode === 'get_whitelist_children'", self::controller());
     }
 
-    public function testSaveRefusesToSellNothingAndSeedsRegionMappings(): void
+    public function testSaveRefusesToSellNothing(): void
     {
         $save = self::mode('save_whitelist');
 
@@ -62,7 +62,6 @@ final class WhitelistPageContractTest extends TestCase
         $guard = strpos($save, "__('travel_core.dest_none_sold')");
         self::assertIsInt($guard);
         self::assertLessThan(strpos($save, '->replaceAll($rows)'), $guard);
-        self::assertStringContainsString('fn_sphinx_holidays_seed_region_mappings();', $save);
         self::assertStringNotContainsString('?:products', $save);
     }
 

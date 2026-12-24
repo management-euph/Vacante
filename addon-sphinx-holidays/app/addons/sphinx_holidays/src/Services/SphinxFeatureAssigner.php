@@ -19,8 +19,8 @@ use Tygh\Addons\TravelCore\Traits\CsCartFeatureAssignment;
  * for CS-Cart product_features_values assignment.
  *
  * Template method patterns eliminate duplication across feature types:
- * - assignMappedSelectBox(): stars, property_type, resort
- * - assignLocationFeature(): region, city
+ * - assignMappedSelectBox(): stars, property_type
+ * - assignPlaceNames(): region, city, as every supplier's (CsCartFeatureAssignment)
  * - collectAndSyncCheckboxFeature(): boards, travel_group
  */
 class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
@@ -28,9 +28,6 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
     use CsCartFeatureAssignment;
 
     private const string API_SOURCE = 'sphinx';
-
-    /** @var array<string, int> featureId:variantName → variant_id cache */
-    private array $locationVariantCache = [];
 
     /** @var list<array{id: string, name: string, mapping: array<string, mixed>|null}>|null Cached resolved facility data for current hotel */
     private ?array $resolvedFacilitiesCache = null;
@@ -56,11 +53,12 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
 
         $this->assignStarRating($productId, $hotel);
         $this->assignPropertyType($productId, $hotel);
-        $this->assignResort($productId, $hotel);
         $this->assignFacilities($productId, $hotel);
         $this->assignBoards($productId, $hotel);
-        $this->assignRegion($productId, $hotel);
-        $this->assignCity($productId, $hotel);
+        $this->assignPlaceNames($productId, self::API_SOURCE, [
+            'city' => $hotel['destination_name'] ?? '',
+            'region' => $hotel['region_name'] ?? '',
+        ]);
         $this->assignTravelGroup($productId, $hotel);
     }
 
@@ -69,19 +67,15 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
     /**
      * Assign a single selectbox feature via FeatureMapper resolution.
      *
-     * Shared pattern for stars, property_type, resort.
+     * Shared pattern for stars, property_type. A value with no variant yet
+     * gets the one of its name, made when there is none.
      *
      * @param int $productId CS-Cart product ID
      * @param string $featureType Feature type key
      * @param ?string $rawValue Raw value from hotel data
-     * @param bool $autoCreate Auto-create variant if mapping exists but no variant
      */
-    private function assignMappedSelectBox(
-        int $productId,
-        string $featureType,
-        ?string $rawValue,
-        bool $autoCreate = true,
-    ): void {
+    private function assignMappedSelectBox(int $productId, string $featureType, ?string $rawValue): void
+    {
         if ($rawValue === null || $rawValue === '') {
             return;
         }
@@ -94,32 +88,10 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
         $mapping = FeatureMapper::resolve(self::API_SOURCE, $featureType, $rawValue);
         $variantId = $mapping !== null ? TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0) : 0;
 
-        if ($variantId <= 0 && $mapping !== null && $autoCreate) {
+        if ($variantId <= 0 && $mapping !== null) {
             $variantId = $this->autoCreateVariant($featureId, $mapping);
         }
 
-        if ($variantId > 0) {
-            $this->assignSelectBoxValue($productId, $featureId, $variantId);
-        }
-    }
-
-    /**
-     * Assign a location-based feature (dynamic variant by name, no mapping).
-     *
-     * Shared pattern for region, city.
-     */
-    private function assignLocationFeature(int $productId, string $featureType, ?string $locationName): void
-    {
-        if ($locationName === null || trim($locationName) === '') {
-            return;
-        }
-
-        $featureId = $this->getFeatureId($featureType);
-        if ($featureId <= 0) {
-            return;
-        }
-
-        $variantId = $this->getOrCreateLocationVariant($featureId, trim($locationName));
         if ($variantId > 0) {
             $this->assignSelectBoxValue($productId, $featureId, $variantId);
         }
@@ -290,65 +262,6 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
     /**
      * @param array<string, mixed> $hotel
      */
-    private function assignResort(int $productId, array $hotel): void
-    {
-        $code = $this->normalizer->normalizeResort($hotel['destination_name'] ?? null);
-        $this->assignMappedSelectBox($productId, 'resort', $code, false);
-    }
-
-    /**
-     * Primary path: resolve region_id through FeatureMapper (seeded from the
-     * Destination Whitelist) so curated canonical variants win when mapped.
-     * Every dead end of that path (no region_id, unresolved mapping, no
-     * usable feature/variant) falls back to a plain name-based variant from
-     * region_name — the sphinx_hotels row carries the name even when the id
-     * was never whitelisted, and Regiune must not stay empty because of it.
-     *
-     * @param array<string, mixed> $hotel
-     */
-    private function assignRegion(int $productId, array $hotel): void
-    {
-        $regionName = TypeCoerce::toString($hotel['region_name'] ?? '');
-        $regionId = TypeCoerce::toString($hotel['region_id'] ?? '');
-
-        if ($regionId !== '' && $regionId !== '0') {
-            $mapping = FeatureMapper::resolve(self::API_SOURCE, 'region', $regionId);
-            if ($mapping === null) {
-                // Keep the gap visible on the Feature Mappings screen.
-                FeatureMapper::handleUnmapped(self::API_SOURCE, 'region', $regionId, $regionName);
-            } else {
-                $mapping = $this->withFeature($mapping);
-                $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
-
-                if ($this->holdsWords($featureId)) {
-                    $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-                    if ($variantId <= 0) {
-                        $variantId = $this->autoCreateVariant($featureId, $mapping);
-                    }
-
-                    if ($variantId > 0) {
-                        $this->assignSelectBoxValue($productId, $featureId, $variantId);
-                        return;
-                    }
-                }
-            }
-        }
-
-        $this->assignLocationFeature($productId, 'region', $regionName);
-    }
-
-    /**
-     * @param array<string, mixed> $hotel
-     */
-    private function assignCity(int $productId, array $hotel): void
-    {
-        $destinationName = $hotel['destination_name'] ?? null;
-        $this->assignLocationFeature($productId, 'city', $destinationName === null ? null : TypeCoerce::toString($destinationName));
-    }
-
-    /**
-     * @param array<string, mixed> $hotel
-     */
     private function assignBoards(int $productId, array $hotel): void
     {
         $boardsJson = $hotel['boards_json'] ?? null;
@@ -488,38 +401,6 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
     }
 
     // ── Helpers ──
-
-    /**
-     * Get or create a feature variant by name for location-type features.
-     * Caches lookups to avoid repeated DB queries within a batch.
-     */
-    private function getOrCreateLocationVariant(int $featureId, string $name): int
-    {
-        $cacheKey = $featureId . ':' . $name;
-        if (isset($this->locationVariantCache[$cacheKey])) {
-            return $this->locationVariantCache[$cacheKey];
-        }
-
-        $variantId = TypeCoerce::toInt(db_get_field(
-            'SELECT pf.variant_id FROM ?:product_feature_variant_descriptions pf
-             WHERE pf.variant = ?s AND pf.lang_code = ?s
-             AND pf.variant_id IN (SELECT variant_id FROM ?:product_feature_variants WHERE feature_id = ?i)
-             LIMIT 1',
-            $name,
-            CART_LANGUAGE,
-            $featureId,
-        ));
-
-        if ($variantId <= 0) {
-            $variantId = $this->createVariant($featureId, $name, $name);
-        }
-
-        if ($variantId > 0) {
-            $this->locationVariantCache[$cacheKey] = $variantId;
-        }
-
-        return $variantId;
-    }
 
     /**
      * The feature chosen for a detail on Feature Mappings › Hotels; 0 when

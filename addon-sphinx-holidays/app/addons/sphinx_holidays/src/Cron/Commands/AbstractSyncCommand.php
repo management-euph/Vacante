@@ -66,9 +66,6 @@ abstract class AbstractSyncCommand extends BaseCommand
         if (function_exists('fn_sphinx_holidays_seed_aliases')) {
             fn_sphinx_holidays_seed_aliases();
         }
-        if (function_exists('fn_sphinx_holidays_seed_region_mappings')) {
-            fn_sphinx_holidays_seed_region_mappings();
-        }
         FeatureMapper::clearCache();
     }
 

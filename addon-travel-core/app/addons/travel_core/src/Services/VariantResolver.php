@@ -152,10 +152,8 @@ class VariantResolver implements VariantResolverInterface
             return 0;
         }
 
-        $candidates = [['en', $nameEn]];
-        if ($nameRo !== '' && $nameRo !== $nameEn) {
-            $candidates[] = ['ro', $nameRo];
-        }
+        // Both languages even for one name: a store may have only Romanian
+        $candidates = [['en', $nameEn], ['ro', $nameRo !== '' ? $nameRo : $nameEn]];
 
         foreach ($candidates as [$lang, $name]) {
             // Pass 1: Exact match

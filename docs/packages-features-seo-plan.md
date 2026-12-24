@@ -112,14 +112,13 @@ As built:
   - A value with no feature of its own takes the one chosen for its detail
     the first time a sync gives a hotel that value, together with a variant
     there (`VariantResolver::ensureVariantExists()`), and is written in that
-    same sync. Sphinx does so only for regions and facilities, and still makes
+    same sync. Sphinx does so only for places and facilities, and still makes
     no facility in a feature before one is linked there. Its stars, property
     types, meal plans and travel groups get a variant in the chosen feature
     but no feature of their own. It links a value to the variant that has its
     name before it makes one.
   - A value the admin keeps as "Not mapped" is neither linked nor written, by
-    all three. The region is the exception: Sphinx then writes it by the
-    hotel's region name, as Novoton always does.
+    all three.
   - A number list (CS-Cart's "Select box: Number") holds numbers, and its
     filter reads the number (`value_int`). So it is flagged, and not written,
     for a detail made of words: every hotel detail ("4 Stars" too), a
@@ -133,6 +132,35 @@ As built:
     "City" or "Region" and saved it by itself. That is gone
     (`FeatureMapper::getFeatureId()`): the feature is the one chosen on the
     page. Stores that have one saved keep it.
+
+**City and Region, one name per place** (24 Dec 2026, the owner's choice).
+The hotel details had Location, Region and City, and Location held the city a
+second time. Location is gone (`PlaceValuesCleanup` removes its mapping rows,
+`SettingsMigrator` its setting). City and Region are now written the same way
+by Novoton, Sphinx and Eurosite (`CsCartFeatureAssignment::assignPlaceNames()`):
+
+- By name, through the values of Feature Mappings, so a place is one value
+  for all three: "GOLDEN SANDS", "Nisipurile de Aur" and "ЗЛАТНИ ПЯСЪЦИ" are
+  one. `PlaceNames` ignores capitals, diacritics, punctuation and the
+  alphabet, and lists the places whose names differ, found by comparing the
+  suppliers' own lists: Bulgaria's, and the Turkish, Egyptian and Tunisian
+  ones Novoton sends in Bulgarian. The Romanian name is used where Romanians
+  have one, the international one otherwise ("Sunny Beach").
+- A place no supplier sent before is added in the sync that meets it, and the
+  hotel has it in that same sync (`FeatureMapper::resolveOrRegister()`). A
+  place the admin switched off or keeps as "Not mapped" is not written.
+- Two names nobody listed ("Agia Napa", "Ayia Napa") are two values until the
+  admin gives both the same CS-Cart value on Feature Mappings › Hotels.
+- Sphinx's regions were known by their number, from the whitelist
+  (`fn_sphinx_holidays_seed_region_mappings()`). That is gone: a number says
+  nothing to the other suppliers.
+- Eurosite sends a city without its region. `PlaceRegions` takes the region
+  the same city has at Novoton, else at Sphinx (`PlaceRegionSourceInterface`).
+  When a supplier has the name in several regions, the hotel's coordinates
+  choose, or where most of Novoton's hotels are; a city of that name more than
+  50 km from the hotel is another one. If nothing settles it the region stays
+  empty. Novoton goes first because Sphinx's list has a few cities in the
+  wrong region (Borovets in Kyustendil, Gabrovo in Kardzhali).
 
 **Transport and month values fill themselves in** (24 Dec 2026, the owner's
 choice, in place of the mockup's step 4 and of a "Link by name" button or
@@ -153,11 +181,10 @@ the suppliers' code on a stand-in store:
 
 - Save changes only the setting, and a value's own feature decides where it
   goes. So Novoton and Eurosite go on writing the old feature. Sphinx does so
-  for the facilities, and for the region in the jobs that read its number (a
-  new hotel, `reassign_features`); for the stars, the meal plan, the property
+  for the facilities, the city and the region; for the stars, the meal plan, the property
   type and the travel group it writes the old feature's variants under the
-  new one. "Link variants" repairs none of it. Only the city follows by
-  itself, and no supplier writes the room type.
+  new one. "Link variants" repairs none of it. No supplier writes the room
+  type. (The city followed by itself then; it is a value like the others now.)
 - Save has to give each value of the detail the new feature and the variant
   of its name there, also the values only Sphinx linked (a variant, no
   feature of their own). A value the admin keeps is listed, to choose again.
@@ -179,11 +206,12 @@ Fixed on it:
   "Room Only" reached the hotels. The codes are seeded now too.
 - Sphinx "Adults Only": `assign_boards` and `update_products` read the hotels
   without `is_adults_only`, so they took the travel group off again.
-- Novoton, in a checkbox feature: a hotel whose stars, property type or
-  resort changes no longer keeps the old value beside the new one.
-- A facility or a resort that is switched off ("Active" unticked) no longer
-  comes back as a new value (`FeatureMapper::isSwitchedOff()`). A city or a
-  region is still written by its name.
+- Novoton, in a checkbox feature: a hotel whose stars or property type
+  changes no longer keeps the old value beside the new one.
+- A facility, a city or a region that is switched off ("Active" unticked) no
+  longer comes back as a new value (`FeatureMapper::isSwitchedOff()`).
+- Sphinx's `assign_boards` read the hotels without their region, so it could
+  not fill one in.
 
 Not fixed:
 

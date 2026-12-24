@@ -33,9 +33,9 @@ final class HotelFeaturesCardViewTest extends TestCase
         self::assertSame([9, 'M', 5], [$rows['stars']['choice']['feature_id'], $rows['stars']['choice']['style'], $rows['stars']['values']]);
         self::assertSame([21, 'travel_core.fgu_also_one'], [$rows['beach_access']['choice']['feature_id'], $rows['beach_access']['choice']['also']], 'the packages\' transport');
         self::assertSame([66, true, ''], [$rows['room_type']['choice']['feature_id'], $rows['room_type']['choice']['gone'], $rows['room_type']['choice']['style']]);
-        self::assertSame([0, false], [$rows['resort']['choice']['feature_id'], $rows['resort']['choice']['gone']]);
+        self::assertSame([0, false], [$rows['region']['choice']['feature_id'], $rows['region']['choice']['gone']]);
         self::assertSame(['hotel_facility', 'room_facility', 'beach_access'], array_values(array_filter(array_keys($rows), static fn (string $type): bool => $rows[$type]['choice']['facility'])), 'the three that may share one feature');
-        self::assertCount(8, $card['attention'], 'the six with none, the shared one and the deleted one');
+        self::assertCount(7, $card['attention'], 'the five with none, the shared one and the deleted one');
     }
 
     public function testTheValuesNoteSaysHowAValueIsMadeWhenItIsNotMapped(): void
@@ -43,9 +43,7 @@ final class HotelFeaturesCardViewTest extends TestCase
         $notes = array_column(HotelFeaturesCardView::build(FeatureChecks::store(), [])['rows'], 'note', 'type');
 
         self::assertSame(HotelFeaturesCardView::NOTE_DERIVED, $notes['travel_group']);
-        self::assertSame(HotelFeaturesCardView::NOTE_BY_NAME, $notes['city']);
-        self::assertSame(HotelFeaturesCardView::NOTE_BY_NAME, $notes['region']);
-        self::assertSame('', $notes['board']);
+        self::assertSame(['', '', ''], [$notes['city'], $notes['region'], $notes['board']]);
     }
 
     public function testEachDetailSaysWhatIsNotLinkedYetAndWhichProvidersSendIt(): void
@@ -67,7 +65,7 @@ final class HotelFeaturesCardViewTest extends TestCase
             ['provider' => 'sphinx', 'label' => 'Sphinx', 'state' => 'missing', 'count' => 0],
         ], $rows['stars']['providers'], 'not a provider that maps no such detail');
         self::assertSame([8, 0, []], [$rows['board']['values'], $rows['board']['unlinked'], $rows['board']['providers']]);
-        self::assertSame([0, 0], [$rows['resort']['values'], $rows['resort']['unlinked']], 'no values yet');
+        self::assertSame([0, 0], [$rows['region']['values'], $rows['region']['unlinked']], 'no values yet');
     }
 
     /** The tile "Not linked yet" says that a sync links them, or that some wait for a feature first. */

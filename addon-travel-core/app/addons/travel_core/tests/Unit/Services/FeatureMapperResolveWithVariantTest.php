@@ -22,13 +22,13 @@ final class FeatureMapperResolveWithVariantTest extends TestCase
     {
         DbStub::reset();
         FeatureMapper::setVariantResolver(null);
-        Registry::set('addons.travel_core.feature_id_location', 11);
+        Registry::set('addons.travel_core.feature_id_city', 11);
         FeatureMapper::clearCache();
     }
 
     protected function tearDown(): void
     {
-        Registry::del('addons.travel_core.feature_id_location');
+        Registry::del('addons.travel_core.feature_id_city');
         FeatureMapper::clearCache();
         FeatureMapper::setRepository(null);
         FeatureMapper::setVariantResolver(null);
@@ -50,7 +50,7 @@ final class FeatureMapperResolveWithVariantTest extends TestCase
     public function testTheFeatureComesWithTheVariant(?int $own, string $style, ?int $feature, ?int $variant): void
     {
         $repo = self::createStub(FeatureMapRepositoryInterface::class);
-        $repo->method('findByAlias')->willReturn(['map_id' => 7, 'feature_type' => 'resort', 'display_name_en' => 'Side', 'cscart_feature_id' => $own, 'cscart_variant_id' => null]);
+        $repo->method('findByAlias')->willReturn(['map_id' => 7, 'feature_type' => 'city', 'display_name_en' => 'Side', 'cscart_feature_id' => $own, 'cscart_variant_id' => null]);
         FeatureMapper::setRepository($repo);
         DbStub::$getField = static fn (string $query): int|string|null => match (true) {
             str_starts_with($query, 'SELECT feature_type FROM ?:product_features') => $style,
@@ -58,7 +58,7 @@ final class FeatureMapperResolveWithVariantTest extends TestCase
             default => null,
         };
 
-        $mapping = FeatureMapper::resolveWithVariant('novoton', 'resort', 'SIDE');
+        $mapping = FeatureMapper::resolveWithVariant('novoton', 'city', 'SIDE');
 
         self::assertSame([$feature, $variant], [$mapping['cscart_feature_id'] ?? null, $mapping['cscart_variant_id'] ?? null]);
     }

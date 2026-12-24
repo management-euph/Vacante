@@ -22,18 +22,17 @@ use Tygh\Addons\TravelCore\Traits\CsCartFeatureAssignment;
 class FeatureMapper
 {
     use CsCartFeatureAssignment {
-        assignSelectBoxValue as private assignSelectBox;
         syncCheckboxValues as private syncCheckboxes;
     }
 
     /**
      * Assign a single feature value to a product via travel_core.
      *
-     * Resolves the provider code via travel_core's canonical mapping,
-     * ensures a CS-Cart variant exists (3-pass matching + auto-create),
-     * and assigns to the product.
+     * Resolves the provider code via travel_core's canonical mapping (a new
+     * place is registered first), ensures a CS-Cart variant exists (3-pass
+     * matching + auto-create), and assigns to the product.
      *
-     * @param string $coreFeatureType travel_core feature type (e.g. 'stars', 'property_type', 'travel_group', 'resort')
+     * @param string $coreFeatureType travel_core feature type (e.g. 'stars', 'property_type', 'city')
      */
     public function assignFeatureViaCore(
         int $productId,
@@ -41,26 +40,9 @@ class FeatureMapper
         string $providerCode,
         string $apiSource = 'novoton',
     ): bool {
-        $mapping = CoreFeatureMapper::resolveWithVariant($apiSource, $coreFeatureType, $providerCode);
-        if ($mapping === null || $mapping === []) {
-            CoreFeatureMapper::handleUnmapped($apiSource, $coreFeatureType, $providerCode);
-            return false;
-        }
+        $mapping = CoreFeatureMapper::resolveOrRegister($apiSource, $coreFeatureType, $providerCode);
 
-        $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
-        $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-
-        if ($featureId <= 0 || $variantId <= 0) {
-            return false;
-        }
-
-        return match ($this->featureType($featureId)) {
-            // One value: a list or a brand. A number list holds no words.
-            'S', 'E' => $this->assignSelectBox($productId, $featureId, $variantId),
-            // One value here too: the hotel's earlier stars, type or resort goes
-            'M' => $this->syncCheckboxes($productId, $featureId, [$variantId]) > 0,
-            default => false,
-        };
+        return $mapping !== null && $this->assignMappedValue($productId, $mapping);
     }
 
     /**
@@ -157,48 +139,22 @@ class FeatureMapper
     }
 
     /**
+     * The hotel's City and Region, by the names Novoton sends ("GOLDEN SANDS",
+     * "VARNA").
+     *
+     * @param array<string, mixed> $hotel a ?:novoton_hotels row
+     */
+    public function assignPlaces(int $productId, array $hotel): void
+    {
+        $this->assignPlaceNames($productId, 'novoton', ['city' => $hotel['city'] ?? '', 'region' => $hotel['region'] ?? '']);
+    }
+
+    /**
      * Get the CS-Cart feature name for a feature type.
      *
      * Uses travel_core's getFeatureId() to resolve the CS-Cart feature,
      * then fetches the description from product_features_descriptions.
      */
-    /**
-     * Assign a location feature (city/region) by its plain NAME — sphinx
-     * parity (SphinxFeatureAssigner::assignLocationFeature). Locations are
-     * open-ended proper nouns, so they bypass the canonical mapping: the
-     * variant is looked up by name on the configured feature and created
-     * when missing. No-op when no feature is chosen, or its style cannot
-     * hold a name.
-     */
-    public function assignLocationByName(int $productId, string $featureType, string $locationName): bool
-    {
-        $locationName = trim($locationName);
-        if ($locationName === '') {
-            return false;
-        }
-
-        $featureId = CoreFeatureMapper::getFeatureId($featureType);
-        if (!$this->holdsWords($featureId)) {
-            return false;
-        }
-
-        $variantId = TypeCoerce::toInt(db_get_field(
-            'SELECT pf.variant_id FROM ?:product_feature_variant_descriptions pf
-             WHERE pf.variant = ?s AND pf.lang_code = ?s
-             AND pf.variant_id IN (SELECT variant_id FROM ?:product_feature_variants WHERE feature_id = ?i)
-             LIMIT 1',
-            $locationName,
-            CART_LANGUAGE,
-            $featureId,
-        ));
-
-        if ($variantId <= 0) {
-            $variantId = $this->createVariant($featureId, $locationName, $locationName);
-        }
-
-        return $variantId > 0 && $this->assignSelectBox($productId, $featureId, $variantId);
-    }
-
     public function getFeatureName(string $featureType, string $langCode = 'en'): ?string
     {
         // Map Novoton feature types to travel_core setting keys
@@ -210,7 +166,6 @@ class FeatureMapper
             'room_facility' => 'room_facility',
             'travel_group' => 'travel_group',
             'beach_access' => 'beach_access',
-            'resort' => 'resort',
         ];
 
         $coreType = $coreTypeMap[$featureType] ?? $featureType;

@@ -33,6 +33,14 @@ interface FeatureMapperInterface
     public static function resolveWithVariant(string $apiSource, string $featureType, string $apiValue): ?array;
 
     /**
+     * resolveWithVariant(), after a new value of a type that grows by itself
+     * (a city, a region, a facility) was registered.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function resolveOrRegister(string $apiSource, string $featureType, string $apiValue): ?array;
+
+    /**
      * Handle an unmapped API value (auto-register for dynamic types, track for strict types).
      *
      * @return int|null The newly created map_id, or null if only tracked

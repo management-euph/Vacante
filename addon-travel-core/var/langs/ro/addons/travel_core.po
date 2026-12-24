@@ -52,14 +52,6 @@ msgctxt "SettingsTooltips::travel_core::feature_id_property_type"
 msgid "Product feature ID used for property type (hotel, villa, etc.)"
 msgstr "ID-ul caracteristicii de produs folosit pentru tipul de proprietate (hotel, vilă, etc.)"
 
-msgctxt "SettingsOptions::travel_core::feature_id_location"
-msgid "CS-Cart Feature ID: Location"
-msgstr "ID Caracteristică CS-Cart: Locație"
-
-msgctxt "SettingsTooltips::travel_core::feature_id_location"
-msgid "Product feature ID used for location/destination"
-msgstr "ID-ul caracteristicii de produs folosit pentru locație/destinație"
-
 msgctxt "SettingsOptions::travel_core::feature_id_region"
 msgid "CS-Cart Feature ID: Region"
 msgstr "ID Caracteristică CS-Cart: Regiune"
@@ -6159,10 +6151,6 @@ msgctxt "Languages::travel_core.fmh_field_property_type"
 msgid "Property type"
 msgstr "Tip proprietate"
 
-msgctxt "Languages::travel_core.fmh_field_resort"
-msgid "Location"
-msgstr "Locație"
-
 msgctxt "Languages::travel_core.fmh_field_region"
 msgid "Region"
 msgstr "Regiune"
@@ -6194,10 +6182,6 @@ msgstr "[count] valori"
 msgctxt "Languages::travel_core.fmh_note_derived"
 msgid "Worked out from the hotel's facilities"
 msgstr "Dedus din facilitățile hotelului"
-
-msgctxt "Languages::travel_core.fmh_note_by_name"
-msgid "Written by name; a missing value is created"
-msgstr "Scris după nume; o valoare care lipsește este creată"
 
 msgctxt "Languages::travel_core.fmh_saved"
 msgid "The CS-Cart features for hotel details were saved."
@@ -6754,10 +6738,6 @@ msgstr "[count] încă nelegate"
 msgctxt "Languages::travel_core.fmd_all_linked"
 msgid "All linked"
 msgstr "Toate legate"
-
-msgctxt "Languages::travel_core.fmd_by_name_providers"
-msgid "Taken by name from each provider's hotel data"
-msgstr "Preluat după nume din datele hotelurilor fiecărui furnizor"
 
 msgctxt "Languages::travel_core.fm_done_none_active"
 msgid "The selected values were already active."

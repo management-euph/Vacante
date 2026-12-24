@@ -56,12 +56,4 @@ interface ProviderNormalizerInterface
      * @return string|null Canonical facility code or null
      */
     public function normalizeFacilityCode(mixed $rawValue): ?string;
-
-    /**
-     * Normalize a resort/city/destination value.
-     *
-     * @param mixed $rawValue Raw resort name or destination from API
-     * @return string|null Normalized resort name or null if invalid
-     */
-    public function normalizeResort(mixed $rawValue): ?string;
 }

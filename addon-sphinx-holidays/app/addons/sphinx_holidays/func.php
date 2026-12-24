@@ -119,19 +119,6 @@ function fn_sphinx_holidays_uninstall(): bool
         $tablePrefix . 'travel_api_alias'
     );
     if ($aliasTableExists) {
-        // Region feature-map rows seeded by fn_sphinx_holidays_seed_region_mappings:
-        // join-scoped to sphinx's own aliases (must run BEFORE the alias delete)
-        $featureMapExists = db_get_field(
-            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?s",
-            $tablePrefix . 'travel_feature_map'
-        );
-        if ($featureMapExists) {
-            db_query(
-                "DELETE fm FROM ?:travel_feature_map fm
-                 JOIN ?:travel_api_alias a ON a.map_id = fm.map_id AND a.api_source = 'sphinx'
-                 WHERE fm.feature_type = 'region'"
-            );
-        }
         db_query("DELETE FROM ?:travel_api_alias WHERE api_source = 'sphinx'");
     }
 
@@ -172,7 +159,6 @@ function fn_sphinx_holidays_uninstall(): bool
 function fn_sphinx_holidays_post_install(): bool
 {
     fn_sphinx_holidays_seed_aliases();
-    fn_sphinx_holidays_seed_region_mappings();
     fn_sphinx_holidays_seed_language_keys();
     fn_sphinx_holidays_seed_seo_defaults();
     return true;
@@ -279,15 +265,6 @@ function fn_sphinx_holidays_table_prefix(): string
 function fn_sphinx_holidays_seed_aliases(): void
 {
     \Tygh\Addons\SphinxHolidays\Install\FeatureAliasSeeder::seedAliases(fn_sphinx_holidays_table_prefix());
-}
-
-/**
- * Seed whitelisted regions into travel_feature_map.
- * Idempotent; body in Install\FeatureAliasSeeder.
- */
-function fn_sphinx_holidays_seed_region_mappings(): void
-{
-    \Tygh\Addons\SphinxHolidays\Install\FeatureAliasSeeder::seedRegionMappings(fn_sphinx_holidays_table_prefix());
 }
 
 // =========================================================================

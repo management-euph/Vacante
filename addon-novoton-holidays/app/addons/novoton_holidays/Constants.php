@@ -173,7 +173,6 @@ final class Constants
     public const string FEATURE_TYPE_MEALS           = 'meals';
     public const string FEATURE_TYPE_HOTEL_FACILITY  = 'hotel_facility';
     public const string FEATURE_TYPE_ROOM_FACILITY   = 'room_facility';
-    public const string FEATURE_TYPE_RESORT          = 'resort';
     public const string FEATURE_TYPE_PROPERTY_TYPE   = 'property_type';
     public const string FEATURE_TYPE_TRAVEL_GROUP    = 'travel_group';
     public const string FEATURE_TYPE_BEACH_ACCESS    = 'beach_access';
@@ -184,7 +183,6 @@ final class Constants
         self::FEATURE_TYPE_MEALS,
         self::FEATURE_TYPE_HOTEL_FACILITY,
         self::FEATURE_TYPE_ROOM_FACILITY,
-        self::FEATURE_TYPE_RESORT,
         self::FEATURE_TYPE_PROPERTY_TYPE,
         self::FEATURE_TYPE_TRAVEL_GROUP,
         self::FEATURE_TYPE_BEACH_ACCESS,
@@ -203,7 +201,6 @@ final class Constants
     public const array DYNAMIC_FEATURE_TYPES = [
         self::FEATURE_TYPE_HOTEL_FACILITY,
         self::FEATURE_TYPE_ROOM_FACILITY,
-        self::FEATURE_TYPE_RESORT,
     ];
 
     // ========== Age Type Mapping (Novoton API IdAge → label) ==========

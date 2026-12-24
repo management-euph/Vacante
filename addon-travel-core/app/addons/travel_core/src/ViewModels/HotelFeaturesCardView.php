@@ -29,14 +29,9 @@ final class HotelFeaturesCardView
     /** Values worked out from the hotel's facilities (TravelGroupResolver). */
     public const string NOTE_DERIVED = 'derived';
 
-    /** Values written by name, a missing one created (the suppliers' location names). */
-    public const string NOTE_BY_NAME = 'by_name';
-
     /** @var array<string, string> detail => how its values are made, when it is not by mapping */
     private const array NOTES = [
         'travel_group' => self::NOTE_DERIVED,
-        'region' => self::NOTE_BY_NAME,
-        'city' => self::NOTE_BY_NAME,
     ];
 
     /**

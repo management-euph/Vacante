@@ -112,8 +112,11 @@ final class FeatureMapperTest extends TestCase
         foreach ([
             'meals' => static fn (): bool => $mapper->assignMultipleViaCore(5, 'board', ['AI']) === 1,
             'facilities' => static fn (): bool => $mapper->assignFacilitiesViaCore(5, ['pool']) === 1,
-            // No value of that name yet: it is made in a feature that can hold it only
-            'city' => static fn (): bool => $mapper->assignLocationByName(5, 'city', 'Sunny Beach'),
+            'the city and the region' => function () use ($mapper, $expected): bool {
+                $mapper->assignPlaces(5, ['city' => 'SUNNY BEACH', 'region' => 'BURGAS']);
+
+                return $expected !== [] && count($this->writes) === 2 * count($expected);
+            },
         ] as $detail => $write) {
             $this->writes = [];
 

@@ -84,7 +84,7 @@ final class InstallClassesTest extends TestCase
 
     public function testAliasSeedingSkipsWhenTheSharedTablesAreMissing(): void
     {
-        // tableExists() answers 0 — both seeders must return without any
+        // tableExists() answers 0 — the seeder must return without any
         // alias writes (the only db_query calls would be the alias upserts).
         DbStub::$getField = static fn (): int => 0;
         $writes = 0;
@@ -95,7 +95,6 @@ final class InstallClassesTest extends TestCase
         };
 
         FeatureAliasSeeder::seedAliases('pfx_');
-        FeatureAliasSeeder::seedRegionMappings('pfx_');
 
         self::assertSame(0, $writes, 'no seeding writes when travel_core tables are absent');
     }

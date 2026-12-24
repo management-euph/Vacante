@@ -74,7 +74,7 @@ final class FeatureMappingChecksTest extends TestCase
         $empty = FeatureChecks::store(hotels: ['stars' => 9, 'city' => 10]);
 
         self::assertSame(CircuitFeatureConfig::FIELDS, array_keys($empty->tabProblems(FeatureUses::CIRCUITS)), 'none has a feature');
-        self::assertCount(9, $empty->tabProblems(FeatureUses::HOTELS), 'all but the stars and the city');
+        self::assertCount(8, $empty->tabProblems(FeatureUses::HOTELS), 'all but the stars and the city');
     }
 
     /** A value's own feature, on its Edit page. */

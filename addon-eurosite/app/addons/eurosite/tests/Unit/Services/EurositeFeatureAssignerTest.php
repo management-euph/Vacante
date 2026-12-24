@@ -9,8 +9,10 @@ use PHPUnit\Framework\TestCase;
 use Tygh\Addons\Eurosite\Services\EurositeFeatureAssigner;
 use Tygh\Addons\Eurosite\Tests\Support\DbStub;
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
+use Tygh\Addons\TravelCore\Contracts\PlaceRegionSourceInterface;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
 use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
+use Tygh\Addons\TravelCore\Services\PlaceRegions;
 
 /**
  * Eurosite products get the shared travel features (Feature Mappings). These
@@ -41,7 +43,6 @@ final class EurositeFeatureAssignerTest extends TestCase
         self::assertSame(['4'], $codes['stars']);
         self::assertSame(['villa'], $codes['property_type']);
         self::assertSame(['HB', 'BB'], $codes['board']);
-        self::assertSame(['Mamaia'], $codes['resort']);
         self::assertSame(['aer conditionat', 'wi-fi', 'parcare gratuita'], array_keys($codes['facilities']));
         self::assertSame('Wi-fi', $codes['facilities']['wi-fi'], 'the operator label is kept for the Unmapped page');
     }
@@ -60,7 +61,6 @@ final class EurositeFeatureAssignerTest extends TestCase
 
         self::assertSame([], $codes['stars']);
         self::assertSame([], $codes['board']);
-        self::assertSame([], $codes['resort']);
         self::assertSame([], $codes['facilities']);
     }
 
@@ -118,5 +118,68 @@ final class EurositeFeatureAssignerTest extends TestCase
 
         self::assertSame($expected, $writes);
         self::assertSame(in_array($style, FeatureValueWriter::STYLES['list'], true) ? 1 : 0, $assigned, 'the styles the page says are fine');
+    }
+
+    /**
+     * The city is Eurosite's, the region the one that city has at another
+     * supplier; without one the hotel gets its city alone.
+     */
+    public function testAHotelGetsItsCityAndTheRegionAnotherSupplierKnows(): void
+    {
+        $source = new class () implements PlaceRegionSourceInterface {
+            #[\Override]
+            public function provider(): string
+            {
+                return 'sphinx';
+            }
+
+            #[\Override]
+            public function citiesOf(string $countryCode): array
+            {
+                return $countryCode === 'RO' ? [
+                    ['city' => 'Mamaia', 'region' => 'Judetul Constanta', 'hotels' => 0, 'latitude' => 44.25, 'longitude' => 28.62],
+                    ['city' => 'Zarnesti', 'region' => 'Judetul Brasov', 'hotels' => 0, 'latitude' => 45.5667, 'longitude' => 25.3333],
+                    ['city' => 'Zarnesti', 'region' => 'Judetul Buzau', 'hotels' => 0, 'latitude' => 45.1, 'longitude' => 26.8],
+                ] : [];
+            }
+        };
+        $asked = [];
+        $repository = self::createStub(FeatureMapRepositoryInterface::class);
+        $repository->method('findByAlias')->willReturnCallback(static function (string $supplier, string $type, string $value) use (&$asked): ?array {
+            if (!in_array($type, ['city', 'region'], true)) {
+                return null;
+            }
+            $asked[] = "{$type}: {$value}";
+
+            return ['map_id' => 1, 'feature_type' => $type, 'canonical_code' => strtolower($value), 'cscart_feature_id' => $type === 'city' ? 9 : 10, 'cscart_variant_id' => 481];
+        });
+        DbStub::$getField = static fn (string $q): mixed => match (true) {
+            str_contains($q, 'SELECT feature_type FROM ?:product_features') => 'S',
+            str_contains($q, 'FROM ?:product_feature_variants WHERE variant_id = ?i') => 481,
+            default => null,
+        };
+        DbStub::$getFields = static fn (string $q): array => str_contains($q, '?:languages') ? ['en'] : [];
+        FeatureMapper::setRepository($repository);
+        FeatureMapper::clearCache();
+        $assigner = new EurositeFeatureAssigner(null, new PlaceRegions(['sphinx' => $source]));
+        $assign = static function (array $hotel) use ($assigner, &$asked): array {
+            $asked = [];
+            FeatureMapper::clearCache();
+            $assigned = $assigner->assign(5, $hotel);
+
+            return [$assigned, array_values(array_unique($asked))];
+        };
+
+        try {
+            self::assertSame([2, ['city: Mamaia', 'region: Judetul Constanta']], $assign(['city_name' => 'Mamaia', 'country_code' => 'RO']));
+            $near = json_encode(['latitude' => '45.55', 'longitude' => '25.31']);
+            self::assertSame([2, ['city: Zarnesti', 'region: Judetul Brasov']], $assign(['city_name' => 'Zarnesti', 'country_code' => 'RO', 'payload_json' => $near]));
+            self::assertSame([1, ['city: Zarnesti']], $assign(['city_name' => 'Zarnesti', 'country_code' => 'RO']), 'two towns of that name, and nothing says which');
+            self::assertSame([0, []], $assign(['city_name' => '', 'country_code' => 'RO']));
+        } finally {
+            FeatureMapper::clearCache();
+            FeatureMapper::setRepository(null);
+            DbStub::reset();
+        }
     }
 }

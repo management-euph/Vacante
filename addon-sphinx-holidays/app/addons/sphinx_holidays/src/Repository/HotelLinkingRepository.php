@@ -141,7 +141,7 @@ class HotelLinkingRepository
 
         return self::asRowList(db_get_array(
             "SELECT h.hotel_id, h.product_id, h.boards_json, h.name,
-                    h.classification, h.property_type, h.destination_name,
+                    h.classification, h.property_type, h.destination_name, h.region_name,
                     h.facilities_json, h.is_adults_only, h.country_code
              FROM ?:sphinx_hotels h
              WHERE h.sync_status = 'active' ?p

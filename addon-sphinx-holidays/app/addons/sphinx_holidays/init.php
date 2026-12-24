@@ -63,6 +63,11 @@ if (class_exists(\Tygh\Addons\TravelCore\Services\TravelProviderRegistry::class)
         'sphinx',
         new \Tygh\Addons\SphinxHolidays\Providers\SphinxHotelProductProvider()
     );
+    // Which region a city is in, for the suppliers that do not say (Eurosite).
+    \Tygh\Addons\TravelCore\Services\TravelProviderRegistry::setPlaceRegionSource(
+        'sphinx',
+        new \Tygh\Addons\SphinxHolidays\Services\SphinxPlaceRegions(),
+    );
     // The circuits (SPXC… products): their page gets the circuit bar (board 16.3).
     \Tygh\Addons\TravelCore\Services\TravelProviderRegistry::setCircuitProductProvider(
         'sphinx',

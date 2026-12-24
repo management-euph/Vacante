@@ -55,7 +55,7 @@ class FeatureMapper implements FeatureMapperInterface
      * These grow organically as new hotels/facilities appear in API data.
      */
     public const array DYNAMIC_FEATURE_TYPES = [
-        'hotel_facility', 'room_facility', 'resort', 'region', 'city', 'beach_access',
+        'hotel_facility', 'room_facility', 'region', 'city', 'beach_access',
     ];
 
     // ── Repository access ──
@@ -174,11 +174,33 @@ class FeatureMapper implements FeatureMapperInterface
 
         $variantId = self::getVariantResolver()->ensureVariantExists($mapping);
         if ($variantId > 0) {
+            if ($variantId !== TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0)) {
+                self::$cache = []; // The row holds the variant now
+            }
             $mapping['cscart_variant_id'] = $variantId;
             if (TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0) <= 0) {
                 // A value with none of its own: in the one chosen for its detail
                 $mapping['cscart_feature_id'] = self::getFeatureId($featureType);
             }
+        }
+
+        return $mapping;
+    }
+
+    /**
+     * resolveWithVariant(), after a new value was registered: a hotel gets a
+     * City or Region no supplier sent before the first time it is synced, not
+     * the second. Null for a value the admin switched off, and for one that
+     * is not registered by itself (STRICT_FEATURE_TYPES).
+     *
+     * @return array<string, mixed>|null
+     */
+    #[\Override]
+    public static function resolveOrRegister(string $apiSource, string $featureType, string $apiValue): ?array
+    {
+        $mapping = self::resolveWithVariant($apiSource, $featureType, $apiValue);
+        if ($mapping === null && self::handleUnmapped($apiSource, $featureType, $apiValue) !== null) {
+            $mapping = self::resolveWithVariant($apiSource, $featureType, $apiValue);
         }
 
         return $mapping;
@@ -259,24 +281,18 @@ class FeatureMapper implements FeatureMapperInterface
      * Auto-register an unmapped API value as a real mapping + alias.
      *
      * Creates a travel_feature_map row (mapping_source='auto', status='A')
-     * and a travel_api_alias row linking the API value.
+     * and a travel_api_alias row linking the API value. A place gets its code
+     * and names from PlaceNames, so another supplier's spelling of one that
+     * is there already becomes an alias of it.
      *
      * @return int|null map_id of the new row, or null on failure
      */
     public static function registerUnmapped(string $apiSource, string $featureType, string $apiValue, string $apiLabel = ''): ?int
     {
-        $effectiveLabel = $apiLabel !== ''
-            ? $apiLabel
-            : mb_convert_case($apiValue, MB_CASE_TITLE, 'UTF-8');
-
-        // Use api_value as canonical code (sanitized: lowercase, non-alnum → underscore, collapse)
-        $canonicalCode = preg_replace('/[^a-z0-9_]/', '_', strtolower(trim($apiValue)));
-        if ($canonicalCode === null || $canonicalCode === '') {
-            return null;
-        }
-        // Collapse multiple underscores and trim trailing ones
-        $canonicalCode = trim(preg_replace('/_+/', '_', $canonicalCode) ?? '', '_');
-        if ($canonicalCode === '') {
+        $value = in_array($featureType, PlaceNames::FEATURE_TYPES, true)
+            ? PlaceNames::identify($apiLabel !== '' ? $apiLabel : $apiValue)
+            : self::newValue($apiValue, $apiLabel);
+        if ($value === null) {
             return null;
         }
 
@@ -289,11 +305,11 @@ class FeatureMapper implements FeatureMapperInterface
         $repo = self::getRepository();
 
         // Insert mapping row
-        $mapId = $repo->insertMapping($featureType, $canonicalCode, $effectiveLabel, $effectiveLabel, $featureId ?: null);
+        $mapId = $repo->insertMapping($featureType, $value['code'], $value['en'], $value['ro'], $featureId ?: null);
 
         if ($mapId <= 0) {
             // Row may already exist (INSERT IGNORE), fetch existing map_id
-            $mapId = $repo->findMapId($featureType, $canonicalCode);
+            $mapId = $repo->findMapId($featureType, $value['code']);
         }
 
         if ($mapId <= 0) {
@@ -309,6 +325,23 @@ class FeatureMapper implements FeatureMapperInterface
         self::$cache = [];
 
         return $mapId;
+    }
+
+    /**
+     * The code and the name of a value no supplier sent before.
+     *
+     * @return array{code: string, en: string, ro: string}|null null when nothing is left of it as a code
+     */
+    private static function newValue(string $apiValue, string $apiLabel): ?array
+    {
+        // Lowercase, every run of other characters one underscore, none at the ends
+        $code = trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower($apiValue)), '_');
+        if ($code === '') {
+            return null;
+        }
+        $label = $apiLabel !== '' ? $apiLabel : mb_convert_case($apiValue, MB_CASE_TITLE, 'UTF-8');
+
+        return ['code' => $code, 'en' => $label, 'ro' => $label];
     }
 
     /**

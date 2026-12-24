@@ -138,11 +138,4 @@ final class EurositeNormalizer implements ProviderNormalizerInterface
         $raw = trim(TypeCoerce::toString($rawValue));
         return ($raw !== '' && ctype_digit($raw)) ? $raw : null;
     }
-
-    #[\Override]
-    public function normalizeResort(mixed $rawValue): ?string
-    {
-        $name = trim(TypeCoerce::toString($rawValue));
-        return $name !== '' ? $name : null;
-    }
 }

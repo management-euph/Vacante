@@ -133,6 +133,9 @@ final class SettingsMigrator
         // does that move, after the carry, and deletes them itself.
         'sphinx_holidays' => ['cron_header'],
         'eurosite' => ['cron_header'],
+        // The hotel detail Location, which held the city a second time: Feature
+        // Mappings › Hotels has Region and City.
+        'travel_core' => ['feature_id_location'],
     ];
 
     /**

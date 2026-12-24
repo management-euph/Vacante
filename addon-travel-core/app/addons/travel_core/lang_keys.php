@@ -5400,10 +5400,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Property type',
         'ro' => 'Tip proprietate',
     ],
-    'travel_core.fmh_field_resort' => [
-        'en' => 'Location',
-        'ro' => 'Locație',
-    ],
     'travel_core.fmh_field_region' => [
         'en' => 'Region',
         'ro' => 'Regiune',
@@ -5435,10 +5431,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fmh_note_derived' => [
         'en' => 'Worked out from the hotel\'s facilities',
         'ro' => 'Dedus din facilitățile hotelului',
-    ],
-    'travel_core.fmh_note_by_name' => [
-        'en' => 'Written by name; a missing value is created',
-        'ro' => 'Scris după nume; o valoare care lipsește este creată',
     ],
     'travel_core.fmh_saved' => [
         'en' => 'The CS-Cart features for hotel details were saved.',
@@ -5998,10 +5990,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fmd_all_linked' => [
         'en' => 'All linked',
         'ro' => 'Toate legate',
-    ],
-    'travel_core.fmd_by_name_providers' => [
-        'en' => 'Taken by name from each provider\'s hotel data',
-        'ro' => 'Preluat după nume din datele hotelurilor fiecărui furnizor',
     ],
     'travel_core.fm_done_none_active' => [
         'en' => 'The selected values were already active.',

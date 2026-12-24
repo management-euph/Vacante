@@ -66,8 +66,8 @@ final class AliasSeeder
         self::seedGroup('beach_access', NovotonAliasSeedData::beachAccessAliases());
 
         // Travel groups are derived from facilities at runtime
-        // (TravelGroupResolver::derive); resorts are auto-registered by
-        // FeatureMapper::handleUnmapped() — neither is seeded.
+        // (TravelGroupResolver::derive); cities and regions are registered
+        // by FeatureMapper::resolveOrRegister(): neither is seeded.
 
         FeatureMapper::clearCache();
     }
