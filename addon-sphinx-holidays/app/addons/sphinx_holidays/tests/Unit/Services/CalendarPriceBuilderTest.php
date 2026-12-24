@@ -1,85 +1,91 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\SphinxHolidays\Services\CalendarPriceBuilder;
-use Tygh\Addons\SphinxHolidays\SphinxApi;
+use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
 
 final class CalendarPriceBuilderTest extends TestCase
 {
-    public function testBuildWindowsSpansHorizonWithCorrectNights(): void
-    {
-        $windows = CalendarPriceBuilder::buildWindows(3, 7, '2026-07-01');
+    /** @var list<array{0: array<string, list<int>>, 1: string, 2: int}> destinations, check-in, nights asked about */
+    private array $asked = [];
 
+    public function testCheckInDatesRunFromTomorrowToTheHorizon(): void
+    {
+        self::assertSame(['2026-07-31', '2026-08-01'], CalendarPriceBuilder::checkInDates(2, '2026-07-30'));
         self::assertSame(
-            [
-                ['check_in' => '2026-07-02', 'check_out' => '2026-07-09'],
-                ['check_in' => '2026-07-03', 'check_out' => '2026-07-10'],
-                ['check_in' => '2026-07-04', 'check_out' => '2026-07-11'],
-            ],
-            $windows,
+            ['2026-10-25', '2026-10-26', '2026-10-27'],
+            CalendarPriceBuilder::checkInDates(3, '2026-10-24'),
+            'the day the clocks change comes once',
         );
+        self::assertSame([], CalendarPriceBuilder::checkInDates(0));
+        self::assertSame([], CalendarPriceBuilder::checkInDates(5, 'not-a-date'));
     }
 
-    public function testBuildWindowsCrossesMonthBoundary(): void
+    public function testOneRequestPerDateForAllDestinationsTogether(): void
     {
-        $windows = CalendarPriceBuilder::buildWindows(2, 3, '2026-07-30');
+        $built = $this->builder(static fn (string $checkIn): array => [
+            'offers' => [11 => self::offer(500), 12 => self::offer($checkIn === '2026-07-02' ? 300 : 250, 'RON'), 99 => self::offer(80)],
+            'outdated' => 2,
+        ])->build([11 => 5, 12 => 5, 13 => 6], 2, 7, '2026-07-01');
 
-        self::assertSame(
-            [
-                ['check_in' => '2026-07-31', 'check_out' => '2026-08-03'],
-                ['check_in' => '2026-08-01', 'check_out' => '2026-08-04'],
-            ],
-            $windows,
-        );
+        self::assertSame([
+            [['destination_ids' => [5, 6]], '2026-07-02', 7],
+            [['destination_ids' => [5, 6]], '2026-07-03', 7],
+        ], $this->asked);
+        self::assertSame([11, 12], array_keys($built['prices']), 'only the hotels sold');
+        self::assertSame(['2026-07-02' => self::offer(300, 'RON'), '2026-07-03' => self::offer(250, 'RON')], $built['prices'][12]);
+        self::assertSame([4, [], ''], [$built['outdated'], $built['failed'], $built['error']]);
     }
 
-    public function testBuildWindowsRejectsInvalidInput(): void
+    public function testNoHotelsSoldAskNothing(): void
     {
-        self::assertSame([], CalendarPriceBuilder::buildWindows(0, 7));
-        self::assertSame([], CalendarPriceBuilder::buildWindows(5, 0));
-        self::assertSame([], CalendarPriceBuilder::buildWindows(5, 7, 'not-a-date'));
+        $built = $this->builder(static fn (): array => ['offers' => [], 'outdated' => 0])->build([], 3);
+
+        self::assertSame([], $this->asked);
+        self::assertSame(['prices' => [], 'outdated' => 0, 'failed' => [], 'error' => ''], $built);
     }
 
-    public function testRowParsingAcceptsAllKnownShapes(): void
+    public function testARefusedRequestEndsTheRun(): void
     {
-        self::assertSame('61992', CalendarPriceBuilder::rowHotelId(['hotel_id' => 61992]));
-        self::assertSame('abc-1', CalendarPriceBuilder::rowHotelId(['id' => 'abc-1']));
-        self::assertSame('', CalendarPriceBuilder::rowHotelId(['name' => 'no id']));
+        $built = $this->builder(static fn (): array => throw new \RuntimeException('Client error HTTP 422', 422))
+            ->build([11 => 5], 60, 7, '2026-07-01');
 
-        self::assertSame(987.0, CalendarPriceBuilder::rowPrice(['price' => 987]));
-        self::assertSame(450.5, CalendarPriceBuilder::rowPrice(['min_price' => '450.5']));
-        self::assertSame(321.0, CalendarPriceBuilder::rowPrice(['selling_price' => 321]));
-        self::assertSame(199.0, CalendarPriceBuilder::rowPrice(['min_price' => ['price' => 199, 'currency' => 'EUR']]));
-        self::assertSame(0.0, CalendarPriceBuilder::rowPrice(['price' => 'n/a']));
-        self::assertSame(0.0, CalendarPriceBuilder::rowPrice([]));
+        self::assertCount(1, $this->asked, 'the same request would be refused for every date');
+        self::assertSame(['2026-07-02'], $built['failed']);
+        self::assertSame('Client error HTTP 422', $built['error']);
     }
 
-    public function testProbeDestinationKeepsMinPricePerDateAcrossHotels(): void
+    public function testADateWithoutAnswerDoesNotStopTheOthers(): void
     {
-        $api = $this->createMock(SphinxApi::class);
-        $api->method('cacheHotels')->willReturnCallback(static function (array $params): array {
-            // Same two hotels every window; H2's price varies by check-in date.
-            return [
-                'results' => [
-                    ['hotel_id' => 'H1', 'min_price' => ['price' => 500]],
-                    ['hotel_id' => 'H2', 'price' => $params['check_in'] === '2026-07-02' ? 300 : 250],
-                    ['name' => 'row without id — skipped'],
-                    ['hotel_id' => 'H3', 'price' => 0], // no price — skipped
-                ],
-            ];
+        $built = $this->builder(static fn (string $checkIn): array => $checkIn === '2026-07-02'
+            ? throw new \RuntimeException('Server error HTTP 500', 500)
+            : ['offers' => [11 => self::offer(500)], 'outdated' => 0])->build([11 => 5], 3, 7, '2026-07-01');
+
+        self::assertSame(['2026-07-02'], $built['failed']);
+        self::assertSame(['2026-07-03', '2026-07-04'], array_keys($built['prices'][11]));
+    }
+
+    /** @return array{price: float, currency: string, updated_at: string} */
+    private static function offer(float $price, string $currency = 'EUR'): array
+    {
+        return ['price' => $price, 'currency' => $currency, 'updated_at' => '2026-06-30 10:00:00'];
+    }
+
+    /** @param \Closure(string): array{offers: array<array-key, array{price: float, currency: string, updated_at: string}>, outdated: int} $answer by check-in date */
+    private function builder(\Closure $answer): CalendarPriceBuilder
+    {
+        $saved = $this->createStub(SavedHotelOffers::class);
+        $saved->method('forStay')->willReturnCallback(function (array $where, string $checkIn, int $nights) use ($answer): array {
+            /** @var array<string, list<int>> $where */
+            $this->asked[] = [$where, $checkIn, $nights];
+
+            return $answer($checkIn);
         });
 
-        $builder = new CalendarPriceBuilder($api);
-        // Freeze the horizon via a tiny window count for determinism.
-        $byHotel = $builder->probeDestination(5, 'EUR', 2, 7);
-
-        $dates = array_keys($byHotel['H1']);
-        self::assertCount(2, $dates);
-        self::assertSame([500.0, 500.0], array_values($byHotel['H1']));
-        self::assertCount(2, $byHotel['H2']);
-        self::assertArrayNotHasKey('H3', $byHotel);
+        return new CalendarPriceBuilder($saved);
     }
 }

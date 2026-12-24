@@ -516,7 +516,21 @@ class HotelRepository implements HotelRepositoryInterface
     }
 
     /**
-     * The stored per-date calendar from-prices (raw API currency, no
+     * The hotels sold (with a product), the ones the calendar prices are for.
+     *
+     * @return array<array-key, int> hotel id => destination id
+     */
+    public function getSoldHotelDestinations(): array
+    {
+        return array_map(TypeCoerce::toInt(...), TypeCoerce::toArrayMap(db_get_hash_single_array(
+            "SELECT hotel_id, destination_id FROM ?:sphinx_hotels
+             WHERE sync_status = 'active' AND destination_id > 0 AND product_id > 0",
+            ['hotel_id', 'destination_id'],
+        )));
+    }
+
+    /**
+     * The stored per-date calendar from-prices (the offers' own currency, no
      * commission) as JSON; '' when the hotel has none.
      */
     public function getCalendarPricesRaw(string $hotelId): string
@@ -527,10 +541,24 @@ class HotelRepository implements HotelRepositoryInterface
         ));
     }
 
+    /** @return list<string> the hotels with stored calendar prices */
+    public function getHotelIdsWithCalendarPrices(): array
+    {
+        return TypeCoerce::toStringList(db_get_fields(
+            'SELECT hotel_id FROM ?:sphinx_hotels WHERE calendar_prices_raw IS NOT NULL',
+        ));
+    }
+
+    /** Forget a hotel's stored calendar prices: it has no fresh one. */
+    public function clearCalendarPrices(string $hotelId): void
+    {
+        db_query('UPDATE ?:sphinx_hotels SET calendar_prices_raw = NULL WHERE hotel_id = ?s', $hotelId);
+    }
+
     /**
-     * Persist per-date calendar from-prices (raw API currency, no commission).
+     * Persist per-date calendar from-prices (the offers' own currency, no commission).
      *
-     * @param array<string, float> $datePrices check-in date => price
+     * @param array<string, array{price: float, currency: string, updated_at: string}> $datePrices check-in date => offer
      */
     public function saveCalendarPrices(string $hotelId, array $datePrices): void
     {

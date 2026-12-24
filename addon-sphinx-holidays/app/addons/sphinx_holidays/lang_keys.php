@@ -1232,8 +1232,8 @@ return [
         'ro' => 'Prețurile din calendar',
     ],
     'sphinx_holidays.jobs_job_calendar_prices_desc' => [
-        'en' => 'The lowest price on each date of the next 60 days, for the booking engine\'s calendar and the products\' prices.',
-        'ro' => 'Cel mai mic preț pe fiecare dată din următoarele 60 de zile, pentru calendarul motorului de rezervare și prețurile produselor.',
+        'en' => 'Sphinx\'s saved price for a week\'s stay from each of the next 60 days, when it is at most 2 days old: for the booking engine\'s calendar and the products\' prices.',
+        'ro' => 'Prețul salvat de Sphinx pentru un sejur de o săptămână din fiecare dintre următoarele 60 de zile, dacă are cel mult 2 zile vechime: pentru calendarul motorului de rezervare și prețurile produselor.',
     ],
     'sphinx_holidays.jobs_job_sync_and_upload_images' => [
         'en' => 'Queue and download images',

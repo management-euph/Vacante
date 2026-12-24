@@ -5,20 +5,23 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Cron\Commands;
 
 use Tygh\Addons\SphinxHolidays\Providers\SphinxIndicativePrice;
+use Tygh\Addons\SphinxHolidays\Repository\HotelRepository;
 use Tygh\Addons\SphinxHolidays\Services\CalendarPriceBuilder;
-use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
+use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\CatalogPrice;
 
 /**
  * Cron command: build per-date calendar from-prices for sphinx hotels.
  *
- * One synchronous cache/hotels call per destination per check-in date covers
- * every hotel in the destination, so the horizon costs
- * destinations × days_ahead requests. Prices are stored raw on
+ * Reads the offers Sphinx saves, one check-in date at a time for all the
+ * destinations with products (CalendarPriceBuilder), and keeps the ones it
+ * updated in the last two days. Prices are stored raw on
  * sphinx_hotels.calendar_prices_raw; the storefront applies commission when
- * rendering the booking-engine calendar.
+ * rendering the booking-engine calendar. A hotel without a fresh price loses
+ * the stored ones, unless Sphinx did not answer for every date; then the run
+ * fails, saying why, and the stored prices go away as they get old.
  *
  * Usage:
  *   mode=calendar_prices
@@ -26,6 +29,29 @@ use Tygh\Addons\TravelCore\Services\CatalogPrice;
  */
 class CalendarPricesCommand extends AbstractSyncCommand
 {
+    private readonly CalendarPriceBuilder $builder;
+
+    private readonly HotelRepository $hotels;
+
+    /** @var \Closure(string): ?float hotel id => the catalog price written to its product, null without one */
+    private readonly \Closure $reprice;
+
+    /**
+     * Tests inject these; the defaults ask Sphinx and use the store.
+     *
+     * @param CalendarPriceBuilder|null $builder finds the prices
+     * @param HotelRepository|null $hotels where they are stored
+     * @param (\Closure(string): ?float)|null $reprice hotel id => the catalog price written to its product, null without one
+     */
+    public function __construct(?CalendarPriceBuilder $builder = null, ?HotelRepository $hotels = null, ?\Closure $reprice = null)
+    {
+        parent::__construct();
+        $catalog = new CatalogPrice();
+        $this->builder = $builder ?? new CalendarPriceBuilder(new SavedHotelOffers(Container::getApi()));
+        $this->hotels = $hotels ?? Container::getHotelRepository();
+        $this->reprice = $reprice ?? static fn (string $hotelId): ?float => $catalog->syncHotel('sphinx', $hotelId);
+    }
+
     /**
      * @return list<string>
      */
@@ -50,92 +76,80 @@ class CalendarPricesCommand extends AbstractSyncCommand
     {
         $daysAhead = max(1, TypeCoerce::toInt($params['days_ahead'] ?? CalendarPriceBuilder::DEFAULT_DAYS_AHEAD));
         $nights = max(1, TypeCoerce::toInt($params['nights'] ?? CalendarPriceBuilder::DEFAULT_NIGHTS));
-        $currency = ConfigProvider::getDefaultCurrency();
 
-        $destinationIds = TypeCoerce::toList(db_get_fields(
-            "SELECT DISTINCT destination_id FROM ?:sphinx_hotels
-             WHERE sync_status = 'active' AND destination_id > 0 AND product_id > 0",
-        ));
-
+        $sold = $this->hotels->getSoldHotelDestinations();
         $this->output(sprintf(
-            'Calendar prices: %d destination(s), horizon %d day(s) x %d night(s)',
-            count($destinationIds),
+            'Calendar prices: %d hotel(s) with a product in %d destination(s), horizon %d day(s) x %d night(s)',
+            count($sold),
+            count(array_unique($sold)),
             $daysAhead,
             $nights,
         ));
 
-        $builder = new CalendarPriceBuilder(Container::getApi());
-        $hotelRepo = Container::getHotelRepository();
+        $built = $this->builder->build($sold, $daysAhead, $nights);
 
-        $hotelsUpdated = 0;
-        /** @var list<string> $pricedHotels */
-        $pricedHotels = [];
-        $destinationsProbed = 0;
-        $errors = 0;
-
-        foreach ($destinationIds as $destId) {
-            $destinationId = TypeCoerce::toInt($destId);
-            if ($destinationId <= 0) {
-                continue;
-            }
-
-            try {
-                $byHotel = $builder->probeDestination($destinationId, $currency, $daysAhead, $nights);
-            } catch (\Throwable $e) {
-                $errors++;
-                $this->output("  [WARN] destination {$destinationId}: " . $e->getMessage());
-                continue;
-            }
-
-            $destinationsProbed++;
-            foreach ($byHotel as $hotelId => $datePrices) {
-                $hotelRepo->saveCalendarPrices((string) $hotelId, $datePrices);
-                $pricedHotels[] = (string) $hotelId;
-                $hotelsUpdated++;
-            }
-
-            $this->output(sprintf(
-                '  destination %d: %d hotel(s) priced',
-                $destinationId,
-                count($byHotel),
-            ));
+        foreach ($built['prices'] as $hotelId => $datePrices) {
+            $this->hotels->saveCalendarPrices((string) $hotelId, $datePrices);
         }
 
         // The prices are stay totals: remember how many nights they cover, so
         // the hotel page's per-night "from" price divides by the right number
         // (SphinxIndicativePrice).
-        if ($hotelsUpdated > 0 && function_exists('fn_set_storage_data')) {
+        if ($built['prices'] !== [] && function_exists('fn_set_storage_data')) {
             fn_set_storage_data(SphinxIndicativePrice::NIGHTS_STORAGE_KEY, (string) $nights);
         }
 
-        // The catalog price of each priced hotel's product: its indicative
+        // The hotels Sphinx has no fresh price for any more. Only when it
+        // answered for every date: a hotel may have its price on the others.
+        $cleared = [];
+        if ($built['failed'] === []) {
+            foreach ($this->hotels->getHotelIdsWithCalendarPrices() as $hotelId) {
+                if (!isset($built['prices'][$hotelId])) {
+                    $this->hotels->clearCalendarPrices($hotelId);
+                    $cleared[] = $hotelId;
+                }
+            }
+        }
+
+        // The catalog price of each of these hotels' products: its indicative
         // nightly price (Travel Core's CatalogPrice, the same basis at every
         // supplier, so CS-Cart's sort by price compares like with like;
         // board 15) — after the nights above, which it divides by.
-        $catalog = new CatalogPrice();
         $catalogPriced = 0;
-        foreach ($pricedHotels as $hotelId) {
-            $catalogPriced += ($catalog->syncHotel('sphinx', $hotelId) ?? 0.0) > 0 ? 1 : 0;
-        }
-        if ($pricedHotels !== []) {
-            $this->output(sprintf('Catalog prices: %d product(s) priced', $catalogPriced));
+        foreach ([...array_keys($built['prices']), ...$cleared] as $hotelId) {
+            $catalogPriced += (($this->reprice)((string) $hotelId) ?? 0.0) > 0 ? 1 : 0;
         }
 
-        $this->output('');
+        $priced = count($built['prices']);
         $this->output(sprintf(
-            'Done: %d destination(s) probed, %d hotel calendar(s) updated, %d error(s)',
-            $destinationsProbed,
-            $hotelsUpdated,
-            $errors,
+            'Done: %d hotel(s) priced, %d without a price updated in the last %d hours; %d older price(s) left out, %d hotel(s) cleared, %d product(s) priced',
+            $priced,
+            count($sold) - $priced,
+            SavedHotelOffers::MAX_AGE_HOURS,
+            $built['outdated'],
+            count($cleared),
+            $catalogPriced,
         ));
 
-        return [
-            'success' => $errors === 0,
+        $result = [
+            'success' => $built['failed'] === [],
             'stats' => [
-                'destinations' => $destinationsProbed,
-                'hotels_updated' => $hotelsUpdated,
-                'errors' => $errors,
+                'synced' => $priced,
+                'total' => count($sold),
+                'outdated' => $built['outdated'],
+                'cleared' => count($cleared),
+                'failed' => count($built['failed']),
             ],
         ];
+        if ($built['failed'] !== []) {
+            $result['error'] = sprintf(
+                'Sphinx did not give its saved prices for %d date(s), first %s: %s',
+                count($built['failed']),
+                $built['failed'][0],
+                mb_substr($built['error'], 0, 200),
+            );
+        }
+
+        return $result;
     }
 }

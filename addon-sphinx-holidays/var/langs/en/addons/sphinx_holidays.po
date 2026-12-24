@@ -1701,8 +1701,8 @@ msgid "Calendar prices"
 msgstr "Calendar prices"
 
 msgctxt "Languages::sphinx_holidays.jobs_job_calendar_prices_desc"
-msgid "The lowest price on each date of the next 60 days, for the booking engine's calendar and the products' prices."
-msgstr "The lowest price on each date of the next 60 days, for the booking engine's calendar and the products' prices."
+msgid "Sphinx's saved price for a week's stay from each of the next 60 days, when it is at most 2 days old: for the booking engine's calendar and the products' prices."
+msgstr "Sphinx's saved price for a week's stay from each of the next 60 days, when it is at most 2 days old: for the booking engine's calendar and the products' prices."
 
 msgctxt "Languages::sphinx_holidays.jobs_job_sync_and_upload_images"
 msgid "Queue and download images"

@@ -101,7 +101,7 @@ All 12 lines are needed. Eurosite set no limits but closes a connection that loo
 
 ## Sphinx
 
-12 lines are needed, 4 more if you sell circuits, experiences or packages, and 2 are optional. The heaviest loads are the live searches after the hotel sync and the calendar prices: one request per destination for each of the next 60 days, every night.
+12 lines are needed, 4 more if you sell circuits, experiences or packages, and 2 are optional. The heaviest load is the live searches after the hotel sync.
 
 | Job | Needed | When | What it does | API calls per run |
 | --- | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ All 12 lines are needed. Eurosite set no limits but closes a connection that loo
 | `update_products` | Yes | `30 4 * * *` daily 04:30 | Carries changed hotel data (City, Region, features) onto products | None |
 | `sync_images` | Yes | `0 5 * * *` daily 05:00 | Queues hotel images to download | None |
 | `process_image_queue` | Yes | `*/10 * * * *` every 10 minutes | Downloads and attaches queued images | No API call: up to 50 downloads from the image addresses the hotel data gives |
-| `calendar_prices` | Yes | `15 5 * * *` daily 05:15 | From-prices per date for the booking calendar | `POST /api/v1/cache/hotels`: 1 per destination with products × 60 dates |
+| `calendar_prices` | Yes | `15 5 * * *` daily 05:15 | From-prices per date for the booking calendar: the offers Sphinx saved, updated in the last 48 hours | `POST /api/v1/cache/hotels`: 1 per date for all destinations together (60), plus 1 for every 500 hotels more on a date |
 | `assign_boards` | Yes | `30 5 * * *` daily 05:30 | Meal plans onto products | None |
 | `discover_boards unlimited=1` | Yes | `0 6 * * 0` Sundays 06:00 | Which meal plans each hotel offers. Weekly instead of daily, since they rarely change; `unlimited=1` lets one run cover every destination | `POST /api/v1/hotels/search` 1 per destination (30 days ahead), then `GET /api/v1/hotels/results` every 3 s, up to 20 times |
 | `order_status` | Yes | `*/15 * * * *` every 15 minutes | Booking statuses | `GET /api/v1/orders`: 1 per open order |
@@ -168,14 +168,14 @@ Eurosite answered seven of the eight questions; production access is still open,
 
 ## Sphinx's answers (28 Oct 2026)
 
-Sphinx answered all five questions. Nothing in its table changes yet: the limit and the calendar-price request are being confirmed (see "Still open with the suppliers").
+Sphinx answered all five questions. The calendar-price request was settled on 24 December 2026 from the documentation and the development server; the limit and how full the saved offers are remain open (see "Still open with the suppliers").
 
 | Question | Sphinx's answer | What follows |
 | --- | --- | --- |
-| Limits | Static data: no limits. Other requests: 10 a minute | To confirm: the documentation gives 10 a minute for `/api/v1/ping` only, and one customer search polls the results up to 20 times a minute. No pacing added until they answer |
+| Limits | Static data: no limits. Other requests: 10 a minute | To confirm: the documentation gives 10 a minute for `/api/v1/ping` only, and one customer search polls the results up to 20 times a minute. No pacing added until they answer. On 24 December 2026 the development server's headers gave 10 for live searches (hotels and packages together) and 2,000 for the other requests, polling included |
 | Removed hotels | No signal: hotels with an immediate or on-request offer are available; the others are unavailable for now, or removed | No change: the weekly full list stays, and the availability check reads the searches |
 | Live search for availability and meal plans | Allowed | No change |
-| Calendar prices | Use the cache (hotel offers, package offers), built from every API user's live searches | We already call `POST /api/v1/cache/hotels`. To confirm: our request names its fields differently from the documentation, and one request per destination could cover all 60 days |
+| Calendar prices | Use the cache (hotel offers, package offers), built from every API user's live searches | `calendar_prices` reads `POST /api/v1/cache/hotels` in the documented form (`SavedHotelOffers`); until 24 December 2026 it sent the live search's fields, which Sphinx refused (HTTP 422) while the job reported success. The answer holds one offer per hotel, so each date needs its own request; one request takes hundreds of destinations. Live searches must not feed it: "please avoid using the live search endpoints to build cache databases" |
 | Production account | Both the API account and the store's are connected to suppliers | The availability check should find offers in production; its first nights will show it |
 
 ### Already answered by Sphinx's API documentation
@@ -211,5 +211,6 @@ As of 4 November 2026. When an answer arrives, add it to that supplier's answers
 
 **Sphinx**
 
-- **The limit of 10 requests a minute.** Their documentation gives it for `/api/v1/ping` only and says the other endpoints have much higher limits. Does it also apply to `POST /api/v1/hotels/search`, `GET /api/v1/hotels/results` and `POST /api/v1/cache/hotels`? One customer search polls the results every 3 seconds until the cursor is null, so it can make up to 20 requests in a minute.
-- **The calendar-price request.** We call `POST /api/v1/cache/hotels` with `destination_id`, `check_in`, `check_out`, `occupancy` as a list of `{adults, children_ages}`, and `currency`. Their documentation lists `destination_ids`, `nights`, `occupancy` as `['a,a']`, `check_in_after`, `check_in_before` and pagination. Which shape should we send? And may we ask for one destination over the next 60 days in one paged request, instead of one request per day?
+- **The limit of 10 requests a minute.** On the development server it applies to `POST /api/v1/hotels/search` and `POST /api/v1/packages/search` together; the other requests, `GET /api/v1/hotels/results` included, have 2,000. Is it the same in production? Customers' searches share it.
+- **How full and how fresh the saved offers are in production** (`cache/hotels`, `cache/packages`). On the development server (24 December 2026) most were 2 to 6 days old, and our own live searches did not refresh them. The saved offer is often not the hotel's cheapest room: of 329 offers compared with the live search, 87 of the 98 for the live search's cheapest room had its price, and the 231 for another room were typically 57% dearer. Can they save the cheapest room, and refresh our destinations every day?
+- **Prices found by customers' searches.** May we keep them for a day or two and show them as "from" prices, with no extra searches?

@@ -109,6 +109,15 @@ class CurrencyService implements CurrencyServiceInterface
     }
 
     /**
+     * Whether the store has the currency: without it, an amount cannot be
+     * converted and would show as if it were in the target currency.
+     */
+    public static function isInStore(string $currency): bool
+    {
+        return $currency !== '' && self::coefficient($currency) !== null;
+    }
+
+    /**
      * The store's coefficient for a currency; null when the currency is not
      * in the store or its coefficient is not positive.
      */
