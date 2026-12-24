@@ -184,17 +184,6 @@ class SphinxNormalizer implements ProviderNormalizerInterface
         return is_string($rawValue) ? $rawValue : null;
     }
 
-    #[\Override]
-    public function normalizeResort(mixed $rawValue): ?string
-    {
-        if (empty($rawValue) || !is_string($rawValue)) {
-            return null;
-        }
-
-        $trimmed = trim($rawValue);
-        return $trimmed !== '' ? mb_convert_case($trimmed, MB_CASE_TITLE, 'UTF-8') : null;
-    }
-
     /**
      * Normalize Sphinx booking status to internal status.
      *

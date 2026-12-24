@@ -52,14 +52,6 @@ msgctxt "SettingsTooltips::travel_core::feature_id_property_type"
 msgid "Product feature ID used for property type (hotel, villa, etc.)"
 msgstr "Product feature ID used for property type (hotel, villa, etc.)"
 
-msgctxt "SettingsOptions::travel_core::feature_id_location"
-msgid "CS-Cart Feature ID: Location"
-msgstr "CS-Cart Feature ID: Location"
-
-msgctxt "SettingsTooltips::travel_core::feature_id_location"
-msgid "Product feature ID used for location/destination"
-msgstr "Product feature ID used for location/destination"
-
 msgctxt "SettingsOptions::travel_core::feature_id_region"
 msgid "CS-Cart Feature ID: Region"
 msgstr "CS-Cart Feature ID: Region"
@@ -6159,10 +6151,6 @@ msgctxt "Languages::travel_core.fmh_field_property_type"
 msgid "Property type"
 msgstr "Property type"
 
-msgctxt "Languages::travel_core.fmh_field_resort"
-msgid "Location"
-msgstr "Location"
-
 msgctxt "Languages::travel_core.fmh_field_region"
 msgid "Region"
 msgstr "Region"
@@ -6194,10 +6182,6 @@ msgstr "[count] values"
 msgctxt "Languages::travel_core.fmh_note_derived"
 msgid "Worked out from the hotel's facilities"
 msgstr "Worked out from the hotel's facilities"
-
-msgctxt "Languages::travel_core.fmh_note_by_name"
-msgid "Written by name; a missing value is created"
-msgstr "Written by name; a missing value is created"
 
 msgctxt "Languages::travel_core.fmh_saved"
 msgid "The CS-Cart features for hotel details were saved."
@@ -6754,10 +6738,6 @@ msgstr "[count] not linked yet"
 msgctxt "Languages::travel_core.fmd_all_linked"
 msgid "All linked"
 msgstr "All linked"
-
-msgctxt "Languages::travel_core.fmd_by_name_providers"
-msgid "Taken by name from each provider's hotel data"
-msgstr "Taken by name from each provider's hotel data"
 
 msgctxt "Languages::travel_core.fm_done_none_active"
 msgid "The selected values were already active."

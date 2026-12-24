@@ -381,18 +381,7 @@ class AddProductsCommand extends AbstractCronCommand
             $featureMapper->assignMultipleViaCore($productId, 'travel_group', $travelGroups);
         }
 
-        // Resort / City — via travel_core mapping (dynamic: auto-registers unknown values)
-        if (!empty($hotel['city'])) {
-            $resortCode = $normalizer->normalizeResort($hotel['city']);
-            if ($resortCode !== null) {
-                $featureMapper->assignFeatureViaCore($productId, 'resort', $resortCode);
-            }
-        }
-
-        // City / Region — plain name-based variants on the shared location
-        // features (sphinx parity); independent of the resort mapping above.
-        $featureMapper->assignLocationByName($productId, 'city', PriceInfoFormatter::toScalar($hotel['city'] ?? ''));
-        $featureMapper->assignLocationByName($productId, 'region', PriceInfoFormatter::toScalar($hotel['region'] ?? ''));
+        $featureMapper->assignPlaces($productId, $hotel);
 
         // Property type — uses shared travel_core mapping
         if (!empty($hotel['property_type'])) {

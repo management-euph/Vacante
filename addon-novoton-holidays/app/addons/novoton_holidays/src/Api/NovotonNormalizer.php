@@ -107,14 +107,6 @@ class NovotonNormalizer implements ProviderNormalizerInterface
     }
 
     #[\Override]
-    public function normalizeResort(mixed $rawValue): ?string
-    {
-        $trimmed = trim(TypeCoerce::toString($rawValue));
-
-        return $trimmed !== '' ? mb_convert_case($trimmed, MB_CASE_TITLE, 'UTF-8') : null;
-    }
-
-    #[\Override]
     public function normalizePropertyType(mixed $rawValue): ?string
     {
         $trimmed = trim(TypeCoerce::toString($rawValue));

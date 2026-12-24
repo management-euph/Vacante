@@ -233,6 +233,9 @@ function fn_travel_core_ensure_schema(): void
     // stores that upgraded by pulling code.
     require_once __DIR__ . '/src/Repository/PackageSeoRepository.php';
     \Tygh\Addons\TravelCore\Repository\PackageSeoRepository::ensureTable();
+    // Location is no longer a hotel detail, and regions are known by name.
+    require_once __DIR__ . '/src/Install/PlaceValuesCleanup.php';
+    \Tygh\Addons\TravelCore\Install\PlaceValuesCleanup::run();
     // Feature Mappings no longer chooses a feature group: the Hotels tab's
     // saved choice has no reader left (an empty value deletes the row).
     if (function_exists('fn_set_storage_data')) {
@@ -303,11 +306,6 @@ function fn_settings_variants_addons_travel_core_feature_id_room_type(): array
 }
 /** @return array<int, string> */
 function fn_settings_variants_addons_travel_core_feature_id_property_type(): array
-{
-    return fn_travel_core_get_feature_variants();
-}
-/** @return array<int, string> */
-function fn_settings_variants_addons_travel_core_feature_id_location(): array
 {
     return fn_travel_core_get_feature_variants();
 }

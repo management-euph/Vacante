@@ -63,9 +63,9 @@ final class FeatureNotChosenMessagesTest extends TestCase
     }
 
     /** @return list<string> what the diagnosis of the hotel says */
-    private static function diagnosis(string $regionName = 'Antalya'): array
+    private static function diagnosis(): array
     {
-        DbStub::$getRow = static fn (): array => ['hotel_id' => '59841', 'name' => 'Serenis', 'classification' => '5', 'property_type' => 'hotel', 'destination_name' => 'Side', 'region_id' => '12', 'region_name' => $regionName];
+        DbStub::$getRow = static fn (): array => ['hotel_id' => '59841', 'name' => 'Serenis', 'classification' => '5', 'property_type' => 'hotel', 'destination_name' => 'Side', 'region_id' => '12', 'region_name' => 'Antalya'];
         $lines = [];
         $command = new DiagnoseProductFeaturesCommand();
         $command->setOutputCallback(static function (string $line) use (&$lines): void {
@@ -82,7 +82,7 @@ final class FeatureNotChosenMessagesTest extends TestCase
         $lines = self::diagnosis();
 
         $unset = array_values(array_filter($lines, static fn (string $line): bool => str_contains($line, 'NOT CONFIGURED')));
-        self::assertCount(10, $unset, 'stars, property type, resort, region, city, board, the three facilities, travel group');
+        self::assertCount(9, $unset, 'stars, property type, region, city, board, the three facilities, travel group');
         foreach ($unset as $line) {
             self::assertStringEndsWith(': NOT CONFIGURED (choose it on Feature Mappings › Hotels)', $line);
         }
@@ -99,60 +99,64 @@ final class FeatureNotChosenMessagesTest extends TestCase
         $lines = self::diagnosis();
 
         $flagged = array_values(array_filter($lines, static fn (string $line): bool => str_starts_with($line, 'feature_id')));
-        self::assertCount(10, $flagged, 'stars, property type, resort, region, city, board, the three facilities, travel group');
+        self::assertCount(9, $flagged, 'stars, property type, region, city, board, the three facilities, travel group');
         foreach ($flagged as $line) {
             self::assertStringEndsWith(': 23 — cannot hold this detail, so nothing is written to it (choose another on Feature Mappings › Hotels)', $line);
         }
-        self::assertCount(4, array_filter($lines, static fn (string $line): bool => str_ends_with($line, 'variant_id=none)')), 'the stars, the property type, the resort and the region resolve');
+        self::assertCount(4, array_filter($lines, static fn (string $line): bool => str_ends_with($line, 'variant_id=none)')), 'the stars, the property type, the region and the city resolve');
         self::assertStringNotContainsString('a sync', implode("\n", $lines), 'nor is anything made there');
     }
 
     public function testTheDiagnosisSaysWhatASyncDoesWithAValueThatIsNotLinkedYet(): void
     {
-        self::choose(['stars' => 9, 'property_type' => 23, 'resort' => 11, 'region' => 23, 'city' => 10]);
+        self::choose(['stars' => 9, 'property_type' => 23, 'region' => 23, 'city' => 10]);
         self::resolveTo(['map_id' => 7, 'canonical_code' => 'x', 'cscart_variant_id' => null, 'cscart_feature_id' => 12]);
         DbStub::$getField = static fn (string $query, mixed ...$params): ?string => str_starts_with($query, 'SELECT feature_type FROM ?:product_features') ? ($params === [23] ? 'O' : 'M') : null;
 
         $lines = self::diagnosis();
 
         self::assertContains('feature_id  : 9', $lines);
-        self::assertContains('variant     : NOT FOUND (will be auto-created on assignment)', $lines, 'the city');
         self::assertSame([
             'resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)',
             'resolve     : OK (map_id=7, canonical=x, variant_id=none)',
-            'resolve     : OK (map_id=7, canonical=x, variant_id=none — link it with "Link variants" on Feature Mappings › Hotels › Location)',
             'resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)',
-        ], array_values(array_filter($lines, static fn (string $line): bool => str_starts_with($line, 'resolve     : OK'))), 'the stars; the property type goes to the feature chosen, not to the value\'s own; a resort is written only once it is linked; a region goes to its own feature');
+            'resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)',
+        ], array_values(array_filter($lines, static fn (string $line): bool => str_starts_with($line, 'resolve     : OK'))), 'the stars; the property type goes to the feature chosen, not to the value\'s own; the region and the city go to their own');
     }
 
-    /** A region whose own feature cannot hold it goes to the one chosen by its name, when the hotel has one. */
+    /** A place no hotel had before, and one the admin switched off. */
+    public function testTheDiagnosisOfAPlaceThatHasNoValue(): void
+    {
+        self::choose(['region' => 11, 'city' => 10]);
+        $said = static fn (): array => array_values(array_filter(self::diagnosis(), static fn (string $line): bool => str_contains($line, 'new — ') || str_contains($line, 'switched off')));
+
+        self::assertSame(['resolve     : new — a sync adds it as "Antalya"', 'resolve     : new — a sync adds it as "Side"'], $said());
+
+        $repository = self::createStub(FeatureMapRepositoryInterface::class);
+        $repository->method('hasInactiveAlias')->willReturn(true);
+        FeatureMapper::setRepository($repository);
+        self::assertSame(array_fill(0, 2, 'resolve     : switched off on Feature Mappings, so nothing is written'), $said());
+    }
+
+    /** A place whose own feature cannot hold it is not written, whatever is chosen for the detail. */
     public function testTheDiagnosisOfARegionInAFeatureThatCannotHoldIt(): void
     {
         self::choose(['region' => 11]);
         self::resolveTo(['map_id' => 7, 'canonical_code' => 'x', 'cscart_variant_id' => null, 'cscart_feature_id' => 23]);
         DbStub::$getField = static fn (string $query, mixed ...$params): ?string => str_starts_with($query, 'SELECT feature_type FROM ?:product_features') ? ($params === [23] ? 'O' : 'M') : null;
 
-        self::assertContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)', self::diagnosis());
-        self::assertNotContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)', self::diagnosis(''));
-
-        self::choose(['region' => 23]);
-        self::assertNotContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)', self::diagnosis());
+        self::assertStringNotContainsString('a sync', implode("\n", self::diagnosis()));
     }
 
-    /** A value the admin keeps as "Not mapped" is not written, except a region: a hotel that names one gets it. */
+    /** A value the admin keeps as "Not mapped" is not written. */
     public function testTheDiagnosisOfAValueKeptAsNotMapped(): void
     {
-        $said = static fn (string $regionName): array => array_values(array_filter(self::diagnosis($regionName), static fn (string $line): bool => str_starts_with($line, 'resolve     : OK')));
-        self::choose(['stars' => 9, 'property_type' => 23, 'resort' => 11, 'region' => 11]);
+        self::choose(['stars' => 9, 'property_type' => 23, 'region' => 11, 'city' => 10]);
         self::resolveTo(['map_id' => 7, 'canonical_code' => 'x', 'cscart_variant_id' => null, 'cscart_feature_id' => null, 'variant_source' => 'manual']);
         DbStub::$getField = static fn (string $query, mixed ...$params): ?string => str_starts_with($query, 'SELECT feature_type FROM ?:product_features') ? ($params === [23] ? 'O' : 'M') : null;
 
-        $kept = 'resolve     : OK (map_id=7, canonical=x, variant_id=none — kept as "Not mapped" on Feature Mappings';
-        self::assertSame([$kept . ')', $kept . ')', $kept . ')', $kept . '; the hotel gets the region by its name)'], $said('Antalya'), 'the stars, the property type, the resort, the region');
-        self::assertSame(array_fill(0, 4, $kept . ')'), $said(''));
-
-        self::choose(['region' => 23]);
-        self::assertSame(array_fill(0, 4, $kept . ')'), $said('Antalya'), 'and nothing goes to a number');
+        $said = array_values(array_filter(self::diagnosis(), static fn (string $line): bool => str_starts_with($line, 'resolve     : OK')));
+        self::assertSame(array_fill(0, 4, 'resolve     : OK (map_id=7, canonical=x, variant_id=none — kept as "Not mapped" on Feature Mappings)'), $said, 'the stars, the property type, the region, the city');
     }
 
     public function testAddProductsDebug(): void

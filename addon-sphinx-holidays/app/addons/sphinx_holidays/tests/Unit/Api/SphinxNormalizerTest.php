@@ -210,22 +210,6 @@ class SphinxNormalizerTest extends TestCase
         $this->assertNull($this->normalizer->normalizeFacilityCode(true));
     }
 
-    // ── normalizeResort ─────────────────────────────────────────────────────
-
-    public function testNormalizeResortTrimsAndTitleCases(): void
-    {
-        $this->assertSame('Sunny Beach', $this->normalizer->normalizeResort('  sunny beach  '));
-        $this->assertSame('Mamaia', $this->normalizer->normalizeResort('MAMAIA'));
-    }
-
-    public function testNormalizeResortInvalidInputs(): void
-    {
-        $this->assertNull($this->normalizer->normalizeResort(null));
-        $this->assertNull($this->normalizer->normalizeResort(''));
-        $this->assertNull($this->normalizer->normalizeResort('   '));
-        $this->assertNull($this->normalizer->normalizeResort(42));
-    }
-
     // ── normalizeBookingStatus ──────────────────────────────────────────────
 
     public function testNormalizeBookingStatusSynonyms(): void

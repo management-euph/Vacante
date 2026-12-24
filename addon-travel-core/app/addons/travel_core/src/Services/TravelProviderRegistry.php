@@ -14,6 +14,7 @@ use Tygh\Addons\TravelCore\Contracts\PackageFeatureSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageModesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageRoutesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageSeoSourceInterface;
+use Tygh\Addons\TravelCore\Contracts\PlaceRegionSourceInterface;
 use Tygh\Addons\TravelCore\Contracts\ProviderNormalizerInterface;
 use Tygh\Addons\TravelCore\Dto\Circuit\CircuitDetails;
 use Tygh\Addons\TravelCore\Dto\Circuit\CircuitPage;
@@ -52,6 +53,9 @@ class TravelProviderRegistry
 
     /** @var array<string, IndicativePriceSourceInterface> provider name => indicative nightly price source */
     private static array $indicativePrices = [];
+
+    /** @var array<string, PlaceRegionSourceInterface> provider name => which region its cities are in */
+    private static array $placeRegions = [];
 
     /** @var array<string, CircuitProductProviderInterface> provider name => circuit-product resolver */
     private static array $circuits = [];
@@ -394,6 +398,36 @@ class TravelProviderRegistry
     }
 
     /**
+     * Register what the provider knows about the regions of its cities
+     * (PlaceRegions). Ignored unless register() ran first, and unless the
+     * source speaks for that same provider.
+     */
+    public static function setPlaceRegionSource(string $name, PlaceRegionSourceInterface $source): void
+    {
+        if (isset(self::$providers[$name]) && $source->provider() === $name) {
+            self::$placeRegions[$name] = $source;
+        }
+    }
+
+    /**
+     * Every registered provider's, in registration order (the add-ons'
+     * priority: Novoton, Sphinx, Eurosite).
+     *
+     * @return array<string, PlaceRegionSourceInterface>
+     */
+    public static function placeRegionSources(): array
+    {
+        $sources = [];
+        foreach (array_keys(self::$providers) as $name) {
+            if (isset(self::$placeRegions[$name])) {
+                $sources[$name] = self::$placeRegions[$name];
+            }
+        }
+
+        return $sources;
+    }
+
+    /**
      * Register the provider's indicative "from" price source (the Design A
      * hotel page title row). Ignored unless register() ran first, and unless
      * the source speaks for that same provider.
@@ -687,6 +721,7 @@ class TravelProviderRegistry
         self::$orderCardFacts = [];
         self::$availability = [];
         self::$indicativePrices = [];
+        self::$placeRegions = [];
         self::$circuits = [];
         self::$packageModes = [];
         self::$circuitFeatureAppliers = [];

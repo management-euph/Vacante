@@ -123,9 +123,7 @@
                                     {/if}
                                 </td>
                                 <td>
-                                    {if $row.note == "by_name"}
-                                        <span class="travel-fm-details__note">{__("travel_core.fmh_note_by_name")}</span>
-                                    {elseif $row.values <= 0 || $row.choice.feature_id <= 0}
+                                    {if $row.values <= 0 || $row.choice.feature_id <= 0}
                                         <span class="muted">&mdash;</span>
                                     {elseif $row.unlinked > 0}
                                         <a class="travel-fm-variant is-pending" href="{$values_url}"><span class="travel-fm-ring" aria-hidden="true"></span>{__("travel_core.fmd_unlinked", ["[count]" => $row.unlinked])}</a>
@@ -149,8 +147,6 @@
                                                 {/if}
                                             {/foreach}
                                         </span>
-                                    {elseif $row.note == "by_name"}
-                                        <span class="travel-fm-details__note">{__("travel_core.fmd_by_name_providers")}</span>
                                     {else}
                                         <span class="muted">&mdash;</span>
                                     {/if}

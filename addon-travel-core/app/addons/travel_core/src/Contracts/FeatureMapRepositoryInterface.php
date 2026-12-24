@@ -55,6 +55,14 @@ interface FeatureMapRepositoryInterface
     public function findMapId(string $featureType, string $canonicalCode): int;
 
     /**
+     * The values of a detail that are written as the same CS-Cart value: the
+     * ones the admin joined.
+     *
+     * @return list<string> their canonical codes
+     */
+    public function codesOfVariant(string $featureType, int $variantId): array;
+
+    /**
      * Update variant_id and variant_source for a mapping.
      */
     public function updateVariantId(int $mapId, int $variantId, string $source = 'auto'): void;

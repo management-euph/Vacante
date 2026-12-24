@@ -103,6 +103,11 @@ if (class_exists(\Tygh\Addons\TravelCore\Services\TravelProviderRegistry::class)
         'novoton',
         new \Tygh\Addons\NovotonHolidays\Services\NovotonAvailabilitySource(),
     );
+    // Which region a city is in, for the suppliers that do not say (Eurosite).
+    \Tygh\Addons\TravelCore\Services\TravelProviderRegistry::setPlaceRegionSource(
+        'novoton',
+        new \Tygh\Addons\NovotonHolidays\Services\NovotonPlaceRegions(),
+    );
     // The hotel page's indicative "de la X / noapte" (Design A title row).
     \Tygh\Addons\TravelCore\Services\TravelProviderRegistry::setIndicativePriceSource(
         'novoton',

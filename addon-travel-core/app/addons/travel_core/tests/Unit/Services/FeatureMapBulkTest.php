@@ -59,7 +59,7 @@ final class FeatureMapBulkTest extends TestCase
         foreach (['stars', 'board', 'room_type', 'property_type', 'travel_group'] as $type) {
             self::assertTrue(FeatureMapBulk::isFixedList($type), $type);
         }
-        foreach (['hotel_facility', 'room_facility', 'resort', 'region', 'city', 'beach_access', ''] as $type) {
+        foreach (['hotel_facility', 'room_facility', 'region', 'city', 'beach_access', ''] as $type) {
             self::assertFalse(FeatureMapBulk::isFixedList($type), $type);
         }
     }
@@ -69,7 +69,7 @@ final class FeatureMapBulkTest extends TestCase
         foreach (['stars', 'board', 'room_type', 'property_type', 'travel_group'] as $type) {
             self::assertFalse(FeatureMapBulk::canDelete($type), $type);
         }
-        foreach (['hotel_facility', 'room_facility', 'resort', 'region', 'city', 'beach_access'] as $type) {
+        foreach (['hotel_facility', 'room_facility', 'region', 'city', 'beach_access'] as $type) {
             self::assertTrue(FeatureMapBulk::canDelete($type), $type . ': grows from what providers send');
         }
     }
@@ -117,10 +117,10 @@ final class FeatureMapBulkTest extends TestCase
 
     public function testDeletingOneValueNamesIt(): void
     {
-        $repo = self::repo($this, [self::row(8, 'resort', 'auto')]);
+        $repo = self::repo($this, [self::row(8, 'city', 'auto')]);
         $repo->expects(self::once())->method('deleteMappings')->with([8]);
 
-        $result = (new FeatureMapBulk($repo, $this->resolver()))->apply(FeatureMapBulk::DELETE, [8], 'resort');
+        $result = (new FeatureMapBulk($repo, $this->resolver()))->apply(FeatureMapBulk::DELETE, [8], 'city');
 
         self::assertSame(1, $result->changed);
         self::assertSame('Value 8', $result->name);

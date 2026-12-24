@@ -8,6 +8,7 @@ use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
 use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
+use Tygh\Addons\TravelCore\Services\PlaceNames;
 use Tygh\Addons\TravelCore\Services\TravelGroupResolver;
 
 /**
@@ -90,51 +91,8 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
             $normalizer->normalizePropertyType($hotel['property_type'] ?? null),
         );
 
-        $this->diagnoseSelectBox(
-            'resort',
-            TypeCoerce::toString($hotel['destination_name'] ?? ''),
-            $normalizer->normalizeResort($hotel['destination_name'] ?? null),
-        );
-
-        // ── Region (numeric ID, no normalizer) ────────────────────────
-        $this->output('--- region ---');
-        $regionId = TypeCoerce::toString($hotel['region_id'] ?? '');
-        $regionName = TypeCoerce::toString($hotel['region_name'] ?? '');
-        $this->output('  feature_id  : ' . self::feature('region'));
-        $this->output("  source      : region_id={$regionId}, region_name={$regionName}");
-        if ($regionId !== '' && $regionId !== '0') {
-            $mapping = FeatureMapper::resolve(self::API_SOURCE, 'region', $regionId);
-            $this->outputMapping('region', $mapping, $regionName);
-        } else {
-            $this->output('  resolve     : SKIP (region_id empty)');
-        }
-        $this->output('');
-
-        // ── City (location variant — no alias table, direct DB lookup) ─
-        $this->output('--- city ---');
-        $featureIdCity = FeatureMapper::getFeatureId('city');
-        $cityName = TypeCoerce::toString($hotel['destination_name'] ?? '');
-        $this->output('  feature_id  : ' . self::feature('city'));
-        $this->output("  source      : destination_name={$cityName}");
-        if ($cityName !== '' && self::isWritten($featureIdCity)) {
-            $variantId = TypeCoerce::toInt(db_get_field(
-                'SELECT pf.variant_id FROM ?:product_feature_variant_descriptions pf
-                 WHERE pf.variant = ?s AND pf.lang_code = ?s
-                 AND pf.variant_id IN (SELECT variant_id FROM ?:product_feature_variants WHERE feature_id = ?i)
-                 LIMIT 1',
-                trim($cityName),
-                CART_LANGUAGE,
-                $featureIdCity,
-            ));
-            if ($variantId > 0) {
-                $this->output("  variant     : variant_id={$variantId} (will reuse)");
-            } else {
-                $this->output('  variant     : NOT FOUND (will be auto-created on assignment)');
-            }
-        } elseif ($cityName === '') {
-            $this->output('  resolve     : SKIP (destination_name empty)');
-        }
-        $this->output('');
+        $this->diagnosePlace('region', TypeCoerce::toString($hotel['region_name'] ?? ''));
+        $this->diagnosePlace('city', TypeCoerce::toString($hotel['destination_name'] ?? ''));
 
         // ── Boards ────────────────────────────────────────────────────
         $this->output('--- board ---');
@@ -245,7 +203,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
     }
 
     /**
-     * Diagnose a scalar selectbox feature (stars, property_type, resort).
+     * Diagnose a scalar selectbox feature (stars, property_type).
      */
     private function diagnoseSelectBox(
         string $featureType,
@@ -262,6 +220,31 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
             $this->outputMapping($featureType, $mapping);
         } else {
             $this->output('  resolve     : SKIP (null normalized value)');
+        }
+
+        $this->output('');
+    }
+
+    /**
+     * Diagnose a place (region, city): known by its name, one value for
+     * every supplier's spelling of it (PlaceNames).
+     */
+    private function diagnosePlace(string $featureType, string $name): void
+    {
+        $this->output("--- {$featureType} ---");
+        $this->output('  feature_id  : ' . self::feature($featureType));
+        $this->output('  source      : ' . ($name !== '' ? $name : '(empty)'));
+
+        $place = PlaceNames::identify($name);
+        $mapping = $place !== null ? FeatureMapper::resolve(self::API_SOURCE, $featureType, trim($name)) : null;
+        if ($place === null) {
+            $this->output('  resolve     : SKIP (no name)');
+        } elseif ($mapping !== null) {
+            $this->outputMapping($featureType, $mapping);
+        } elseif (FeatureMapper::isSwitchedOff(self::API_SOURCE, $featureType, trim($name))) {
+            $this->output('  resolve     : switched off on Feature Mappings, so nothing is written');
+        } else {
+            $this->output("  resolve     : new — a sync adds it as \"{$place['en']}\"");
         }
 
         $this->output('');
@@ -287,24 +270,18 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
 
     /**
      * What a sync does with a value that has no CS-Cart variant yet, by the
-     * rules of SphinxFeatureAssigner: a region goes to its own feature when
-     * it has one, or by its name to the one chosen when its own cannot hold
-     * it or the admin keeps it as "Not mapped"; a resort is written only once
-     * an admin linked it.
+     * rules of SphinxFeatureAssigner: a place goes to its own feature when it
+     * has one, everything else to the one chosen for its detail.
      *
      * @param array<string, mixed> $mapping
      */
-    private static function unlinked(string $featureType, array $mapping, string $regionName): string
+    private static function unlinked(string $featureType, array $mapping): string
     {
-        $own = $featureType === 'region' ? TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0) : 0;
-        $chosen = self::isWritten(FeatureMapper::getFeatureId($featureType));
-        $byName = $chosen && $regionName !== '';
-        $written = $byName || ($own > 0 ? self::isWritten($own) : $chosen);
+        $own = in_array($featureType, PlaceNames::FEATURE_TYPES, true) ? TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0) : 0;
 
         return match (true) {
-            ($mapping['variant_source'] ?? '') === 'manual' => 'none — kept as "Not mapped" on Feature Mappings' . ($byName ? '; the hotel gets the region by its name' : ''),
-            !$written => 'none',
-            $featureType === 'resort' => 'none — link it with "Link variants" on Feature Mappings › Hotels › Location',
+            ($mapping['variant_source'] ?? '') === 'manual' => 'none — kept as "Not mapped" on Feature Mappings',
+            !self::isWritten($own > 0 ? $own : FeatureMapper::getFeatureId($featureType)) => 'none',
             default => 'not yet — a sync uses the variant of its name, or makes one',
         };
     }
@@ -312,7 +289,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
     /**
      * @param array<string, mixed>|null $mapping
      */
-    private function outputMapping(string $featureType, ?array $mapping, string $regionName = ''): void
+    private function outputMapping(string $featureType, ?array $mapping): void
     {
         if ($mapping === null) {
             $this->output('  resolve     : UNRESOLVED (no alias row in travel_api_alias — re-seeding may fix this)');
@@ -322,7 +299,7 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
         $mapId = TypeCoerce::toString($mapping['map_id'] ?? '');
         $canonical = TypeCoerce::toString($mapping['canonical_code'] ?? '');
         $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-        $variantStr = $variantId > 0 ? (string) $variantId : self::unlinked($featureType, $mapping, $regionName);
+        $variantStr = $variantId > 0 ? (string) $variantId : self::unlinked($featureType, $mapping);
         $this->output("  resolve     : OK (map_id={$mapId}, canonical={$canonical}, variant_id={$variantStr})");
     }
 }

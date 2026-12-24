@@ -8,14 +8,13 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
 
 /**
- * Seeds sphinx API aliases + whitelisted-region mappings into travel_core's
- * shared feature-mapping tables (travel_feature_map / travel_api_alias).
+ * Seeds sphinx API aliases into travel_core's shared feature-mapping tables
+ * (travel_feature_map / travel_api_alias).
  *
- * Bodies extracted from func.php; the fn_sphinx_holidays_seed_aliases /
- * fn_sphinx_holidays_seed_region_mappings shells delegate here (post_install
- * and the init.php self-heal probes call those by name). Idempotent — alias
- * writes go through FeatureMapper::addAlias() (INSERT … ON DUPLICATE KEY
- * UPDATE) and region map rows use INSERT IGNORE.
+ * Body extracted from func.php; the fn_sphinx_holidays_seed_aliases shell
+ * delegates here (post_install and the init.php self-heal probe call it by
+ * name). Idempotent — alias writes go through FeatureMapper::addAlias()
+ * (INSERT … ON DUPLICATE KEY UPDATE).
  */
 final class FeatureAliasSeeder
 {
@@ -77,72 +76,6 @@ final class FeatureAliasSeeder
                 FeatureMapper::addAlias('sphinx', (string) $apiValue, $mapId, $matchType);
             }
         }
-    }
-
-    /**
-     * Seed whitelisted regions into travel_feature_map.
-     *
-     * For each region in the Destination Whitelist, creates a
-     * travel_feature_map row (feature_type='region') and a travel_api_alias
-     * linking the Sphinx destination_id, so SphinxFeatureAssigner::
-     * assignRegion() resolves regions through the standard FeatureMapper
-     * pipeline instead of creating variants ad-hoc.
-     */
-    public static function seedRegionMappings(string $tablePrefix): void
-    {
-        if (!class_exists(FeatureMapper::class)) {
-            return;
-        }
-
-        if (!self::tableExists($tablePrefix, 'travel_feature_map') || !self::tableExists($tablePrefix, 'sphinx_destination_whitelist')) {
-            return;
-        }
-
-        // Get all whitelisted regions:
-        // 1) Regions under countries with selection_type='all' (all children included)
-        // 2) Regions explicitly whitelisted with selection_type='specific'
-        $regions = db_get_array(
-            "SELECT d.destination_id, d.name, d.country_code
-             FROM ?:sphinx_destinations d
-             JOIN ?:sphinx_destination_whitelist w ON w.destination_id = d.parent_id AND w.selection_type = 'all'
-             WHERE d.type = 'region'
-             UNION
-             SELECT d.destination_id, d.name, d.country_code
-             FROM ?:sphinx_destinations d
-             JOIN ?:sphinx_destination_whitelist w ON w.destination_id = d.destination_id AND w.selection_type = 'specific'
-             WHERE d.type = 'region'",
-        );
-
-        if (!is_array($regions) || $regions === []) {
-            return;
-        }
-
-        foreach ($regions as $region) {
-            if (!is_array($region)) {
-                continue;
-            }
-            $destId = TypeCoerce::toInt($region['destination_id'] ?? 0);
-            $canonicalCode = 'region_' . $destId;
-            $displayName = TypeCoerce::toString($region['name'] ?? '');
-
-            db_query(
-                "INSERT IGNORE INTO ?:travel_feature_map (feature_type, canonical_code, display_name_en, mapping_source, status)
-                 VALUES ('region', ?s, ?s, 'auto', 'A')",
-                $canonicalCode,
-                $displayName,
-            );
-
-            $mapId = TypeCoerce::toInt(db_get_field(
-                "SELECT map_id FROM ?:travel_feature_map WHERE feature_type = 'region' AND canonical_code = ?s",
-                $canonicalCode,
-            ));
-
-            if ($mapId > 0) {
-                FeatureMapper::addAlias('sphinx', (string) $destId, $mapId, 'exact');
-            }
-        }
-
-        FeatureMapper::clearCache();
     }
 
     private static function tableExists(string $prefix, string $unprefixedTable): bool

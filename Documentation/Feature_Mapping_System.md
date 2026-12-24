@@ -259,12 +259,6 @@ class NovotonNormalizer implements ProviderNormalizerInterface
         return $id > 0 ? (string) $id : null;
     }
 
-    public function normalizeResort(string $rawValue): ?string
-    {
-        $trimmed = trim($rawValue);
-        return $trimmed !== '' ? mb_convert_case($trimmed, MB_CASE_TITLE, 'UTF-8') : null;
-    }
-
     public function normalizePropertyType(string $rawValue): ?string
     {
         $trimmed = trim($rawValue);
@@ -284,7 +278,6 @@ class NovotonNormalizer implements ProviderNormalizerInterface
 | `normalizeStarRating("4*")` | `"4*"` | `"4"` |
 | `normalizeStarRating("3 Sup")` | `"3 Sup"` | `"3"` |
 | `normalizeFacilityCode(42)` | `42` | `"42"` |
-| `normalizeResort("SUNNY BEACH")` | `"SUNNY BEACH"` | `"Sunny Beach"` |
 
 ### 4.3 ProviderNormalizerInterface
 
@@ -299,7 +292,6 @@ interface ProviderNormalizerInterface
     public function normalizeStarRating(string $rawValue): ?string;
     public function normalizeBoardCode(string $rawValue): ?string;
     public function normalizeFacilityCode(int|string $facilityId): ?string;
-    public function normalizeResort(string $rawValue): ?string;
     public function normalizePropertyType(string $rawValue): ?string;
 }
 ```
@@ -728,7 +720,9 @@ Defined in `Constants.php` (lines 172–223):
 | Beach Access | `FEATURE_TYPE_BEACH_ACCESS` | `S` (SelectBox) | **Strict** | Logged + skipped | `feature_id_beach_access` | `31` |
 | Hotel Facility | `FEATURE_TYPE_HOTEL_FACILITY` | `M` (Multiple Checkboxes) | **Dynamic** | Auto-registered | `feature_id_hotel_facility` | `4`, `15`, `42` (facility IDs) |
 | Room Facility | `FEATURE_TYPE_ROOM_FACILITY` | `M` (Multiple Checkboxes) | **Dynamic** | Auto-registered | `feature_id_room_facility` | `8`, `23` (facility IDs) |
-| Resort / City | `FEATURE_TYPE_RESORT` | `S` (SelectBox) | **Dynamic** | Auto-registered | `feature_id_resort` | `Sunny Beach`, `Golden Sands` |
+| City, Region | `PlaceNames::FEATURE_TYPES` (travel_core) | `S` (SelectBox) | **Dynamic** | Auto-registered, one value per place for every supplier | `feature_id_city`, `feature_id_region` (travel_core) | `sunny_beach`, `golden_sands` |
+
+> The separate Resort / Location type was removed on 2026-12-24: it held the city a second time. See "City and Region, one name per place" in `docs/packages-features-seo-plan.md`.
 
 ### Addon Settings
 

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Traits;
 
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\FeatureMapper;
 use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
+use Tygh\Addons\TravelCore\Services\PlaceNames;
 
 /**
  * Shared CS-Cart product feature assignment methods.
@@ -101,6 +103,55 @@ trait CsCartFeatureAssignment
         }
 
         return true;
+    }
+
+    /**
+     * Write the resolved value of a detail a hotel has one of (its stars, its
+     * type, its city), in the feature the value is in; the earlier one goes,
+     * from checkboxes too. False when it has no CS-Cart value, or when its
+     * feature cannot hold words.
+     *
+     * @param array<string, mixed> $mapping FeatureMapper::resolveWithVariant()'s or resolveOrRegister()'s
+     */
+    private function assignMappedValue(int $productId, array $mapping): bool
+    {
+        $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
+        $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
+        if ($featureId <= 0 || $variantId <= 0) {
+            return false;
+        }
+
+        return match ($this->featureType($featureId)) {
+            // One value: a list or a brand. A number list holds no words.
+            'S', 'E' => $this->assignSelectBoxValue($productId, $featureId, $variantId),
+            'M' => $this->syncCheckboxValues($productId, $featureId, [$variantId]) > 0,
+            default => false,
+        };
+    }
+
+    /**
+     * Write a hotel's City and Region by the names its supplier sends. A
+     * place is one value however each supplier writes it (PlaceNames), made
+     * the first time one sends it. A detail without a name keeps the value
+     * the product has.
+     *
+     * @param string $apiSource the supplier (novoton, sphinx, eurosite)
+     * @param array<string, mixed> $names 'city' and 'region' => the supplier's name
+     *
+     * @return int how many of them the product has now
+     */
+    private function assignPlaceNames(int $productId, string $apiSource, array $names): int
+    {
+        $assigned = 0;
+        foreach (PlaceNames::FEATURE_TYPES as $detail) {
+            $name = trim(TypeCoerce::toString($names[$detail] ?? ''));
+            $mapping = $name !== '' ? FeatureMapper::resolveOrRegister($apiSource, $detail, $name) : null;
+            if ($mapping !== null && $this->assignMappedValue($productId, $mapping)) {
+                $assigned++;
+            }
+        }
+
+        return $assigned;
     }
 
     /**

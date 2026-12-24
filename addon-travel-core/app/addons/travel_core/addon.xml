@@ -78,11 +78,6 @@
                         <default_value>0</default_value>
                         <variants/>
                     </item>
-                    <item id="feature_id_location">
-                        <type>hidden</type>
-                        <default_value>0</default_value>
-                        <variants/>
-                    </item>
                     <item id="feature_id_region">
                         <type>hidden</type>
                         <default_value>0</default_value>

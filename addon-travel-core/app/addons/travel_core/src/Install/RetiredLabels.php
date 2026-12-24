@@ -30,7 +30,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 final class RetiredLabels
 {
     /** The self-heal stamp: change it whenever NAMES grows. */
-    public const string VERSION = '7';
+    public const string VERSION = '8';
 
     /** @var list<string> */
     public const array NAMES = [
@@ -179,6 +179,11 @@ final class RetiredLabels
         'travel_core.fga_skips_not_linked',
         'travel_core.fga_partly',
         'travel_core.fga_months',
+        // The hotel detail Location, and the note that Region and City were
+        // written by name: they have values and suppliers like the others now.
+        'travel_core.fmh_field_resort',
+        'travel_core.fmh_note_by_name',
+        'travel_core.fmd_by_name_providers',
     ];
 
     /** @param string $tablePrefix the store's table prefix (config.table_prefix) */

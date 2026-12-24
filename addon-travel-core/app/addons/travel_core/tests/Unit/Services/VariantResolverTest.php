@@ -30,7 +30,7 @@ class VariantResolverTest extends TestCase
 
     protected function tearDown(): void
     {
-        Registry::del('addons.travel_core.feature_id_location');
+        Registry::del('addons.travel_core.feature_id_city');
         FeatureMapper::clearCache();
         DbStub::reset();
     }
@@ -56,7 +56,7 @@ class VariantResolverTest extends TestCase
     /** A value with no feature of its own takes the one chosen for its detail, and keeps it. */
     public function testAValueTakesTheFeatureChosenForItsDetail(): void
     {
-        $this->chooseLocationFeature(11);
+        $this->chooseCityFeature(11);
         DbStub::$getField = static fn (string $query): int|string|null => match (true) {
             self::isStyleQuery($query) => 'M',
             str_contains($query, 'vd.variant = ?s') => 99,
@@ -65,13 +65,13 @@ class VariantResolverTest extends TestCase
         $this->repo->expects($this->once())->method('updateFeatureId')->with(7, 11);
         $this->repo->expects($this->once())->method('updateVariantId')->with(7, 99, 'auto');
 
-        $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side']));
+        $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'city', 'cscart_feature_id' => null, 'display_name_en' => 'Side']));
     }
 
     /** One with a feature of its own is looked for in that one. */
     public function testAValueWithAFeatureIsLookedForInThatOne(): void
     {
-        $this->chooseLocationFeature(11);
+        $this->chooseCityFeature(11);
         DbStub::$getField = static fn (string $query, mixed ...$params): int|string|null => match (true) {
             self::isStyleQuery($query) => 'M',
             str_contains($query, 'vd.variant = ?s') => $params[0] === 7 ? 99 : 50,
@@ -80,7 +80,7 @@ class VariantResolverTest extends TestCase
         $this->repo->expects($this->never())->method('updateFeatureId');
         $this->repo->expects($this->once())->method('updateVariantId')->with(5, 99, 'auto');
 
-        $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 5, 'feature_type' => 'resort', 'cscart_feature_id' => 7, 'display_name_en' => 'Side']));
+        $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 5, 'feature_type' => 'city', 'cscart_feature_id' => 7, 'display_name_en' => 'Side']));
     }
 
     /** Not one the page flags: once another is chosen, the value goes there. */
@@ -90,13 +90,13 @@ class VariantResolverTest extends TestCase
         $this->repo->expects($this->never())->method('updateVariantId');
 
         foreach (['O', 'T', 'N', 'C', ''] as $style) {
-            $this->chooseLocationFeature(11);
+            $this->chooseCityFeature(11);
             DbStub::$getField = static fn (string $query): int|string|null => match (true) {
                 self::isStyleQuery($query) => $style,
                 str_contains($query, 'variant_id = ?i AND feature_id = ?i') => 50,
                 default => null,
             };
-            $value = ['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side'];
+            $value = ['map_id' => 7, 'feature_type' => 'city', 'cscart_feature_id' => null, 'display_name_en' => 'Side'];
             $this->assertSame(0, (new VariantResolver($this->repo))->ensureVariantExists($value), $style);
             $this->assertSame(50, (new VariantResolver($this->repo))->ensureVariantExists(['cscart_variant_id' => 50] + $value), $style . ': linked there before its style was changed');
         }
@@ -105,16 +105,16 @@ class VariantResolverTest extends TestCase
     /** Nor without a variant there: Sphinx would then write the one an admin pinned, which is in another feature or gone. */
     public function testAPinnedValueDoesNotTakeAFeatureItsVariantIsNotIn(): void
     {
-        $this->chooseLocationFeature(11);
+        $this->chooseCityFeature(11);
         DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? 'M' : null;
         $this->repo->expects($this->never())->method('updateFeatureId');
 
-        $this->assertSame(0, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'cscart_variant_id' => 50, 'variant_source' => 'manual', 'display_name_en' => 'Side']));
+        $this->assertSame(0, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'city', 'cscart_feature_id' => null, 'cscart_variant_id' => 50, 'variant_source' => 'manual', 'display_name_en' => 'Side']));
     }
 
-    private function chooseLocationFeature(int $featureId): void
+    private function chooseCityFeature(int $featureId): void
     {
-        Registry::set('addons.travel_core.feature_id_location', $featureId);
+        Registry::set('addons.travel_core.feature_id_city', $featureId);
         FeatureMapper::clearCache();
     }
 
@@ -252,7 +252,8 @@ class VariantResolverTest extends TestCase
         $this->assertSame(['en', 'en', 'ro'], $calls);
     }
 
-    public function testFindVariantByNameSkipsRoWhenIdenticalToEn(): void
+    /** A store with Romanian alone has no English name to find, and would get a second value. */
+    public function testFindVariantByNameLooksInRomanianForTheSameNameToo(): void
     {
         $mapping = [
             'display_name_en' => 'Deluxe',
@@ -270,8 +271,7 @@ class VariantResolverTest extends TestCase
         };
 
         $this->assertSame(0, $this->resolver->findVariantByName($mapping, 10));
-        // Only EN passes — never 'ro'.
-        $this->assertSame(['en', 'en', 'en'], $calls);
+        $this->assertSame(['en', 'en', 'en', 'ro', 'ro', 'ro'], $calls);
     }
 
     public function testFindVariantByNameReturnsZeroWhenFeatureIdMissing(): void

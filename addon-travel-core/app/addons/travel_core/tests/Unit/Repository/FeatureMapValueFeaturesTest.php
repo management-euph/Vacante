@@ -28,8 +28,8 @@ final class FeatureMapValueFeaturesTest extends TestCase
             return [
                 ['feature_type' => 'hotel_facility', 'cscart_feature_id' => '6', 'value_count' => '86', 'canonical_code' => 'aircon', 'display_name_en' => 'Air conditioning', 'display_name_ro' => 'Aer condiționat'],
                 ['feature_type' => 'hotel_facility', 'cscart_feature_id' => '50', 'value_count' => '1', 'canonical_code' => 'spa', 'display_name_en' => 'Spa', 'display_name_ro' => 'Centru SPA'],
-                ['feature_type' => 'resort', 'cscart_feature_id' => '31', 'value_count' => '1', 'canonical_code' => 'side', 'display_name_en' => 'Side', 'display_name_ro' => ' '],
-                ['feature_type' => 'resort', 'cscart_feature_id' => '32', 'value_count' => '1', 'canonical_code' => 'code-only', 'display_name_en' => null, 'display_name_ro' => null],
+                ['feature_type' => 'city', 'cscart_feature_id' => '31', 'value_count' => '1', 'canonical_code' => 'side', 'display_name_en' => 'Side', 'display_name_ro' => ' '],
+                ['feature_type' => 'city', 'cscart_feature_id' => '32', 'value_count' => '1', 'canonical_code' => 'code-only', 'display_name_en' => null, 'display_name_ro' => null],
             ];
         };
 
@@ -37,8 +37,8 @@ final class FeatureMapValueFeaturesTest extends TestCase
             [
                 ['feature_type' => 'hotel_facility', 'feature_id' => 6, 'values' => 86, 'name' => ''],
                 ['feature_type' => 'hotel_facility', 'feature_id' => 50, 'values' => 1, 'name' => 'Centru SPA'],
-                ['feature_type' => 'resort', 'feature_id' => 31, 'values' => 1, 'name' => 'Side'],
-                ['feature_type' => 'resort', 'feature_id' => 32, 'values' => 1, 'name' => 'code-only'],
+                ['feature_type' => 'city', 'feature_id' => 31, 'values' => 1, 'name' => 'Side'],
+                ['feature_type' => 'city', 'feature_id' => 32, 'values' => 1, 'name' => 'code-only'],
             ],
             (new FeatureMapRepository())->getValueFeatures('ro'),
             'the name in the admin\'s language, else in English, else the code',

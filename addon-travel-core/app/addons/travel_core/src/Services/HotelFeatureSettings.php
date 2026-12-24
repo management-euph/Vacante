@@ -25,7 +25,6 @@ final class HotelFeatureSettings
         'board' => 'feature_id_meals',
         'room_type' => 'feature_id_room_type',
         'property_type' => 'feature_id_property_type',
-        'resort' => 'feature_id_location',
         'region' => 'feature_id_region',
         'city' => 'feature_id_city',
         'travel_group' => 'feature_id_travel_group',

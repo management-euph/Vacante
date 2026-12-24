@@ -28,16 +28,16 @@ final class HotelFeatureSettingsTest extends TestCase
         DbStub::reset();
     }
 
-    public function testTheCardHasTheElevenSettingsThatWereOnTheSettingsPage(): void
+    public function testTheCardHasTheTenDetailsOfAHotel(): void
     {
         self::assertSame(
-            ['stars', 'board', 'room_type', 'property_type', 'resort', 'region', 'city', 'travel_group', 'hotel_facility', 'room_facility', 'beach_access'],
+            ['stars', 'board', 'room_type', 'property_type', 'region', 'city', 'travel_group', 'hotel_facility', 'room_facility', 'beach_access'],
             array_keys(HotelFeatureSettings::FIELDS),
         );
         self::assertSame(
             [
                 'feature_id_property_rating', 'feature_id_meals', 'feature_id_room_type', 'feature_id_property_type',
-                'feature_id_location', 'feature_id_region', 'feature_id_city', 'feature_id_travel_group',
+                'feature_id_region', 'feature_id_city', 'feature_id_travel_group',
                 'feature_id_hotel_facility', 'feature_id_room_facility', 'feature_id_beach_access',
             ],
             array_values(HotelFeatureSettings::FIELDS),

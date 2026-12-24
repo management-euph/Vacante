@@ -19,7 +19,7 @@ use Tygh\Addons\TravelCore\Services\TravelGroupResolver;
  *
  * Processes every Novoton hotel that already has a CS-Cart product linked,
  * re-seeds feature aliases, and re-assigns stars, property type, boards,
- * facilities, resort, and travel group for each product.
+ * facilities, city, region, and travel group for each product.
  *
  * Use this after:
  *   - The travel_api_alias schema was migrated (map_id added to unique key)
@@ -51,7 +51,7 @@ class ReassignFeaturesCommand extends AbstractCronCommand
 
     public static function getDescription(): string
     {
-        return 'Re-assign CS-Cart product features (stars, property type, resort…) to all linked hotel products';
+        return 'Re-assign CS-Cart product features (stars, property type, city…) to all linked hotel products';
     }
 
     /**
@@ -186,20 +186,7 @@ class ReassignFeaturesCommand extends AbstractCronCommand
             }
         }
 
-        // Resort / City
-        $city = TypeCoerce::toString($hotel['city'] ?? '');
-        if ($city !== '') {
-            $code = $normalizer->normalizeResort($city);
-            if ($code !== null) {
-                $featureMapper->assignFeatureViaCore($productId, 'resort', $code);
-            }
-        }
-
-        // City / Region — plain name-based variants on the shared location
-        // features (sphinx parity); the resort MAPPING above stays separate
-        // and only fires when its feature is configured.
-        $featureMapper->assignLocationByName($productId, 'city', $city);
-        $featureMapper->assignLocationByName($productId, 'region', TypeCoerce::toString($hotel['region'] ?? ''));
+        $featureMapper->assignPlaces($productId, $hotel);
 
         // Boards — read from stored hotel_data JSON (no API call needed)
         $hotelData = fn_novoton_holidays_get_hotel_data($hotelId);

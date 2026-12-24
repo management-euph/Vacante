@@ -144,6 +144,16 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
     }
 
     #[\Override]
+    public function codesOfVariant(string $featureType, int $variantId): array
+    {
+        return TypeCoerce::toStringList(db_get_fields(
+            'SELECT canonical_code FROM ?:travel_feature_map WHERE feature_type = ?s AND cscart_variant_id = ?i',
+            $featureType,
+            $variantId,
+        ));
+    }
+
+    #[\Override]
     public function updateVariantId(int $mapId, int $variantId, string $source = 'auto'): void
     {
         db_query(
@@ -416,7 +426,7 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
                      WHERE m2.feature_type = m.feature_type AND a.api_source != '') AS providers
              FROM ?:travel_feature_map m
              GROUP BY m.feature_type
-             ORDER BY FIELD(m.feature_type, 'hotel_facility', 'room_facility', 'beach_access', 'board', 'resort', 'stars', 'property_type', 'travel_group', 'room_type', 'region', 'city')",
+             ORDER BY FIELD(m.feature_type, 'hotel_facility', 'room_facility', 'beach_access', 'board', 'stars', 'property_type', 'travel_group', 'room_type', 'region', 'city')",
             'feature_type',
         ));
     }

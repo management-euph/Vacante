@@ -72,7 +72,7 @@ class DiagnoseFeaturesCommand extends ReassignFeaturesCommand
         // 1. Which feature types can assign at all on this store.
         $this->output('== configured CS-Cart feature ids (0 = assignments for that type NO-OP) ==');
         foreach ([
-            'stars', 'property_type', 'resort', 'board', 'travel_group',
+            'stars', 'property_type', 'board', 'travel_group',
             'hotel_facility', 'room_facility', 'beach_access', 'city', 'region',
         ] as $type) {
             $fid = CoreFeatureMapper::getFeatureId($type);

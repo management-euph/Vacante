@@ -12,7 +12,7 @@ use Tygh\Addons\TravelCore\Tests\Support\DbStub;
 use Tygh\Registry;
 
 /**
- * A resort, city or facility a supplier sends for the first time becomes a
+ * A city, region or facility a supplier sends for the first time becomes a
  * value of its own, tied to the CS-Cart feature chosen for its detail. Not
  * to one Feature Mappings flags: nothing is written there, and the value
  * would keep it after the admin chooses another.
@@ -21,7 +21,7 @@ final class FeatureMapperRegisterTest extends TestCase
 {
     protected function tearDown(): void
     {
-        Registry::del('addons.travel_core.feature_id_location');
+        Registry::del('addons.travel_core.feature_id_city');
         FeatureMapper::setRepository(null);
         FeatureMapper::clearCache();
         DbStub::reset();
@@ -44,14 +44,14 @@ final class FeatureMapperRegisterTest extends TestCase
     #[DataProvider('features')]
     public function testANewValueHasTheFeatureChosenForItsDetailWhenThatCanHoldIt(int $chosen, string $style, ?int $expected): void
     {
-        Registry::set('addons.travel_core.feature_id_location', $chosen);
+        Registry::set('addons.travel_core.feature_id_city', $chosen);
         FeatureMapper::clearCache();
         DbStub::$getField = static fn (string $query): ?string => str_starts_with($query, 'SELECT feature_type FROM ?:product_features') ? $style : null;
         $repo = $this->createMock(FeatureMapRepositoryInterface::class);
-        $repo->expects(self::once())->method('insertMapping')->with('resort', 'side', 'Side', 'Side', $expected)->willReturn(7);
+        $repo->expects(self::once())->method('insertMapping')->with('city', 'side', 'Side', 'Side', $expected)->willReturn(7);
         FeatureMapper::setRepository($repo);
 
-        self::assertSame(7, FeatureMapper::registerUnmapped('novoton', 'resort', 'SIDE'));
+        self::assertSame(7, FeatureMapper::registerUnmapped('novoton', 'city', 'SIDE'));
     }
 
     /** @return array<string, array{0: string, 1: list<string>}> the type a caller names => the types looked in */
@@ -59,7 +59,7 @@ final class FeatureMapperRegisterTest extends TestCase
     {
         return [
             'a facility is in any of the three' => ['hotel_facility', FeatureMapper::FACILITY_TYPES],
-            'a place is in its own' => ['resort', ['resort']],
+            'a place is in its own' => ['city', ['city']],
             'a star rating too' => ['stars', ['stars']],
         ];
     }
@@ -76,6 +76,50 @@ final class FeatureMapperRegisterTest extends TestCase
 
         self::assertNull(FeatureMapper::handleUnmapped('sphinx', $type, '12', 'Casino'));
         self::assertNull(FeatureMapper::handleUnmapped('sphinx', $type, '12', 'Casino'));
+    }
+
+    /** Whoever sends it, and however they write it: one value, with the name customers know. */
+    public function testAPlaceIsOneValueForEverySupplier(): void
+    {
+        $repo = $this->createMock(FeatureMapRepositoryInterface::class);
+        $repo->expects(self::exactly(3))->method('insertMapping')->with('city', 'golden_sands', 'Golden Sands', 'Nisipurile de Aur', null)->willReturnOnConsecutiveCalls(7, 0, 0);
+        $repo->method('findMapId')->with('city', 'golden_sands')->willReturn(7);
+        FeatureMapper::setRepository($repo);
+
+        self::assertSame(7, FeatureMapper::registerUnmapped('novoton', 'city', 'GOLDEN SANDS'));
+        self::assertSame(7, FeatureMapper::registerUnmapped('sphinx', 'city', 'Nisipurile de Aur'));
+        self::assertSame(7, FeatureMapper::registerUnmapped('novoton', 'city', 'ЗЛАТНИ ПЯСЪЦИ'));
+        self::assertNull(FeatureMapper::registerUnmapped('novoton', 'city', ' - '), 'nothing left of it');
+    }
+
+    /** The first hotel of a new city gets it in the same sync, not in the next one. */
+    public function testANewPlaceIsReadyForTheHotelThatBroughtIt(): void
+    {
+        $known = false;
+        $repo = self::createStub(FeatureMapRepositoryInterface::class);
+        $repo->method('findByAlias')->willReturnCallback(static function (string $source, string $type) use (&$known): ?array {
+            return $known && $type === 'city' ? ['map_id' => 7, 'feature_type' => 'city', 'canonical_code' => 'side', 'cscart_feature_id' => 11, 'cscart_variant_id' => 99] : null;
+        });
+        $repo->method('insertMapping')->willReturnCallback(static function () use (&$known): int {
+            $known = true;
+
+            return 7;
+        });
+        FeatureMapper::setRepository($repo);
+        DbStub::$getField = static fn (string $query): int|string|null => str_starts_with($query, 'SELECT feature_type FROM ?:product_features') ? 'S' : 99;
+
+        self::assertSame(99, FeatureMapper::resolveOrRegister('novoton', 'city', 'SIDE')['cscart_variant_id'] ?? null);
+        self::assertNull(FeatureMapper::resolveOrRegister('novoton', 'stars', '9'), 'a fixed list gets no new value');
+    }
+
+    public function testAPlaceThatIsSwitchedOffIsNotMadeAgain(): void
+    {
+        $repo = $this->createMock(FeatureMapRepositoryInterface::class);
+        $repo->method('hasInactiveAlias')->willReturn(true);
+        $repo->expects(self::never())->method('insertMapping');
+        FeatureMapper::setRepository($repo);
+
+        self::assertNull(FeatureMapper::resolveOrRegister('novoton', 'city', 'SIDE'));
     }
 
     public function testANewFacilityIsStillRegistered(): void

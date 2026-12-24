@@ -7,25 +7,28 @@ namespace Tygh\Addons\Eurosite\Services;
 use Tygh\Addons\Eurosite\Api\EurositeNormalizer;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\PlaceRegions;
 use Tygh\Addons\TravelCore\Services\TravelGroupResolver;
 use Tygh\Addons\TravelCore\Traits\CsCartFeatureAssignment;
 
 /**
  * Gives a Eurosite product the shared travel features (Feature Mappings):
- * star rating, property type, board, resort, facilities and the travel
+ * star rating, property type, board, city, region, facilities and the travel
  * groups derived from them, the same features Novoton and Sphinx products get.
  *
  * Every value goes through FeatureMapper as source "eurosite", so what a
  * value becomes is set on the Feature Mappings pages, never here: a value
- * without an alias is logged to the Unmapped values page (and a new resort
- * is registered), and assigned once it is linked there.
+ * without an alias is logged to the Unmapped values page, and assigned once
+ * it is linked there. A new city or region is registered at once.
  *
  * Inputs, all from the hotel row + details cache (HotelRepository details):
  *  - category        <ProductCategory>, 1–5 stars
  *  - hotel_class     the offers' <Class> (Hotel, Vila, Apartament…), else the name
  *  - meals           the meal plans the offers sold ("Demipensiune|Mic dejun")
- *  - city_name       the destination = the resort
- *  - payload_json    ['facilities']: the operator's words from <DescriptionDet>
+ *  - city_name       the city; its region is the one the same city has at
+ *                    Novoton or Sphinx (PlaceRegions): Eurosite sends none
+ *  - payload_json    ['facilities']: the operator's words from <DescriptionDet>;
+ *                    ['latitude'], ['longitude']: tell cities of one name apart
  */
 final class EurositeFeatureAssigner
 {
@@ -35,9 +38,12 @@ final class EurositeFeatureAssigner
 
     private readonly EurositeNormalizer $normalizer;
 
-    public function __construct(?EurositeNormalizer $normalizer = null)
+    private readonly PlaceRegions $regions;
+
+    public function __construct(?EurositeNormalizer $normalizer = null, ?PlaceRegions $regions = null)
     {
         $this->normalizer = $normalizer ?? new EurositeNormalizer();
+        $this->regions = $regions ?? new PlaceRegions();
     }
 
     /**
@@ -57,8 +63,8 @@ final class EurositeFeatureAssigner
      * The codes each feature type gets for a hotel (pure: the normalizer only).
      *
      * @param array<string, mixed> $hotel
-     * @return array{stars: list<string>, property_type: list<string>, board: list<string>, resort: list<string>, facilities: array<string, string>}
-     *                                                                                                                                               facilities: facilityKey => the operator's label
+     * @return array{stars: list<string>, property_type: list<string>, board: list<string>, facilities: array<string, string>}
+     *                                                                                                                         facilities: facilityKey => the operator's label
      */
     public function codes(array $hotel): array
     {
@@ -74,8 +80,6 @@ final class EurositeFeatureAssigner
             }
         }
 
-        $resort = $this->normalizer->normalizeResort(TypeCoerce::toString($hotel['city_name'] ?? ''));
-
         $payload = json_decode(TypeCoerce::toString($hotel['payload_json'] ?? ''), true);
         $facilities = [];
         foreach (is_array($payload) && is_array($payload['facilities'] ?? null) ? $payload['facilities'] : [] as $label) {
@@ -90,7 +94,6 @@ final class EurositeFeatureAssigner
             'stars' => $stars !== null ? [$stars] : [],
             'property_type' => $property !== null ? [$property] : [],
             'board' => array_map('strval', array_keys($board)),
-            'resort' => $resort !== null ? [$resort] : [],
             'facilities' => $facilities,
         ];
     }
@@ -109,9 +112,10 @@ final class EurositeFeatureAssigner
         $codes = $this->codes($hotel);
 
         $assigned = 0;
-        foreach (['stars', 'property_type', 'board', 'resort'] as $type) {
+        foreach (['stars', 'property_type', 'board'] as $type) {
             $assigned += $this->assignType($productId, $type, $codes[$type]);
         }
+        $assigned += $this->assignPlaces($productId, $hotel);
 
         // Facilities: each label is looked up across the facility types.
         $wanted = [];
@@ -136,6 +140,32 @@ final class EurositeFeatureAssigner
     }
 
     /**
+     * The hotel's City and Region. The city goes first: Feature Mappings then
+     * knows it, with the names the admin joined to it.
+     *
+     * @param array<string, mixed> $hotel
+     */
+    private function assignPlaces(int $productId, array $hotel): int
+    {
+        $city = trim(TypeCoerce::toString($hotel['city_name'] ?? ''));
+        if ($city === '') {
+            return 0;
+        }
+        $assigned = $this->assignPlaceNames($productId, self::SOURCE, ['city' => $city]);
+
+        $payload = json_decode(TypeCoerce::toString($hotel['payload_json'] ?? ''), true);
+        $payload = is_array($payload) ? $payload : [];
+
+        return $assigned + $this->assignPlaceNames($productId, self::SOURCE, ['region' => $this->regions->regionOf(
+            self::SOURCE,
+            TypeCoerce::toString($hotel['country_code'] ?? ''),
+            $city,
+            TypeCoerce::toFloat($payload['latitude'] ?? 0),
+            TypeCoerce::toFloat($payload['longitude'] ?? 0),
+        )]);
+    }
+
+    /**
      * @param list<string> $codes
      */
     private function assignType(int $productId, string $type, array $codes): int
@@ -144,13 +174,8 @@ final class EurositeFeatureAssigner
         foreach ($codes as $code) {
             $mapping = FeatureMapper::resolveWithVariant(self::SOURCE, $type, $code);
             if ($mapping === null || $mapping === []) {
-                // Resorts register themselves here (a dynamic type): the
-                // next run assigns them. Strict types are logged as unmapped.
                 FeatureMapper::handleUnmapped(self::SOURCE, $type, $code);
-                $mapping = $type === 'resort' ? FeatureMapper::resolveWithVariant(self::SOURCE, $type, $code) : null;
-                if ($mapping === null || $mapping === []) {
-                    continue;
-                }
+                continue;
             }
             $this->collect($wanted, $mapping);
         }

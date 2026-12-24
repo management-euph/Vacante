@@ -119,7 +119,6 @@ final class FeatureTabViewTest extends TestCase
 
         self::assertSame(
             [
-                'Location has no CS-Cart feature, so its values reach no hotel.',
                 'Beach access has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: 4.',
                 'Room type: Feature #99 no longer exists. Choose another one.',
                 'Property type: Cannot hold this detail: choose a list of words (one value or checkboxes).',
@@ -190,9 +189,9 @@ final class FeatureTabViewTest extends TestCase
             hotels: ['stars' => 9, 'board' => 13, 'room_type' => 12, 'property_type' => 8, 'region' => 11, 'city' => 10, 'travel_group' => 7, 'hotel_facility' => 6, 'room_facility' => 4, 'beach_access' => 5],
             packages: ['features' => ['transport' => 21, 'departure_city' => 22, 'nights' => 23, 'month' => 24, 'available' => 25], 'values' => ['transport' => ['bus' => 501], 'month' => [5 => 605]]],
         );
-        self::assertSame(['hotels' => 6, 'circuits' => 11, 'packages' => 2], FeatureTabView::counts($store, []), 'five of the features are not in this store, and Location has none');
+        self::assertSame(['hotels' => 5, 'circuits' => 11, 'packages' => 2], FeatureTabView::counts($store, []), 'five of the features are not in this store');
         self::assertSame(
-            ['hotels' => 7, 'circuits' => 11, 'packages' => 2],
+            ['hotels' => 6, 'circuits' => 11, 'packages' => 2],
             FeatureTabView::counts($store, ['novoton' => ['board' => 7, 'room_type' => 3, 'property_type' => 2]]),
             'Novoton sends no stars: one more detail to check, once',
         );
@@ -209,9 +208,9 @@ final class FeatureTabViewTest extends TestCase
         self::assertArrayNotHasKey(4, $spa['uses'], 'the room facilities may share');
         self::assertSame('', $spa['values'], 'the page has no other row to tell');
 
-        $city = FeatureTabView::valueChoice(self::example(), 'resort', 10);
-        self::assertSame('Also used by City. Change one of the two.', $city['also']);
-        self::assertSame(['', false], [FeatureTabView::valueChoice(self::example(), 'resort', 0)['also'], FeatureTabView::valueChoice(self::example(), 'resort', 0)['gone']]);
+        $region = FeatureTabView::valueChoice(self::example(), 'region', 10);
+        self::assertSame('Also used by City. Change one of the two.', $region['also']);
+        self::assertSame(['', false], [FeatureTabView::valueChoice(self::example(), 'region', 0)['also'], FeatureTabView::valueChoice(self::example(), 'region', 0)['gone']]);
     }
 
     public function testInRomanian(): void

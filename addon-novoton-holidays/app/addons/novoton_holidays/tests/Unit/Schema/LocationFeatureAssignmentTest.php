@@ -11,32 +11,14 @@ use PHPUnit\Framework\TestCase;
  *
  * Field case: Admiral Hotel after reassign_features had facilities and
  * property type but EMPTY Oraș/Regiune — novoton had no region assignment
- * at all, and city only flowed through the 'resort' canonical mapping,
- * which is unconfigured on fresh stores. Locations are open-ended proper
- * nouns, so their VALUES are assigned by name (variant looked up / created
- * on demand) on the features chosen on Feature Mappings › Hotels, exactly
- * like SphinxFeatureAssigner::assignLocationFeature.
+ * at all. Both go through the values of Feature Mappings, one per place for
+ * every supplier (PlaceNames), on the features chosen on its Hotels tab.
  */
 final class LocationFeatureAssignmentTest extends TestCase
 {
     private static function src(string $rel): string
     {
         return (string) file_get_contents(dirname(__DIR__, 3) . '/' . $rel);
-    }
-
-    public function testFeatureMapperAssignsLocationsByName(): void
-    {
-        $src = self::src('src/Services/FeatureMapper.php');
-
-        self::assertStringContainsString(
-            'public function assignLocationByName(int $productId, string $featureType, string $locationName): bool',
-            $src,
-        );
-        // Name-based variant lookup on the CONFIGURED feature, created when
-        // missing — and a hard no-op when the feature id is unset.
-        self::assertStringContainsString('CoreFeatureMapper::getFeatureId($featureType)', $src);
-        self::assertStringContainsString('?:product_feature_variant_descriptions', $src);
-        self::assertStringContainsString('$this->createVariant($featureId, $locationName, $locationName)', $src);
     }
 
     /**
@@ -83,8 +65,7 @@ final class LocationFeatureAssignmentTest extends TestCase
             'src/Cron/Commands/AddProductsCommand.php',
         ] as $rel) {
             $src = self::src($rel);
-            self::assertStringContainsString("assignLocationByName(\$productId, 'city'", $src, $rel);
-            self::assertStringContainsString("assignLocationByName(\$productId, 'region'", $src, $rel);
+            self::assertStringContainsString('assignPlaces($productId, $hotel)', $src, $rel);
         }
 
         // The reassign query must actually FETCH the region column.
