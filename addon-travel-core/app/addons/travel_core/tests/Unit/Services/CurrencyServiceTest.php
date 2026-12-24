@@ -51,6 +51,13 @@ final class CurrencyServiceTest extends TestCase
         self::assertSame(795.0, (new CurrencyService('EUR'))->convertFromApiCurrency(795.0, 'EUR'));
     }
 
+    public function testKnowsWhetherTheStoreHasACurrency(): void
+    {
+        self::assertTrue(CurrencyService::isInStore('EUR'));
+        self::assertFalse(CurrencyService::isInStore('RON'), 'no coefficient: an amount cannot be converted');
+        self::assertFalse(CurrencyService::isInStore(''));
+    }
+
     public function testTheDisplayFactorIsTheSameConversion(): void
     {
         $service = new CurrencyService('EUR');

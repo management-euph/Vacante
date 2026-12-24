@@ -5,7 +5,7 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\SphinxHolidays\Services\AlternativeDateProber;
-use Tygh\Addons\SphinxHolidays\SphinxApi;
+use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
 
 final class AlternativeDateProberTest extends TestCase
 {
@@ -43,43 +43,43 @@ final class AlternativeDateProberTest extends TestCase
         self::assertSame([], AlternativeDateProber::candidateWindows('2026-07-14', 0));
     }
 
-    public function testProbeNarrowsToHotelSkipsPricelessAndCapsAtThree(): void
+    public function testProbeAsksForTheSearchedRoomAndStopsAtThreeDates(): void
     {
-        $api = $this->createMock(SphinxApi::class);
-        $calls = 0;
-        $api->method('cacheHotels')->willReturnCallback(static function () use (&$calls): array {
-            $calls++;
-            // Window 2 has no price for our hotel; every other window does.
-            return [
-                'results' => [
-                    ['hotel_id' => 'OTHER', 'price' => 111],
-                    ['hotel_id' => 'H61992', 'min_price' => ['price' => $calls === 2 ? 0 : 900 + $calls]],
-                ],
-            ];
-        });
+        $asked = [];
+        $saved = $this->createStub(SavedHotelOffers::class);
+        $saved->method('forStay')->willReturnCallback(static function (array $where, string $checkIn, int $nights, array $room) use (&$asked): array {
+            $asked[] = [$where, $checkIn, $nights, $room];
 
-        $prober = new AlternativeDateProber($api);
+            // No saved offer on the second date.
+            return ['outdated' => 0, 'offers' => $checkIn === '2026-07-11' ? [] : [
+                61992 => ['price' => 900.0 + count($asked), 'currency' => 'RON', 'updated_at' => '2026-06-30 10:00:00'],
+            ]];
+        });
+        $room = ['adults' => 2, 'children_ages' => [8]];
+
         // Pinned clock: without it the -7/-3 windows silently drop off as the
         // real date approaches 2026-07-14 (this test failed in CI on
         // 2026-07-11 with 2 alternatives instead of 3).
-        $alts = $prober->probe(5, 'H61992', '2026-07-14', 7, 2, 'EUR', '2026-07-01');
+        $alternatives = (new AlternativeDateProber($saved))->probe('61992', '2026-07-14', 7, [$room], '2026-07-01');
 
-        self::assertCount(AlternativeDateProber::MAX_ALTERNATIVES, $alts);
-        foreach ($alts as $alt) {
-            self::assertGreaterThan(0, $alt['price']);
-            self::assertNotSame('', $alt['check_in']);
-        }
-        // Window 2 contributed nothing, so a 4th window was probed to reach the cap.
-        self::assertSame(4, $calls);
+        self::assertSame([
+            ['check_in' => '2026-07-07', 'check_out' => '2026-07-14', 'price' => 901.0, 'currency' => 'RON'],
+            ['check_in' => '2026-07-17', 'check_out' => '2026-07-24', 'price' => 903.0, 'currency' => 'RON'],
+            ['check_in' => '2026-07-21', 'check_out' => '2026-07-28', 'price' => 904.0, 'currency' => 'RON'],
+        ], $alternatives);
+        self::assertSame([['hotel_ids' => [61992]], '2026-07-07', 7, $room], $asked[0]);
+        self::assertCount(4, $asked, 'the fifth date is not asked about');
     }
 
-    public function testProbeReturnsEmptyForMissingInputs(): void
+    public function testProbeAsksNothingWithoutAHotelOrForSeveralRooms(): void
     {
-        $api = $this->createMock(SphinxApi::class);
-        $api->expects($this->never())->method('cacheHotels');
+        $saved = $this->createMock(SavedHotelOffers::class);
+        $saved->expects($this->never())->method('forStay');
+        $prober = new AlternativeDateProber($saved);
+        $room = ['adults' => 2, 'children_ages' => []];
 
-        $prober = new AlternativeDateProber($api);
-        self::assertSame([], $prober->probe(0, 'H1', '2026-07-14', 7, 2, 'EUR'));
-        self::assertSame([], $prober->probe(5, '', '2026-07-14', 7, 2, 'EUR'));
+        self::assertSame([], $prober->probe('', '2026-07-14', 7, [$room], '2026-07-01'));
+        self::assertSame([], $prober->probe('61992', '2026-07-14', 7, [], '2026-07-01'));
+        self::assertSame([], $prober->probe('61992', '2026-07-14', 7, [$room, $room], '2026-07-01'), 'the price would be one room\'s');
     }
 }

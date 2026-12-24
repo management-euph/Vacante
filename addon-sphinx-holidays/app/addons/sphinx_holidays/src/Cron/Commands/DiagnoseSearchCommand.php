@@ -6,6 +6,7 @@ namespace Tygh\Addons\SphinxHolidays\Cron\Commands;
 
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
+use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
 use Tygh\Addons\SphinxHolidays\SphinxApi;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 
@@ -373,7 +374,8 @@ class DiagnoseSearchCommand extends AbstractSyncCommand
             // live search.
             $this->output('');
             $this->output('--- 7d. Cached hotels for destination (POST /api/v1/cache/hotels) ---');
-            $cacheTotal = $this->probeCachedHotels($api, $destinationId, $checkIn, $checkOut, $occupancy, $currency);
+            $nights = max(1, (int) round(((int) strtotime($checkOut) - (int) strtotime($checkIn)) / 86400));
+            $cacheTotal = $this->probeCachedHotels($api, $destinationId, $checkIn, $nights, $occupancy);
 
             // When EVERY retrieval path returns 0 (live hotel_ids, live
             // destination, live both, AND the cached hotels feed), the problem is
@@ -584,18 +586,11 @@ class DiagnoseSearchCommand extends AbstractSyncCommand
         SphinxApi $api,
         int $destinationId,
         string $checkIn,
-        string $checkOut,
+        int $nights,
         array $occupancy,
-        string $currency,
     ): int {
         $client = $api->getHttpClient();
-        $params = [
-            'destination_id' => $destinationId,
-            'check_in' => $checkIn,
-            'check_out' => $checkOut,
-            'occupancy' => $occupancy,
-            'currency' => $currency,
-        ];
+        $params = SavedHotelOffers::request(['destination_ids' => [$destinationId]], $checkIn, $nights, reset($occupancy) ?: SavedHotelOffers::TWO_ADULTS);
         $this->output('  body: ' . $this->trunc((string) json_encode($params, JSON_UNESCAPED_UNICODE), 300));
 
         $resp = $api->cacheHotels($params);

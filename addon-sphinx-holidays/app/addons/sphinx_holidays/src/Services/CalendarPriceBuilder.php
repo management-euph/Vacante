@@ -4,123 +4,92 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\SphinxHolidays\Services;
 
-use Tygh\Addons\SphinxHolidays\SphinxApi;
-use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
-
 /**
  * Builds per-date "from" prices for the booking-engine calendar, the sphinx
  * counterpart of novoton's CalendarPriceBuilder.
  *
  * Novoton computes calendar prices from locally stored priceinfo; sphinx has
- * no local price data, so this probes the synchronous cache endpoint
- * (`POST /api/v1/cache/hotels`) once per destination per check-in date —
- * every hotel of the destination is covered by the same call, so a 60-day
- * horizon costs 60 requests per destination, not per hotel.
+ * no local price data, so this reads the offers Sphinx saves
+ * (SavedHotelOffers), one check-in date at a time for every destination
+ * together: a 60-day horizon costs 60 requests, plus one for every 500
+ * hotels more on a date.
  *
- * Prices are stored RAW (API currency, no commission); the storefront applies
- * commission at read time, mirroring novoton's raw-storage semantics.
+ * Prices are stored RAW (the offer's own currency, no commission); the
+ * storefront applies commission at read time, mirroring novoton's
+ * raw-storage semantics.
+ *
+ * @phpstan-import-type SavedOffer from SavedHotelOffers
  */
 class CalendarPriceBuilder
 {
     public const int DEFAULT_DAYS_AHEAD = 60;
     public const int DEFAULT_NIGHTS = 7;
-    private const int ADULTS = 2;
 
-    public function __construct(private readonly SphinxApi $api)
+    /** Destinations asked about in one request. */
+    private const int DESTINATIONS_PER_REQUEST = 400;
+
+    public function __construct(private readonly SavedHotelOffers $saved)
     {
     }
 
     /**
-     * Check-in/check-out windows from tomorrow to +$daysAhead.
+     * Check-in dates from tomorrow to +$daysAhead.
      *
-     * @return list<array{check_in: string, check_out: string}>
+     * @return list<string>
      */
-    public static function buildWindows(int $daysAhead, int $nights, string $fromDate = 'today'): array
+    public static function checkInDates(int $daysAhead, string $fromDate = 'today'): array
     {
-        $windows = [];
         $base = strtotime($fromDate);
-        if ($base === false || $daysAhead < 1 || $nights < 1) {
+        if ($base === false) {
             return [];
         }
+        $dates = [];
         for ($offset = 1; $offset <= $daysAhead; $offset++) {
-            $windows[] = [
-                'check_in' => date('Y-m-d', $base + $offset * 86400),
-                'check_out' => date('Y-m-d', $base + ($offset + $nights) * 86400),
-            ];
+            // Calendar days, not 86400 s: the clocks change in the horizon.
+            $dates[] = date('Y-m-d', (int) strtotime("+{$offset} days", $base));
         }
-        return $windows;
+
+        return $dates;
     }
 
     /**
-     * Probe one destination across the horizon.
+     * The hotels' fresh saved prices over the horizon: `prices` by hotel id
+     * and check-in date, `outdated` counting the offers left out as too old.
      *
-     * @return array<string, array<string, float>> hotel_id => [check-in date => min raw price]
+     * A date Sphinx did not answer for is in `failed`, and the next dates are
+     * still asked. An HTTP 4xx ends the run: Sphinx would refuse the same
+     * request for every date, or still gets too many from us.
+     *
+     * @param array<array-key, int> $hotels hotel id => destination id
+     * @return array{prices: array<array-key, array<string, SavedOffer>>, outdated: int, failed: list<string>, error: string}
      */
-    public function probeDestination(
-        int $destinationId,
-        string $currency,
+    public function build(
+        array $hotels,
         int $daysAhead = self::DEFAULT_DAYS_AHEAD,
         int $nights = self::DEFAULT_NIGHTS,
+        string $fromDate = 'today',
     ): array {
-        $byHotel = [];
+        $result = ['prices' => [], 'outdated' => 0, 'failed' => [], 'error' => ''];
+        $groups = array_chunk(array_values(array_unique($hotels)), self::DESTINATIONS_PER_REQUEST);
 
-        foreach (self::buildWindows($daysAhead, $nights) as $window) {
-            $response = $this->api->cacheHotels([
-                'destination_id' => $destinationId,
-                'check_in' => $window['check_in'],
-                'check_out' => $window['check_out'],
-                'occupancy' => [['adults' => self::ADULTS, 'children_ages' => []]],
-                'currency' => $currency,
-            ]);
-
-            if (!is_array($response)) {
-                continue;
-            }
-
-            foreach (TypeCoerce::toRowList($response['results'] ?? []) as $row) {
-                $hotelId = self::rowHotelId($row);
-                $price = self::rowPrice($row);
-                if ($hotelId === '' || $price <= 0) {
-                    continue;
+        foreach (self::checkInDates($daysAhead, $fromDate) as $checkIn) {
+            try {
+                foreach ($groups as $destinationIds) {
+                    $stay = $this->saved->forStay(['destination_ids' => $destinationIds], $checkIn, $nights);
+                    $result['outdated'] += $stay['outdated'];
+                    foreach (array_intersect_key($stay['offers'], $hotels) as $hotelId => $offer) {
+                        $result['prices'][$hotelId][$checkIn] = $offer;
+                    }
                 }
-                $existing = $byHotel[$hotelId][$window['check_in']] ?? null;
-                if ($existing === null || $price < $existing) {
-                    $byHotel[$hotelId][$window['check_in']] = $price;
+            } catch (\RuntimeException $e) {
+                $result['failed'][] = $checkIn;
+                $result['error'] = $e->getMessage();
+                if ($e->getCode() >= 400 && $e->getCode() < 500) {
+                    break;
                 }
             }
         }
 
-        return $byHotel;
-    }
-
-    /**
-     * Hotel id from a cache/hotels data row (key names vary by endpoint age).
-     *
-     * @param array<string, mixed> $row
-     */
-    public static function rowHotelId(array $row): string
-    {
-        return TypeCoerce::toString($row['hotel_id'] ?? $row['id'] ?? '');
-    }
-
-    /**
-     * Cheapest price on a cache/hotels data row: accepts scalar `price` /
-     * `min_price` / `selling_price`, or the same keys as nested maps carrying
-     * a `price` field.
-     *
-     * @param array<string, mixed> $row
-     */
-    public static function rowPrice(array $row): float
-    {
-        foreach (['price', 'min_price', 'selling_price'] as $key) {
-            $value = $row[$key] ?? null;
-            if (is_numeric($value)) {
-                return (float) $value;
-            }
-            if (is_array($value) && is_numeric($value['price'] ?? null)) {
-                return (float) $value['price'];
-            }
-        }
-        return 0.0;
+        return $result;
     }
 }

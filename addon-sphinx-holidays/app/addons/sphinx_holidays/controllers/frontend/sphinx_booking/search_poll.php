@@ -30,6 +30,7 @@ use Tygh\Addons\SphinxHolidays\Services\AlternativeDateProber;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\SphinxHolidays\Services\DesignARates;
+use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
 use Tygh\Addons\SphinxHolidays\Services\SphinxAvailabilityRecorder;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
@@ -252,28 +253,26 @@ try {
     // the API.
     $alternatives = [];
     if ($terminal && $offerCount === 0 && $filterHotelId !== '') {
-        $altDestinationId = TypeCoerce::toInt($searchMeta['destination_id'] ?? 0);
         $altCheckIn = TypeCoerce::toString($searchMeta['check_in'] ?? '');
         $altNights = TypeCoerce::toInt($searchMeta['nights'] ?? 0);
-        $altAdults = TypeCoerce::toInt($searchMeta['adults'] ?? 2);
+        $altRooms = TypeCoerce::toList(TypeCoerce::toStringMap($searchMeta['params'] ?? null)['occupancy'] ?? null);
 
-        if ($altDestinationId > 0 && $altCheckIn !== '' && $altNights > 0) {
-            $altCacheKey = 'alt:v1:' . md5((string) json_encode([
-                $altDestinationId, $filterHotelId, $altCheckIn, $altNights, $altAdults,
+        if ($altCheckIn !== '' && $altNights > 0) {
+            $altCacheKey = 'alt:v2:' . md5((string) json_encode([
+                $filterHotelId, $altCheckIn, $altNights, $altRooms,
             ]));
             $cachedAlts = Container::getCacheService()->get($altCacheKey);
             if (is_array($cachedAlts)) {
                 $alternatives = TypeCoerce::toRowList($cachedAlts['alternatives'] ?? []);
             } else {
                 try {
-                    $prober = new AlternativeDateProber($api);
-                    $currencyForAlts = ConfigProvider::getDefaultCurrency();
-                    foreach ($prober->probe($altDestinationId, $filterHotelId, $altCheckIn, $altNights, $altAdults, $currencyForAlts) as $alt) {
+                    $prober = new AlternativeDateProber(new SavedHotelOffers($api));
+                    foreach ($prober->probe($filterHotelId, $altCheckIn, $altNights, $altRooms) as $alt) {
                         $alternatives[] = [
                             'check_in' => $alt['check_in'],
                             'check_out' => $alt['check_out'],
                             'price' => round($cartService->applyCommission($alt['price']), 2),
-                            'currency' => $currencyForAlts,
+                            'currency' => $alt['currency'],
                         ];
                     }
                 } catch (\Throwable $altError) {

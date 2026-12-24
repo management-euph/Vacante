@@ -1,0 +1,61 @@
+{
+    "data": [
+        {
+            "id": 58652,
+            "image": "https://sphinx-storage-dev.b-cdn.net/hotel-images/58652-side-crown-palace/787878-side-crown-palace.jpg",
+            "name": "Side Crown Palace",
+            "classification": "5",
+            "is_recommended": false,
+            "destination_id": 167551,
+            "destination": "Side",
+            "region_id": 3713,
+            "region": "Antalya",
+            "country_code": "TR",
+            "country": "Turkey",
+            "rating": null,
+            "rating_count": null,
+            "geolocation": null,
+            "amenities": [],
+            "tags": [],
+            "check_in": "2027-01-13",
+            "check_out": "2027-01-20",
+            "nights": 7,
+            "room_name": "STANDARD POOL VIEW - 1 x DOUBLE",
+            "meal_name": "ALL INCLUSIVE",
+            "our_meal_name": null,
+            "seller_price": {
+                "discount": 418,
+                "commission": null,
+                "selling_price": 543,
+                "currency": "EUR",
+                "marketing_price": 961,
+                "supplier_price": null,
+                "taxes": [],
+                "additional_fees": [],
+                "trace": []
+            },
+            "updated_at": "2026-12-18 12:16:45",
+            "prime_price": null,
+            "description": null,
+            "short_description": null,
+            "has_other_dates": false,
+            "badges": [],
+            "style": null
+        }
+    ],
+    "meta": {
+        "stats": {
+            "min_price": {
+                "price": 543,
+                "currency": "EUR",
+                "nights": 7
+            },
+            "total_hotels": 1
+        },
+        "pagination": {
+            "page": 1,
+            "size": 500,
+            "total": 1
+        }
+    }
+}

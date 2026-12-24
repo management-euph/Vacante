@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\SphinxHolidays\Services;
 
-use Tygh\Addons\SphinxHolidays\SphinxApi;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 
 /**
@@ -12,11 +11,10 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * sphinx counterpart of novoton's AlternativeDateSearcher UX ("try these
  * dates instead" links under the no-results message).
  *
- * Uses the synchronous cache/hotels endpoint (one request per candidate
- * window, no cursor polling) and narrows the destination response to the
- * requested hotel with the same tolerant row parsing the calendar builder
- * uses. Prices returned are RAW (no commission) — callers apply commission
- * for display, like every other sphinx price path.
+ * Reads the offers Sphinx saves (SavedHotelOffers: one request per candidate
+ * window, no cursor polling), fresh ones only, for the guests of the search.
+ * Prices returned are RAW (the offer's currency, no commission) — callers
+ * apply commission for display, like every other sphinx price path.
  */
 class AlternativeDateProber
 {
@@ -24,7 +22,7 @@ class AlternativeDateProber
     public const array SHIFTS_DAYS = [-7, -3, 3, 7, 14];
     public const int MAX_ALTERNATIVES = 3;
 
-    public function __construct(private readonly SphinxApi $api)
+    public function __construct(private readonly SavedHotelOffers $saved)
     {
     }
 
@@ -44,13 +42,13 @@ class AlternativeDateProber
 
         $windows = [];
         foreach (self::SHIFTS_DAYS as $shift) {
-            $start = $base + $shift * 86400;
+            $start = (int) strtotime("{$shift} days", $base);
             if ($start <= $todayTs) {
                 continue;
             }
             $windows[] = [
                 'check_in' => date('Y-m-d', $start),
-                'check_out' => date('Y-m-d', $start + $nights * 86400),
+                'check_out' => date('Y-m-d', (int) strtotime("+{$nights} days", $start)),
             ];
         }
 
@@ -60,52 +58,30 @@ class AlternativeDateProber
     /**
      * Probe candidate windows for the hotel; stops after MAX_ALTERNATIVES hits.
      *
+     * Only for one room: Sphinx takes several rooms as "any of these", so the
+     * price would be one room's.
+     *
+     * @param array<array-key, mixed> $rooms the search's rooms (adults, children_ages)
      * @param string $today Clock floor for candidate windows — injectable so
      *                      tests stay deterministic as the real date moves.
-     * @return list<array{check_in: string, check_out: string, price: float}>
+     * @return list<array{check_in: string, check_out: string, price: float, currency: string}>
+     *
+     * @throws \RuntimeException when Sphinx refuses or does not answer
      */
-    public function probe(
-        int $destinationId,
-        string $hotelId,
-        string $checkIn,
-        int $nights,
-        int $adults,
-        string $currency,
-        string $today = 'today',
-    ): array {
-        if ($destinationId <= 0 || $hotelId === '') {
+    public function probe(string $hotelId, string $checkIn, int $nights, array $rooms, string $today = 'today'): array
+    {
+        $id = TypeCoerce::toInt($hotelId);
+        if ($id <= 0 || count($rooms) !== 1) {
             return [];
         }
+        $room = TypeCoerce::toStringMap(reset($rooms));
 
         $alternatives = [];
         foreach (self::candidateWindows($checkIn, $nights, $today) as $window) {
-            $response = $this->api->cacheHotels([
-                'destination_id' => $destinationId,
-                'check_in' => $window['check_in'],
-                'check_out' => $window['check_out'],
-                'occupancy' => [['adults' => max(1, $adults), 'children_ages' => []]],
-                'currency' => $currency,
-            ]);
-
-            if (!is_array($response)) {
-                continue;
+            $offer = $this->saved->forStay(['hotel_ids' => [$id]], $window['check_in'], $nights, $room)['offers'][$id] ?? null;
+            if ($offer !== null) {
+                $alternatives[] = $window + ['price' => $offer['price'], 'currency' => $offer['currency']];
             }
-
-            foreach (TypeCoerce::toRowList($response['results'] ?? []) as $row) {
-                if (CalendarPriceBuilder::rowHotelId($row) !== $hotelId) {
-                    continue;
-                }
-                $price = CalendarPriceBuilder::rowPrice($row);
-                if ($price > 0) {
-                    $alternatives[] = [
-                        'check_in' => $window['check_in'],
-                        'check_out' => $window['check_out'],
-                        'price' => $price,
-                    ];
-                }
-                break;
-            }
-
             if (count($alternatives) >= self::MAX_ALTERNATIVES) {
                 break;
             }

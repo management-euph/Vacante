@@ -223,7 +223,7 @@ them once.
 | Supplier | Source | Basis | Per night, 2 adults |
 | --- | --- | --- | --- |
 | Novoton | `calendar_prices_raw` | 1-night total, 2 adults, per date | min over future dates (+ commission) |
-| Sphinx | `calendar_prices_json` | 7-night total, 2 adults, per check-in | min ÷ 7 (+ commission) |
+| Sphinx | `calendar_prices_raw` | 7-night total, 2 adults, per check-in, each in its offer's currency and at most 48 hours old | min ÷ 7 (+ commission) |
 | Eurosite | `eurosite_hotels.min_price` | stay total, 1 double room, 2 adults, `availability_nights` | min_price ÷ nights |
 
 ## Sphinx
@@ -275,8 +275,9 @@ them once.
 - Deposit: `DepositPolicy` covers Sphinx, applied at booking only.
 - "From" price: `sphinx_from_price` (stay total for `nights`, from
   `cache/hotels`) exists only on a cache miss with dates — null before dates.
-  Before dates only `calendar_prices_json` exists: the lowest price per
-  check-in date for a **7-night, 2-adult stay**.
+  Before dates only `calendar_prices_raw` exists: Sphinx's saved offer per
+  check-in date for a **7-night, 2-adult stay**, shown while Sphinx updated
+  it in the last 48 hours.
 
 **Markup** (`views/sphinx_booking/search.tpl`)
 - Dec 2026: root `.travel-search-results-page.sphinx-search-results`, an
