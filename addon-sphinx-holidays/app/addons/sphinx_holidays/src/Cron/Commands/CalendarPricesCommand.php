@@ -39,7 +39,9 @@ class CalendarPricesCommand extends AbstractSyncCommand
     /**
      * Tests inject these; the defaults ask Sphinx and use the store.
      *
-     * @param (\Closure(string): ?float)|null $reprice
+     * @param CalendarPriceBuilder|null $builder finds the prices
+     * @param HotelRepository|null $hotels where they are stored
+     * @param (\Closure(string): ?float)|null $reprice hotel id => the catalog price written to its product, null without one
      */
     public function __construct(?CalendarPriceBuilder $builder = null, ?HotelRepository $hotels = null, ?\Closure $reprice = null)
     {

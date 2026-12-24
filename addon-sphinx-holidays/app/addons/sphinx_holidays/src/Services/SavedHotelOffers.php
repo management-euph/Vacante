@@ -42,6 +42,7 @@ class SavedHotelOffers
     private readonly \Closure $clock;
 
     /**
+     * @param SphinxApi $api Sphinx's API
      * @param (\Closure(): int)|null $clock the time now; tests pin it
      */
     public function __construct(private readonly SphinxApi $api, ?\Closure $clock = null)
