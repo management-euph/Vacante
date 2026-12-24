@@ -54,6 +54,7 @@ final class CalendarPricesCommandTest extends TestCase
             'clear 40',
             'reprice 11',
             'reprice 12',
+            'reprice 13',
             'reprice 40',
         ], $this->done);
         self::assertTrue($result['success']);
@@ -70,7 +71,7 @@ final class CalendarPricesCommandTest extends TestCase
             'Sphinx did not give its saved prices for 1 date(s), first 2026-12-25: Client error HTTP 422: {"message":"Each occupancy must be a string"}',
             $result['error'],
         );
-        self::assertSame([], $this->done, 'the stored prices stay until they get old');
+        self::assertSame(['reprice 11', 'reprice 12', 'reprice 13'], $this->done, 'the stored prices stay until they get old; live searches may have found others');
     }
 
     public function testKeepsWhatItFoundWhenSomeDatesHadNoAnswer(): void
@@ -78,8 +79,8 @@ final class CalendarPricesCommandTest extends TestCase
         $result = $this->runJob(['prices' => [11 => ['2027-01-13' => self::OFFER]], 'outdated' => 0, 'failed' => ['2027-01-14'], 'error' => 'Server error HTTP 500']);
 
         self::assertFalse($result['success']);
-        self::assertCount(2, $this->done, 'hotel 11 saved and repriced, no other cleared');
-        self::assertSame('reprice 11', $this->done[1]);
+        self::assertStringStartsWith('save 11 ', $this->done[0]);
+        self::assertSame(['reprice 11', 'reprice 12', 'reprice 13'], array_slice($this->done, 1), 'no other cleared');
     }
 
     /**

@@ -23,6 +23,9 @@ use Tygh\Addons\TravelCore\Services\CatalogPrice;
  * the stored ones, unless Sphinx did not answer for every date; then the run
  * fails, saying why, and the stored prices go away as they get old.
  *
+ * What live searches found (LiveHotelPrices) goes before these where the
+ * prices are shown, so every sold hotel's catalog price is written again.
+ *
  * Usage:
  *   mode=calendar_prices
  *   mode=calendar_prices&days_ahead=90&nights=7
@@ -111,13 +114,14 @@ class CalendarPricesCommand extends AbstractSyncCommand
             }
         }
 
-        // The catalog price of each of these hotels' products: its indicative
+        // The catalog price of every sold hotel's product: its indicative
         // nightly price (Travel Core's CatalogPrice, the same basis at every
         // supplier, so CS-Cart's sort by price compares like with like;
-        // board 15) — after the nights above, which it divides by.
+        // board 15) — after the nights above, which it divides by. All of
+        // them: a live search's price may have come or got old meanwhile.
         $catalogPriced = 0;
-        foreach ([...array_keys($built['prices']), ...$cleared] as $hotelId) {
-            $catalogPriced += (($this->reprice)((string) $hotelId) ?? 0.0) > 0 ? 1 : 0;
+        foreach (array_unique([...array_map(strval(...), array_keys($sold)), ...$cleared]) as $hotelId) {
+            $catalogPriced += (($this->reprice)($hotelId) ?? 0.0) > 0 ? 1 : 0;
         }
 
         $priced = count($built['prices']);

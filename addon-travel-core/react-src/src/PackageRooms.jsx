@@ -38,12 +38,13 @@ export default function PackageRooms({ quote, bookHref }) {
 
     let state = '';
     if (status === 'loading') state = t('packageLoadingRooms', 'Looking for the prices of this departure… it can take up to half a minute.');
+    if (status === 'waiting') state = quote.message;
     if (status === 'error') state = t('circuitRoomsError', 'The rooms cannot be loaded right now. Please try again.');
     if (status === 'ages') state = t('circuitRoomsAges', "Choose each child's age to see the price.");
     if (status === 'ready' && blocks.length === 0) state = t('circuitNoRooms', 'No rooms left for this departure. Choose another date.');
 
     return (
-        <section className="travel-circuit-rooms travel-package-rooms" aria-labelledby="travel-package-rooms-title" aria-busy={status === 'loading'}>
+        <section className="travel-circuit-rooms travel-package-rooms" aria-labelledby="travel-package-rooms-title" aria-busy={status === 'loading' || status === 'waiting'}>
             <h2 className="travel-circuit-rooms__title" id="travel-package-rooms-title">
                 {t('packageRoomsTitle', 'Rooms and prices')}
                 {status === 'ready' && choice && data && blocks.length > 0 && (

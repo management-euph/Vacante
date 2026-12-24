@@ -13,6 +13,10 @@ declare(strict_types=1);
  * within the guest picker's limits, is asked about: the endpoint never relays
  * an arbitrary request to Sphinx.
  *
+ * Sphinx's limit on searches reached: `wait` (seconds) and `message`, and the
+ * page asks again. `extra=1` marks a price nobody asked for (a date next to
+ * the chosen one), given up when few searches are left.
+ *
  * @package SphinxHolidays
  */
 if (!defined('BOOTSTRAP')) { exit('Access denied'); }
@@ -21,6 +25,7 @@ use Tygh\Addons\SphinxHolidays\Helpers\SearchOccupancyResolver;
 use Tygh\Addons\SphinxHolidays\Services\CircuitRoomOffers;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
+use Tygh\Addons\SphinxHolidays\Services\LiveSearchLimit;
 use Tygh\Addons\SphinxHolidays\Services\PackageDepartures;
 use Tygh\Addons\SphinxHolidays\Services\PackageHotelOffers;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
@@ -64,7 +69,11 @@ if ($asked) {
             static function (): void {
                 usleep(700_000);
             },
-        ))->forHotel($hotelId, $transport, $departureId, $departureDate, $nights, $occupancy) + $answer;
+            limit: new LiveSearchLimit(Container::getCacheService()),
+        ))->forHotel($hotelId, $transport, $departureId, $departureDate, $nights, $occupancy, !RequestCoerce::bool($_REQUEST, 'extra')) + $answer;
+        if (isset($answer['wait'])) {
+            $answer['message'] = __('sphinx_holidays.search_waiting');
+        }
     } catch (\Throwable $e) {
         fn_log_event('general', 'runtime', [
             'message' => 'Sphinx package quote failed: ' . $e->getMessage(),

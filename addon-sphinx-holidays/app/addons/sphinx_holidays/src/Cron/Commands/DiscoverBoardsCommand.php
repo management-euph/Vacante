@@ -7,6 +7,8 @@ namespace Tygh\Addons\SphinxHolidays\Cron\Commands;
 use Tygh\Addons\SphinxHolidays\Api\SphinxNormalizer;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
+use Tygh\Addons\SphinxHolidays\Services\LiveHotelPrices;
+use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\ValidationHelpers;
 
 /**
@@ -198,13 +200,14 @@ class DiscoverBoardsCommand extends AbstractSyncCommand
             $destId = ValidationHelpers::toInt($destIds[$offset] ?? 0);
 
             // Initiate search for this destination
+            $searchedAt = time();
             $searchResponse = $api->searchHotels([
                 'destination_id' => $destId,
                 'check_in' => $checkIn,
                 'check_out' => $checkOut,
                 'occupancy' => [['adults' => self::SEARCH_ADULTS, 'children_ages' => []]],
                 'currency' => $currency,
-            ]);
+            ] + ConfigProvider::ignoredDomainsParam());
 
             if ($searchResponse === null) {
                 $state['search_errors'] = ValidationHelpers::toInt($state['search_errors'] ?? 0) + 1;
@@ -234,6 +237,8 @@ class DiscoverBoardsCommand extends AbstractSyncCommand
 
             // Poll for results
             $destOffers = $this->pollResults($api, ValidationHelpers::toString($cursor));
+            // The search's prices are the hotels' own: kept for the calendar.
+            (new LiveHotelPrices())->found(TypeCoerce::toRowList($destOffers), $checkIn, self::SEARCH_NIGHTS, $searchedAt);
 
             if ($debug) {
                 $this->output("  [DEBUG] dest={$destId}: search returned " . count($destOffers) . ' offers');

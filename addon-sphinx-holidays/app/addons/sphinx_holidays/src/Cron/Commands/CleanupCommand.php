@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\SphinxHolidays\Cron\Commands;
 
+use Tygh\Addons\SphinxHolidays\Services\LiveHotelPrices;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 
 /**
- * Cron command: clean up orphan data, old logs, and expired cache.
+ * Cron command: clean up orphan data, old logs, expired cache and old prices.
  *
  * Usage: php cron.php access_key=KEY mode=cleanup
  */
@@ -43,6 +44,7 @@ class CleanupCommand extends AbstractSyncCommand
             'orphan_bookings' => 0,
             'old_logs' => 0,
             'expired_cache' => 0,
+            'old_live_prices' => 0,
             'orphan_products' => 0,
         ];
         $errors = 0;
@@ -89,7 +91,17 @@ class CleanupCommand extends AbstractSyncCommand
             fn_log_event('general', 'runtime', ['message' => 'Sphinx cleanup: cache cleanup failed: ' . $e->getMessage()]);
         }
 
-        // 4. Unlink orphan product references (product deleted in CS-Cart but still referenced in sphinx_hotels)
+        // 4. Delete the live searches' prices too old to show
+        try {
+            $cleaned['old_live_prices'] = (new LiveHotelPrices())->forgetOld();
+            $this->output("Old live prices removed: {$cleaned['old_live_prices']}");
+        } catch (\Throwable $e) {
+            $errors++;
+            $this->output('Live prices cleanup failed: ' . $e->getMessage());
+            fn_log_event('general', 'runtime', ['message' => 'Sphinx cleanup: live prices failed: ' . $e->getMessage()]);
+        }
+
+        // 5. Unlink orphan product references (product deleted in CS-Cart but still referenced in sphinx_hotels)
         try {
             $cleaned['orphan_products'] = TypeCoerce::toInt(db_query(
                 "UPDATE ?:sphinx_hotels h

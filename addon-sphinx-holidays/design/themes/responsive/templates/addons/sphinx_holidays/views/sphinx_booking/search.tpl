@@ -9,7 +9,8 @@
  *   Services\DesignARates), at once from the cache or a finished search;
  *   several rooms: a card per combination of rooms, one price for all;
  * - for a running search, a live container the hotel page's script fills
- *   from each poll (sphinx_booking.search_poll, design=a);
+ *   from each poll (sphinx_booking.search_poll, design=a); when Sphinx's
+ *   limit on searches is reached it says so, and the poll starts the search;
  * - no rooms: the nearby dates that have some, and the request to hear
  *   about alternatives. Shown at once when the search ended empty; for a
  *   live one, search-results.js shows it when the polls found none.
@@ -31,10 +32,12 @@
     <div class="travel-pdpa-live" data-travel-live
          data-travel-live-url="{$sphinx_design_a_live.url|escape:html}"
          data-travel-live-interval="{$sphinx_design_a_live.interval}"
-         data-travel-live-max="{$sphinx_design_a_live.max_polls}">
+         data-travel-live-max="{$sphinx_design_a_live.max_polls}"
+         data-travel-live-wait="{$sphinx_design_a_live.wait}">
         <p class="travel-loading-message travel-pdpa-live__status" data-travel-live-status role="status">
             <span class="travel-spinner sphinx-spinner" aria-hidden="true"></span>
-            <span>{__("sphinx_holidays.searching_please_wait")|default:"Searching for live offers…"}</span>
+            {$_sx_searching = __("sphinx_holidays.searching_please_wait")|default:"Searching for live offers…"}
+            <span data-travel-live-text="{$_sx_searching|escape:html}">{if $sphinx_design_a_live.wait > 0}{__("sphinx_holidays.search_waiting")|escape:html}{else}{$_sx_searching|escape:html}{/if}</span>
             {if $sphinx_from_price}
                 <span class="travel-from-price sphinx-from-price">
                     {__("sphinx_holidays.from")|default:"from"}
@@ -52,8 +55,9 @@
     {$_sx_show_empty = !$travel_design_a_results && ($sphinx_search_status == 'completed' || $sphinx_search_status == 'error')}
     <div class="travel-no-results sphinx-no-results" id="sphinx-no-results"{if !$_sx_show_empty} hidden{/if}
          data-alt-heading="{__("sphinx_holidays.try_nearby_dates")|default:"Try nearby dates:"|escape:html}"
-         data-alt-from="{__("sphinx_holidays.alt_from")|default:"from"|escape:html}">
-        <p>{__("sphinx_holidays.no_results")|default:"No availability for the selected dates. Please try different dates."}</p>
+         data-alt-from="{__("sphinx_holidays.alt_from")|default:"from"|escape:html}"
+         data-unfinished="{__("sphinx_holidays.search_unfinished")|escape:html}">
+        <p id="sphinx-no-results-text">{if $sphinx_search_status == 'error'}{__("sphinx_holidays.search_unfinished")|escape:html}{else}{__("sphinx_holidays.no_results")|default:"No availability for the selected dates. Please try different dates."}{/if}</p>
         <div id="sphinx-alt-dates" class="travel-alt-dates" hidden></div>
 
         {* "Contact me when available" — stored in the SHARED travel registry

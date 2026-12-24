@@ -7,6 +7,9 @@ declare(strict_types=1);
  * for results using SphinxApi::getPackageResults() with cursor-based
  * pagination. Same polling pattern as hotel search.
  *
+ * With Sphinx's limit on searches reached, the page says so and loads itself
+ * again when a search is free, a few times (`waited` counts them).
+ *
  * @package SphinxHolidays
  * @since   1.2.0
  */
@@ -17,6 +20,7 @@ use Tygh\Addons\SphinxHolidays\Helpers\ResultPricing;
 use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\CacheService;
+use Tygh\Addons\SphinxHolidays\Services\LiveSearchLimit;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 
@@ -90,7 +94,29 @@ try {
     }
 
     if (!$fromCache) {
-        $searchResponse = $api->searchPackages($searchParams);
+        $searchResponse = $api->searchPackagesNow($searchParams);
+        (new LiveSearchLimit(Container::getCacheService()))->note($api->getHttpClient());
+
+        $wait = $api->getHttpClient()->waitSeconds();
+        $waited = max(0, RequestCoerce::int($_REQUEST, 'waited'));
+        if ($wait > 0 && $waited < LiveSearchLimit::MAX_WAITS) {
+            header('Refresh: ' . $wait . '; url=' . TypeCoerce::toString(fn_url('sphinx_booking.package_search?' . http_build_query([
+                'departure_id' => $departure_id,
+                'destination_id' => $destination_id,
+                'departure_date' => $departure_date,
+                'nights' => $nights,
+                'adults' => $adults,
+                'children' => $children,
+                'children_ages' => $children_ages_str,
+                'rooms' => $rooms,
+                'rooms_data' => RequestCoerce::string($_REQUEST, 'rooms_data'),
+                'transport' => $transport,
+                'waited' => $waited + 1,
+            ]))));
+            $view->assign('sphinx_package_results', []);
+            $view->assign('sphinx_package_waiting', true);
+            return;
+        }
 
         $searchId = TypeCoerce::toString($searchResponse['search_id'] ?? '');
         if (empty($searchId) && empty($searchResponse['cursor'])) {

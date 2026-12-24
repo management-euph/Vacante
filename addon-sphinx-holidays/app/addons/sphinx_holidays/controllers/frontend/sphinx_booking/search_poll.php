@@ -6,14 +6,18 @@ declare(strict_types=1);
  * Sphinx Booking Controller — Search Poll Mode
  *
  * The hotel page's live room cards (Travel Core · Design A,
- * pdp-design-a.js) while a search started by sphinx_booking.search runs:
- * each poll reads the next part of the stream from the API.
+ * pdp-design-a.js) while a search opened by sphinx_booking.search runs:
+ * each poll reads the next part of the stream from the API
+ * (SharedHotelSearch), after starting the search when Sphinx's limit on
+ * searches held it back.
  *
  * Request: GET sphinx_booking.search_poll?search_id=X&cursor=Y&design=a
  * Response: JSON {status, done, html, cursor, alternatives} — html is the
  * whole travel_core results component for every offer so far, rendered
  * again when new offers came ('' when none did); done once the stream ends,
- * with the nearby dates that have rooms when it found none.
+ * with the nearby dates that have rooms when it found none. While the limit
+ * holds the search back: {status: waiting, wait, message}, the seconds until
+ * the next poll and what the page says meanwhile.
  *
  * @package SphinxHolidays
  * @since   1.3.0
@@ -30,8 +34,12 @@ use Tygh\Addons\SphinxHolidays\Services\AlternativeDateProber;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\SphinxHolidays\Services\DesignARates;
+use Tygh\Addons\SphinxHolidays\Services\LiveHotelPrices;
+use Tygh\Addons\SphinxHolidays\Services\LiveSearchLimit;
 use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
+use Tygh\Addons\SphinxHolidays\Services\SharedHotelSearch;
 use Tygh\Addons\SphinxHolidays\Services\SphinxAvailabilityRecorder;
+use Tygh\Addons\SphinxHolidays\Services\StayFromPrice;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Results\DesignA;
@@ -69,11 +77,34 @@ try {
     }
 
     $api = Container::getApi();
-    // $searchId carries the opaque polling token from search.php (a `cursor` JWT
-    // under the current API). Poll by cursor — use the evolving cursor the client
-    // sends on follow-up polls, otherwise the initial token. Mirrors the proven
-    // board-discovery poll loop (DiscoverBoardsCommand::pollResults).
-    $pollResponse = $api->getHotelResults('', $cursor !== '' ? $cursor : $searchId);
+    // Poll by cursor: the one the page sends on follow-up polls, else the
+    // search's own token.
+    $sharedSearch = SharedHotelSearch::forStore($api);
+    $searchParams = TypeCoerce::toStringMap($searchMeta['params'] ?? null);
+    $turn = $sharedSearch->read(
+        $searchParams,
+        SharedHotelSearch::state(TypeCoerce::toStringMap($searchMeta['search'] ?? null)),
+        $cursor,
+    );
+    $searchState = $turn['state'];
+    $searchMeta['search'] = $searchState;
+    $pollResponse = $turn['answer'];
+
+    // Sphinx's limit is reached: the page says so and asks again by itself,
+    // a few times.
+    if ($turn['wait'] > 0) {
+        $searchMeta['waits'] = TypeCoerce::toInt($searchMeta['waits'] ?? 0) + 1;
+        $givesUp = $searchMeta['waits'] > LiveSearchLimit::MAX_WAITS;
+        $session['sphinx_search_' . $searchId] = $searchMeta;
+        echo json_encode([
+            'status' => $givesUp ? 'error' : 'waiting',
+            'done' => $givesUp,
+            'html' => '',
+            'wait' => $turn['wait'],
+            'message' => __('sphinx_holidays.search_waiting'),
+        ]);
+        exit;
+    }
 
     if ($pollResponse === null) {
         echo json_encode(['status' => 'error', 'done' => true, 'html' => '']);
@@ -84,8 +115,21 @@ try {
     $results = TypeCoerce::toRowList($pollResponse['results'] ?? []);
     $status = TypeCoerce::toString($pollResponse['status'] ?? 'completed');
 
-    // The whole destination's offers, for Travel Core's availability records.
-    (new SphinxAvailabilityRecorder())->searchFound($results, TypeCoerce::toString($searchMeta['check_in'] ?? ''), date('Y-m-d H:i:s'));
+    // The whole destination's offers, for Travel Core's availability records
+    // and the prices shown without a search. Once: not again from a search
+    // another page already read to its end.
+    if ($searchState['total'] === null) {
+        $searchCheckIn = TypeCoerce::toString($searchMeta['check_in'] ?? '');
+        (new SphinxAvailabilityRecorder())->searchFound($results, $searchCheckIn, date('Y-m-d H:i:s'));
+        if (LiveHotelPrices::isForTwo(TypeCoerce::toList($searchParams['occupancy'] ?? null))) {
+            $livePrices = new LiveHotelPrices();
+            $searchNights = TypeCoerce::toInt($searchMeta['nights'] ?? 0);
+            $livePrices->found($results, $searchCheckIn, $searchNights, $searchState['started_at']);
+            if ($searchState['seen'] > 0 && SharedHotelSearch::isEnd($pollResponse)) {
+                $livePrices->ended(TypeCoerce::toInt($searchParams['destination_id'] ?? 0), $searchCheckIn, $searchNights, $searchState['started_at']);
+            }
+        }
+    }
     // Narrow to the hotel searched: because we search by destination the API
     // can return the whole destination, so drop other hotels' offers before
     // commission/slimming. No-op when the API already filtered by hotel.
@@ -255,7 +299,7 @@ try {
     if ($terminal && $offerCount === 0 && $filterHotelId !== '') {
         $altCheckIn = TypeCoerce::toString($searchMeta['check_in'] ?? '');
         $altNights = TypeCoerce::toInt($searchMeta['nights'] ?? 0);
-        $altRooms = TypeCoerce::toList(TypeCoerce::toStringMap($searchMeta['params'] ?? null)['occupancy'] ?? null);
+        $altRooms = TypeCoerce::toList($searchParams['occupancy'] ?? null);
 
         if ($altCheckIn !== '' && $altNights > 0) {
             $altCacheKey = 'alt:v2:' . md5((string) json_encode([
@@ -266,7 +310,7 @@ try {
                 $alternatives = TypeCoerce::toRowList($cachedAlts['alternatives'] ?? []);
             } else {
                 try {
-                    $prober = new AlternativeDateProber(new SavedHotelOffers($api));
+                    $prober = new AlternativeDateProber(new StayFromPrice(new SavedHotelOffers($api)));
                     foreach ($prober->probe($filterHotelId, $altCheckIn, $altNights, $altRooms) as $alt) {
                         $alternatives[] = [
                             'check_in' => $alt['check_in'],
@@ -288,18 +332,16 @@ try {
     // Never cache an empty set, so a hotel with no availability is not cached as
     // "no offers". `complete` marks the entry as the full, authoritative set.
     if ($terminal && !empty($accumulated) && !empty($searchMeta['cache_key']) && !empty($searchMeta['cache_ttl'])) {
+        $keepFor = $sharedSearch->keepFor($searchState['started_at']);
         Container::getCacheService()->set(TypeCoerce::toString($searchMeta['cache_key']), [
             'results' => $accumulated,
             'search_id' => $searchId,
             'complete' => true,
-        ], TypeCoerce::toInt($searchMeta['cache_ttl']));
+        ], $keepFor);
         // Same per-offer snapshots as the synchronous path in search.php — the
         // polled path is the one most searches actually take, so omitting it
         // here would leave the booking form with nothing to trust.
-        \Tygh\Addons\SphinxHolidays\Services\OfferSnapshotStore::remember(
-            $accumulated,
-            TypeCoerce::toInt($searchMeta['cache_ttl']),
-        );
+        \Tygh\Addons\SphinxHolidays\Services\OfferSnapshotStore::remember($accumulated, $keepFor);
     }
 
     if ($terminal) {
@@ -307,14 +349,11 @@ try {
         unset($session['sphinx_search_' . $searchId]);
     } else {
         $session['sphinx_results_' . $searchId] = $accumulated;
-        // Persist the incremented poll index for the next poll's metrics. Write
-        // the whole meta back — the Session container returns values by copy, so
-        // a nested write would not stick.
-        $meta = $session['sphinx_search_' . $searchId] ?? [];
-        if (is_array($meta)) {
-            $meta['poll_index'] = $pollIndex;
-            $session['sphinx_search_' . $searchId] = $meta;
-        }
+        // Persist the search's state and the incremented poll index for the
+        // next poll. Write the whole meta back — the Session container returns
+        // values by copy, so a nested write would not stick.
+        $searchMeta['poll_index'] = $pollIndex;
+        $session['sphinx_search_' . $searchId] = $searchMeta;
     }
 
     // Every offer so far as the room cards, rendered again only when new

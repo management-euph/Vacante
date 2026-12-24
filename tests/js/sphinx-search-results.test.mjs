@@ -23,8 +23,8 @@ function page() {
             <div class="travel-search-form-wrapper"></div>
             <div class="travel-pdpa-live" data-travel-live></div>
             <div class="travel-no-results sphinx-no-results" id="sphinx-no-results" hidden
-                 data-alt-heading="Încercați date apropiate:" data-alt-from="de la">
-                <p>Nu există disponibilitate.</p>
+                 data-alt-heading="Încercați date apropiate:" data-alt-from="de la" data-unfinished="Căutarea nu s-a putut finaliza.">
+                <p id="sphinx-no-results-text">Nu există disponibilitate.</p>
                 <div id="sphinx-alt-dates" class="travel-alt-dates" hidden></div>
             </div>
         </div>`;
@@ -60,6 +60,15 @@ describe('a live search that ended', () => {
 
         expect(noResults().hidden).toBe(false);
         expect(altDates().hidden).toBe(true);
+        expect(noResults().textContent).toContain('Căutarea nu s-a putut finaliza.');
+    });
+
+    it('says it could not finish, not that there is no room, when Sphinx gave no answer', () => {
+        done(page(), { shown: false, data: { status: 'error', done: true, html: '' } });
+        expect(noResults().querySelector('p').textContent).toBe('Căutarea nu s-a putut finaliza.');
+
+        done(page(), { shown: false, data: { status: 'completed', done: true, html: '' } });
+        expect(noResults().querySelector('p').textContent).toBe('Nu există disponibilitate.');
     });
 
     it('offers the nearby dates as links to the hotel page with those dates', () => {

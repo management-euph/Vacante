@@ -1264,6 +1264,14 @@ msgctxt "Languages::sphinx_holidays.return"
 msgid "Return"
 msgstr "Retur"
 
+msgctxt "Languages::sphinx_holidays.search_unfinished"
+msgid "The search could not finish. Please search again in a minute."
+msgstr "Căutarea nu s-a putut finaliza. Vă rugăm să căutați din nou peste un minut."
+
+msgctxt "Languages::sphinx_holidays.search_waiting"
+msgid "Many customers are searching right now. Your search starts by itself in less than a minute; please keep this page open."
+msgstr "Mulți clienți caută în acest moment. Căutarea dvs. pornește singură în mai puțin de un minut; vă rugăm să lăsați pagina deschisă."
+
 msgctxt "Languages::sphinx_holidays.searching_please_wait"
 msgid "Searching for live offers…"
 msgstr "Căutăm oferte în timp real…"

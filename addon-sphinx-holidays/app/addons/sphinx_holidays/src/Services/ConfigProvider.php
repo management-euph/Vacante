@@ -67,6 +67,19 @@ class ConfigProvider extends AbstractConfigProvider implements ConfigProviderInt
         return TypeCoerce::toString(self::getSetting('ignore_domains', ''));
     }
 
+    /**
+     * The part of a live search's request that leaves out the suppliers the
+     * store ignores; nothing when it ignores none.
+     *
+     * @return array{ignore_domains?: string}
+     */
+    public static function ignoredDomainsParam(): array
+    {
+        $ignored = self::getIgnoreDomains();
+
+        return $ignored !== '' ? ['ignore_domains' => $ignored] : [];
+    }
+
     public static function getSearchPollInterval(): int
     {
         return max(1, TypeCoerce::toInt(self::getSetting('search_poll_interval', 2)));

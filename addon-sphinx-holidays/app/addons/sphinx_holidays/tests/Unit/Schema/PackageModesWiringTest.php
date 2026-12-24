@@ -63,7 +63,9 @@ final class PackageModesWiringTest extends TestCase
         self::assertStringContainsString('&& Container::getCartService()->resolveProductId($hotelId) > 0', $quote);
         self::assertStringContainsString('&& PackageDepartures::offers(PackageDepartures::forHotel($hotelId, date(\'Y-m-d\')), $transport, $departureId, $departureDate, $nights)', $quote);
         self::assertStringContainsString('&& CircuitRoomOffers::validOccupancy($occupancy, ProviderRoomLimit::maxRooms(\'sphinx\'));', $quote);
-        self::assertStringContainsString('->forHotel($hotelId, $transport, $departureId, $departureDate, $nights, $occupancy) + $answer;', $quote);
+        self::assertStringContainsString('->forHotel($hotelId, $transport, $departureId, $departureDate, $nights, $occupancy, !RequestCoerce::bool($_REQUEST, \'extra\')) + $answer;', $quote);
+        self::assertStringContainsString('limit: new LiveSearchLimit(Container::getCacheService()),', $quote);
+        self::assertStringContainsString("\$answer['message'] = __('sphinx_holidays.search_waiting');", $quote, 'the page says why it waits');
         self::assertStringContainsString("header('Content-Type: application/json; charset=utf-8');", $quote);
 
         $dates = self::read('controllers/frontend/sphinx_booking/package_dates.php');

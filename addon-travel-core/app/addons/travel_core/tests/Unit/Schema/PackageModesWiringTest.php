@@ -54,7 +54,8 @@ final class PackageModesWiringTest extends TestCase
         self::assertStringContainsString('<BookingEngine config={hotelConfig} />', $modes);
         self::assertStringContainsString("page.classList.toggle('travel-pdp-results--package', mode !== '')", $modes);
         self::assertStringContainsString('fetch(packageDatesUrl(base, datesDispatch, hotelId, transport, departureId)', $bar);
-        self::assertStringContainsString('fetchQuote(packageQuoteUrl(base, quoteDispatch, choice), signal)', $bar);
+        self::assertStringContainsString('const url = packageQuoteUrl(base, quoteDispatch, choice);', $bar);
+        self::assertStringContainsString('&extra=1`, signal)', $bar, 'the dates next to the chosen one: only while enough searches are left');
         self::assertStringContainsString('if (dropped) dropped.abort();', $bar, 'a dropped quote is aborted');
         self::assertStringContainsString('<PackageRooms quote={quote} bookHref={bookHref} />', $bar);
         self::assertStringContainsString('href={bookHref(offer)}', self::repo('react-src/src/PackageRooms.jsx'));

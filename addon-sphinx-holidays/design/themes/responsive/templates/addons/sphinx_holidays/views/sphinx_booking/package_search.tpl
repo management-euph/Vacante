@@ -105,6 +105,12 @@
             {/foreach}
         </div>
 
+    {elseif $sphinx_package_waiting}
+        {* Sphinx's limit on searches: the page loads itself again (Refresh header). *}
+        <p class="travel-loading-message" role="status">
+            <span class="travel-spinner sphinx-spinner" aria-hidden="true"></span>
+            <span>{__("sphinx_holidays.search_waiting")|escape:html}</span>
+        </p>
     {else}
         <div class="sphinx-no-results">
             <p>{__("sphinx_holidays.no_packages_found")|default:"No packages found for your search criteria. Please try different dates or destination."}</p>
