@@ -11,8 +11,8 @@ use Tygh\Addons\TravelCore\Dto\Package\PackageFeatureFacts;
  * admin mapped them (Feature Mappings › Packages, PackageFeatureConfig), in
  * each feature's own style (FeatureValueWriter, as for circuits):
  *
- *  - transport, month: the values the admin linked; an unlinked one is left
- *    out;
+ *  - transport, month: the value the admin chose for each, else the
+ *    feature's value of that name, created when missing (TripValueNames);
  *  - departure city, departure and arrival airports: open lists, a missing
  *    value created;
  *  - nights: a Number feature gets the shortest stay, a Text feature the
@@ -24,7 +24,7 @@ use Tygh\Addons\TravelCore\Dto\Package\PackageFeatureFacts;
  * mapped package feature cleared, one reached by coach only has no airport.
  * A feature that holds one of the hotel's own details (Feature Mappings ›
  * Hotels), or a single value of one, is never written: the two would
- * overwrite each other. A value linked while the fact had another feature
+ * overwrite each other. A value chosen while the fact had another feature
  * is not written either.
  *
  * @phpstan-import-type Mapping from FeatureMappingDocument
@@ -36,7 +36,6 @@ final class PackageFeatureAssigner
     /** The hotel has no such value (no departure ahead, no flight…): its feature was cleared. Not a problem. */
     public const string REPORT_CLEARED = 'cleared';
 
-    public const string REPORT_NOT_LINKED = 'value not linked';
     public const string REPORT_STYLE = 'feature style cannot hold this detail';
     public const string REPORT_HOTEL_DETAIL = 'the feature holds a hotel detail (Feature Mappings › Hotels)';
 
@@ -94,7 +93,7 @@ final class PackageFeatureAssigner
             if ($featureId <= 0) {
                 continue;
             }
-            $result = $this->problem($field, $featureId, $config);
+            $result = $this->problem($field, $featureId);
             if ($result === '') {
                 $result = $this->write($productId, $field, $featureId, $facts, $config['values']);
             }
@@ -118,7 +117,7 @@ final class PackageFeatureAssigner
         $config = $this->config();
         $featureIds = [];
         foreach ($config['features'] as $field => $featureId) {
-            if ($featureId > 0 && $this->problem($field, $featureId, $config) === '') {
+            if ($featureId > 0 && $this->problem($field, $featureId) === '') {
                 $featureIds[] = $featureId;
             }
         }
@@ -148,12 +147,9 @@ final class PackageFeatureAssigner
 
     /**
      * Why a mapped fact is never written ('' when it can be): its feature
-     * holds a hotel detail, has a style that cannot hold the fact, or none of
-     * its values is linked.
-     *
-     * @param Mapping $config
+     * holds a hotel detail, or has a style that cannot hold the fact.
      */
-    private function problem(string $field, int $featureId, array $config): string
+    private function problem(string $field, int $featureId): string
     {
         $this->hotelFeatures ??= array_fill_keys(FeatureUses::hotelFeatureIds(), true);
         if (isset($this->hotelFeatures[$featureId])) {
@@ -162,10 +158,6 @@ final class PackageFeatureAssigner
         if (!in_array($this->writer->type($featureId), FeatureValueWriter::STYLES[self::need($field)], true)) {
             return self::REPORT_STYLE;
         }
-        if (isset($config['values'][$field]) && $this->writer->ownLinks($featureId, $config['values'][$field]) === []) {
-            // Transport and month: none of the feature's values is linked.
-            return self::REPORT_NOT_LINKED;
-        }
 
         return '';
     }
@@ -173,13 +165,13 @@ final class PackageFeatureAssigner
     /**
      * @param array{transport: array<string, int>, month: array<int, int>} $links
      *
-     * @return string REPORT_WRITTEN, REPORT_CLEARED, REPORT_NOT_LINKED or REPORT_STYLE
+     * @return string REPORT_WRITTEN, REPORT_CLEARED or REPORT_STYLE
      */
     private function write(int $productId, string $field, int $featureId, PackageFeatureFacts $facts, array $links): string
     {
         return match ($field) {
-            'transport' => $this->linked($productId, $featureId, FeatureValueWriter::linkedVariants($facts->transports, $this->writer->ownLinks($featureId, $links['transport'])), $facts->transports === []),
-            'month' => $this->linked($productId, $featureId, FeatureValueWriter::linkedVariants($facts->months, $this->writer->ownLinks($featureId, $links['month'])), $facts->months === []),
+            'transport' => $this->known($productId, $featureId, $facts->transports, TripValueNames::TRANSPORTS, $links['transport']),
+            'month' => $this->known($productId, $featureId, $facts->months, TripValueNames::MONTHS, $links['month']),
             'departure_city' => $this->named($productId, $featureId, $facts->departureCities),
             'departure_airport' => $this->named($productId, $featureId, $facts->departureAirports),
             'arrival_airport' => $this->named($productId, $featureId, $facts->arrivalAirports),
@@ -189,21 +181,23 @@ final class PackageFeatureAssigner
     }
 
     /**
-     * A closed list: the linked values of the hotel's facts, or none.
+     * A closed list: the values that stand for the hotel's facts.
      *
-     * @param list<int> $variantIds
-     * @param bool $noFact the hotel has none of this fact (cleared, rather than not linked)
+     * @param list<int|string> $keys
+     * @param array<int|string, list<string>> $names
+     * @param array<int|string, int> $links
      */
-    private function linked(int $productId, int $featureId, array $variantIds, bool $noFact): string
+    private function known(int $productId, int $featureId, array $keys, array $names, array $links): string
     {
-        if ($variantIds === []) {
+        if ($keys === []) {
             $this->writer->clear($productId, $featureId);
 
-            return $noFact ? self::REPORT_CLEARED : self::REPORT_NOT_LINKED;
+            return self::REPORT_CLEARED;
         }
-        $this->writer->setVariants($productId, $featureId, $variantIds);
 
-        return self::REPORT_WRITTEN;
+        return $this->writer->setVariants($productId, $featureId, $this->writer->knownVariants($featureId, $keys, $names, $links)) > 0
+            ? self::REPORT_WRITTEN
+            : self::REPORT_STYLE;
     }
 
     /**

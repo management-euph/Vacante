@@ -14,7 +14,7 @@ use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
  * row per package fact with the feature it is written to and what is wrong
  * with it (FeatureTabView), and the suppliers whose routes give the fact;
  * the lists of features, by CS-Cart group (FeatureOptgroups); the transport
- * and month values to link; "Needs attention"; and what "Apply to all hotels
+ * and month values to choose from; "Needs attention"; and what "Apply to all hotels
  * with packages" writes and skips.
  *
  * @phpstan-import-type Optgroup from FeatureOptgroups

@@ -43,7 +43,7 @@ const LISTS = (selected, uses) => GROUPS.map((group) => {
 }).join('');
 
 /** A row as the server writes it: the saved feature, its style and group, and what is wrong with it. */
-function row(key, selected, { name = key, uses = USED, fits = 'S E M', values = null, facility = false, unset = true, gone = false, unlinked = false, also = '' } = {}) {
+function row(key, selected, { name = key, uses = USED, fits = 'S E M', values = null, facility = false, unset = true, gone = false, savedNote = false, also = '' } = {}) {
     const group = GROUPS.find(({ features }) => features.some(([id]) => id === selected));
     const style = group?.features.find(([id]) => id === selected)[2];
 
@@ -63,7 +63,7 @@ function row(key, selected, { name = key, uses = USED, fits = 'S E M', values = 
             <div class="travel-fg-flags" aria-live="polite">
                 <div class="travel-fm-flag" id="${key}_also" data-travel-fg-also${also ? '' : ' hidden'}><span class="travel-fm-bad">${also}</span></div>
                 <div class="travel-fm-flag" id="${key}_misfit" data-travel-fg-misfit${group && !fits.split(' ').includes(style) ? '' : ' hidden'}><span class="travel-fm-bad">Cannot hold this detail</span></div>
-                ${unlinked ? `<div class="travel-fm-flag" id="${key}_unlinked" data-travel-fg-saved-note>None of its values is linked</div>` : ''}
+                ${savedNote ? `<div class="travel-fm-flag" id="${key}_saved_note" data-travel-fg-saved-note>A note about the saved feature</div>` : ''}
                 ${gone ? `<div class="travel-fm-flag" id="${key}_gone" data-travel-fg-saved-note>Feature #${selected} no longer exists</div>` : ''}
             </div>
         </div>`;
@@ -94,7 +94,7 @@ function page(rows = '', apply = '') {
     document.body.innerHTML = `
         <form id="form">
             <input type="hidden" name="security_hash" value="abc">
-            ${row('stars', 2, { unlinked: true })}
+            ${row('stars', 2, { savedNote: true })}
             ${row('board', 1)}
             ${row('city', 0)}
             ${rows}
@@ -175,9 +175,9 @@ describe('choosing a row\'s feature, before Save', () => {
 
     it('the note about the saved feature hides while the row holds another choice', () => {
         choose('stars', 5);
-        expect($('stars_unlinked').hidden).toBe(true);
+        expect($('stars_saved_note').hidden).toBe(true);
         choose('stars', 2);
-        expect($('stars_unlinked').hidden).toBe(false);
+        expect($('stars_saved_note').hidden).toBe(false);
     });
 
     it('only an unset row is outlined, where the tab marks them', () => {
@@ -359,7 +359,7 @@ describe('"Not saved yet"', () => {
         expect(line('stars')).toEqual(['Checkboxes, several values', 'In Hotel', 'dispatch=product_features.update&feature_id=2']);
         expect(line('city')).toBeNull();
         expect([also('stars'), also('city'), option('board', 5)]).toEqual([null, null, 'City #5']);
-        expect($('stars_unlinked').hidden).toBe(false);
+        expect($('stars_saved_note').hidden).toBe(false);
         expect($('city_field').classList.contains('is-unset')).toBe(true);
         expect($('unsaved').hidden).toBe(true);
         expect(document.activeElement).toBe($('foot'));

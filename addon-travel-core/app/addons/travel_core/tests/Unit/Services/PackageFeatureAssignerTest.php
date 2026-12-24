@@ -23,7 +23,7 @@ final class PackageFeatureAssignerTest extends TestCase
     /** Feature => its CS-Cart type: lists, a number, a text, single checkboxes, a date, a number list. */
     private const array TYPES = [10 => 'M', 20 => 'M', 30 => 'O', 40 => 'M', 50 => 'C', 60 => 'S', 70 => 'S', 12 => 'T', 14 => 'S', 15 => 'D', 11 => 'C', 16 => 'N'];
 
-    /** Feature => its own values, for the features whose values are linked. */
+    /** Feature => its own values, for the features whose values can be chosen. */
     private const array VALUES = [10 => [501, 502], 40 => [605, 606]];
 
     /** @var list<array{0: string, 1: list<mixed>}> */
@@ -128,11 +128,11 @@ final class PackageFeatureAssignerTest extends TestCase
                 $linked[$p[0]['feature_id']][] = $p[0]['variant_id'];
             }
         }
-        self::assertSame([501, 502], $linked[10], 'the linked transports');
-        self::assertSame([605, 606], $linked[40], 'December is not linked: left out');
+        self::assertSame([501, 502], $linked[10], 'the transports as chosen');
+        self::assertSame([605, 606, 99], $linked[40], 'December has no value chosen: made');
         self::assertSame([5, 5], array_column($this->rows(30), 'value_int'), 'a Number feature: the shortest stay, in each language');
         self::assertSame(['Y', 'Y'], array_column($this->rows(50), 'value'), 'the single checkbox ticked');
-        self::assertSame(4, $this->queriesLike('INSERT INTO ?:product_feature_variants '), 'two cities and two airports made');
+        self::assertSame(5, $this->queriesLike('INSERT INTO ?:product_feature_variants '), 'December, two cities and two airports made');
     }
 
     public function testAFactTheHotelLacksClearsItsFeature(): void
@@ -150,36 +150,20 @@ final class PackageFeatureAssignerTest extends TestCase
         self::assertSame([[60, 5], [70, 5]], $this->cleared());
     }
 
-    public function testATransportNotLinkedIsLeftOut(): void
+    public function testATransportWithNoValueChosenIsFoundByNameOrMade(): void
     {
-        $assigner = self::assigner(['transport' => 10], ['transport' => ['flight' => 502]]);
+        DbStub::$getArray = static fn (string $q): array => str_contains($q, 'product_feature_variant_descriptions') ? [['variant_id' => '502', 'variant' => 'Avion']] : [];
+        $assigner = self::assigner(['transport' => 10]);
 
-        $assigner->assign(5, new PackageFeatureFacts(transports: ['bus'], available: true));
-        self::assertSame(['transport' => PackageFeatureAssigner::REPORT_NOT_LINKED], $assigner->report());
-        self::assertSame([[10, 5]], $this->cleared(), 'the flight value it had goes');
+        self::assertSame(1, $assigner->assign(5, new PackageFeatureFacts(transports: ['bus', 'flight'], available: true)));
+        self::assertSame(['transport' => PackageFeatureAssigner::REPORT_WRITTEN], $assigner->report());
+        $names = array_values(array_filter($this->queries, static fn (array $q): bool => str_contains($q[0], 'INSERT INTO ?:product_feature_variant_descriptions')));
+        self::assertSame(['Coach', 'Autocar'], array_map(static fn (array $q): mixed => $q[1][2], $names), 'the plane is there already');
+        self::assertSame([], $this->cleared());
 
         $assigner->assign(5, new PackageFeatureFacts());
-        self::assertSame(['transport' => PackageFeatureAssigner::REPORT_CLEARED], $assigner->report(), 'no transport at all: cleared, not a problem');
-
-        $none = self::assigner(['transport' => 10, 'month' => 40]);
-        $none->assign(5, self::sold());
-        self::assertSame(['transport' => PackageFeatureAssigner::REPORT_NOT_LINKED, 'month' => PackageFeatureAssigner::REPORT_NOT_LINKED], $none->report());
-        self::assertCount(2, $this->cleared(), 'nothing linked at all: the feature is left alone');
-    }
-
-    /** Transport #10 replaced another feature, whose "Autocar" (301) and May (401) are still linked. */
-    public function testAValueLinkedWhileTheFactHadAnotherFeatureIsNotWritten(): void
-    {
-        $old = self::assigner(['transport' => 10, 'month' => 40], ['transport' => ['bus' => 301], 'month' => [5 => 401]]);
-
-        self::assertSame(0, $old->assign(5, self::sold()));
-        self::assertSame(['transport' => PackageFeatureAssigner::REPORT_NOT_LINKED, 'month' => PackageFeatureAssigner::REPORT_NOT_LINKED], $old->report());
-        self::assertSame([], $this->queries, 'neither written nor cleared');
-
-        $half = self::assigner(['transport' => 10, 'month' => 40], ['transport' => ['bus' => 301, 'flight' => 502], 'month' => [5 => 401, 6 => 606]]);
-        self::assertSame(2, $half->assign(5, self::sold()));
-        $linked = array_values(array_filter($this->queries, static fn (array $q): bool => str_contains($q[0], 'ON DUPLICATE KEY UPDATE variant_id = ?i')));
-        self::assertSame([502, 502, 606, 606], array_map(static fn (array $q): mixed => is_array($q[1][0]) ? $q[1][0]['variant_id'] : null, $linked), 'the plane and June only, in both languages');
+        self::assertSame(['transport' => PackageFeatureAssigner::REPORT_CLEARED], $assigner->report(), 'no transport at all');
+        self::assertSame([[10, 5]], $this->cleared());
     }
 
     public function testTheNightsInTheFeaturesOwnStyle(): void

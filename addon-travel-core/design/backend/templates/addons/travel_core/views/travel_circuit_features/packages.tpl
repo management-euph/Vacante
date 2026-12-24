@@ -4,8 +4,8 @@
  * transport, so the facts go to the hotel's own product. The feature keeps
  * its own style: Nights is the shortest stay in a number feature and each
  * length in a list; "Package available" needs a single checkbox. Transport
- * and month are linked to the values the admin created; departure cities and
- * airports get a value created when it is missing. Every feature is listed,
+ * and month values are found by name, or the admin chooses one; those, and
+ * departure cities and airports, get a value created when it is missing. Every feature is listed,
  * by CS-Cart feature group; one that Hotels or Circuits uses can't be chosen
  * (components/feature_select.tpl), and one that holds a hotel detail is never
  * written (PackageFeatureAssigner).
@@ -58,6 +58,8 @@
 
     <p class="muted">{__("travel_core.fmp_later")}</p>
 
+    <p class="muted">{__("travel_core.fmc_values_hint")}</p>
+
     <h4>{__("travel_core.fmc_transport_values")}</h4>
     {if $pp.transport_variants}
         {foreach $pp.transports as $code}
@@ -65,7 +67,7 @@
                 <label class="control-label" for="fmp_transport_{$code}"><code>{$code}</code></label>
                 <div class="controls">
                     <select id="fmp_transport_{$code}" name="package_features[values][transport][{$code}]">
-                        <option value="0">{__("travel_core.fmc_not_linked")}</option>
+                        <option value="0">{__("travel_core.fmc_value_auto")}</option>
                         {foreach $pp.transport_variants as $variant_id => $variant_name}
                             <option value="{$variant_id}"{if $pp.values.transport.$code == $variant_id} selected="selected"{/if}>{$variant_name|escape:"html"}</option>
                         {/foreach}
@@ -79,13 +81,12 @@
 
     <h4>{__("travel_core.fmc_month_values")}</h4>
     {if $pp.month_variants}
-        <p class="muted">{__("travel_core.fmc_month_hint")}</p>
         {for $month = 1 to 12}
             <div class="control-group">
                 <label class="control-label" for="fmp_month_{$month}">{__("travel_core.fmc_month_`$month`")}</label>
                 <div class="controls">
                     <select id="fmp_month_{$month}" name="package_features[values][month][{$month}]">
-                        <option value="0">{__("travel_core.fmc_not_linked")}</option>
+                        <option value="0">{__("travel_core.fmc_value_auto")}</option>
                         {foreach $pp.month_variants as $variant_id => $variant_name}
                             <option value="{$variant_id}"{if $pp.values.month.$month == $variant_id} selected="selected"{/if}>{$variant_name|escape:"html"}</option>
                         {/foreach}

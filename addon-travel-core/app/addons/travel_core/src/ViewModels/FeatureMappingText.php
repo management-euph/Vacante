@@ -75,7 +75,6 @@ final class FeatureMappingText
                 ['[use]' => self::uses($problem['clashes'], $tab)],
             )),
             FeatureMappingChecks::STYLE => TypeCoerce::toString(__('travel_core.fmp_needs_' . $problem['need'])),
-            FeatureMappingChecks::NOT_LINKED => TypeCoerce::toString(__('travel_core.fgu_not_linked_' . $field)),
             default => '',
         };
     }

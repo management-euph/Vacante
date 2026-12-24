@@ -77,7 +77,7 @@ final class FeatureValueWriter
      *
      * @return array<TKey, int>
      */
-    public function ownLinks(int $featureId, array $links): array
+    private function ownLinks(int $featureId, array $links): array
     {
         if (array_filter($links) === []) {
             return [];
@@ -221,6 +221,50 @@ final class FeatureValueWriter
     }
 
     /**
+     * The values that stand for $keys, the ways a trip travels or the months
+     * it leaves in: the one the admin chose, else the feature's value with
+     * one of the key's names, else one made with the first two (English,
+     * Romanian; a month's in calendar order). Only the first key's for a
+     * feature that holds one value; a key with no names has none.
+     *
+     * @param list<int|string> $keys
+     * @param array<int|string, list<string>> $names key => its names (TripValueNames)
+     * @param array<int|string, int> $links key => the variant the admin chose (0: by name)
+     *
+     * @return list<int> each once, in the order of the keys sorted
+     */
+    public function knownVariants(int $featureId, array $keys, array $names, array $links): array
+    {
+        $keys = array_values(array_unique(array_filter($keys, static fn (int|string $key): bool => isset($names[$key]))));
+        sort($keys);
+        if ($this->type($featureId) !== 'M') {
+            $keys = array_slice($keys, 0, 1);
+        }
+        $links = $this->ownLinks($featureId, $links);
+        $ids = [];
+        foreach ($keys as $key) {
+            $id = $links[$key] ?? 0;
+            foreach ($id === 0 ? $names[$key] : [] as $name) {
+                $id = VariantResolver::matchName($name, $this->variantNames($featureId)) ?? 0;
+                if ($id > 0) {
+                    break;
+                }
+            }
+            if ($id === 0) {
+                $id = $this->createVariant($featureId, $names[$key][0] ?? '', $names[$key][1] ?? '', is_int($key) ? $key : 0);
+                if ($id > 0) {
+                    $this->variants[$featureId][$names[$key][0] ?? ''] = $id;
+                }
+            }
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
      * Ticks a single checkbox (yes/no) feature on the product.
      *
      * @return int 1 when written, 0 when the feature is no single checkbox
@@ -288,30 +332,6 @@ final class FeatureValueWriter
         }
 
         return 0;
-    }
-
-    /**
-     * The feature values linked to $keys (the months a trip leaves in, the
-     * ways it travels): the linked ones only, each once, in the order of the
-     * keys sorted.
-     *
-     * @param list<int|string> $keys
-     * @param array<int|string, int> $links key => variant_id (0: not linked)
-     *
-     * @return list<int>
-     */
-    public static function linkedVariants(array $keys, array $links): array
-    {
-        $keys = array_values(array_unique($keys));
-        sort($keys);
-        $ids = [];
-        foreach ($keys as $key) {
-            if (($links[$key] ?? 0) > 0) {
-                $ids[] = $links[$key];
-            }
-        }
-
-        return array_values(array_unique($ids));
     }
 
     /**

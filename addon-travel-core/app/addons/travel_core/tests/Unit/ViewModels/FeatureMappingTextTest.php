@@ -68,7 +68,6 @@ final class FeatureMappingTextTest extends TestCase
         foreach (['list', 'number', 'checkbox'] as $need) {
             self::assertStringStartsWith('Cannot hold this', $text($problem(FeatureMappingChecks::STYLE, [], $need)), $need);
         }
-        self::assertSame('None of its values is linked to a month yet. Link them under Month values.', $text($problem(FeatureMappingChecks::NOT_LINKED), 'month'));
     }
 
     /** Every detail has a name on its tab, and every sentence its placeholders, in both languages. */
@@ -93,8 +92,6 @@ final class FeatureMappingTextTest extends TestCase
             'fgu_values' => ['[detail]', '[count]'],
             'fgu_also_one' => ['[use]'],
             'fgu_also_many' => ['[use]'],
-            'fgu_not_linked_transport' => [],
-            'fgu_not_linked_month' => [],
             'fgu_tab_count' => ['[count]'],
             'fgu_attention_unset' => ['[details]'],
             'fgu_attention_own_values' => ['[detail]', '[count]'],
@@ -114,9 +111,6 @@ final class FeatureMappingTextTest extends TestCase
             'fga_skips_gone' => ['[details]'],
             'fga_skips_shared' => ['[details]'],
             'fga_skips_style' => ['[details]'],
-            'fga_skips_not_linked' => ['[details]'],
-            'fga_partly' => ['[detail]', '[linked]', '[unlinked]', '[unlinked]'],
-            'fga_months' => ['[detail]', '[count]'],
             'fga_save_first' => [],
         ];
         /** @var array<string, array<string, string>> $labels */

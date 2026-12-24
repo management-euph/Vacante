@@ -11,8 +11,8 @@
  * Under the list: the chosen feature's style, the group it is in, and Edit,
  * which opens it in Products › Features in a new tab (its style, group and
  * categories are set there, never here); then what is wrong with it: another
- * detail uses it too, its style cannot hold this detail, none of its values
- * is linked, or it no longer exists.
+ * detail uses it too, its style cannot hold this detail, or it no longer
+ * exists.
  *
  * All of it follows the choice before Save (feature-mapping-form.js, loaded
  * by components/feature_form_texts.tpl). The script also says in the list
@@ -58,7 +58,6 @@
     <div class="travel-fg-flags" aria-live="polite">
         <div class="travel-fm-flag" data-travel-fg-also{if !$choice.also} hidden{/if}><span class="travel-fm-bad">{$choice.also|escape:"html"}</span></div>
         <div class="travel-fm-flag" data-travel-fg-misfit{if !$choice.misfit} hidden{/if}><span class="travel-fm-bad">{$needs = $choice.need}{__("travel_core.fmp_needs_`$needs`")}</span></div>
-        {if $choice.unlinked}<div class="travel-fm-flag" data-travel-fg-saved-note><span class="travel-fm-bad">{$choice.unlinked|escape:"html"}</span></div>{/if}
         {if $choice.gone}<div class="travel-fm-flag" data-travel-fg-saved-note><span class="travel-fm-bad">{__("travel_core.fm_feature_missing", ["[id]" => $choice.feature_id])}</span></div>{/if}
     </div>
 </div>

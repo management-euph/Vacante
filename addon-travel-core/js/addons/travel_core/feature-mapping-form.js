@@ -14,7 +14,7 @@
  *  - under the list, the chosen feature's style and group, and Edit opens
  *    it; then, in red, that another detail uses it too, or that its style
  *    cannot hold this detail. A note about the saved feature ("no longer
- *    exists", "no value linked") hides while the row holds another choice;
+ *    exists") hides while the row holds another choice;
  *  - "Not saved yet", with Undo, shows beside Save while any list differs
  *    from what was loaded. Undo puts every list back. Until then Apply,
  *    which writes the saved choices, waits.

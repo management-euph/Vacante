@@ -1,6 +1,6 @@
 {** "Needs attention" on a Feature Mappings tab: the details with no CS-Cart
    feature, and those whose feature another detail uses too, cannot hold
-   them, has no value linked or no longer exists (FeatureTabView). On the
+   them, or no longer exists (FeatureTabView). On the
    Hotels tab first the providers with no alias for a detail they need:
    their hotels never get it (AliasCoverage).
 

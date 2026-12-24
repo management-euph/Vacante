@@ -59,17 +59,6 @@ final class CircuitFeatureMappingTest extends TestCase
         }
     }
 
-    public function testOnlyTheLinkedMonthsBecomeValuesInCalendarOrder(): void
-    {
-        $links = array_fill(1, 12, 0);
-        $links[5] = 605;
-        $links[6] = 606;
-        $links[9] = 605; // two months linked to one value: it counts once
-
-        self::assertSame([605, 606], CircuitFeatureAssigner::monthVariants([9, 6, 5, 5, 10, 0, 13], $links), 'October is not linked, 0 and 13 are not months');
-        self::assertSame([], CircuitFeatureAssigner::monthVariants([], $links));
-    }
-
     public function testTheNightsFindTheValueThatStartsWithTheirNumber(): void
     {
         $variants = ['17 nights' => 3, '7 nights' => 1, '7 nopți' => 2, 'One week' => 4];
