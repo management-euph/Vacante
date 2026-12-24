@@ -6504,12 +6504,12 @@ msgid "Its values can't be deleted: disable one to stop giving it to hotels."
 msgstr "Valorile ei nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească."
 
 msgctxt "Languages::travel_core.fml_unlinked_one"
-msgid "1 value has no CS-Cart variant yet."
-msgstr "1 valoare nu are încă o variantă CS-Cart."
+msgid "1 value can be linked to a CS-Cart variant."
+msgstr "1 valoare poate fi legată de o variantă CS-Cart."
 
 msgctxt "Languages::travel_core.fml_unlinked"
-msgid "[count] values have no CS-Cart variant yet."
-msgstr "[count] valori nu au încă o variantă CS-Cart."
+msgid "[count] values can be linked to CS-Cart variants."
+msgstr "[count] valori pot fi legate de variante CS-Cart."
 
 msgctxt "Languages::travel_core.fml_unlinked_text"
 msgid "A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first."

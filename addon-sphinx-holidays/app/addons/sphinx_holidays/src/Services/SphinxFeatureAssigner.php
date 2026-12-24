@@ -394,7 +394,7 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
             $ownFeature = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
             $featureId = $ownFeature > 0 ? $ownFeature : $chosen;
             if (!$this->holdsWords($featureId)) {
-                // Feature Mappings flags the chosen feature, not another that a value has
+                // The Feature Mappings lists flag the chosen feature, not another that a value has
                 if ($chosen <= 0 || $featureId !== $chosen) {
                     $unmapped[] = $entry['id'] . ':' . $entry['name'];
                 }
@@ -555,10 +555,15 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
     /**
      * The feature's variant of the mapping's name, made when there is none:
      * an admin, another supplier or the previous hotel may have made it.
+     * None for a value the admin keeps as "Not mapped".
      * @param array<string, mixed> $mapping
      */
     private function autoCreateVariant(int $featureId, array $mapping): int
     {
+        if (($mapping['variant_source'] ?? '') === 'manual') {
+            return 0;
+        }
+
         $nameEn = TypeCoerce::toString($mapping['display_name_en'] ?? $mapping['canonical_code'] ?? '');
         $nameRo = TypeCoerce::toString($mapping['display_name_ro'] ?? $nameEn);
 

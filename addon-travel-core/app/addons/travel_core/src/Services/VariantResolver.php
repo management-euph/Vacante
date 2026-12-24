@@ -190,6 +190,9 @@ class VariantResolver implements VariantResolverInterface
 
             // Pass 3: Normalized match — strips punctuation, collapses whitespace
             $normalized = self::normalizeName($name);
+            if ($normalized === '') {
+                continue; // Nothing is left of "★★★★", nor of "★★★"
+            }
             $rows = db_get_array(
                 'SELECT v.variant_id, vd.variant
                  FROM ?:product_feature_variants v
@@ -227,6 +230,9 @@ class VariantResolver implements VariantResolverInterface
             }
         }
         $normalized = self::normalizeName($name);
+        if ($normalized === '') {
+            return null;
+        }
         foreach ($variantNameToId as $vName => $vId) {
             if (self::normalizeName((string) $vName) === $normalized) {
                 return $vId;

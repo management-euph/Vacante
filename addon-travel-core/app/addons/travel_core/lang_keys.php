@@ -5748,12 +5748,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Valorile ei nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească.',
     ],
     'travel_core.fml_unlinked_one' => [
-        'en' => '1 value has no CS-Cart variant yet.',
-        'ro' => '1 valoare nu are încă o variantă CS-Cart.',
+        'en' => '1 value can be linked to a CS-Cart variant.',
+        'ro' => '1 valoare poate fi legată de o variantă CS-Cart.',
     ],
     'travel_core.fml_unlinked' => [
-        'en' => '[count] values have no CS-Cart variant yet.',
-        'ro' => '[count] valori nu au încă o variantă CS-Cart.',
+        'en' => '[count] values can be linked to CS-Cart variants.',
+        'ro' => '[count] valori pot fi legate de variante CS-Cart.',
     ],
     'travel_core.fml_unlinked_text' => [
         'en' => 'A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first.',

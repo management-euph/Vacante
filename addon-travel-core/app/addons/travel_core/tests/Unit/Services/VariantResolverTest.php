@@ -68,6 +68,21 @@ class VariantResolverTest extends TestCase
         $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side']));
     }
 
+    /** One with a feature of its own is looked for in that one. */
+    public function testAValueWithAFeatureIsLookedForInThatOne(): void
+    {
+        $this->chooseLocationFeature(11);
+        DbStub::$getField = static fn (string $query, mixed ...$params): int|string|null => match (true) {
+            self::isStyleQuery($query) => 'M',
+            str_contains($query, 'vd.variant = ?s') => $params[0] === 7 ? 99 : 50,
+            default => null,
+        };
+        $this->repo->expects($this->never())->method('updateFeatureId');
+        $this->repo->expects($this->once())->method('updateVariantId')->with(5, 99, 'auto');
+
+        $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 5, 'feature_type' => 'resort', 'cscart_feature_id' => 7, 'display_name_en' => 'Side']));
+    }
+
     /** Not one the page flags: once another is chosen, the value goes there. */
     public function testAValueDoesNotTakeAFeatureThatCannotHoldIt(): void
     {
@@ -145,14 +160,17 @@ class VariantResolverTest extends TestCase
     {
         // cscart_variant_id=0 + variant_source=manual → skip exists check,
         // hit the manual-guard and return 0 (the stored value) without
-        // trying to match by name or auto-create.
+        // trying to match by name or auto-create: the feature fits, and
+        // even has a variant of that name.
         $mapping = [
             'map_id' => 1,
             'cscart_feature_id' => 10,
             'cscart_variant_id' => 0,
             'variant_source' => 'manual',
+            'display_name_en' => 'Side',
         ];
 
+        DbStub::$getField = static fn (string $query): int|string => self::isStyleQuery($query) ? 'M' : 99;
         $this->repo->expects($this->never())->method('updateVariantId');
 
         $this->assertSame(0, $this->resolver->ensureVariantExists($mapping));
@@ -198,6 +216,20 @@ class VariantResolverTest extends TestCase
         ];
 
         $this->assertSame(77, $this->resolver->findVariantByName($mapping, 10));
+    }
+
+    /** "★★★★" is not "★★★": with the symbols gone nothing is left to compare, so only the name itself counts. */
+    public function testANameOfSymbolsAloneMatchesOnlyItself(): void
+    {
+        DbStub::$getField = static fn (string $query, mixed ...$params): ?int => str_contains($query, 'vd.variant = ?s') && $params[2] === '★★★' ? 51 : null;
+        DbStub::$getArray = static fn (): array => [['variant_id' => 51, 'variant' => '★★★'], ['variant_id' => 52, 'variant' => '***']];
+
+        $this->assertSame(51, $this->resolver->findVariantByName(['display_name_en' => '★★★'], 10));
+        $this->assertSame(0, $this->resolver->findVariantByName(['display_name_en' => '★★★★', 'display_name_ro' => '★ ★ ★ ★'], 10));
+
+        $this->assertSame(51, VariantResolver::matchName('★★★', ['★★★' => 51]));
+        $this->assertNull(VariantResolver::matchName('★★★★', ['★★★' => 51, '***' => 52]));
+        $this->assertSame(53, VariantResolver::matchName('4 ★', ['★★★' => 51, '4★' => 53]), 'a number is left of this one');
     }
 
     public function testFindVariantByNameFallsThroughFromEnToRo(): void

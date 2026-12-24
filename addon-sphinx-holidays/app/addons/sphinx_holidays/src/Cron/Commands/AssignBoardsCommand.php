@@ -126,7 +126,7 @@ class AssignBoardsCommand extends AbstractSyncCommand
                 $this->clearState();
             } elseif ($lastFeatureId > 0 && $lastFeatureId !== $featureId) {
                 // The hotels already done have no meal plan in this one
-                $this->output("The meal plan went to feature #{$lastFeatureId} before. Starting again from the first hotel.");
+                $this->output("The run that stopped was for feature #{$lastFeatureId}. Starting again from the first hotel.");
                 $this->clearState();
             } else {
                 // Resume

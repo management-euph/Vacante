@@ -31,6 +31,7 @@ final class FeatureNotChosenMessagesTest extends TestCase
         FeatureMapper::setRepository(self::createStub(FeatureMapRepositoryInterface::class));
         FeatureMapper::setVariantResolver(null);
         self::choose(array_fill_keys(array_keys(HotelFeatureSettings::FIELDS), null));
+        (new AssignBoardsCommand())->execute(['reset' => 1]);
     }
 
     protected function tearDown(): void
@@ -103,7 +104,7 @@ final class FeatureNotChosenMessagesTest extends TestCase
             self::assertStringEndsWith(': 23 — cannot hold this detail, so nothing is written to it (choose another on Feature Mappings › Hotels)', $line);
         }
         self::assertCount(4, array_filter($lines, static fn (string $line): bool => str_ends_with($line, 'variant_id=none)')), 'the stars, the property type, the resort and the region resolve');
-        self::assertStringNotContainsString('auto-created', implode("\n", $lines), 'nor is anything made there');
+        self::assertStringNotContainsString('a sync', implode("\n", $lines), 'nor is anything made there');
     }
 
     public function testTheDiagnosisSaysWhatASyncDoesWithAValueThatIsNotLinkedYet(): void
@@ -117,10 +118,10 @@ final class FeatureNotChosenMessagesTest extends TestCase
         self::assertContains('feature_id  : 9', $lines);
         self::assertContains('variant     : NOT FOUND (will be auto-created on assignment)', $lines, 'the city');
         self::assertSame([
-            'resolve     : OK (map_id=7, canonical=x, variant_id=not yet — will be auto-created)',
+            'resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)',
             'resolve     : OK (map_id=7, canonical=x, variant_id=none)',
             'resolve     : OK (map_id=7, canonical=x, variant_id=none — link it with "Link variants" on Feature Mappings › Hotels › Location)',
-            'resolve     : OK (map_id=7, canonical=x, variant_id=not yet — will be auto-created)',
+            'resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)',
         ], array_values(array_filter($lines, static fn (string $line): bool => str_starts_with($line, 'resolve     : OK'))), 'the stars; the property type goes to the feature chosen, not to the value\'s own; a resort is written only once it is linked; a region goes to its own feature');
     }
 
@@ -131,11 +132,27 @@ final class FeatureNotChosenMessagesTest extends TestCase
         self::resolveTo(['map_id' => 7, 'canonical_code' => 'x', 'cscart_variant_id' => null, 'cscart_feature_id' => 23]);
         DbStub::$getField = static fn (string $query, mixed ...$params): ?string => str_starts_with($query, 'SELECT feature_type FROM ?:product_features') ? ($params === [23] ? 'O' : 'M') : null;
 
-        self::assertContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — will be auto-created)', self::diagnosis());
-        self::assertNotContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — will be auto-created)', self::diagnosis(''));
+        self::assertContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)', self::diagnosis());
+        self::assertNotContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)', self::diagnosis(''));
 
         self::choose(['region' => 23]);
-        self::assertNotContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — will be auto-created)', self::diagnosis());
+        self::assertNotContains('resolve     : OK (map_id=7, canonical=x, variant_id=not yet — a sync uses the variant of its name, or makes one)', self::diagnosis());
+    }
+
+    /** A value the admin keeps as "Not mapped" is not written, except a region: a hotel that names one gets it. */
+    public function testTheDiagnosisOfAValueKeptAsNotMapped(): void
+    {
+        $said = static fn (string $regionName): array => array_values(array_filter(self::diagnosis($regionName), static fn (string $line): bool => str_starts_with($line, 'resolve     : OK')));
+        self::choose(['stars' => 9, 'property_type' => 23, 'resort' => 11, 'region' => 11]);
+        self::resolveTo(['map_id' => 7, 'canonical_code' => 'x', 'cscart_variant_id' => null, 'cscart_feature_id' => null, 'variant_source' => 'manual']);
+        DbStub::$getField = static fn (string $query, mixed ...$params): ?string => str_starts_with($query, 'SELECT feature_type FROM ?:product_features') ? ($params === [23] ? 'O' : 'M') : null;
+
+        $kept = 'resolve     : OK (map_id=7, canonical=x, variant_id=none — kept as "Not mapped" on Feature Mappings';
+        self::assertSame([$kept . ')', $kept . ')', $kept . ')', $kept . '; the hotel gets the region by its name)'], $said('Antalya'), 'the stars, the property type, the resort, the region');
+        self::assertSame(array_fill(0, 4, $kept . ')'), $said(''));
+
+        self::choose(['region' => 23]);
+        self::assertSame(array_fill(0, 4, $kept . ')'), $said('Antalya'), 'and nothing goes to a number');
     }
 
     public function testAddProductsDebug(): void
@@ -214,7 +231,7 @@ final class FeatureNotChosenMessagesTest extends TestCase
         self::assertSame(['completed', 1, 1, 0, ''], array_slice($log[1], 0, 5));
     }
 
-    /** Whether it starts, goes on with last night's run or has no hotel to do. */
+    /** Whether it starts, goes on with a run that stopped or has no hotel to do. */
     #[DataProvider('runs')]
     public function testAssignBoardsFailsInEveryRunWithSuchAFeature(int $hotels, int $done): void
     {
@@ -241,7 +258,7 @@ final class FeatureNotChosenMessagesTest extends TestCase
         self::assertSame($hotels > 0 ? [['failed', $why]] : [], $log, 'Recent sync activity: a run with hotels');
     }
 
-    /** @return array<string, array{0: int, 1: int}> the hotels, how many of them last night's run did */
+    /** @return array<string, array{0: int, 1: int}> the hotels, how many of them the run that stopped did */
     public static function runs(): array
     {
         return [
@@ -268,17 +285,26 @@ final class FeatureNotChosenMessagesTest extends TestCase
             return [];
         };
 
-        self::leftOff(2, 1, 23);
-        self::assertTrue((new AssignBoardsCommand())->execute()['success']);
-        self::leftOff(2, 1, 13);
-        self::assertTrue((new AssignBoardsCommand())->execute()['success']);
-        self::leftOff(2, 1, null);
-        self::assertTrue((new AssignBoardsCommand())->execute()['success']);
+        $said = [];
+        $command = new AssignBoardsCommand();
+        $command->setOutputCallback(static function (string $line) use (&$said): void {
+            $said[] = trim($line);
+        });
 
+        foreach ([23, 13, null] as $featureId) {
+            self::leftOff(2, 1, $featureId);
+            self::assertTrue($command->execute()['success']);
+        }
+
+        self::assertSame([
+            'The run that stopped was for feature #23. Starting again from the first hotel.',
+            'Resuming board assignment: 1/2 (50%) done',
+            'Resuming board assignment: 1/2 (50%) done',
+        ], array_values(array_filter($said, static fn (string $line): bool => str_contains($line, 'again from') || str_starts_with($line, 'Resuming'))));
         self::assertSame([[' LIMIT 0, 100', 13], [' LIMIT 1, 100', 13], [' LIMIT 1, 100', 0]], $batches, 'from the first hotel, and it notes the feature; from where it stopped with the same one, or when the run did not note which');
     }
 
-    /** Last night's run stopped at its time limit, with this many hotels done. */
+    /** A run stopped at its time limit, with this many hotels done. */
     private static function leftOff(int $hotels, int $done, ?int $featureId): void
     {
         if ($done > 0) {

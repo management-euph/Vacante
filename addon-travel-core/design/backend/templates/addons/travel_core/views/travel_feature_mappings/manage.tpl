@@ -86,8 +86,9 @@
         </div>
     {/foreach}
 
-    {* Values with no CS-Cart variant yet: a sync links each one the first
-       time it gives a hotel that value; "Link variants now" does it here. *}
+    {* The values with no CS-Cart variant that can get one: a sync links each
+       the first time it gives a hotel that value, "Link variants now" does
+       it here. *}
     {if $fm_list.unlinked > 0}
         <div class="travel-fm-callout">
             <div class="travel-fm-callout__body">

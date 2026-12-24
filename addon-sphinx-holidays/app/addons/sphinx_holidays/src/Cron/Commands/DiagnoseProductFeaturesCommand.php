@@ -289,20 +289,23 @@ class DiagnoseProductFeaturesCommand extends AbstractSyncCommand
      * What a sync does with a value that has no CS-Cart variant yet, by the
      * rules of SphinxFeatureAssigner: a region goes to its own feature when
      * it has one, or by its name to the one chosen when its own cannot hold
-     * it; a resort is written only once an admin linked it.
+     * it or the admin keeps it as "Not mapped"; a resort is written only once
+     * an admin linked it.
      *
      * @param array<string, mixed> $mapping
      */
     private static function unlinked(string $featureType, array $mapping, string $regionName): string
     {
         $own = $featureType === 'region' ? TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0) : 0;
-        $written = self::isWritten($own)
-            || (($own <= 0 || $regionName !== '') && self::isWritten(FeatureMapper::getFeatureId($featureType)));
+        $chosen = self::isWritten(FeatureMapper::getFeatureId($featureType));
+        $byName = $chosen && $regionName !== '';
+        $written = $byName || ($own > 0 ? self::isWritten($own) : $chosen);
 
         return match (true) {
+            ($mapping['variant_source'] ?? '') === 'manual' => 'none — kept as "Not mapped" on Feature Mappings' . ($byName ? '; the hotel gets the region by its name' : ''),
             !$written => 'none',
             $featureType === 'resort' => 'none — link it with "Link variants" on Feature Mappings › Hotels › Location',
-            default => 'not yet — will be auto-created',
+            default => 'not yet — a sync uses the variant of its name, or makes one',
         };
     }
 

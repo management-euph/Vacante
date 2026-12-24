@@ -475,20 +475,62 @@ class SphinxFeatureAssignerTest extends TestCase
         ];
     }
 
-    /** One the admin pinned with no variant stays as it is; the hotel gets the region by its name. */
-    public function testAPinnedRegionWithNoVariantIsLeftAlone(): void
+    /** @return array<string, array{0: string, 1: int|null, 2: array<string, mixed>}> the detail's setting, the value's own feature, the hotel */
+    public static function valuesKeptAsNotMapped(): array
+    {
+        return [
+            'the stars' => ['property_rating', null, ['classification' => 4]],
+            'the property type' => ['property_type', 20, ['property_type' => 'hotel']],
+            'a meal plan' => ['meals', null, ['boards_json' => '["AI"]']],
+            'a travel group' => ['travel_group', 20, ['is_adults_only' => 'Y']],
+            'a facility' => ['hotel_facility', null, ['facilities_json' => '[{"id":"5","name":"Casino"}]']],
+            'a facility with a feature of its own' => ['hotel_facility', 20, ['facilities_json' => '[{"id":"5","name":"Casino"}]']],
+        ];
+    }
+
+    /**
+     * "Not mapped" and "Keep this variant" on the value's page: the hotels
+     * do not get it, though the feature has a variant of its name.
+     * @param array<string, mixed> $hotel
+     */
+    #[DataProvider('valuesKeptAsNotMapped')]
+    public function testAValueKeptAsNotMappedStaysOff(string $setting, ?int $ownFeature, array $hotel): void
+    {
+        Registry::set('addons.travel_core.feature_id_' . $setting, 20);
+        $this->repo->method('findByAlias')->willReturnCallback(static fn (string $source, string $type): array => ['map_id' => 1, 'feature_type' => $type, 'display_name_en' => 'A value', 'cscart_feature_id' => $ownFeature, 'cscart_variant_id' => null, 'variant_source' => 'manual']);
+        $this->repo->expects($this->never())->method('updateFeatureId');
+        $this->repo->expects($this->never())->method('updateVariantId');
+        DbStub::$getField = self::listFeature(static fn (string $query): ?int => match (true) {
+            str_contains($query, 'SELECT COUNT(*) FROM ?:travel_feature_map') => 1,
+            str_contains($query, 'vd.variant = ?s') => 7,
+            default => null,
+        }, 'M');
+        DbStub::$query = fn (string $query): int => $this->fail('nothing is written: ' . $query);
+
+        $this->assigner->assignAll(42, $hotel);
+    }
+
+    /**
+     * Such a region stays as it is too, with a feature of its own or none,
+     * and so does one whose English name was cleared: nothing is made for
+     * them, and the hotel gets its region by the name it has.
+     */
+    public function testARegionThatIsNotLinkedGoesByItsName(): void
     {
         Registry::set('addons.travel_core.feature_id_region', 20);
-        $this->repo->method('findByAlias')->willReturn(['map_id' => 1, 'feature_type' => 'region', 'display_name_en' => 'The coast', 'cscart_feature_id' => null, 'cscart_variant_id' => null, 'variant_source' => 'manual']);
+        $region = ['map_id' => 1, 'feature_type' => 'region', 'display_name_en' => 'The coast', 'cscart_feature_id' => null, 'cscart_variant_id' => null, 'variant_source' => 'manual'];
+        $this->repo->method('findByAlias')->willReturnOnConsecutiveCalls($region, ['cscart_feature_id' => 20] + $region, ['display_name_en' => '', 'variant_source' => 'auto'] + $region);
         $this->repo->expects($this->never())->method('updateFeatureId');
         $this->repo->expects($this->never())->method('updateVariantId');
         DbStub::$getField = self::listFeature(static fn (string $query, mixed ...$params): ?int => ($params[0] ?? null) === 'Burgas' ? 7 : null);
         DbStub::$getFields = static fn (string $query): array => str_contains($query, '?:languages') ? ['en'] : [];
         $written = self::writtenTo();
 
-        $this->assigner->assignAll(42, ['region_id' => '55', 'region_name' => 'Burgas']);
+        foreach ([42 => '55', 43 => '56', 44 => '57'] as $productId => $regionId) {
+            $this->assigner->assignAll($productId, ['region_id' => $regionId, 'region_name' => 'Burgas']);
+        }
 
-        $this->assertSame([[42, 20, 7]], $written->getArrayCopy());
+        $this->assertSame([[42, 20, 7], [43, 20, 7], [44, 20, 7]], $written->getArrayCopy());
     }
 
     /** As with one that has a feature: none is made before the admin, or another supplier's sync, linked a first one there. */
