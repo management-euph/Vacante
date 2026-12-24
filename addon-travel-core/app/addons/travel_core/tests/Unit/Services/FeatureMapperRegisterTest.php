@@ -53,4 +53,38 @@ final class FeatureMapperRegisterTest extends TestCase
 
         self::assertSame(7, FeatureMapper::registerUnmapped('novoton', 'resort', 'SIDE'));
     }
+
+    /** @return array<string, array{0: string, 1: list<string>}> the type a caller names => the types looked in */
+    public static function switchedOffTypes(): array
+    {
+        return [
+            'a facility is in any of the three' => ['hotel_facility', FeatureMapper::FACILITY_TYPES],
+            'a place is in its own' => ['resort', ['resort']],
+            'a star rating too' => ['stars', ['stars']],
+        ];
+    }
+
+    /** @param list<string> $types */
+    #[DataProvider('switchedOffTypes')]
+    public function testAValueThatIsSwitchedOffStaysOff(string $type, array $types): void
+    {
+        $repo = $this->createMock(FeatureMapRepositoryInterface::class);
+        $repo->expects(self::once())->method('hasInactiveAlias')->with('sphinx', $types, '12')->willReturn(true);
+        $repo->expects(self::never())->method('insertMapping');
+        $repo->expects(self::never())->method('trackUnmapped');
+        FeatureMapper::setRepository($repo);
+
+        self::assertNull(FeatureMapper::handleUnmapped('sphinx', $type, '12', 'Casino'));
+        self::assertNull(FeatureMapper::handleUnmapped('sphinx', $type, '12', 'Casino'));
+    }
+
+    public function testANewFacilityIsStillRegistered(): void
+    {
+        $repo = $this->createMock(FeatureMapRepositoryInterface::class);
+        $repo->method('hasInactiveAlias')->willReturn(false);
+        $repo->expects(self::once())->method('insertMapping')->willReturn(8);
+        FeatureMapper::setRepository($repo);
+
+        self::assertSame(8, FeatureMapper::handleUnmapped('sphinx', 'hotel_facility', '12', 'Casino'));
+    }
 }

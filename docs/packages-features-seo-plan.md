@@ -159,21 +159,23 @@ the suppliers' code on a stand-in store:
   many there are, leave them, or take them off), and whether the facilities
   move the same way.
 
-**Older bugs found on the way** (2026-12-24), not fixed, in `main` before this
-branch too:
+**Older bugs found on the way** (2026-12-24), in `main` before this branch too.
+Fixed on it:
 
 - Sphinx meal plans: the hotels are stored with Travel Core's codes (AI, HB,
-  BB), while the provider values seeded for Sphinx are its names ("All
-  Inclusive"). Only RO is both, so only "Room Only" reaches the hotels.
+  BB), and only the provider's names ("All Inclusive") were seeded, so only
+  "Room Only" reached the hotels. The codes are seeded now too.
 - Sphinx "Adults Only": `assign_boards` and `update_products` read the hotels
-  without `is_adults_only`, so they take the travel group off again.
+  without `is_adults_only`, so they took the travel group off again.
 - Novoton, in a checkbox feature: a hotel whose stars, property type or
-  resort change keeps the old value beside the new one
-  (`FeatureMapper::assignFeatureViaCore()` only adds there). "Adults Only"
-  stays on a hotel that no longer is, whatever the feature's style.
-- A facility or a place that is switched off ("Active" unticked) comes back
-  as a new value: the look-up reads the active ones only, and the sync then
-  registers it again. "Not mapped" with "Keep this variant" does keep it off.
+  resort changes no longer keeps the old value beside the new one.
+- A facility or a resort that is switched off ("Active" unticked) no longer
+  comes back as a new value (`FeatureMapper::isSwitchedOff()`). A city or a
+  region is still written by its name.
+
+Not fixed:
+
+- Novoton: "Adults Only" stays on a hotel that no longer is.
 - After a linked variant is deleted in CS-Cart, Sphinx goes on writing its
   number.
 - With Romanian as the only active language, an old value is not taken off a

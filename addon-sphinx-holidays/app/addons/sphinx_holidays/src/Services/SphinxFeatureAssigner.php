@@ -385,8 +385,10 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
             $mapping = $entry['mapping'];
 
             if ($mapping === null) {
-                FeatureMapper::handleUnmapped(self::API_SOURCE, 'hotel_facility', $entry['id'], $entry['name']);
-                $unmapped[] = $entry['id'] . ':' . $entry['name'];
+                if (!FeatureMapper::isSwitchedOff(self::API_SOURCE, 'hotel_facility', $entry['id'])) {
+                    FeatureMapper::handleUnmapped(self::API_SOURCE, 'hotel_facility', $entry['id'], $entry['name']);
+                    $unmapped[] = $entry['id'] . ':' . $entry['name'];
+                }
                 continue;
             }
 

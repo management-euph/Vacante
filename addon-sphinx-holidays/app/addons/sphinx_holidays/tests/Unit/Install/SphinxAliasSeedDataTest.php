@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Install;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\SphinxHolidays\Api\SphinxNormalizer;
 use Tygh\Addons\SphinxHolidays\Install\SphinxAliasSeedData;
 
 /**
@@ -44,6 +45,21 @@ final class SphinxAliasSeedDataTest extends TestCase
         self::assertSame('FB', $boards['Pensiune completă']);
         self::assertSame('BB', $boards['Mic dejun']);
         self::assertSame('UAI', $boards['Ultra All Inclusive']);
+    }
+
+    /** boards_json holds the normalizer's codes, so each of them has to resolve. */
+    public function testEveryCodeAHotelIsStoredWithIsAValueToo(): void
+    {
+        $boards = SphinxAliasSeedData::boardAliases();
+
+        foreach (array_unique([...array_values($boards), 'UAI', 'AIL', 'AI', 'FB', 'HB', 'BB', 'RO', 'SC']) as $code) {
+            self::assertSame($code, $boards[$code] ?? null);
+        }
+        $normalizer = new SphinxNormalizer();
+        foreach (array_keys($boards) as $name) {
+            $code = $normalizer->normalizeBoardCode((string) $name);
+            self::assertTrue($code === null || isset($boards[$code]), (string) $name);
+        }
     }
 
     public function testSeederReadsTheDataClassInsteadOfInlineArrays(): void

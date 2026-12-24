@@ -306,7 +306,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 // Check if already mapped (facility could be hotel_facility, room_facility, or beach_access)
                 $mapping = FeatureMapper::resolveFacility($provider, $facilityId);
-                if (empty($mapping)) {
+                if (empty($mapping) && !FeatureMapper::isSwitchedOff($provider, 'hotel_facility', $facilityId)) {
                     // Track as unmapped — default to hotel_facility
                     FeatureMapper::trackUnmapped($provider, 'hotel_facility', $facilityId, $facilityName);
                     $newUnmapped++;

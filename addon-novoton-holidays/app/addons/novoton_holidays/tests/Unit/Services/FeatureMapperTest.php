@@ -83,6 +83,24 @@ final class FeatureMapperTest extends TestCase
         self::assertSame(in_array($style, FeatureValueWriter::STYLES['list'], true), $written, 'the styles the page says are fine');
     }
 
+    /** A hotel that goes from 4 to 5 stars does not keep both in a checkbox feature. */
+    public function testTheEarlierValueLeavesACheckboxFeature(): void
+    {
+        $this->storeWithAFeatureOfStyle('M');
+        $removed = [];
+        DbStub::$getFields = static fn (string $q): array => str_contains($q, '?:languages') ? ['en'] : [480];
+        DbStub::$query = static function (string $q, mixed ...$params) use (&$removed): int {
+            if (str_starts_with($q, 'DELETE')) {
+                $removed[] = $params;
+            }
+
+            return 1;
+        };
+
+        self::assertTrue((new FeatureMapper())->assignFeatureViaCore(5, 'stars', '5'));
+        self::assertSame([[9, 5, 480]], $removed);
+    }
+
     /** @param list<string> $expected */
     #[DataProvider('styles')]
     public function testMealsFacilitiesAndPlacesFollowTheSameRule(string $style, array $expected): void

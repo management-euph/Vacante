@@ -30,6 +30,9 @@ class FeatureMapper implements FeatureMapperInterface
     /** @var array<string, array<string, mixed>|null> Per-request in-memory cache for resolve() results */
     private static array $cache = [];
 
+    /** @var array<string, bool> Per-request in-memory cache for isSwitchedOff() results */
+    private static array $switchedOff = [];
+
     /** @var array<string, true> Per-request deduplication for trackUnmapped() */
     private static array $trackedUnmapped = [];
 
@@ -200,16 +203,35 @@ class FeatureMapper implements FeatureMapperInterface
     // ── Unmapped value handling ──
 
     /**
+     * Is a value that does not resolve one the admin switched off ("Active"
+     * unticked)? It is known, so it is neither unmapped nor registered again.
+     * A facility is looked up in all three facility types: callers do not
+     * know which one it is in.
+     */
+    public static function isSwitchedOff(string $apiSource, string $featureType, string $apiValue): bool
+    {
+        $types = in_array($featureType, self::FACILITY_TYPES, true) ? self::FACILITY_TYPES : [$featureType];
+
+        return self::$switchedOff[$apiSource . "\0" . $types[0] . "\0" . $apiValue]
+            ??= self::getRepository()->hasInactiveAlias($apiSource, $types, $apiValue);
+    }
+
+    /**
      * Handle an unmapped API value based on feature type classification.
      *
      * - Strict types: log a warning + track in travel_unmapped_values
      * - Dynamic types: auto-register as a new mapping row + alias
+     * - A value the admin switched off: nothing
      *
      * @return int|null map_id of the auto-registered row (dynamic), or null (strict/failed)
      */
     #[\Override]
     public static function handleUnmapped(string $apiSource, string $featureType, string $apiValue, string $apiLabel = ''): ?int
     {
+        if (self::isSwitchedOff($apiSource, $featureType, $apiValue)) {
+            return null;
+        }
+
         // Always track in unmapped_values for visibility
         self::trackUnmapped($apiSource, $featureType, $apiValue, $apiLabel);
 
@@ -335,6 +357,7 @@ class FeatureMapper implements FeatureMapperInterface
         }
 
         self::$cache = [];
+        self::$switchedOff = [];
         self::$trackedUnmapped = [];
         self::$featureIdCache = [];
     }

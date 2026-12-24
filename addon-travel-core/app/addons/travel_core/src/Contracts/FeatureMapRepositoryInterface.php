@@ -22,6 +22,13 @@ interface FeatureMapRepositoryInterface
     public function findByAlias(string $apiSource, string $featureType, string $apiValue): ?array;
 
     /**
+     * Is an alias of the value on a mapping that is switched off ("Active" unticked)?
+     *
+     * @param string[] $featureTypes
+     */
+    public function hasInactiveAlias(string $apiSource, array $featureTypes, string $apiValue): bool;
+
+    /**
      * Get display name for a canonical code.
      */
     public function getDisplayName(string $featureType, string $canonicalCode, string $lang = 'en'): string;

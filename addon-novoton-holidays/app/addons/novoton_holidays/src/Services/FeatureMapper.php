@@ -23,7 +23,6 @@ class FeatureMapper
 {
     use CsCartFeatureAssignment {
         assignSelectBoxValue as private assignSelectBox;
-        assignCheckboxValue as private assignCheckbox;
         syncCheckboxValues as private syncCheckboxes;
     }
 
@@ -58,7 +57,8 @@ class FeatureMapper
         return match ($this->featureType($featureId)) {
             // One value: a list or a brand. A number list holds no words.
             'S', 'E' => $this->assignSelectBox($productId, $featureId, $variantId),
-            'M' => $this->assignCheckbox($productId, $featureId, $variantId),
+            // One value here too: the hotel's earlier stars, type or resort goes
+            'M' => $this->syncCheckboxes($productId, $featureId, [$variantId]) > 0,
             default => false,
         };
     }

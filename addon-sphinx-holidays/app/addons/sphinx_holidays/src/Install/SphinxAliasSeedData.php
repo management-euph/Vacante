@@ -16,6 +16,9 @@ final class SphinxAliasSeedData
     /**
      * Board/meal-plan free text => canonical board code (exact match).
      *
+     * The codes are values too: sphinx_hotels.boards_json holds them
+     * (SphinxNormalizer::normalizeBoard()), not the API's own names.
+     *
      * @return array<int|string, string>
      */
     public static function boardAliases(): array
@@ -39,7 +42,6 @@ final class SphinxAliasSeedData
             'Fără masă' => 'RO',
             'Room Only' => 'RO',
             'ROOM ONLY' => 'RO',
-            'RO' => 'RO',
             'Self Catering' => 'SC',
             'SELF CATERING' => 'SC',
             'FULL BOARD' => 'FB',
@@ -48,6 +50,15 @@ final class SphinxAliasSeedData
             'BUFFET BREAKFAST' => 'BB',
             'ULTRA ALL INCLUSIVE' => 'UAI',
             'PLATINUM ALL INCLUSIVE' => 'AI',
+            // The codes a hotel is stored with
+            'UAI' => 'UAI',
+            'AI' => 'AI',
+            'AIL' => 'AIL',
+            'FB' => 'FB',
+            'HB' => 'HB',
+            'BB' => 'BB',
+            'RO' => 'RO',
+            'SC' => 'SC',
         ];
     }
 

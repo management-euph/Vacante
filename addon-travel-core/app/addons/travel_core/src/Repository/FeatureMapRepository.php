@@ -51,6 +51,28 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
         return $result === [] ? null : $result;
     }
 
+    #[\Override]
+    public function hasInactiveAlias(string $apiSource, array $featureTypes, string $apiValue): bool
+    {
+        return TypeCoerce::toInt(db_get_field(
+            "SELECT m.map_id
+             FROM ?:travel_api_alias a
+             JOIN ?:travel_feature_map m ON m.map_id = a.map_id
+             WHERE a.api_source = ?s AND m.feature_type IN (?a) AND m.status = 'D'
+               AND (
+                   a.api_value = ?s
+                   OR (a.match_type = 'prefix' AND ?s LIKE CONCAT(a.api_value, '%'))
+                   OR (a.match_type = 'contains' AND ?s LIKE CONCAT('%', a.api_value, '%'))
+               )
+             LIMIT 1",
+            $apiSource,
+            $featureTypes,
+            $apiValue,
+            $apiValue,
+            $apiValue,
+        )) > 0;
+    }
+
     /** @return array<string, mixed>|null */
     #[\Override]
     public function findByCode(string $featureType, string $canonicalCode): ?array
