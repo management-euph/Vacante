@@ -6,10 +6,10 @@ namespace Tygh\Addons\TravelCore\Services;
 
 /**
  * The admin's mapping of a circuit's facts to CS-Cart product features
- * (Feature Mappings › Circuits): the feature group, one feature per fact,
- * and for the facts with a closed list (transport, month) the feature
- * value each one is linked to. Kept as one JSON document in storage_data,
- * like the SEO templates: no table, nothing to migrate (FeatureMappingDocument).
+ * (Feature Mappings › Circuits): one feature per fact, and for the facts
+ * with a closed list (transport, month) the feature value each one is linked
+ * to. Kept as one JSON document in storage_data, like the SEO templates: no
+ * table, nothing to migrate (FeatureMappingDocument).
  *
  * @phpstan-import-type Mapping from FeatureMappingDocument
  */

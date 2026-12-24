@@ -9,11 +9,13 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 /**
  * The stored shape of a Feature Mappings tab that writes facts to CS-Cart
  * features (Circuits: CircuitFeatureConfig; Packages: PackageFeatureConfig):
- * the tab's feature group, one feature per fact, and for the facts with a
- * closed list (transport, month) the feature value each one is linked to.
- * One JSON document in storage_data per tab: no table, nothing to migrate.
+ * one feature per fact, and for the facts with a closed list (transport,
+ * month) the feature value each one is linked to. One JSON document in
+ * storage_data per tab: no table, nothing to migrate. A document saved while
+ * the page still chose a feature group carries a 'group_id': it is ignored,
+ * and the next save writes the document without it.
  *
- * @phpstan-type Mapping array{group_id: int, features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}}
+ * @phpstan-type Mapping array{features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}}
  */
 final class FeatureMappingDocument
 {
@@ -61,7 +63,6 @@ final class FeatureMappingDocument
         }
 
         return [
-            'group_id' => max(0, TypeCoerce::toInt($raw['group_id'] ?? 0)),
             'features' => $features,
             'values' => ['transport' => $transport, 'month' => $month],
         ];

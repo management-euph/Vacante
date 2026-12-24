@@ -1,60 +1,49 @@
 {*
  * Feature Mappings › Circuits — which CS-Cart feature each circuit fact is
- * written to. The feature keeps its own style (number, text, list), so the
- * storefront filters stay CS-Cart's. Transport and month are linked to the
- * values the admin created; countries, departure cities and tags get a
- * value created when it is missing. Every feature is offered, the tab's
- * group first (components/feature_select.tpl), chosen in the bar at the top
- * (components/feature_group_bar.tpl).
+ * written to (CircuitFeaturesPageView). The feature keeps its own style
+ * (number, text, list), so the storefront filters stay CS-Cart's. Transport
+ * and month are linked to the values the admin created; countries, departure
+ * cities and tags get a value created when it is missing. Every feature is
+ * listed, by CS-Cart feature group; one that Hotels or Packages uses can't be
+ * chosen (components/feature_select.tpl).
  *}
 {capture name="mainbox"}
 
 {include file="addons/travel_core/views/travel_feature_mappings/tabs.tpl"}
 
+{$cp = $circuit_page}
+
 <p class="travel-fm-intro">{__("travel_core.fmc_intro")}</p>
+
+{include file="addons/travel_core/components/feature_attention.tpl" lines=$cp.attention}
 
 <form action="{"travel_circuit_features.update"|fn_url}" method="post" name="circuit_features_form" class="form-horizontal">
     <input type="hidden" name="security_hash" value="{$security_hash}">
-
-    {include file="addons/travel_core/components/feature_group_bar.tpl"
-        id="fmc_group"
-        name="circuit_features[group_id]"
-        label=__("travel_core.fmc_group")
-        groups=$circuit_groups
-        group_id=$circuit_group_id
-        group_name=$circuit_group_name
-        summary=$circuit_summary
-    }
 
     <div class="table-responsive-wrapper">
     <table class="table table-middle table--relative table-responsive">
         <thead>
             <tr>
-                <th width="18%">{__("travel_core.fmc_col_fact")}</th>
-                <th width="24%">{__("travel_core.fmc_col_feature")}</th>
-                <th width="16%">{__("travel_core.fmc_col_type")}</th>
+                <th width="16%">{__("travel_core.fmc_col_fact")}</th>
+                <th width="28%">{__("travel_core.fmc_col_feature")}</th>
+                <th width="15%">{__("travel_core.fmc_col_type")}</th>
                 <th>{__("travel_core.fmc_col_rule")}</th>
             </tr>
         </thead>
         <tbody>
-        {foreach $circuit_fields as $field}
-            {$selected = $circuit_config.features.$field}
+        {foreach $cp.rows as $row}
+            {$field = $row.field}
             <tr>
                 <td data-th="{__("travel_core.fmc_col_fact")}"><strong>{__("travel_core.fmc_field_`$field`")}</strong></td>
                 <td data-th="{__("travel_core.fmc_col_feature")}">
                     {include file="addons/travel_core/components/feature_select.tpl"
                         name="circuit_features[features][`$field`]"
-                        selected=$selected
-                        optgroups=$circuit_optgroups
-                        placement=$circuit_placement.$field
+                        choice=$row.choice
+                        optgroups=$cp.optgroups
                         label=__("travel_core.fmc_field_`$field`")
-                        group_id=$circuit_group_id
-                        group_name=$circuit_group_name
                     }
                 </td>
-                <td data-th="{__("travel_core.fmc_col_type")}">
-                    {if $selected && $circuit_feature_list.$selected}{$feature_style = $circuit_feature_list.$selected.style}{__("travel_core.fmc_type_`$feature_style`")}{else}<span class="muted">—</span>{/if}
-                </td>
+                <td data-th="{__("travel_core.fmc_col_type")}">{include file="addons/travel_core/components/feature_need.tpl"}</td>
                 <td data-th="{__("travel_core.fmc_col_rule")}">{__("travel_core.fmc_rule_`$field`")}</td>
             </tr>
         {/foreach}
@@ -63,15 +52,15 @@
     </div>
 
     <h4>{__("travel_core.fmc_transport_values")}</h4>
-    {if $transport_variants}
-        {foreach $circuit_transports as $code}
+    {if $cp.transport_variants}
+        {foreach $cp.transports as $code}
             <div class="control-group">
                 <label class="control-label" for="fmc_transport_{$code}"><code>{$code}</code></label>
                 <div class="controls">
                     <select id="fmc_transport_{$code}" name="circuit_features[values][transport][{$code}]">
                         <option value="0">{__("travel_core.fmc_not_linked")}</option>
-                        {foreach $transport_variants as $variant_id => $variant_name}
-                            <option value="{$variant_id}"{if $circuit_config.values.transport.$code == $variant_id} selected="selected"{/if}>{$variant_name}</option>
+                        {foreach $cp.transport_variants as $variant_id => $variant_name}
+                            <option value="{$variant_id}"{if $cp.values.transport.$code == $variant_id} selected="selected"{/if}>{$variant_name|escape:"html"}</option>
                         {/foreach}
                     </select>
                 </div>
@@ -82,7 +71,7 @@
     {/if}
 
     <h4>{__("travel_core.fmc_month_values")}</h4>
-    {if $month_variants}
+    {if $cp.month_variants}
         <p class="muted">{__("travel_core.fmc_month_hint")}</p>
         {for $month = 1 to 12}
             <div class="control-group">
@@ -90,8 +79,8 @@
                 <div class="controls">
                     <select id="fmc_month_{$month}" name="circuit_features[values][month][{$month}]">
                         <option value="0">{__("travel_core.fmc_not_linked")}</option>
-                        {foreach $month_variants as $variant_id => $variant_name}
-                            <option value="{$variant_id}"{if $circuit_config.values.month.$month == $variant_id} selected="selected"{/if}>{$variant_name}</option>
+                        {foreach $cp.month_variants as $variant_id => $variant_name}
+                            <option value="{$variant_id}"{if $cp.values.month.$month == $variant_id} selected="selected"{/if}>{$variant_name|escape:"html"}</option>
                         {/foreach}
                     </select>
                 </div>
@@ -102,14 +91,17 @@
     {/if}
 
     <div class="buttons-container">
-        <span class="travel-fg-unsaved" data-travel-fg-unsaved hidden>{__("travel_core.fg_unsaved")}</span>
-        <button type="submit" class="btn btn-primary">{__("save")}</button>
+        {include file="addons/travel_core/components/feature_form_foot.tpl"}
     </div>
 </form>
 
-<form action="{"travel_circuit_features.apply"|fn_url}" method="post" class="form-inline" style="margin-top: 15px;">
+{* cm-confirm asks first *}
+<form action="{"travel_circuit_features.apply"|fn_url}" method="post" class="form-inline travel-fm-apply" data-travel-fg-apply="{$cp.apply.count}">
     <input type="hidden" name="security_hash" value="{$security_hash}">
-    <button type="submit" class="btn" onclick="return confirm('{__("travel_core.fmc_apply_confirm")|escape:"javascript"}');">
+    {include file="addons/travel_core/components/feature_apply_check.tpl" apply=$cp.apply}
+    <button type="submit"
+            class="btn cm-confirm"
+            data-ca-confirm-text="{__("travel_core.fmc_apply_confirm")|escape:"html"}"{if $cp.apply.count <= 0} disabled="disabled"{/if}>
         <i class="icon-magic"></i> {__("travel_core.fmc_apply")}
     </button>
     <span class="muted">{__("travel_core.fmc_apply_hint")}</span>

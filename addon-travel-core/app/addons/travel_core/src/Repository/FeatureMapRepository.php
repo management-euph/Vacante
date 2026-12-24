@@ -6,6 +6,7 @@ namespace Tygh\Addons\TravelCore\Repository;
 
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\FacilityLabelResolver;
 use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 
 /**
@@ -48,6 +49,28 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
         ));
 
         return $result === [] ? null : $result;
+    }
+
+    #[\Override]
+    public function hasInactiveAlias(string $apiSource, array $featureTypes, string $apiValue): bool
+    {
+        return TypeCoerce::toInt(db_get_field(
+            "SELECT m.map_id
+             FROM ?:travel_api_alias a
+             JOIN ?:travel_feature_map m ON m.map_id = a.map_id
+             WHERE a.api_source = ?s AND m.feature_type IN (?a) AND m.status = 'D'
+               AND (
+                   a.api_value = ?s
+                   OR (a.match_type = 'prefix' AND ?s LIKE CONCAT(a.api_value, '%'))
+                   OR (a.match_type = 'contains' AND ?s LIKE CONCAT('%', a.api_value, '%'))
+               )
+             LIMIT 1",
+            $apiSource,
+            $featureTypes,
+            $apiValue,
+            $apiValue,
+            $apiValue,
+        )) > 0;
     }
 
     /** @return array<string, mixed>|null */
@@ -418,6 +441,43 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
         return $counts;
     }
 
+    /** @return list<array{feature_type: string, feature_id: int, values: int, name: string}> */
+    #[\Override]
+    public function getValueFeatures(string $langCode): array
+    {
+        $rows = self::asRowList(db_get_array(
+            "SELECT u.feature_type, u.cscart_feature_id, u.value_count, m.canonical_code, m.display_name_en, m.display_name_ro
+             FROM (
+                 SELECT feature_type, cscart_feature_id, COUNT(*) AS value_count, MIN(map_id) AS map_id
+                 FROM ?:travel_feature_map
+                 WHERE status = 'A' AND cscart_feature_id > 0
+                 GROUP BY feature_type, cscart_feature_id
+             ) u
+             JOIN ?:travel_feature_map m ON m.map_id = u.map_id
+             ORDER BY u.feature_type, u.cscart_feature_id",
+        ));
+
+        $features = [];
+        foreach ($rows as $row) {
+            $count = TypeCoerce::toInt($row['value_count'] ?? 0);
+            $name = '';
+            foreach ($count === 1 ? [FacilityLabelResolver::column($langCode), 'display_name_en', 'canonical_code'] : [] as $column) {
+                $name = trim(TypeCoerce::toString($row[$column] ?? ''));
+                if ($name !== '') {
+                    break;
+                }
+            }
+            $features[] = [
+                'feature_type' => TypeCoerce::toString($row['feature_type'] ?? ''),
+                'feature_id' => TypeCoerce::toInt($row['cscart_feature_id'] ?? 0),
+                'values' => $count,
+                'name' => $name,
+            ];
+        }
+
+        return $features;
+    }
+
     /** @return array<string, mixed> */
     #[\Override]
     public function getGlobalStats(): array
@@ -642,20 +702,6 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
             "ORDER BY {$idCol} LIMIT ?i, ?i",
             $offset,
             $limit,
-        ));
-    }
-
-    /** @return list<array<string, mixed>> */
-    #[\Override]
-    public function findAllCsCartFeatures(string $langCode): array
-    {
-        // feature_name: the name Products › Features shows (FeatureCatalog::nameSql()).
-        return self::asRowList(db_get_array(
-            'SELECT f.feature_id, f.feature_type, ' . FeatureCatalog::nameSql('fd') . ' AS feature_name
-             FROM ?:product_features f
-             LEFT JOIN ?:product_features_descriptions fd ON f.feature_id = fd.feature_id AND fd.lang_code = ?s
-             ORDER BY feature_name, f.feature_id',
-            $langCode,
         ));
     }
 

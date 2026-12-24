@@ -23,7 +23,9 @@ use Tygh\Addons\TravelCore\Dto\Package\PackageFeatureFacts;
  * hotel lacks clears its feature: a hotel with no departure ahead has every
  * mapped package feature cleared, one reached by coach only has no airport.
  * A feature that holds one of the hotel's own details (Feature Mappings ›
- * Hotels) is never written: the two would overwrite each other.
+ * Hotels), or a single value of one, is never written: the two would
+ * overwrite each other. A value linked while the fact had another feature
+ * is not written either.
  *
  * @phpstan-import-type Mapping from FeatureMappingDocument
  */
@@ -35,7 +37,7 @@ final class PackageFeatureAssigner
     public const string REPORT_CLEARED = 'cleared';
 
     public const string REPORT_NOT_LINKED = 'value not linked';
-    public const string REPORT_STYLE = 'feature style cannot hold values';
+    public const string REPORT_STYLE = 'feature style cannot hold this detail';
     public const string REPORT_HOTEL_DETAIL = 'the feature holds a hotel detail (Feature Mappings › Hotels)';
 
     private readonly FeatureValueWriter $writer;
@@ -43,13 +45,13 @@ final class PackageFeatureAssigner
     /** @var array<string, string> field => what became of it, for the last assign() (REPORT_* values) */
     private array $report = [];
 
-    /** @var array<int, true>|null the features of the hotel details, never written here */
+    /** @var array<int, true>|null the features that hold hotel details or single hotel values, never written here */
     private ?array $hotelFeatures;
 
     /**
      * @param Mapping|null $config the mapping; null reads the saved one
      * @param FeatureValueWriter|null $writer one per run: it remembers the features' values
-     * @param list<int>|null $hotelFeatureIds the features of the hotel details (HotelFeatureSettings::features()); null reads them
+     * @param list<int>|null $hotelFeatureIds the features written for the hotels (FeatureUses::hotelFeatureIds()); null reads them
      */
     public function __construct(private ?array $config = null, ?FeatureValueWriter $writer = null, ?array $hotelFeatureIds = null)
     {
@@ -125,19 +127,16 @@ final class PackageFeatureAssigner
     }
 
     /**
-     * The style a fact's feature needs: '' when a feature of $type can hold
-     * it, else what to choose instead: 'checkbox' (a single checkbox),
-     * 'number' (a number, a text or a list) or 'list' (a list of values).
-     * The Packages tab flags it; nothing is written until it fits.
-     *
-     * @param string $type the feature's feature_type ('' when it no longer exists)
+     * The style a fact's feature needs, a key of FeatureValueWriter::STYLES.
+     * The Packages tab flags a feature of another style; nothing is written
+     * until it fits.
      */
-    public static function styleNeeded(string $field, string $type): string
+    public static function need(string $field): string
     {
         return match ($field) {
-            'available' => $type === FeatureValueWriter::CHECKBOX ? '' : 'checkbox',
-            'nights' => in_array($type, FeatureValueWriter::NUMBER_TYPES, true) ? '' : 'number',
-            default => in_array($type, FeatureValueWriter::VARIANT_TYPES, true) ? '' : 'list',
+            'available' => 'checkbox',
+            'nights' => 'number',
+            default => 'list',
         };
     }
 
@@ -156,17 +155,15 @@ final class PackageFeatureAssigner
      */
     private function problem(string $field, int $featureId, array $config): string
     {
-        $this->hotelFeatures ??= array_fill_keys(array_values(array_filter(HotelFeatureSettings::features())), true);
+        $this->hotelFeatures ??= array_fill_keys(FeatureUses::hotelFeatureIds(), true);
         if (isset($this->hotelFeatures[$featureId])) {
             return self::REPORT_HOTEL_DETAIL;
         }
-        if (self::styleNeeded($field, $this->writer->type($featureId)) !== '') {
+        if (!in_array($this->writer->type($featureId), FeatureValueWriter::STYLES[self::need($field)], true)) {
             return self::REPORT_STYLE;
         }
-        if ($field === 'transport' && array_filter($config['values']['transport']) === []) {
-            return self::REPORT_NOT_LINKED;
-        }
-        if ($field === 'month' && array_filter($config['values']['month']) === []) {
+        if (isset($config['values'][$field]) && $this->writer->ownLinks($featureId, $config['values'][$field]) === []) {
+            // Transport and month: none of the feature's values is linked.
             return self::REPORT_NOT_LINKED;
         }
 
@@ -181,8 +178,8 @@ final class PackageFeatureAssigner
     private function write(int $productId, string $field, int $featureId, PackageFeatureFacts $facts, array $links): string
     {
         return match ($field) {
-            'transport' => $this->linked($productId, $featureId, FeatureValueWriter::linkedVariants($facts->transports, $links['transport']), $facts->transports === []),
-            'month' => $this->linked($productId, $featureId, FeatureValueWriter::linkedVariants($facts->months, $links['month']), $facts->months === []),
+            'transport' => $this->linked($productId, $featureId, FeatureValueWriter::linkedVariants($facts->transports, $this->writer->ownLinks($featureId, $links['transport'])), $facts->transports === []),
+            'month' => $this->linked($productId, $featureId, FeatureValueWriter::linkedVariants($facts->months, $this->writer->ownLinks($featureId, $links['month'])), $facts->months === []),
             'departure_city' => $this->named($productId, $featureId, $facts->departureCities),
             'departure_airport' => $this->named($productId, $featureId, $facts->departureAirports),
             'arrival_airport' => $this->named($productId, $featureId, $facts->arrivalAirports),

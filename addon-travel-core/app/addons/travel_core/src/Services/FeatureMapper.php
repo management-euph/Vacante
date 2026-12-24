@@ -30,6 +30,9 @@ class FeatureMapper implements FeatureMapperInterface
     /** @var array<string, array<string, mixed>|null> Per-request in-memory cache for resolve() results */
     private static array $cache = [];
 
+    /** @var array<string, bool> Per-request in-memory cache for isSwitchedOff() results */
+    private static array $switchedOff = [];
+
     /** @var array<string, true> Per-request deduplication for trackUnmapped() */
     private static array $trackedUnmapped = [];
 
@@ -159,7 +162,7 @@ class FeatureMapper implements FeatureMapperInterface
      *
      * Respects variant_source='manual' — never auto-overwrites admin-locked mappings.
      *
-     * @return array<string, mixed>|null The mapping with guaranteed cscart_variant_id (if resolvable)
+     * @return array<string, mixed>|null The mapping with guaranteed cscart_variant_id (if resolvable) and the feature that variant is in
      */
     #[\Override]
     public static function resolveWithVariant(string $apiSource, string $featureType, string $apiValue): ?array
@@ -172,6 +175,10 @@ class FeatureMapper implements FeatureMapperInterface
         $variantId = self::getVariantResolver()->ensureVariantExists($mapping);
         if ($variantId > 0) {
             $mapping['cscart_variant_id'] = $variantId;
+            if (TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0) <= 0) {
+                // A value with none of its own: in the one chosen for its detail
+                $mapping['cscart_feature_id'] = self::getFeatureId($featureType);
+            }
         }
 
         return $mapping;
@@ -196,16 +203,35 @@ class FeatureMapper implements FeatureMapperInterface
     // ── Unmapped value handling ──
 
     /**
+     * Is a value that does not resolve one the admin switched off ("Active"
+     * unticked)? It is known, so it is neither unmapped nor registered again.
+     * A facility is looked up in all three facility types: callers do not
+     * know which one it is in.
+     */
+    public static function isSwitchedOff(string $apiSource, string $featureType, string $apiValue): bool
+    {
+        $types = in_array($featureType, self::FACILITY_TYPES, true) ? self::FACILITY_TYPES : [$featureType];
+
+        return self::$switchedOff[$apiSource . "\0" . $types[0] . "\0" . $apiValue]
+            ??= self::getRepository()->hasInactiveAlias($apiSource, $types, $apiValue);
+    }
+
+    /**
      * Handle an unmapped API value based on feature type classification.
      *
      * - Strict types: log a warning + track in travel_unmapped_values
      * - Dynamic types: auto-register as a new mapping row + alias
+     * - A value the admin switched off: nothing
      *
      * @return int|null map_id of the auto-registered row (dynamic), or null (strict/failed)
      */
     #[\Override]
     public static function handleUnmapped(string $apiSource, string $featureType, string $apiValue, string $apiLabel = ''): ?int
     {
+        if (self::isSwitchedOff($apiSource, $featureType, $apiValue)) {
+            return null;
+        }
+
         // Always track in unmapped_values for visibility
         self::trackUnmapped($apiSource, $featureType, $apiValue, $apiLabel);
 
@@ -254,8 +280,12 @@ class FeatureMapper implements FeatureMapperInterface
             return null;
         }
 
-        // Determine cscart_feature_id from addon settings
+        // The feature chosen for the detail; not one the page flags, which
+        // the value would keep after another is chosen
         $featureId = self::getFeatureId($featureType);
+        if (HotelFeatureSettings::misfit($featureId) !== '') {
+            $featureId = 0;
+        }
         $repo = self::getRepository();
 
         // Insert mapping row
@@ -327,6 +357,7 @@ class FeatureMapper implements FeatureMapperInterface
         }
 
         self::$cache = [];
+        self::$switchedOff = [];
         self::$trackedUnmapped = [];
         self::$featureIdCache = [];
     }
@@ -389,27 +420,14 @@ class FeatureMapper implements FeatureMapperInterface
         self::$cache = [];
     }
 
-    /**
-     * Known display names of the OPEN-ENDED location features. City/region
-     * values are assigned by NAME (no canonical mapping), so when the
-     * feature_id_* setting was never configured we can still bind to the
-     * store's existing feature by its description — and persist the id so
-     * the lookup runs once, not per call.
-     */
-    private const array LOCATION_FEATURE_NAMES = [
-        'city' => ['City', 'Oraș', 'Oras'],
-        'region' => ['Region', 'Regiune'],
-    ];
-
     /** @var array<string, int> In-request feature-id cache */
     private static array $featureIdCache = [];
 
     /**
-     * Get CS-Cart feature_id for a travel feature type from addon settings.
-     *
-     * For the location types (city/region) an unset setting self-heals from
-     * the feature's display name — without it, every location assignment
-     * silently no-ops on stores where those settings were never filled.
+     * The CS-Cart feature a hotel detail is written to: its travel_core
+     * setting, as Feature Mappings › Hotels edits it (HotelFeatureSettings).
+     * None chosen is 0, for City and Region too: no feature is looked for by
+     * its name, and the page lists the detail under "Needs attention".
      *
      * @return int feature_id or 0 if not configured
      */
@@ -420,35 +438,9 @@ class FeatureMapper implements FeatureMapperInterface
             return self::$featureIdCache[$featureType];
         }
 
-        // Feature type → its travel_core setting, as Feature Mappings ›
-        // Hotels edits it (HotelFeatureSettings).
-        $settingKey = HotelFeatureSettings::FIELDS[$featureType]
-                      ?? ('feature_id_' . $featureType);
-        $value = TravelCoreConfig::getSetting($settingKey);
-        $featureId = is_numeric($value) ? (int) $value : 0;
+        $value = TravelCoreConfig::getSetting(HotelFeatureSettings::FIELDS[$featureType] ?? ('feature_id_' . $featureType));
 
-        if ($featureId <= 0 && isset(self::LOCATION_FEATURE_NAMES[$featureType])) {
-            // By its admin Name or its storefront name: a store may give
-            // every hotel feature the same storefront name (FeatureCatalog).
-            $featureId = TypeCoerce::toInt(db_get_field(
-                'SELECT fd.feature_id FROM ?:product_features_descriptions fd
-                 JOIN ?:product_features f ON f.feature_id = fd.feature_id
-                 WHERE (fd.description IN (?a) OR ' . FeatureCatalog::nameSql('fd') . ' IN (?a))
-                 ORDER BY fd.feature_id ASC LIMIT 1',
-                self::LOCATION_FEATURE_NAMES[$featureType],
-                self::LOCATION_FEATURE_NAMES[$featureType],
-            ));
-            if ($featureId > 0) {
-                // Persist for future requests; $featureIdCache covers the
-                // rest of this one (Registry stays untouched — src/ boundary).
-                $settings = \Tygh\Settings::instance();
-                if (is_object($settings) && method_exists($settings, 'updateValue')) {
-                    $settings->updateValue($settingKey, (string) $featureId, 'travel_core', true);
-                }
-            }
-        }
-
-        return self::$featureIdCache[$featureType] = $featureId;
+        return self::$featureIdCache[$featureType] = is_numeric($value) ? (int) $value : 0;
     }
 
     /**

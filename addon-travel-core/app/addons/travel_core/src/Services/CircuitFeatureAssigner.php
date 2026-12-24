@@ -25,16 +25,18 @@ use Tygh\Addons\TravelCore\Dto\Circuit\CircuitFeatureFacts;
  *    starts with the number ("7", "4 stars"), made when missing. A
  *    difficulty value may also be named by its word alone ("Moderate").
  *
- * A fact the provider does not know leaves its feature as it is, except
- * the months: no departure on sale means no month. The values are written
- * by FeatureValueWriter, which Feature Mappings › Packages shares.
+ * A feature whose style cannot hold the fact is not written, nor is a value
+ * linked while the fact had another feature. A fact the provider does not
+ * know leaves its feature as it is, except the months: no departure on sale
+ * means no month. The values are written by FeatureValueWriter, which
+ * Feature Mappings › Packages shares.
  */
 final class CircuitFeatureAssigner
 {
     private readonly FeatureValueWriter $writer;
 
     /**
-     * @param array{group_id: int, features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}}|null $config the mapping; null reads the saved one
+     * @param array{features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}}|null $config the mapping; null reads the saved one
      */
     public function __construct(private ?array $config = null, ?FeatureValueWriter $writer = null)
     {
@@ -47,7 +49,7 @@ final class CircuitFeatureAssigner
     public const string REPORT_WRITTEN = 'written';
     public const string REPORT_NO_DATA = 'no data stored for the circuit (run a full circuits sync)';
     public const string REPORT_NOT_LINKED = 'value not linked';
-    public const string REPORT_STYLE = 'feature style cannot hold values';
+    public const string REPORT_STYLE = 'feature style cannot hold this detail';
     public const string REPORT_NO_MONTHS = 'no departure on sale in a month you linked';
 
     /**
@@ -73,10 +75,16 @@ final class CircuitFeatureAssigner
             return 0;
         }
         $features = $config['features'];
+        foreach ($features as $field => $featureId) {
+            if ($featureId > 0 && !in_array($this->writer->type($featureId), FeatureValueWriter::STYLES[self::need($field)], true)) {
+                $this->report[$field] = self::REPORT_STYLE;
+                $features[$field] = 0;
+            }
+        }
         $written = 0;
 
         if ($features['transport'] > 0) {
-            $transportVariant = $config['values']['transport'][$facts->transport] ?? 0;
+            $transportVariant = $this->writer->ownLinks($features['transport'], $config['values']['transport'])[$facts->transport] ?? 0;
             if ($facts->transport === '') {
                 $this->report['transport'] = self::REPORT_NO_DATA;
             } elseif ($transportVariant <= 0) {
@@ -117,21 +125,17 @@ final class CircuitFeatureAssigner
             }
             if ($names === []) {
                 $this->report[$field] = self::REPORT_NO_DATA;
-            } elseif (!$this->writer->holdsValues($features[$field])) {
-                // Checked before the values are made: no stray values on a feature that cannot hold them.
-                $this->report[$field] = self::REPORT_STYLE;
             } else {
                 $written += $this->note($field, $this->writer->setVariants($productId, $features[$field], $this->writer->variantIds($features[$field], $names)));
             }
         }
 
         if ($features['month'] > 0) {
-            if (array_filter($config['values']['month']) === []) {
+            $links = $this->writer->ownLinks($features['month'], $config['values']['month']);
+            if ($links === []) {
                 $this->report['month'] = self::REPORT_NOT_LINKED;
-            } elseif (!$this->writer->holdsValues($features['month'])) {
-                $this->report['month'] = self::REPORT_STYLE;
             } else {
-                $variants = self::monthVariants($facts->months, $config['values']['month']);
+                $variants = self::monthVariants($facts->months, $links);
                 if ($variants === []) {
                     // None on sale, or none in a linked month: the product keeps no month.
                     $this->writer->setVariants($productId, $features['month'], [], true);
@@ -143,6 +147,15 @@ final class CircuitFeatureAssigner
         }
 
         return $written;
+    }
+
+    /**
+     * The style a fact's feature needs, a key of FeatureValueWriter::STYLES.
+     * The Circuits tab flags a feature of another style.
+     */
+    public static function need(string $field): string
+    {
+        return in_array($field, ['duration', 'difficulty', 'group_size', 'stars'], true) ? 'number' : 'list';
     }
 
     /** Records REPORT_WRITTEN (or REPORT_STYLE when nothing could be written) for a field; returns $written. */

@@ -70,6 +70,8 @@ class HotelLinkingRepositoryTest extends TestCase
         // The boards/product condition is passed as the first ?p parameter.
         $this->assertStringContainsString('boards_json IS NOT NULL', $captured[1][0]);
         $this->assertStringContainsString('h.product_id > 0', $captured[1][0]);
+        // Without it assignAll() takes "Adults Only" off the hotel
+        $this->assertStringContainsString('h.is_adults_only', $captured[0]);
     }
 
     public function testFetchLinkedBatchForSeoPassesOffsetAndBatch(): void

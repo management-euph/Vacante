@@ -9,8 +9,8 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 /**
  * The CS-Cart features the Feature Mappings tabs offer: the feature groups,
  * every feature with the group it sits in, and the values of one feature.
- * Shared by the Hotels card and the Circuits tab; FeatureGroupChoice orders
- * the features by the tab's group.
+ * Shared by the Hotels card and the Circuits and Packages tabs, whose lists
+ * FeatureOptgroups builds.
  *
  * A feature is named as Products › Features names it: by its Name, which
  * only the admin panel shows (CS-Cart 4.13+, internal_name), else by its
@@ -54,25 +54,22 @@ final class FeatureCatalog
     /**
      * Every feature (the groups themselves apart), by name. Each carries
      * 'style', a key of the Feature style labels: its type, or 'other' for a
-     * style the pages do not name; and the group it sits in: 'group_id' (0
-     * when it is in none) and 'group', that group's name ('' when in none),
-     * which tells apart features of the same name in different groups.
+     * style the pages do not name; and 'group_id', the group it sits in (0
+     * when it is in none), which groups() names.
      *
-     * @return array<int, array{name: string, type: string, style: string, group_id: int, group: string}>
+     * @return array<int, array{name: string, type: string, style: string, group_id: int}>
      */
     public static function features(string $lang): array
     {
         $rows = TypeCoerce::toRowList(db_get_array(
             'SELECT f.feature_id, f.feature_type, ' . self::nameSql('d') . ' AS feature_name,'
-            . ' gf.feature_id AS group_id, ' . self::nameSql('g') . ' AS group_name'
+            . ' gf.feature_id AS group_id'
             . ' FROM ?:product_features f'
             . ' LEFT JOIN ?:product_features_descriptions d ON d.feature_id = f.feature_id AND d.lang_code = ?s'
             . ' LEFT JOIN ?:product_features gf ON gf.feature_id = f.parent_id AND f.parent_id > 0 AND gf.feature_type = ?s'
-            . ' LEFT JOIN ?:product_features_descriptions g ON g.feature_id = gf.feature_id AND g.lang_code = ?s'
-            . ' WHERE f.feature_type <> ?s ORDER BY feature_name, group_name, f.feature_id',
+            . ' WHERE f.feature_type <> ?s ORDER BY feature_name, f.feature_id',
             $lang,
             'G',
-            $lang,
             'G',
         ));
         $features = [];
@@ -83,7 +80,6 @@ final class FeatureCatalog
                 'type' => $type,
                 'style' => in_array($type, self::KNOWN_TYPES, true) ? $type : 'other',
                 'group_id' => max(0, TypeCoerce::toInt($row['group_id'] ?? 0)),
-                'group' => TypeCoerce::toString($row['group_name'] ?? ''),
             ];
         }
 

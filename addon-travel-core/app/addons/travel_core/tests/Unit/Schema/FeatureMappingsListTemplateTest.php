@@ -58,6 +58,25 @@ final class FeatureMappingsListTemplateTest extends TestCase
         self::assertStringNotContainsString('<script>', $page);
     }
 
+    /** The page never says that values are, or will be, in a feature nothing is written to. */
+    public function testItPromisesNoLinkThatIsNotMade(): void
+    {
+        $page = self::repo('design/backend/templates/addons/travel_core/views/travel_feature_mappings/manage.tpl');
+
+        self::assertStringContainsString('{if !$fm_list.not_written}{__("travel_core.fml_written_to")}{/if}', $page);
+        self::assertStringContainsString('#hotel_features">{$fm_list.not_written|escape:\'html\'}</a>', $page, 'why not, with the way to the row that flags it');
+        self::assertStringContainsString('{if $fm_list.unlinked > 0}', $page, 'Link variants now: only when it links some');
+        self::assertStringContainsString('__("travel_core.fml_unlinked", ["[count]" => $fm_list.unlinked])', $page, 'and that many');
+        self::assertMatchesRegularExpression('~\{if \$fm_list\.can_link\}\s*<button type="button" class="travel-fm-btn" data-ca-fm-do="link" hidden>~', $page);
+        self::assertMatchesRegularExpression(
+            '~\{if \$m\.kept\}\s*<span class="travel-fm-variant__hint">\{__\("travel_core\.fm_variant_kept"\)\}</span>\s*\{elseif \$m\.status == \'A\' && \$m\.can_link\}\s*<span class="travel-fm-variant__hint">\{__\("travel_core\.fml_not_linked_hint"\)\}~',
+            $page,
+        );
+
+        $dashboard = self::repo('design/backend/templates/addons/travel_core/views/travel_feature_mappings/components/dashboard.tpl');
+        self::assertStringContainsString('{if $hotel_card.waiting}{__("travel_core.fmd_tile_unlinked_waiting")}{elseif $mapping_stats.unmapped > 0}{__("travel_core.fmd_tile_unlinked_hint")}', $dashboard);
+    }
+
     public function testTheDialogSaysAValueAProviderStillSendsComesBack(): void
     {
         $page = self::repo('design/backend/templates/addons/travel_core/views/travel_feature_mappings/manage.tpl');

@@ -5642,14 +5642,6 @@ msgctxt "Languages::travel_core.fmc_intro"
 msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 
-msgctxt "Languages::travel_core.fmc_group"
-msgid "Feature group for circuits"
-msgstr "Feature group for circuits"
-
-msgctxt "Languages::travel_core.fmc_group_any"
-msgid "Any group (nothing marked)"
-msgstr "Any group (nothing marked)"
-
 msgctxt "Languages::travel_core.fmc_col_fact"
 msgid "Circuit detail"
 msgstr "Circuit detail"
@@ -5659,8 +5651,8 @@ msgid "CS-Cart feature"
 msgstr "CS-Cart feature"
 
 msgctxt "Languages::travel_core.fmc_col_type"
-msgid "Feature style"
-msgstr "Feature style"
+msgid "Style it needs"
+msgstr "Style it needs"
 
 msgctxt "Languages::travel_core.fmc_col_rule"
 msgid "How the value is made"
@@ -5759,8 +5751,8 @@ msgid "Link each calendar month to one of the values you filled in on the featur
 msgstr "Link each calendar month to one of the values you filled in on the feature (e.g. \"May\" or \"May 2027\")."
 
 msgctxt "Languages::travel_core.fmc_values_first"
-msgid "Choose its feature above and save; the feature's values then appear here to be linked."
-msgstr "Choose its feature above and save; the feature's values then appear here to be linked."
+msgid "Choose its feature above and save; the feature's values then appear here to be linked. If none appear, first add values to the feature in Products › Features."
+msgstr "Choose its feature above and save; the feature's values then appear here to be linked. If none appear, first add values to the feature in Products › Features."
 
 msgctxt "Languages::travel_core.fmc_saved"
 msgid "The circuit feature mapping was saved."
@@ -5855,12 +5847,12 @@ msgid "Each \"not included\" item of the circuit, by its title, as one value of 
 msgstr "Each \"not included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
 
 msgctxt "Languages::travel_core.fmc_type_C"
-msgid "Single checkbox (yes/no): cannot hold these values"
-msgstr "Single checkbox (yes/no): cannot hold these values"
+msgid "Single checkbox (yes/no)"
+msgstr "Single checkbox (yes/no)"
 
 msgctxt "Languages::travel_core.fmc_type_D"
-msgid "Date: cannot hold these values"
-msgstr "Date: cannot hold these values"
+msgid "Date"
+msgstr "Date"
 
 msgctxt "Languages::travel_core.fmc_type_other"
 msgid "Style not supported here"
@@ -6143,14 +6135,6 @@ msgctxt "Languages::travel_core.fmh_title"
 msgid "CS-Cart features for hotel details"
 msgstr "CS-Cart features for hotel details"
 
-msgctxt "Languages::travel_core.fmh_group"
-msgid "Feature group for hotels"
-msgstr "Feature group for hotels"
-
-msgctxt "Languages::travel_core.fm_group_hint"
-msgid "Its features come first in every list below. A chosen feature from another group is marked on its row."
-msgstr "Its features come first in every list below. A chosen feature from another group is marked on its row."
-
 msgctxt "Languages::travel_core.fmh_col_detail"
 msgid "Hotel detail"
 msgstr "Hotel detail"
@@ -6219,77 +6203,17 @@ msgctxt "Languages::travel_core.fmh_saved"
 msgid "The CS-Cart features for hotel details were saved."
 msgstr "The CS-Cart features for hotel details were saved."
 
-msgctxt "Languages::travel_core.fmh_attention_outside"
-msgid "[count] hotel details are written to a feature outside the [group] group."
-msgstr "[count] hotel details are written to a feature outside the [group] group."
-
-msgctxt "Languages::travel_core.fm_optgroup_chosen"
-msgid "[group] (this tab's group)"
-msgstr "[group] (this tab's group)"
-
-msgctxt "Languages::travel_core.fm_change_group"
-msgid "Change its group in Products › Features"
-msgstr "Change its group in Products › Features"
-
-msgctxt "Languages::travel_core.fg_check_any"
-msgid "No group chosen: every feature is listed alike, none is marked"
-msgstr "No group chosen: every feature is listed alike, none is marked"
-
-msgctxt "Languages::travel_core.fg_check_empty"
-msgid "No feature chosen yet"
-msgstr "No feature chosen yet"
-
-msgctxt "Languages::travel_core.fg_check_all_in"
-msgid "All [count] chosen features are in [group]"
-msgstr "All [count] chosen features are in [group]"
-
-msgctxt "Languages::travel_core.fg_check_one_in"
-msgid "The chosen feature is in [group]"
-msgstr "The chosen feature is in [group]"
-
-msgctxt "Languages::travel_core.fg_check_out"
-msgid "[count] of [total] chosen features are not in [group]"
-msgstr "[count] of [total] chosen features are not in [group]"
-
-msgctxt "Languages::travel_core.fg_check_out_one"
-msgid "1 of [total] chosen features is not in [group]"
-msgstr "1 of [total] chosen features is not in [group]"
-
-msgctxt "Languages::travel_core.fg_check_one_out"
-msgid "The chosen feature is not in [group]"
-msgstr "The chosen feature is not in [group]"
-
-msgctxt "Languages::travel_core.fg_home_all"
-msgid "They are all in [group]."
-msgstr "They are all in [group]."
-
-msgctxt "Languages::travel_core.fg_home_one"
-msgid "It is in [group]."
-msgstr "It is in [group]."
-
-msgctxt "Languages::travel_core.fg_use"
-msgid "Use [group]"
-msgstr "Use [group]"
-
 msgctxt "Languages::travel_core.fg_tag_in"
 msgid "In [group]"
 msgstr "In [group]"
-
-msgctxt "Languages::travel_core.fg_tag_out"
-msgid "In [current], not [group]"
-msgstr "In [current], not [group]"
-
-msgctxt "Languages::travel_core.fg_tag_out_none"
-msgid "In no group, not [group]"
-msgstr "In no group, not [group]"
 
 msgctxt "Languages::travel_core.fg_tag_none"
 msgid "In no group"
 msgstr "In no group"
 
-msgctxt "Languages::travel_core.fg_change"
-msgid "Change its group"
-msgstr "Change its group"
+msgctxt "Languages::travel_core.fg_edit"
+msgid "Edit this feature in Products › Features"
+msgstr "Edit this feature in Products › Features"
 
 msgctxt "Languages::travel_core.fg_unsaved"
 msgid "Not saved yet"
@@ -6298,6 +6222,122 @@ msgstr "Not saved yet"
 msgctxt "Languages::travel_core.fg_undo"
 msgid "Undo"
 msgstr "Undo"
+
+msgctxt "Languages::travel_core.fgu_used"
+msgid "used by [use]"
+msgstr "used by [use]"
+
+msgctxt "Languages::travel_core.fgu_values"
+msgid "[detail] ([count] values)"
+msgstr "[detail] ([count] values)"
+
+msgctxt "Languages::travel_core.fgu_also_one"
+msgid "Also used by [use]. Change one of the two."
+msgstr "Also used by [use]. Change one of the two."
+
+msgctxt "Languages::travel_core.fgu_also_many"
+msgid "Also used by [use]. Each detail needs a feature of its own."
+msgstr "Also used by [use]. Each detail needs a feature of its own."
+
+msgctxt "Languages::travel_core.fgu_not_linked_transport"
+msgid "None of its values is linked to flight or bus yet. Link them under Transport values."
+msgstr "None of its values is linked to flight or bus yet. Link them under Transport values."
+
+msgctxt "Languages::travel_core.fgu_not_linked_month"
+msgid "None of its values is linked to a month yet. Link them under Month values."
+msgstr "None of its values is linked to a month yet. Link them under Month values."
+
+msgctxt "Languages::travel_core.fgu_tab_count"
+msgid "To check: [count]"
+msgstr "To check: [count]"
+
+msgctxt "Languages::travel_core.fgu_attention_unset"
+msgid "No CS-Cart feature yet: [details]."
+msgstr "No CS-Cart feature yet: [details]."
+
+msgctxt "Languages::travel_core.fgu_attention_own_values"
+msgid "[detail] has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: [count]."
+msgstr "[detail] has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: [count]."
+
+msgctxt "Languages::travel_core.fgu_attention_none_circuits"
+msgid "None of the [count] circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is."
+msgstr "None of the [count] circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is."
+
+msgctxt "Languages::travel_core.fgu_attention_none_packages"
+msgid "None of the [count] package details is written to hotels yet. “Apply to all hotels with packages” writes nothing until one is."
+msgstr "None of the [count] package details is written to hotels yet. “Apply to all hotels with packages” writes nothing until one is."
+
+msgctxt "Languages::travel_core.fgu_style_list"
+msgid "a list of words"
+msgstr "a list of words"
+
+msgctxt "Languages::travel_core.fgu_style_list_many"
+msgid "a list of words, best with checkboxes"
+msgstr "a list of words, best with checkboxes"
+
+msgctxt "Languages::travel_core.fgu_style_number"
+msgid "a number, a text or a list"
+msgstr "a number, a text or a list"
+
+msgctxt "Languages::travel_core.fgu_style_checkbox"
+msgid "a single checkbox"
+msgstr "a single checkbox"
+
+msgctxt "Languages::travel_core.fga_title"
+msgid "Apply check"
+msgstr "Apply check"
+
+msgctxt "Languages::travel_core.fga_writes"
+msgid "Writes [count] of [total]: [features]."
+msgstr "Writes [count] of [total]: [features]."
+
+msgctxt "Languages::travel_core.fga_writes_none"
+msgid "Writes nothing yet."
+msgstr "Writes nothing yet."
+
+msgctxt "Languages::travel_core.fga_same_feature"
+msgid "[details] are written to one feature (#[id]), so a product keeps at most one of them."
+msgstr "[details] are written to one feature (#[id]), so a product keeps at most one of them."
+
+msgctxt "Languages::travel_core.fga_skips_all"
+msgid "Skips all [count]: no feature chosen."
+msgstr "Skips all [count]: no feature chosen."
+
+msgctxt "Languages::travel_core.fga_skips_rest"
+msgid "Skips the other [count]: no feature chosen."
+msgstr "Skips the other [count]: no feature chosen."
+
+msgctxt "Languages::travel_core.fga_skips_no_feature"
+msgid "Skips [details]: no feature chosen."
+msgstr "Skips [details]: no feature chosen."
+
+msgctxt "Languages::travel_core.fga_skips_gone"
+msgid "Skips [details]: the chosen feature no longer exists."
+msgstr "Skips [details]: the chosen feature no longer exists."
+
+msgctxt "Languages::travel_core.fga_skips_shared"
+msgid "Skips [details]: the chosen feature holds a hotel detail."
+msgstr "Skips [details]: the chosen feature holds a hotel detail."
+
+msgctxt "Languages::travel_core.fga_skips_style"
+msgid "Skips [details]: the chosen feature's style cannot hold it."
+msgstr "Skips [details]: the chosen feature's style cannot hold it."
+
+msgctxt "Languages::travel_core.fga_skips_not_linked"
+msgid "Skips [details]: none of the feature's values is linked."
+msgstr "Skips [details]: none of the feature's values is linked."
+
+msgctxt "Languages::travel_core.fga_partly"
+msgid "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped."
+msgstr "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped."
+
+msgctxt "Languages::travel_core.fga_months"
+msgid "[detail]: months linked: [count] of 12; the others are skipped."
+msgstr "[detail]: months linked: [count] of 12; the others are skipped."
+
+msgctxt "Languages::travel_core.fga_save_first"
+msgid "Save first: Apply writes the saved choices."
+msgstr "Save first: Apply writes the saved choices."
 
 msgctxt "Languages::travel_core.fm_feature_missing"
 msgid "Feature #[id] no longer exists. Choose another one."
@@ -6318,10 +6358,6 @@ msgstr "Open Feature Mappings"
 msgctxt "Languages::travel_core.fmp_intro"
 msgid "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
-
-msgctxt "Languages::travel_core.fmp_group"
-msgid "Feature group for packages"
-msgstr "Feature group for packages"
 
 msgctxt "Languages::travel_core.fmp_col_fact"
 msgid "Package detail"
@@ -6387,10 +6423,6 @@ msgctxt "Languages::travel_core.fmp_rule_arrival_airport"
 msgid "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
 msgstr "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
 
-msgctxt "Languages::travel_core.fmp_style_checkbox"
-msgid "Single checkbox (yes/no)"
-msgstr "Single checkbox (yes/no)"
-
 msgctxt "Languages::travel_core.fmp_needs_checkbox"
 msgid "Cannot hold this detail: choose a single checkbox feature."
 msgstr "Cannot hold this detail: choose a single checkbox feature."
@@ -6400,12 +6432,8 @@ msgid "Cannot hold this detail: choose a Number, Text or list feature."
 msgstr "Cannot hold this detail: choose a Number, Text or list feature."
 
 msgctxt "Languages::travel_core.fmp_needs_list"
-msgid "Cannot hold this detail: choose a list feature (one value or checkboxes)."
-msgstr "Cannot hold this detail: choose a list feature (one value or checkboxes)."
-
-msgctxt "Languages::travel_core.fmp_hotel_detail"
-msgid "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
-msgstr "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
+msgid "Cannot hold this detail: choose a list of words (one value or checkboxes)."
+msgstr "Cannot hold this detail: choose a list of words (one value or checkboxes)."
 
 msgctxt "Languages::travel_core.fmp_later"
 msgid "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."
@@ -6476,12 +6504,12 @@ msgid "Its values can't be deleted: disable one to stop giving it to hotels."
 msgstr "Its values can't be deleted: disable one to stop giving it to hotels."
 
 msgctxt "Languages::travel_core.fml_unlinked_one"
-msgid "1 value has no CS-Cart variant yet."
-msgstr "1 value has no CS-Cart variant yet."
+msgid "1 value can be linked to a CS-Cart variant."
+msgstr "1 value can be linked to a CS-Cart variant."
 
 msgctxt "Languages::travel_core.fml_unlinked"
-msgid "[count] values have no CS-Cart variant yet."
-msgstr "[count] values have no CS-Cart variant yet."
+msgid "[count] values can be linked to CS-Cart variants."
+msgstr "[count] values can be linked to CS-Cart variants."
 
 msgctxt "Languages::travel_core.fml_unlinked_text"
 msgid "A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first."
@@ -6694,6 +6722,10 @@ msgstr "Not linked yet"
 msgctxt "Languages::travel_core.fmd_tile_unlinked_hint"
 msgid "linked when a hotel first gets them"
 msgstr "linked when a hotel first gets them"
+
+msgctxt "Languages::travel_core.fmd_tile_unlinked_waiting"
+msgid "some wait for a feature that fits"
+msgstr "some wait for a feature that fits"
 
 msgctxt "Languages::travel_core.fmd_tile_unlinked_none"
 msgid "every value has a CS-Cart variant"

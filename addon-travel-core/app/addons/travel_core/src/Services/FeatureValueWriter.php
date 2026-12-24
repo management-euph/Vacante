@@ -13,11 +13,12 @@ use Tygh\Addons\TravelCore\Traits\CsCartFeatureAssignment;
  * PackageFeatureAssigner): the feature decides the shape, never the caller,
  * so the storefront filters stay CS-Cart's own.
  *
- *  - a list of values (S, N, E, M): the values asked for, several for
+ *  - a list of values (S, E, M): the values asked for, several for
  *    checkboxes, the first for a one-value list; a value named but missing
  *    is created (cut to the 255 letters a value name holds);
  *  - numbers: a Number feature holds the lowest, a Text feature their words,
- *    a list the value that starts with each number, made when missing;
+ *    a list the value that starts with each number, made when missing. Only
+ *    numbers go to a Number list (N);
  *  - a single checkbox (C): ticked, or cleared.
  *
  * It remembers each feature's type and values for its own life, the values
@@ -36,28 +37,54 @@ final class FeatureValueWriter
     /** CS-Cart's single checkbox (yes/no). */
     public const string CHECKBOX = 'C';
 
+    /**
+     * What a detail can be written to, by the style it needs: a list of
+     * words, so not a Number list; a number, a text or any list; a single
+     * checkbox.
+     */
+    public const array STYLES = [
+        'list' => ['S', 'E', 'M'],
+        'number' => self::NUMBER_TYPES,
+        'checkbox' => [self::CHECKBOX],
+    ];
+
     /** The width of a variant's name in the database. */
     private const int MAX_NAME = 255;
 
     /** Products cleared per query. */
     private const int CLEAR_BATCH = 500;
 
-    /** @var array<int, string> feature_id => feature_type */
-    private array $types = [];
-
     /** @var array<int, array<int|string, int>> feature_id => variant name => variant_id (a numeric name such as "7" is an int key in PHP) */
     private array $variants = [];
+
+    /** @var array<int, list<int>> feature_id => its variant ids, for the features whose values are linked */
+    private array $ownIds = [];
 
     /** The feature's CS-Cart type (S, M, O, T, C…); '' when it does not exist. */
     public function type(int $featureId): string
     {
-        return $this->types[$featureId] ??= TypeCoerce::toString(db_get_field('SELECT feature_type FROM ?:product_features WHERE feature_id = ?i', $featureId));
+        return $this->featureType($featureId);
     }
 
-    /** Whether the feature has a list of values (S, N, E, M). */
-    public function holdsValues(int $featureId): bool
+    /**
+     * The links to the feature's own values: a value linked while the detail
+     * had another feature is not one of them, and must not be written under
+     * this one.
+     *
+     * @template TKey of array-key
+     *
+     * @param array<TKey, int> $links key => variant_id (0: not linked)
+     *
+     * @return array<TKey, int>
+     */
+    public function ownLinks(int $featureId, array $links): array
     {
-        return in_array($this->type($featureId), self::VARIANT_TYPES, true);
+        if (array_filter($links) === []) {
+            return [];
+        }
+        $own = $this->ownIds[$featureId] ??= TypeCoerce::toIntList(db_get_fields('SELECT variant_id FROM ?:product_feature_variants WHERE feature_id = ?i', $featureId));
+
+        return array_filter($links, static fn (int $variantId): bool => in_array($variantId, $own, true));
     }
 
     /**

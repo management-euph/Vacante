@@ -15,7 +15,7 @@ use Tygh\Addons\TravelCore\Services\FeatureMapper;
  * SphinxFeatureAssigner::assignAll() for each one, and reports results.
  *
  * Use this after:
- *   - Configuring feature_id_property_rating (Stele) or other feature IDs in Travel Core
+ *   - Choosing another feature for a hotel detail on Feature Mappings › Hotels
  *   - Running feature alias seeding for the first time
  *   - Any time features are empty on existing products
  *

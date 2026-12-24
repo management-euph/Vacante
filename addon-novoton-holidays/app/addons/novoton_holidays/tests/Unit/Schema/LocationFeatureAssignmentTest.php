@@ -13,9 +13,9 @@ use PHPUnit\Framework\TestCase;
  * property type but EMPTY Oraș/Regiune — novoton had no region assignment
  * at all, and city only flowed through the 'resort' canonical mapping,
  * which is unconfigured on fresh stores. Locations are open-ended proper
- * nouns, so they are assigned BY NAME on the shared location features
- * (variant looked up / created on demand), exactly like
- * SphinxFeatureAssigner::assignLocationFeature.
+ * nouns, so their VALUES are assigned by name (variant looked up / created
+ * on demand) on the features chosen on Feature Mappings › Hotels, exactly
+ * like SphinxFeatureAssigner::assignLocationFeature.
  */
 final class LocationFeatureAssignmentTest extends TestCase
 {
@@ -39,21 +39,22 @@ final class LocationFeatureAssignmentTest extends TestCase
         self::assertStringContainsString('$this->createVariant($featureId, $locationName, $locationName)', $src);
     }
 
-    public function testCoreFeatureIdSelfHealsForLocationTypes(): void
+    /**
+     * The feature is the one chosen on Feature Mappings › Hotels, never one
+     * found by its name: a detail set to "Not mapped" stays unwritten, and
+     * the page counts it and lists it under "Needs attention".
+     */
+    public function testTheFeatureIsTheOneChosenNeverOneFoundByName(): void
     {
-        // Without this, assignLocationByName silently no-ops on every store
-        // where feature_id_city / feature_id_region were never configured —
-        // the exact "Oraș/Regiune stay empty after reassign" field case.
         $core = (string) file_get_contents(
             dirname(__DIR__, 7)
             . '/addon-travel-core/app/addons/travel_core/src/Services/FeatureMapper.php',
         );
-        self::assertStringContainsString('LOCATION_FEATURE_NAMES', $core);
-        self::assertStringContainsString("'city' => ['City', 'Oraș', 'Oras']", $core);
-        self::assertStringContainsString("'region' => ['Region', 'Regiune']", $core);
-        // Found id persists into the setting (one lookup, not per call)…
-        self::assertStringContainsString("updateValue(\$settingKey, (string) \$featureId, 'travel_core', true)", $core);
-        // …and the in-request cache resets with the rest of the caches.
+        self::assertSame(1, preg_match('/public static function getFeatureId\(string \$featureType\): int\n    \{(.*?)\n    \}\n/s', $core, $m));
+        self::assertStringContainsString('TravelCoreConfig::getSetting(HotelFeatureSettings::FIELDS[$featureType]', $m[1]);
+        self::assertStringNotContainsString('db_', $m[1], 'no search in the store\'s features');
+        self::assertStringNotContainsString('updateValue', $m[1], 'the setting is only read');
+        // The in-request cache resets with the rest of the caches.
         self::assertStringContainsString('self::$featureIdCache = [];', $core);
     }
 

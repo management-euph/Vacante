@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\Eurosite\Tests\Unit\Services;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\Eurosite\Services\EurositeFeatureAssigner;
+use Tygh\Addons\Eurosite\Tests\Support\DbStub;
+use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
+use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
 
 /**
  * Eurosite products get the shared travel features (Feature Mappings). These
@@ -57,5 +62,61 @@ final class EurositeFeatureAssignerTest extends TestCase
         self::assertSame([], $codes['board']);
         self::assertSame([], $codes['resort']);
         self::assertSame([], $codes['facilities']);
+    }
+
+    /** @return array<string, array{0: string, 1: list<string>}> feature style => what is written */
+    public static function styles(): array
+    {
+        $oneValue = ['DELETE FROM', 'INSERT INTO'];
+
+        return [
+            'a list of one value' => ['S', $oneValue],
+            'a number list: "4 Stars" is no number' => ['N', []],
+            'a brand' => ['E', $oneValue],
+            'checkboxes' => ['M', ['INSERT INTO']],
+            'a number' => ['O', []],
+            'a text' => ['T', []],
+            'a single checkbox' => ['C', []],
+        ];
+    }
+
+    /**
+     * The styles Feature Mappings says can hold a hotel detail: a list, a
+     * brand or checkboxes.
+     *
+     * @param list<string> $expected
+     */
+    #[DataProvider('styles')]
+    public function testADetailIsWrittenInTheStylesThatHoldIt(string $style, array $expected): void
+    {
+        $repository = self::createStub(FeatureMapRepositoryInterface::class);
+        $repository->method('findByAlias')->willReturnCallback(static fn (string $source, string $type): ?array => $type === 'stars'
+            ? ['map_id' => 1, 'feature_type' => 'stars', 'cscart_feature_id' => 9, 'cscart_variant_id' => 481]
+            : null);
+        $writes = [];
+        DbStub::$getField = static fn (string $q): mixed => match (true) {
+            str_contains($q, 'SELECT feature_type FROM ?:product_features') => $style,
+            str_contains($q, 'FROM ?:product_feature_variants WHERE variant_id = ?i') => 481,
+            default => null,
+        };
+        DbStub::$getFields = static fn (string $q): array => str_contains($q, '?:languages') ? ['en'] : [];
+        DbStub::$query = static function (string $q) use (&$writes): int {
+            $writes[] = substr($q, 0, 11);
+
+            return 1;
+        };
+        FeatureMapper::setRepository($repository);
+        FeatureMapper::clearCache();
+
+        try {
+            $assigned = (new EurositeFeatureAssigner())->assign(5, ['category' => 4]);
+        } finally {
+            FeatureMapper::clearCache();
+            FeatureMapper::setRepository(null);
+            DbStub::reset();
+        }
+
+        self::assertSame($expected, $writes);
+        self::assertSame(in_array($style, FeatureValueWriter::STYLES['list'], true) ? 1 : 0, $assigned, 'the styles the page says are fine');
     }
 }

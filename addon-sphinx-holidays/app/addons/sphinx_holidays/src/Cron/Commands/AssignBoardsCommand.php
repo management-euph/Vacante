@@ -8,6 +8,7 @@ use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\ValidationHelpers;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\Services\TravelCoreConfig;
 
 /**
@@ -24,6 +25,10 @@ use Tygh\Addons\TravelCore\Services\TravelCoreConfig;
  * - Respects time limits to avoid PHP timeout
  *
  * Diff-based: adds new board variants, removes stale ones.
+ *
+ * Each hotel's other details are written with its boards. With a feature
+ * that cannot hold the meal plan the job still writes those, then fails
+ * with the reason, so that the dashboard shows it.
  *
  * Usage:
  *   php cron.php access_key=KEY mode=assign_boards
@@ -64,6 +69,7 @@ class AssignBoardsCommand extends AbstractSyncCommand
         'assigned' => 0,
         'errors' => 0,
         'country_code' => '',
+        'feature_id' => 0,
     ];
 
     #[\Override]
@@ -91,23 +97,36 @@ class AssignBoardsCommand extends AbstractSyncCommand
             return $this->showStatus();
         }
 
-        // Check that feature_id_meals is configured in travel_core
+        // The feature chosen for the meal plan on Feature Mappings › Hotels
         $featureId = TravelCoreConfig::getFeatureId('meals');
         if ($featureId <= 0) {
-            $this->output('ERROR: travel_core setting "feature_id_meals" is not configured (value: 0).');
-            $this->output('Please set the Meals/Board feature ID in Admin > Add-ons > Travel Core settings.');
-            return ['success' => false, 'error' => 'feature_id_meals not configured'];
+            $problem = 'Meal plan has no CS-Cart feature. Choose it on Feature Mappings › Hotels.';
+            $this->output('ERROR: ' . $problem);
+            return ['success' => false, 'error' => $problem];
         }
 
-        $this->output("Using CS-Cart feature ID: {$featureId} for board/meals");
+        $problem = '';
+        $misfit = HotelFeatureSettings::misfit($featureId);
+        if ($misfit === '') {
+            $this->output("Using CS-Cart feature ID: {$featureId} for board/meals");
+        } else {
+            $problem = "Meal plan: feature #{$featureId} {$misfit}. Choose another on Feature Mappings › Hotels.";
+            $this->output('ERROR: ' . $problem);
+            $this->output("The hotels' other details are still written.");
+        }
 
         // Load existing state
         $state = $this->loadState();
 
         // Check for in-progress state
         if (ValidationHelpers::toString($state['status'] ?? 'idle') === 'in_progress') {
+            $lastFeatureId = ValidationHelpers::toInt($state['feature_id'] ?? 0);
             if ($this->isStale($state)) {
                 $this->output('Stale state detected (no activity since ' . ValidationHelpers::toString($state['last_run_at'] ?? '') . '). Clearing and starting fresh.');
+                $this->clearState();
+            } elseif ($lastFeatureId > 0 && $lastFeatureId !== $featureId) {
+                // The hotels already done have no meal plan in this one
+                $this->output("The run that stopped was for feature #{$lastFeatureId}. Starting again from the first hotel.");
                 $this->clearState();
             } else {
                 // Resume
@@ -115,7 +134,7 @@ class AssignBoardsCommand extends AbstractSyncCommand
                 $sProcessed = ValidationHelpers::toInt($state['processed'] ?? 0);
                 $pct = $sTotal > 0 ? round($sProcessed / $sTotal * 100, 1) : 0;
                 $this->output("Resuming board assignment: {$sProcessed}/{$sTotal} ({$pct}%) done");
-                return $this->processBatch($state, $params);
+                return self::reported($this->processBatch($state, $params, $problem), $problem);
             }
         }
 
@@ -128,7 +147,7 @@ class AssignBoardsCommand extends AbstractSyncCommand
 
         if ($total === 0) {
             $this->output('No hotels to process. Run discover_boards first, then add_products.');
-            return ['success' => true, 'stats' => ['processed' => 0]];
+            return self::reported(['success' => true, 'stats' => ['processed' => 0]], $problem);
         }
 
         // Create initial state
@@ -141,21 +160,35 @@ class AssignBoardsCommand extends AbstractSyncCommand
             'assigned' => 0,
             'errors' => 0,
             'country_code' => $countryCode,
+            'feature_id' => $featureId,
         ];
 
         $this->saveState($state);
         $this->output("Starting board assignment: {$total} hotels");
 
-        return $this->processBatch($state, $params);
+        return self::reported($this->processBatch($state, $params, $problem), $problem);
+    }
+
+    /**
+     * The run's result: a failed one when no meal plan could be written.
+     *
+     * @param array<string, mixed> $result
+     * @param string $problem why none could be, '' when they were
+     * @return array<string, mixed>
+     */
+    private static function reported(array $result, string $problem): array
+    {
+        return $problem === '' ? $result : ['success' => false, 'error' => $problem] + $result;
     }
 
     /**
      * Process hotels in batches, respecting time limits.
      * @param array<string, mixed> $state
      * @param array<string, mixed> $params
+     * @param string $problem why no meal plan can be written, '' when they are
      * @return array<string, mixed>
      */
-    private function processBatch(array $state, array $params): array
+    private function processBatch(array $state, array $params, string $problem): array
     {
         $maxTime = max(60, ValidationHelpers::toInt($params['max_time'] ?? self::DEFAULT_MAX_TIME));
         $unlimited = !empty($params['unlimited']);
@@ -233,7 +266,7 @@ class AssignBoardsCommand extends AbstractSyncCommand
 
         // Check if complete
         if ($offset >= $total) {
-            return $this->completeSync($state);
+            return $this->completeSync($state, $problem);
         }
 
         // Still in progress
@@ -257,9 +290,10 @@ class AssignBoardsCommand extends AbstractSyncCommand
     /**
      * Mark sync as completed, log, and clear state.
      * @param array<string, mixed> $state
+     * @param string $problem why no meal plan was written, '' when they were
      * @return array<string, mixed>
      */
-    private function completeSync(array $state): array
+    private function completeSync(array $state, string $problem): array
     {
         $durationSeconds = !empty($state['started_at'])
             ? time() - ValidationHelpers::toInt(strtotime(ValidationHelpers::toString($state['started_at'])))
@@ -270,11 +304,13 @@ class AssignBoardsCommand extends AbstractSyncCommand
 
         // Log to sphinx_sync_log
         db_query(
-            "INSERT INTO ?:sphinx_sync_log (sync_type, status, items_total, items_synced, items_failed, sync_mode, duration_ms, started_at, completed_at)
-             VALUES ('assign_boards', 'completed', ?i, ?i, ?i, 'full', ?i, ?s, NOW())",
+            "INSERT INTO ?:sphinx_sync_log (sync_type, status, items_total, items_synced, items_failed, error_message, sync_mode, duration_ms, started_at, completed_at)
+             VALUES ('assign_boards', ?s, ?i, ?i, ?i, ?s, 'full', ?i, ?s, NOW())",
+            $problem === '' ? 'completed' : 'failed',
             $state['total'],
             $state['assigned'],
             $state['errors'],
+            $problem,
             $durationSeconds * 1000,
             $state['started_at'],
         );

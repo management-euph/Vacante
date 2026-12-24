@@ -5125,14 +5125,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart.',
         'ro' => 'Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al circuitului. Caracteristica își păstrează stilul (număr, text sau listă de valori), deci filtrele din magazin rămân cele configurate în CS-Cart.',
     ],
-    'travel_core.fmc_group' => [
-        'en' => 'Feature group for circuits',
-        'ro' => 'Grupul de caracteristici pentru circuite',
-    ],
-    'travel_core.fmc_group_any' => [
-        'en' => 'Any group (nothing marked)',
-        'ro' => 'Orice grup (nimic marcat)',
-    ],
     'travel_core.fmc_col_fact' => [
         'en' => 'Circuit detail',
         'ro' => 'Detaliu circuit',
@@ -5142,8 +5134,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Caracteristică CS-Cart',
     ],
     'travel_core.fmc_col_type' => [
-        'en' => 'Feature style',
-        'ro' => 'Stilul caracteristicii',
+        'en' => 'Style it needs',
+        'ro' => 'Stilul necesar',
     ],
     'travel_core.fmc_col_rule' => [
         'en' => 'How the value is made',
@@ -5242,8 +5234,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Legați fiecare lună calendaristică de una dintre valorile completate la caracteristică (ex. „Mai” sau „Mai 2027”).',
     ],
     'travel_core.fmc_values_first' => [
-        'en' => 'Choose its feature above and save; the feature\'s values then appear here to be linked.',
-        'ro' => 'Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate.',
+        'en' => 'Choose its feature above and save; the feature\'s values then appear here to be linked. If none appear, first add values to the feature in Products › Features.',
+        'ro' => 'Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate. Dacă nu apare niciuna, adăugați mai întâi valori caracteristicii în Produse › Caracteristici.',
     ],
     'travel_core.fmc_saved' => [
         'en' => 'The circuit feature mapping was saved.',
@@ -5362,12 +5354,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Stelele hotelurilor de pe traseu: fiecare ca valoare a unei caracteristici cu căsuțe (de ex. „4 stele”; creată dacă lipsește), cea mai mică pentru o listă cu o valoare sau o caracteristică Număr.',
     ],
     'travel_core.fmc_type_C' => [
-        'en' => 'Single checkbox (yes/no): cannot hold these values',
-        'ro' => 'O singură căsuță (da/nu): nu poate păstra aceste valori',
+        'en' => 'Single checkbox (yes/no)',
+        'ro' => 'O singură căsuță (da/nu)',
     ],
     'travel_core.fmc_type_D' => [
-        'en' => 'Date: cannot hold these values',
-        'ro' => 'Dată: nu poate păstra aceste valori',
+        'en' => 'Date',
+        'ro' => 'Dată',
     ],
     'travel_core.fmc_type_other' => [
         'en' => 'Style not supported here',
@@ -5378,19 +5370,11 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Unele caracteristici mapate nu au fost scrise',
     ],
 
-    // Feature groups (Feature Mappings): the Hotels card, the shared
+    // Feature Mappings' CS-Cart features: the Hotels card, the shared
     // feature list and the settings page's pointer to it
     'travel_core.fmh_title' => [
         'en' => 'CS-Cart features for hotel details',
         'ro' => 'Caracteristici CS-Cart pentru detaliile hotelurilor',
-    ],
-    'travel_core.fmh_group' => [
-        'en' => 'Feature group for hotels',
-        'ro' => 'Grupul de caracteristici pentru hoteluri',
-    ],
-    'travel_core.fm_group_hint' => [
-        'en' => 'Its features come first in every list below. A chosen feature from another group is marked on its row.',
-        'ro' => 'Caracteristicile lui apar primele în fiecare listă de mai jos. O caracteristică aleasă din alt grup este marcată pe rândul ei.',
     ],
     'travel_core.fmh_col_detail' => [
         'en' => 'Hotel detail',
@@ -5460,77 +5444,17 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'The CS-Cart features for hotel details were saved.',
         'ro' => 'Caracteristicile CS-Cart pentru detaliile hotelurilor au fost salvate.',
     ],
-    'travel_core.fmh_attention_outside' => [
-        'en' => '[count] hotel details are written to a feature outside the [group] group.',
-        'ro' => '[count] detalii ale hotelului se scriu într-o caracteristică din afara grupului [group].',
-    ],
-    'travel_core.fm_optgroup_chosen' => [
-        'en' => '[group] (this tab\'s group)',
-        'ro' => '[group] (grupul acestei file)',
-    ],
-    'travel_core.fm_change_group' => [
-        'en' => 'Change its group in Products › Features',
-        'ro' => 'Schimbați-i grupul în Produse › Caracteristici',
-    ],
-    'travel_core.fg_check_any' => [
-        'en' => 'No group chosen: every feature is listed alike, none is marked',
-        'ro' => 'Niciun grup ales: toate caracteristicile sunt listate la fel, niciuna nu este marcată',
-    ],
-    'travel_core.fg_check_empty' => [
-        'en' => 'No feature chosen yet',
-        'ro' => 'Nicio caracteristică aleasă încă',
-    ],
-    'travel_core.fg_check_all_in' => [
-        'en' => 'All [count] chosen features are in [group]',
-        'ro' => 'Toate cele [count] caracteristici alese sunt în [group]',
-    ],
-    'travel_core.fg_check_one_in' => [
-        'en' => 'The chosen feature is in [group]',
-        'ro' => 'Caracteristica aleasă este în [group]',
-    ],
-    'travel_core.fg_check_out' => [
-        'en' => '[count] of [total] chosen features are not in [group]',
-        'ro' => '[count] din [total] caracteristici alese nu sunt în [group]',
-    ],
-    'travel_core.fg_check_out_one' => [
-        'en' => '1 of [total] chosen features is not in [group]',
-        'ro' => '1 din [total] caracteristici alese nu este în [group]',
-    ],
-    'travel_core.fg_check_one_out' => [
-        'en' => 'The chosen feature is not in [group]',
-        'ro' => 'Caracteristica aleasă nu este în [group]',
-    ],
-    'travel_core.fg_home_all' => [
-        'en' => 'They are all in [group].',
-        'ro' => 'Toate sunt în [group].',
-    ],
-    'travel_core.fg_home_one' => [
-        'en' => 'It is in [group].',
-        'ro' => 'Este în [group].',
-    ],
-    'travel_core.fg_use' => [
-        'en' => 'Use [group]',
-        'ro' => 'Folosiți [group]',
-    ],
     'travel_core.fg_tag_in' => [
         'en' => 'In [group]',
         'ro' => 'În [group]',
-    ],
-    'travel_core.fg_tag_out' => [
-        'en' => 'In [current], not [group]',
-        'ro' => 'În [current], nu în [group]',
-    ],
-    'travel_core.fg_tag_out_none' => [
-        'en' => 'In no group, not [group]',
-        'ro' => 'În niciun grup, nu în [group]',
     ],
     'travel_core.fg_tag_none' => [
         'en' => 'In no group',
         'ro' => 'În niciun grup',
     ],
-    'travel_core.fg_change' => [
-        'en' => 'Change its group',
-        'ro' => 'Schimbați-i grupul',
+    'travel_core.fg_edit' => [
+        'en' => 'Edit this feature in Products › Features',
+        'ro' => 'Editează caracteristica în Produse › Caracteristici',
     ],
     'travel_core.fg_unsaved' => [
         'en' => 'Not saved yet',
@@ -5539,6 +5463,122 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fg_undo' => [
         'en' => 'Undo',
         'ro' => 'Anulați',
+    ],
+    'travel_core.fgu_used' => [
+        'en' => 'used by [use]',
+        'ro' => 'folosită de [use]',
+    ],
+    'travel_core.fgu_values' => [
+        'en' => '[detail] ([count] values)',
+        'ro' => '[detail] (valori: [count])',
+    ],
+    'travel_core.fgu_also_one' => [
+        'en' => 'Also used by [use]. Change one of the two.',
+        'ro' => 'Folosită și de [use]. Schimbați una dintre cele două.',
+    ],
+    'travel_core.fgu_also_many' => [
+        'en' => 'Also used by [use]. Each detail needs a feature of its own.',
+        'ro' => 'Folosită și de [use]. Fiecare detaliu are nevoie de caracteristica lui.',
+    ],
+    'travel_core.fgu_not_linked_transport' => [
+        'en' => 'None of its values is linked to flight or bus yet. Link them under Transport values.',
+        'ro' => 'Nicio valoare a ei nu este legată încă de flight sau bus. Legați-le la „Valori pentru transport”.',
+    ],
+    'travel_core.fgu_not_linked_month' => [
+        'en' => 'None of its values is linked to a month yet. Link them under Month values.',
+        'ro' => 'Nicio valoare a ei nu este legată încă de o lună. Legați-le la „Valori pentru lună”.',
+    ],
+    'travel_core.fgu_tab_count' => [
+        'en' => 'To check: [count]',
+        'ro' => 'De verificat: [count]',
+    ],
+    'travel_core.fgu_attention_unset' => [
+        'en' => 'No CS-Cart feature yet: [details].',
+        'ro' => 'Fără caracteristică CS-Cart încă: [details].',
+    ],
+    'travel_core.fgu_attention_own_values' => [
+        'en' => '[detail] has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: [count].',
+        'ro' => '[detail] nu are o caracteristică CS-Cart, deci valorile lui pot să nu ajungă la hoteluri. Valori care păstrează o caracteristică proprie: [count].',
+    ],
+    'travel_core.fgu_attention_none_circuits' => [
+        'en' => 'None of the [count] circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is.',
+        'ro' => 'Niciunul dintre cele [count] detalii ale circuitelor nu se scrie încă la circuite. „Aplică tuturor circuitelor” nu scrie nimic până nu alegeți o caracteristică.',
+    ],
+    'travel_core.fgu_attention_none_packages' => [
+        'en' => 'None of the [count] package details is written to hotels yet. “Apply to all hotels with packages” writes nothing until one is.',
+        'ro' => 'Niciunul dintre cele [count] detalii ale pachetelor nu se scrie încă la hoteluri. „Aplică la toate hotelurile cu pachete” nu scrie nimic până nu alegeți o caracteristică.',
+    ],
+    'travel_core.fgu_style_list' => [
+        'en' => 'a list of words',
+        'ro' => 'o listă de cuvinte',
+    ],
+    'travel_core.fgu_style_list_many' => [
+        'en' => 'a list of words, best with checkboxes',
+        'ro' => 'o listă de cuvinte, ideal cu căsuțe',
+    ],
+    'travel_core.fgu_style_number' => [
+        'en' => 'a number, a text or a list',
+        'ro' => 'un număr, un text sau o listă',
+    ],
+    'travel_core.fgu_style_checkbox' => [
+        'en' => 'a single checkbox',
+        'ro' => 'o singură căsuță',
+    ],
+    'travel_core.fga_title' => [
+        'en' => 'Apply check',
+        'ro' => 'Verificare înainte de aplicare',
+    ],
+    'travel_core.fga_writes' => [
+        'en' => 'Writes [count] of [total]: [features].',
+        'ro' => 'Scrie [count] din [total]: [features].',
+    ],
+    'travel_core.fga_writes_none' => [
+        'en' => 'Writes nothing yet.',
+        'ro' => 'Nu scrie nimic încă.',
+    ],
+    'travel_core.fga_same_feature' => [
+        'en' => '[details] are written to one feature (#[id]), so a product keeps at most one of them.',
+        'ro' => '[details] se scriu la o singură caracteristică (#[id]), deci un produs păstrează cel mult unul dintre ele.',
+    ],
+    'travel_core.fga_skips_all' => [
+        'en' => 'Skips all [count]: no feature chosen.',
+        'ro' => 'Le omite pe toate cele [count]: nicio caracteristică aleasă.',
+    ],
+    'travel_core.fga_skips_rest' => [
+        'en' => 'Skips the other [count]: no feature chosen.',
+        'ro' => 'Omite celelalte [count]: nicio caracteristică aleasă.',
+    ],
+    'travel_core.fga_skips_no_feature' => [
+        'en' => 'Skips [details]: no feature chosen.',
+        'ro' => 'Omite [details]: nicio caracteristică aleasă.',
+    ],
+    'travel_core.fga_skips_gone' => [
+        'en' => 'Skips [details]: the chosen feature no longer exists.',
+        'ro' => 'Omite [details]: caracteristica aleasă nu mai există.',
+    ],
+    'travel_core.fga_skips_shared' => [
+        'en' => 'Skips [details]: the chosen feature holds a hotel detail.',
+        'ro' => 'Omite [details]: caracteristica aleasă păstrează un detaliu al hotelului.',
+    ],
+    'travel_core.fga_skips_style' => [
+        'en' => 'Skips [details]: the chosen feature\'s style cannot hold it.',
+        'ro' => 'Omite [details]: stilul caracteristicii alese nu îl poate păstra.',
+    ],
+    'travel_core.fga_skips_not_linked' => [
+        'en' => 'Skips [details]: none of the feature\'s values is linked.',
+        'ro' => 'Omite [details]: nicio valoare a caracteristicii nu este legată.',
+    ],
+    'travel_core.fga_partly' => [
+        'en' => '[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped.',
+        'ro' => '[detail]: [linked] este legat, [unlinked] nu, deci [unlinked] se omite.',
+    ],
+    'travel_core.fga_months' => [
+        'en' => '[detail]: months linked: [count] of 12; the others are skipped.',
+        'ro' => '[detail]: luni legate: [count] din 12; celelalte se omit.',
+    ],
+    'travel_core.fga_save_first' => [
+        'en' => 'Save first: Apply writes the saved choices.',
+        'ro' => 'Salvați mai întâi: se aplică alegerile salvate.',
     ],
     'travel_core.fm_feature_missing' => [
         'en' => 'Feature #[id] no longer exists. Choose another one.',
@@ -5559,10 +5599,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fmp_intro' => [
         'en' => 'A package is a hotel sold with transport, so its details are written to the hotel\'s own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart.',
         'ro' => 'Un pachet este un hotel vândut cu transport, deci detaliile lui se scriu în produsul hotelului. Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al pachetului. Caracteristica își păstrează stilul, deci filtrele din magazin rămân cele configurate în CS-Cart.',
-    ],
-    'travel_core.fmp_group' => [
-        'en' => 'Feature group for packages',
-        'ro' => 'Grupul de caracteristici pentru pachete',
     ],
     'travel_core.fmp_col_fact' => [
         'en' => 'Package detail',
@@ -5628,10 +5664,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Flights only: where the flight lands (AYT – Antalya). A missing value is created.',
         'ro' => 'Doar zboruri: unde aterizează zborul (AYT – Antalya). O valoare lipsă este creată.',
     ],
-    'travel_core.fmp_style_checkbox' => [
-        'en' => 'Single checkbox (yes/no)',
-        'ro' => 'O singură căsuță (da/nu)',
-    ],
     'travel_core.fmp_needs_checkbox' => [
         'en' => 'Cannot hold this detail: choose a single checkbox feature.',
         'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică cu o singură căsuță.',
@@ -5641,12 +5673,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică Număr, Text sau listă.',
     ],
     'travel_core.fmp_needs_list' => [
-        'en' => 'Cannot hold this detail: choose a list feature (one value or checkboxes).',
-        'ro' => 'Nu poate păstra acest detaliu: alegeți o caracteristică listă (o valoare sau căsuțe).',
-    ],
-    'travel_core.fmp_hotel_detail' => [
-        'en' => 'Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature.',
-        'ro' => 'Păstrează deja un detaliu al hotelului ([detail], Mapare Caracteristici › Hoteluri), deci nu se scrie aici. Alegeți altă caracteristică.',
+        'en' => 'Cannot hold this detail: choose a list of words (one value or checkboxes).',
+        'ro' => 'Nu poate păstra acest detaliu: alegeți o listă de cuvinte (o valoare sau căsuțe).',
     ],
     'travel_core.fmp_later' => [
         'en' => 'Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now.',
@@ -5720,12 +5748,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Valorile ei nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească.',
     ],
     'travel_core.fml_unlinked_one' => [
-        'en' => '1 value has no CS-Cart variant yet.',
-        'ro' => '1 valoare nu are încă o variantă CS-Cart.',
+        'en' => '1 value can be linked to a CS-Cart variant.',
+        'ro' => '1 valoare poate fi legată de o variantă CS-Cart.',
     ],
     'travel_core.fml_unlinked' => [
-        'en' => '[count] values have no CS-Cart variant yet.',
-        'ro' => '[count] valori nu au încă o variantă CS-Cart.',
+        'en' => '[count] values can be linked to CS-Cart variants.',
+        'ro' => '[count] valori pot fi legate de variante CS-Cart.',
     ],
     'travel_core.fml_unlinked_text' => [
         'en' => 'A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first.',
@@ -5938,6 +5966,10 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fmd_tile_unlinked_hint' => [
         'en' => 'linked when a hotel first gets them',
         'ro' => 'se leagă când un hotel le primește prima dată',
+    ],
+    'travel_core.fmd_tile_unlinked_waiting' => [
+        'en' => 'some wait for a feature that fits',
+        'ro' => 'unele așteaptă o caracteristică potrivită',
     ],
     'travel_core.fmd_tile_unlinked_none' => [
         'en' => 'every value has a CS-Cart variant',

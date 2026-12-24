@@ -19,8 +19,9 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * Eurosite's offer list), and Feature Mappings' old dashboard and list
  * (their tiles and columns, the "With selected" buttons and their notices),
  * then the delete dialog's lines about a fixed list, whose values can't be
- * deleted any more, and the red line under a feature outside a tab's group
- * (a tag on its row now, components/feature_select.tpl).
+ * deleted any more, the feature group each Feature Mappings tab chose, with
+ * all that measured the chosen features against it, and the Packages tab's
+ * own words for what every tab checks now.
  *
  * A label removed later goes on the list too, and VERSION changes, so every
  * store deletes it once. Runs from init.php in the admin area, once per
@@ -29,7 +30,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 final class RetiredLabels
 {
     /** The self-heal stamp: change it whenever NAMES grows. */
-    public const string VERSION = '4';
+    public const string VERSION = '6';
 
     /** @var list<string> */
     public const array NAMES = [
@@ -140,9 +141,35 @@ final class RetiredLabels
         'travel_core.fml_del_hotels_lose',
         'travel_core.fml_del_kept_one',
         'travel_core.fml_del_kept',
-        // A feature outside a Feature Mappings tab's group: its red line, now a tag on its row.
+        // Feature Mappings' feature group per tab: its list, the check of the chosen
+        // features against it, and what marked one outside it.
         'travel_core.fm_outside_group',
         'travel_core.fm_outside_group_none',
+        'travel_core.fmc_group',
+        'travel_core.fmc_group_any',
+        'travel_core.fmh_group',
+        'travel_core.fmp_group',
+        'travel_core.fm_group_hint',
+        'travel_core.fmh_attention_outside',
+        'travel_core.fm_optgroup_chosen',
+        'travel_core.fm_change_group',
+        'travel_core.fg_check_any',
+        'travel_core.fg_check_empty',
+        'travel_core.fg_check_all_in',
+        'travel_core.fg_check_one_in',
+        'travel_core.fg_check_out',
+        'travel_core.fg_check_out_one',
+        'travel_core.fg_check_one_out',
+        'travel_core.fg_home_all',
+        'travel_core.fg_home_one',
+        'travel_core.fg_use',
+        'travel_core.fg_tag_out',
+        'travel_core.fg_tag_out_none',
+        'travel_core.fg_change',
+        // Feature Mappings › Packages' own words for a single checkbox and for a
+        // feature that holds a hotel detail: every tab says both the same way now.
+        'travel_core.fmp_style_checkbox',
+        'travel_core.fmp_hotel_detail',
     ];
 
     /** @param string $tablePrefix the store's table prefix (config.table_prefix) */

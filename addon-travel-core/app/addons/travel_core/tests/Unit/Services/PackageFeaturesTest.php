@@ -39,6 +39,7 @@ final class PackageFeaturesTest extends TestCase
         DbStub::$getField = static fn (string $q, mixed ...$p): mixed => str_contains($q, 'feature_type FROM') ? ([10 => 'M', 50 => 'C'][(int) ($p[0] ?? 0)] ?? '') : null;
         DbStub::$getFields = fn (string $q): array => match (true) {
             str_contains($q, 'FROM ?:languages') => ['en'],
+            str_contains($q, 'SELECT variant_id FROM ?:product_feature_variants') => [501],
             str_contains($q, 'SELECT DISTINCT product_id') => $this->holding,
             default => [],
         };

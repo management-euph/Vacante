@@ -4,94 +4,47 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\TravelCore\ViewModels;
 
-use Tygh\Addons\TravelCore\Services\FeatureCatalog;
-use Tygh\Addons\TravelCore\Services\FeatureGroupChoice;
-use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
-use Tygh\Addons\TravelCore\Services\PackageFeatureAssigner;
+use Tygh\Addons\TravelCore\Services\FeatureMappingChecks;
+use Tygh\Addons\TravelCore\Services\FeatureOptgroups;
+use Tygh\Addons\TravelCore\Services\FeatureUses;
 use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
-use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
 
 /**
  * Feature Mappings › Packages (docs/packages-features-seo-plan.md §3): one
- * row per package fact with the feature it is written to, where that
- * feature stands against the tab's group, its style and the style the fact
- * needs when it cannot hold it, the hotel detail it already holds (then it
- * is never written), and the suppliers whose routes give the fact; the
- * check beside the group (FeatureGroupChoice::summary()); the transport and
- * month values to link.
+ * row per package fact with the feature it is written to and what is wrong
+ * with it (FeatureTabView), and the suppliers whose routes give the fact;
+ * the lists of features, by CS-Cart group (FeatureOptgroups); the transport
+ * and month values to link; "Needs attention"; and what "Apply to all hotels
+ * with packages" writes and skips.
  *
- * @phpstan-import-type Feature from FeatureGroupChoice
+ * @phpstan-import-type Optgroup from FeatureOptgroups
+ * @phpstan-import-type FeatureChoice from FeatureTabView
+ * @phpstan-import-type ApplyCheck from FeatureTabView
  */
 final class PackageFeaturesPageView
 {
-    /**
-     * The page, from the saved mapping, the store's features and the
-     * suppliers that sell packages.
-     *
-     * @return array{
-     *     config: array{group_id: int, features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}},
-     *     group_id: int,
-     *     group_name: string,
-     *     groups: array<int, string>,
-     *     optgroups: list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>,
-     *     rows: list<array{field: string, feature_id: int, placement: string, style: string, needs: string, hotel_detail: string, suppliers: list<string>}>,
-     *     summary: array{total: int, outside: int, home_id: int, home_name: string},
-     *     transports: list<string>,
-     *     transport_variants: array<int, string>,
-     *     month_variants: array<int, string>
-     * }
-     */
-    public static function load(string $lang): array
-    {
-        $config = PackageFeatureConfig::load();
-
-        return (new self())->build(
-            $config,
-            FeatureCatalog::features($lang),
-            FeatureCatalog::groups($lang),
-            HotelFeatureSettings::features(),
-            TravelProviderRegistry::packageFeatureProviders(),
-            FeatureCatalog::variants($config['features']['transport'], $lang),
-            FeatureCatalog::variants($config['features']['month'], $lang),
-        );
-    }
+    /** The facts with several values: a list of checkboxes keeps them all, one with a single value only the first. */
+    private const array SEVERAL = ['transport', 'departure_city', 'month', 'departure_airport', 'arrival_airport'];
 
     /**
-     * @param array{group_id: int, features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}} $config PackageFeatureConfig::load()
-     * @param array<int, Feature> $features FeatureCatalog::features()
-     * @param array<int, string> $groups FeatureCatalog::groups()
-     * @param array<string, int> $hotelFeatures HotelFeatureSettings::features(): hotel detail => feature
      * @param array<string, array{label: string, fields: list<string>}> $providers TravelProviderRegistry::packageFeatureProviders()
-     * @param array<int, string> $transportVariants the values of the transport feature
-     * @param array<int, string> $monthVariants the values of the month feature
      *
      * @return array{
-     *     config: array{group_id: int, features: array<string, int>, values: array{transport: array<string, int>, month: array<int, int>}},
-     *     group_id: int,
-     *     group_name: string,
-     *     groups: array<int, string>,
-     *     optgroups: list<array{group_id: int, name: string, chosen: bool, sort: int, features: array<int, Feature>}>,
-     *     rows: list<array{field: string, feature_id: int, placement: string, style: string, needs: string, hotel_detail: string, suppliers: list<string>}>,
-     *     summary: array{total: int, outside: int, home_id: int, home_name: string},
+     *     optgroups: list<Optgroup>,
+     *     rows: list<array{field: string, choice: FeatureChoice, several: bool, suppliers: list<string>}>,
+     *     values: array{transport: array<string, int>, month: array<int, int>},
      *     transports: list<string>,
      *     transport_variants: array<int, string>,
-     *     month_variants: array<int, string>
+     *     month_variants: array<int, string>,
+     *     attention: list<string>,
+     *     apply: ApplyCheck
      * }
      */
-    public function build(array $config, array $features, array $groups, array $hotelFeatures, array $providers, array $transportVariants, array $monthVariants): array
+    public static function build(FeatureMappingChecks $checks, array $providers): array
     {
-        $groupId = FeatureGroupChoice::groupOf($config['group_id'], $groups);
-        $hotelDetails = [];
-        foreach ($hotelFeatures as $detail => $featureId) {
-            if ($featureId > 0 && !isset($hotelDetails[$featureId])) {
-                $hotelDetails[$featureId] = $detail;
-            }
-        }
-
+        $tab = new FeatureTabView($checks, FeatureUses::PACKAGES);
         $rows = [];
         foreach (PackageFeatureConfig::FIELDS as $field) {
-            $featureId = $config['features'][$field] ?? 0;
-            $feature = $features[$featureId] ?? null;
             $suppliers = [];
             foreach ($providers as $provider) {
                 if (in_array($field, $provider['fields'], true)) {
@@ -100,26 +53,21 @@ final class PackageFeaturesPageView
             }
             $rows[] = [
                 'field' => $field,
-                'feature_id' => $featureId,
-                'placement' => FeatureGroupChoice::placement($featureId, $features, $groupId),
-                'style' => $feature['style'] ?? '',
-                'needs' => $feature !== null ? PackageFeatureAssigner::styleNeeded($field, $feature['type']) : '',
-                'hotel_detail' => $featureId > 0 ? ($hotelDetails[$featureId] ?? '') : '',
+                'choice' => $tab->choice($field),
+                'several' => in_array($field, self::SEVERAL, true),
                 'suppliers' => $suppliers,
             ];
         }
 
         return [
-            'config' => $config,
-            'group_id' => $groupId,
-            'group_name' => $groups[$groupId] ?? '',
-            'groups' => $groups,
-            'optgroups' => FeatureGroupChoice::optgroups($features, $groups, $groupId),
+            'optgroups' => FeatureOptgroups::build($checks->features, $checks->groups),
             'rows' => $rows,
-            'summary' => FeatureGroupChoice::summary(array_column($rows, 'feature_id'), $features, $groupId),
+            'values' => $checks->packages['values'],
             'transports' => PackageFeatureConfig::TRANSPORTS,
-            'transport_variants' => $transportVariants,
-            'month_variants' => $monthVariants,
+            'transport_variants' => $checks->variants[$checks->packages['features']['transport']] ?? [],
+            'month_variants' => $checks->variants[$checks->packages['features']['month']] ?? [],
+            'attention' => $tab->attention(),
+            'apply' => $tab->apply(),
         ];
     }
 }

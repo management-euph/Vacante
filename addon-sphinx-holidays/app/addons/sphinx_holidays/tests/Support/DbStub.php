@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Tests\Support;
 
 /**
- * Closure-backed stand-ins for CS-Cart's db_* procedural helpers.
+ * Closure-backed stand-ins for CS-Cart's db_* procedural helpers, and for
+ * its log (fn_log_event).
  *
  * Mirrors the travel_core DbStub at a different namespace. Extracting to
  * a shared location is deferred until a third consumer materialises
@@ -35,6 +36,9 @@ final class DbStub
     /** @var (callable(string, array<int, string>, mixed...): array<array-key, mixed>)|null */
     public static $getHashSingleArray = null;
 
+    /** @var (callable(string, string, array<string, mixed>): void)|null */
+    public static $logEvent = null;
+
     public static function reset(): void
     {
         self::$getField = null;
@@ -43,5 +47,6 @@ final class DbStub
         self::$getFields = null;
         self::$query = null;
         self::$getHashSingleArray = null;
+        self::$logEvent = null;
     }
 }

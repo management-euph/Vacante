@@ -140,11 +140,11 @@ manually (all ten, including `sphinx_image_sync_queue`) and delete the
 - `cron_batch_size`, `cron_max_execution_time` (the cron **key** is the shared
   one in Travel Core — see above)
 - `enable_preorder_price_check` — keep **on** (re-verifies price at checkout)
-- **Feature mapping**: create/select the CS-Cart product features (property
-  rating, meals, hotel/room facilities, resort, property type) and set their
-  feature IDs in the addon settings, then review **Admin → Travel →
-  Feature mappings**. Board/room/star aliases are seeded automatically at
-  install.
+- **Feature mapping**: create the CS-Cart product features (property rating,
+  meals, hotel/room facilities, resort, property type) in **Products →
+  Features**, as lists or checkboxes, then choose each of them on **Admin →
+  Travel → Feature mappings**, tab Hotels. Board/room/star aliases are seeded
+  automatically at install.
 - Leave `disable_api_submission` **off** in production (on = bookings are
   saved locally and never sent to Novoton — test mode).
 

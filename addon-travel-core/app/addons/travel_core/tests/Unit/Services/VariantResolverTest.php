@@ -4,11 +4,14 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Tests\Unit\Services;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
+use Tygh\Addons\TravelCore\Services\FeatureMapper;
 use Tygh\Addons\TravelCore\Services\VariantResolver;
 use Tygh\Addons\TravelCore\Tests\Support\DbStub;
+use Tygh\Registry;
 
 #[CoversClass(VariantResolver::class)]
 class VariantResolverTest extends TestCase
@@ -27,6 +30,8 @@ class VariantResolverTest extends TestCase
 
     protected function tearDown(): void
     {
+        Registry::del('addons.travel_core.feature_id_location');
+        FeatureMapper::clearCache();
         DbStub::reset();
     }
 
@@ -48,14 +53,69 @@ class VariantResolverTest extends TestCase
         ]));
     }
 
-    public function testEnsureVariantStaticFeatureMapperPathDeferred(): void
+    /** A value with no feature of its own takes the one chosen for its detail, and keeps it. */
+    public function testAValueTakesTheFeatureChosenForItsDetail(): void
     {
-        // The feature_id=0 + feature_type!='' branch calls the static
-        // FeatureMapper::getFeatureId() and — on success — the repo's
-        // updateFeatureId(). Covered by integration-level tests; flipping
-        // this to a real assertion requires extracting a
-        // FeatureIdResolverInterface (tracked separately).
-        $this->markTestSkipped('static FeatureMapper::getFeatureId dep — see plan gap note');
+        $this->chooseLocationFeature(11);
+        DbStub::$getField = static fn (string $query): int|string|null => match (true) {
+            self::isStyleQuery($query) => 'M',
+            str_contains($query, 'vd.variant = ?s') => 99,
+            default => null,
+        };
+        $this->repo->expects($this->once())->method('updateFeatureId')->with(7, 11);
+        $this->repo->expects($this->once())->method('updateVariantId')->with(7, 99, 'auto');
+
+        $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side']));
+    }
+
+    /** One with a feature of its own is looked for in that one. */
+    public function testAValueWithAFeatureIsLookedForInThatOne(): void
+    {
+        $this->chooseLocationFeature(11);
+        DbStub::$getField = static fn (string $query, mixed ...$params): int|string|null => match (true) {
+            self::isStyleQuery($query) => 'M',
+            str_contains($query, 'vd.variant = ?s') => $params[0] === 7 ? 99 : 50,
+            default => null,
+        };
+        $this->repo->expects($this->never())->method('updateFeatureId');
+        $this->repo->expects($this->once())->method('updateVariantId')->with(5, 99, 'auto');
+
+        $this->assertSame(99, $this->resolver->ensureVariantExists(['map_id' => 5, 'feature_type' => 'resort', 'cscart_feature_id' => 7, 'display_name_en' => 'Side']));
+    }
+
+    /** Not one the page flags: once another is chosen, the value goes there. */
+    public function testAValueDoesNotTakeAFeatureThatCannotHoldIt(): void
+    {
+        $this->repo->expects($this->never())->method('updateFeatureId');
+        $this->repo->expects($this->never())->method('updateVariantId');
+
+        foreach (['O', 'T', 'N', 'C', ''] as $style) {
+            $this->chooseLocationFeature(11);
+            DbStub::$getField = static fn (string $query): int|string|null => match (true) {
+                self::isStyleQuery($query) => $style,
+                str_contains($query, 'variant_id = ?i AND feature_id = ?i') => 50,
+                default => null,
+            };
+            $value = ['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'display_name_en' => 'Side'];
+            $this->assertSame(0, (new VariantResolver($this->repo))->ensureVariantExists($value), $style);
+            $this->assertSame(50, (new VariantResolver($this->repo))->ensureVariantExists(['cscart_variant_id' => 50] + $value), $style . ': linked there before its style was changed');
+        }
+    }
+
+    /** Nor without a variant there: Sphinx would then write the one an admin pinned, which is in another feature or gone. */
+    public function testAPinnedValueDoesNotTakeAFeatureItsVariantIsNotIn(): void
+    {
+        $this->chooseLocationFeature(11);
+        DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? 'M' : null;
+        $this->repo->expects($this->never())->method('updateFeatureId');
+
+        $this->assertSame(0, $this->resolver->ensureVariantExists(['map_id' => 7, 'feature_type' => 'resort', 'cscart_feature_id' => null, 'cscart_variant_id' => 50, 'variant_source' => 'manual', 'display_name_en' => 'Side']));
+    }
+
+    private function chooseLocationFeature(int $featureId): void
+    {
+        Registry::set('addons.travel_core.feature_id_location', $featureId);
+        FeatureMapper::clearCache();
     }
 
     // ── ensureVariantExists: stored-variant paths ───────────────────────────
@@ -100,14 +160,17 @@ class VariantResolverTest extends TestCase
     {
         // cscart_variant_id=0 + variant_source=manual → skip exists check,
         // hit the manual-guard and return 0 (the stored value) without
-        // trying to match by name or auto-create.
+        // trying to match by name or auto-create: the feature fits, and
+        // even has a variant of that name.
         $mapping = [
             'map_id' => 1,
             'cscart_feature_id' => 10,
             'cscart_variant_id' => 0,
             'variant_source' => 'manual',
+            'display_name_en' => 'Side',
         ];
 
+        DbStub::$getField = static fn (string $query): int|string => self::isStyleQuery($query) ? 'M' : 99;
         $this->repo->expects($this->never())->method('updateVariantId');
 
         $this->assertSame(0, $this->resolver->ensureVariantExists($mapping));
@@ -153,6 +216,20 @@ class VariantResolverTest extends TestCase
         ];
 
         $this->assertSame(77, $this->resolver->findVariantByName($mapping, 10));
+    }
+
+    /** "★★★★" is not "★★★": with the symbols gone nothing is left to compare, so only the name itself counts. */
+    public function testANameOfSymbolsAloneMatchesOnlyItself(): void
+    {
+        DbStub::$getField = static fn (string $query, mixed ...$params): ?int => str_contains($query, 'vd.variant = ?s') && $params[2] === '★★★' ? 51 : null;
+        DbStub::$getArray = static fn (): array => [['variant_id' => 51, 'variant' => '★★★'], ['variant_id' => 52, 'variant' => '***']];
+
+        $this->assertSame(51, $this->resolver->findVariantByName(['display_name_en' => '★★★'], 10));
+        $this->assertSame(0, $this->resolver->findVariantByName(['display_name_en' => '★★★★', 'display_name_ro' => '★ ★ ★ ★'], 10));
+
+        $this->assertSame(51, VariantResolver::matchName('★★★', ['★★★' => 51]));
+        $this->assertNull(VariantResolver::matchName('★★★★', ['★★★' => 51, '***' => 52]));
+        $this->assertSame(53, VariantResolver::matchName('4 ★', ['★★★' => 51, '4★' => 53]), 'a number is left of this one');
     }
 
     public function testFindVariantByNameFallsThroughFromEnToRo(): void
@@ -259,7 +336,7 @@ class VariantResolverTest extends TestCase
         ];
 
         // All name-match passes miss.
-        DbStub::$getField = static fn (): mixed => null;
+        DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? 'M' : null;
         DbStub::$getArray = static fn (): array => [];
         // Active languages for createVariant.
         DbStub::$getFields = static fn (): array => ['en', 'ro'];
@@ -287,7 +364,7 @@ class VariantResolverTest extends TestCase
             'display_name_en' => '',
         ];
 
-        DbStub::$getField = static fn (): mixed => null;
+        DbStub::$getField = static fn (string $query): ?string => self::isStyleQuery($query) ? 'M' : null;
         DbStub::$getArray = static fn (): array => [];
         // If anything reached db_query, createVariant would have been
         // called — guard against that.
@@ -309,14 +386,54 @@ class VariantResolverTest extends TestCase
             'display_name_en' => 'Deluxe',
         ];
 
-        DbStub::$getField = static fn (string $query): ?int =>
-            str_contains($query, 'vd.variant = ?s') ? 99 : null;
+        DbStub::$getField = static fn (string $query): int|string|null => match (true) {
+            self::isStyleQuery($query) => 'S',
+            str_contains($query, 'vd.variant = ?s') => 99,
+            default => null,
+        };
 
         $this->repo->expects($this->once())
             ->method('updateVariantId')
             ->with(5, 99, 'auto');
 
         $this->assertSame(99, $this->resolver->ensureVariantExists($mapping));
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function stylesThatHoldNoWords(): array
+    {
+        return [
+            'a number list' => ['N'],
+            'a number' => ['O'],
+            'a text' => ['T'],
+            'a single checkbox' => ['C'],
+            'a date' => ['D'],
+            'a feature that is gone' => [''],
+        ];
+    }
+
+    /** Feature Mappings flags such a feature: a sync, or Link variants, must not fill it with values. */
+    #[DataProvider('stylesThatHoldNoWords')]
+    public function testNoValueIsLinkedOrMadeInAFeatureThatHoldsNoWords(string $style): void
+    {
+        // It even has a value of that name.
+        DbStub::$getField = static fn (string $query): int|string => self::isStyleQuery($query) ? $style : 99;
+        DbStub::$query = function (): never {
+            $this->fail('no value is made');
+        };
+        $this->repo->expects($this->never())->method('updateVariantId');
+
+        $this->assertSame(0, $this->resolver->ensureVariantExists([
+            'map_id' => 5,
+            'cscart_feature_id' => 10,
+            'cscart_variant_id' => 0,
+            'display_name_en' => '4 Stars',
+        ]));
+    }
+
+    private static function isStyleQuery(string $query): bool
+    {
+        return str_contains($query, 'SELECT feature_type FROM ?:product_features');
     }
 
     public function testMatchNameTriesExactThenCaseInsensitiveThenNormalized(): void

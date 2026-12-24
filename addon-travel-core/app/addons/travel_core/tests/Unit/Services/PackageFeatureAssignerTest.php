@@ -10,6 +10,7 @@ use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
 use Tygh\Addons\TravelCore\Services\PackageFeatureAssigner;
 use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 use Tygh\Addons\TravelCore\Tests\Support\DbStub;
+use Tygh\Registry;
 
 /**
  * A hotel's package facts are written to its product's features as the
@@ -19,8 +20,11 @@ use Tygh\Addons\TravelCore\Tests\Support\DbStub;
  */
 final class PackageFeatureAssignerTest extends TestCase
 {
-    /** Feature => its CS-Cart type: lists, a number, a text, single checkboxes, a date. */
-    private const array TYPES = [10 => 'M', 20 => 'M', 30 => 'O', 40 => 'M', 50 => 'C', 60 => 'S', 70 => 'S', 12 => 'T', 14 => 'S', 15 => 'D', 11 => 'C'];
+    /** Feature => its CS-Cart type: lists, a number, a text, single checkboxes, a date, a number list. */
+    private const array TYPES = [10 => 'M', 20 => 'M', 30 => 'O', 40 => 'M', 50 => 'C', 60 => 'S', 70 => 'S', 12 => 'T', 14 => 'S', 15 => 'D', 11 => 'C', 16 => 'N'];
+
+    /** Feature => its own values, for the features whose values are linked. */
+    private const array VALUES = [10 => [501, 502], 40 => [605, 606]];
 
     /** @var list<array{0: string, 1: list<mixed>}> */
     private array $queries = [];
@@ -36,8 +40,9 @@ final class PackageFeatureAssignerTest extends TestCase
         DbStub::$getField = static fn (string $q, mixed ...$p): mixed => str_contains($q, 'feature_type FROM')
             ? (self::TYPES[(int) ($p[0] ?? 0)] ?? '')
             : null;
-        DbStub::$getFields = fn (string $q): array => match (true) {
+        DbStub::$getFields = fn (string $q, mixed ...$p): array => match (true) {
             str_contains($q, 'FROM ?:languages') => ['en', 'ro'],
+            $q === 'SELECT variant_id FROM ?:product_feature_variants WHERE feature_id = ?i' => self::VALUES[(int) ($p[0] ?? 0)] ?? [],
             str_contains($q, 'SELECT DISTINCT product_id') => $this->holding,
             default => [],
         };
@@ -162,6 +167,21 @@ final class PackageFeatureAssignerTest extends TestCase
         self::assertCount(2, $this->cleared(), 'nothing linked at all: the feature is left alone');
     }
 
+    /** Transport #10 replaced another feature, whose "Autocar" (301) and May (401) are still linked. */
+    public function testAValueLinkedWhileTheFactHadAnotherFeatureIsNotWritten(): void
+    {
+        $old = self::assigner(['transport' => 10, 'month' => 40], ['transport' => ['bus' => 301], 'month' => [5 => 401]]);
+
+        self::assertSame(0, $old->assign(5, self::sold()));
+        self::assertSame(['transport' => PackageFeatureAssigner::REPORT_NOT_LINKED, 'month' => PackageFeatureAssigner::REPORT_NOT_LINKED], $old->report());
+        self::assertSame([], $this->queries, 'neither written nor cleared');
+
+        $half = self::assigner(['transport' => 10, 'month' => 40], ['transport' => ['bus' => 301, 'flight' => 502], 'month' => [5 => 401, 6 => 606]]);
+        self::assertSame(2, $half->assign(5, self::sold()));
+        $linked = array_values(array_filter($this->queries, static fn (array $q): bool => str_contains($q[0], 'ON DUPLICATE KEY UPDATE variant_id = ?i')));
+        self::assertSame([502, 502, 606, 606], array_map(static fn (array $q): mixed => is_array($q[1][0]) ? $q[1][0]['variant_id'] : null, $linked), 'the plane and June only, in both languages');
+    }
+
     public function testTheNightsInTheFeaturesOwnStyle(): void
     {
         self::assigner(['nights' => 12])->assign(5, self::sold());
@@ -172,24 +192,29 @@ final class PackageFeatureAssignerTest extends TestCase
 
         self::assigner(['nights' => 14])->assign(7, self::sold());
         self::assertSame(4, $this->queriesLike('INSERT INTO ?:product_feature_variants '), 'a one-value list: the shortest only');
+
+        $this->queries = [];
+        self::assigner(['nights' => 16])->assign(8, self::sold());
+        $names = array_values(array_filter($this->queries, static fn (array $q): bool => str_contains($q[0], 'INSERT INTO ?:product_feature_variant_descriptions')));
+        self::assertSame(['5', '5'], array_map(static fn (array $q): mixed => $q[1][2], $names), 'a number list: the bare number, in both languages');
+        self::assertSame(['UPDATE ?:product_features_values SET value_int = ?d WHERE feature_id = ?i AND product_id = ?i', [5, 16, 8]], $this->queries[count($this->queries) - 1], 'its filter reads the number, not the value\'s id');
     }
 
     public function testAStyleThatCannotHoldTheFactWritesNothing(): void
     {
-        $assigner = self::assigner(['available' => 14, 'departure_city' => 11, 'nights' => 15, 'month' => 99], ['month' => [5 => 605]]);
+        $assigner = self::assigner(['available' => 14, 'departure_city' => 11, 'nights' => 15, 'month' => 99, 'arrival_airport' => 16], ['month' => [5 => 605]]);
 
         self::assertSame(0, $assigner->assign(5, self::sold()));
-        self::assertSame(array_fill_keys(['departure_city', 'nights', 'month', 'available'], PackageFeatureAssigner::REPORT_STYLE), $assigner->report(), 'a feature that no longer exists cannot hold it either');
+        self::assertSame(array_fill_keys(['departure_city', 'nights', 'month', 'available', 'arrival_airport'], PackageFeatureAssigner::REPORT_STYLE), $assigner->report(), 'a feature that no longer exists cannot hold it either, nor a number list an airport');
         self::assertSame([], $this->queries, 'no stray value, nothing cleared');
 
-        self::assertSame('checkbox', PackageFeatureAssigner::styleNeeded('available', 'S'));
-        self::assertSame('', PackageFeatureAssigner::styleNeeded('available', FeatureValueWriter::CHECKBOX));
-        self::assertSame('number', PackageFeatureAssigner::styleNeeded('nights', 'D'));
-        self::assertSame('', PackageFeatureAssigner::styleNeeded('nights', 'O'));
-        self::assertSame('', PackageFeatureAssigner::styleNeeded('nights', 'T'));
-        self::assertSame('list', PackageFeatureAssigner::styleNeeded('departure_city', 'T'));
-        self::assertSame('', PackageFeatureAssigner::styleNeeded('month', 'M'));
-        self::assertSame('list', PackageFeatureAssigner::styleNeeded('transport', ''));
+        self::assertSame(
+            ['transport' => 'list', 'departure_city' => 'list', 'nights' => 'number', 'month' => 'list', 'available' => 'checkbox', 'departure_airport' => 'list', 'arrival_airport' => 'list'],
+            array_map(PackageFeatureAssigner::need(...), array_combine(PackageFeatureConfig::FIELDS, PackageFeatureConfig::FIELDS)),
+        );
+        self::assertSame(['C'], FeatureValueWriter::STYLES['checkbox']);
+        self::assertSame(['S', 'E', 'M'], FeatureValueWriter::STYLES['list'], 'words: no number list');
+        self::assertEqualsCanonicalizing(['O', 'T', 'S', 'N', 'E', 'M'], FeatureValueWriter::STYLES['number']);
     }
 
     public function testAFeatureHoldingAHotelDetailIsNeverWritten(): void
@@ -203,6 +228,26 @@ final class PackageFeatureAssignerTest extends TestCase
 
         self::assertSame(1, $assigner->clear([7, 8]));
         self::assertSame([[50], [7]], array_slice($this->queries[count($this->queries) - 1][1], 0, 2), 'the hotel\'s feature is not cleared either');
+    }
+
+    /** Read from the store when no list is given: the hotel details' rows, and the features of single hotel values. */
+    public function testASingleHotelValuesOwnFeatureIsNeverWrittenEither(): void
+    {
+        Registry::set('addons.travel_core.feature_id_city', '20');
+        DbStub::$getArray = static fn (string $q): array => str_contains($q, 'FROM ?:travel_feature_map')
+            ? [['feature_type' => 'hotel_facility', 'cscart_feature_id' => '50', 'value_count' => '1', 'display_name_en' => 'Spa']]
+            : [];
+        try {
+            $assigner = new PackageFeatureAssigner(PackageFeatureConfig::normalize(['features' => ['departure_city' => 20, 'available' => 50, 'nights' => 30]]));
+            self::assertSame(1, $assigner->assign(5, self::sold()), 'the nights only');
+        } finally {
+            Registry::del('addons.travel_core.feature_id_city');
+        }
+
+        self::assertSame(
+            ['departure_city' => PackageFeatureAssigner::REPORT_HOTEL_DETAIL, 'nights' => PackageFeatureAssigner::REPORT_WRITTEN, 'available' => PackageFeatureAssigner::REPORT_HOTEL_DETAIL],
+            $assigner->report(),
+        );
     }
 
     public function testHotelsWithNoDepartureAheadAreClearedTogether(): void

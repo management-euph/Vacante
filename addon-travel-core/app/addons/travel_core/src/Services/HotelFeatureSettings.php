@@ -9,19 +9,14 @@ use Tygh\Settings;
 
 /**
  * The CS-Cart feature each hotel detail is written to, edited on Feature
- * Mappings › Hotels ("CS-Cart features for hotel details"), and that tab's
- * feature group.
+ * Mappings › Hotels ("CS-Cart features for hotel details").
  *
- * The features are still the add-on's own settings
- * (addons.travel_core.feature_id_*), now hidden on the settings page: what
- * reads them (FeatureMapper, the suppliers' syncs) is unchanged and nothing
- * was migrated. The group only orders the card's lists and flags a feature
- * outside it, so it is kept in storage_data like the circuits' mapping.
+ * They are still the add-on's own settings (addons.travel_core.feature_id_*),
+ * now hidden on the settings page: what reads them (FeatureMapper, the
+ * suppliers' syncs) is unchanged and nothing was migrated.
  */
 final class HotelFeatureSettings
 {
-    public const string STORAGE_KEY = 'travel_core_hotel_features';
-
     public const string ADDON = 'travel_core';
 
     /** Hotel detail (FeatureMapper's feature type) => its setting, in the card's order. */
@@ -38,15 +33,6 @@ final class HotelFeatureSettings
         'room_facility' => 'feature_id_room_facility',
         'beach_access' => 'feature_id_beach_access',
     ];
-
-    /** The tab's feature group: 0 when none was chosen. */
-    public static function groupId(): int
-    {
-        $raw = function_exists('fn_get_storage_data') ? fn_get_storage_data(self::STORAGE_KEY) : '';
-        $decoded = is_string($raw) && $raw !== '' ? json_decode($raw, true) : null;
-
-        return is_array($decoded) ? max(0, TypeCoerce::toInt($decoded['group_id'] ?? 0)) : 0;
-    }
 
     /**
      * The feature each detail is written to now, 0 for none.
@@ -65,16 +51,34 @@ final class HotelFeatureSettings
     }
 
     /**
+     * Why the syncs write no hotel detail to a feature, in the words of a
+     * cron command; '' when they do, and for 0 (none chosen). Feature
+     * Mappings flags the detail's row by the same rule (FeatureMappingChecks).
+     */
+    public static function misfit(int $featureId): string
+    {
+        if ($featureId <= 0) {
+            return '';
+        }
+        $type = (new FeatureValueWriter())->type($featureId);
+
+        return match (true) {
+            $type === '' => 'no longer exists in CS-Cart, so nothing is written to it',
+            in_array($type, FeatureValueWriter::STYLES['list'], true) => '',
+            default => 'cannot hold this detail, so nothing is written to it',
+        };
+    }
+
+    /**
      * What the card posted, brought to what is saved: every detail present,
-     * and a feature or a group the store does not have read as none.
+     * and a feature the store does not have read as none.
      *
      * @param array<array-key, mixed> $raw
-     * @param array<int, mixed> $features FeatureCatalog::features() (the groups apart)
-     * @param array<int, string> $groups FeatureCatalog::groups()
+     * @param array<int, mixed> $features FeatureCatalog::features()
      *
-     * @return array{group_id: int, features: array<string, int>}
+     * @return array<string, int> feature type => feature_id
      */
-    public static function normalize(array $raw, array $features, array $groups): array
+    public static function normalize(array $raw, array $features): array
     {
         $posted = is_array($raw['features'] ?? null) ? $raw['features'] : [];
         $chosen = [];
@@ -83,41 +87,31 @@ final class HotelFeatureSettings
             $chosen[$type] = $featureId > 0 && isset($features[$featureId]) ? $featureId : 0;
         }
 
-        return [
-            'group_id' => FeatureGroupChoice::groupOf(TypeCoerce::toInt($raw['group_id'] ?? 0), $groups),
-            'features' => $chosen,
-        ];
+        return $chosen;
     }
 
     /**
-     * Save what the card posted, against the features and groups the store
-     * has now.
+     * Save what the card posted, against the features the store has now.
      *
      * @param mixed $posted $_REQUEST['hotel_features']
      */
     public static function saveFromRequest(mixed $posted, string $lang): void
     {
-        self::save(self::normalize(
-            is_array($posted) ? $posted : [],
-            FeatureCatalog::features($lang),
-            FeatureCatalog::groups($lang),
-        ));
+        self::save(self::normalize(is_array($posted) ? $posted : [], FeatureCatalog::features($lang)));
         FeatureMapper::clearCache();
     }
 
     /**
-     * @param array{group_id: int, features: array<string, int>} $saved normalize()'s result
+     * @param array<string, int> $features normalize()'s result
      */
-    public static function save(array $saved): void
+    public static function save(array $features): void
     {
-        fn_set_storage_data(self::STORAGE_KEY, (string) json_encode(['group_id' => $saved['group_id']]));
-
         $settings = Settings::instance();
         if (!$settings instanceof Settings) {
             return;
         }
         foreach (self::FIELDS as $type => $setting) {
-            $settings->updateValue($setting, (string) ($saved['features'][$type] ?? 0), self::ADDON);
+            $settings->updateValue($setting, (string) ($features[$type] ?? 0), self::ADDON);
         }
     }
 }

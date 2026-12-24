@@ -7,6 +7,7 @@ namespace Tygh\Addons\TravelCore\Tests\Unit\Services;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\TravelCore\Services\CircuitFeatureAssigner;
 use Tygh\Addons\TravelCore\Services\CircuitFeatureConfig;
+use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 
 /**
  * Feature Mappings › Circuits: the saved mapping's shape, and how a
@@ -18,7 +19,7 @@ final class CircuitFeatureMappingTest extends TestCase
     {
         $config = CircuitFeatureConfig::normalize([]);
 
-        self::assertSame(0, $config['group_id']);
+        self::assertSame(['features', 'values'], array_keys($config));
         self::assertSame(CircuitFeatureConfig::FIELDS, array_keys($config['features']));
         self::assertSame(['flight' => 0, 'bus' => 0], $config['values']['transport']);
         self::assertSame(range(1, 12), array_keys($config['values']['month']));
@@ -28,7 +29,6 @@ final class CircuitFeatureMappingTest extends TestCase
     public function testThePostedFormIsBroughtToTheStoredShape(): void
     {
         $config = CircuitFeatureConfig::normalize([
-            'group_id' => '12',
             'features' => ['transport' => '31', 'month' => '34', 'unknown' => '99', 'duration' => '-4'],
             'values' => [
                 'transport' => ['flight' => '501', 'ship' => '777'],
@@ -36,7 +36,6 @@ final class CircuitFeatureMappingTest extends TestCase
             ],
         ]);
 
-        self::assertSame(12, $config['group_id']);
         self::assertSame(31, $config['features']['transport']);
         self::assertSame(34, $config['features']['month']);
         self::assertSame(0, $config['features']['duration'], 'a negative id is not a feature');
@@ -46,6 +45,18 @@ final class CircuitFeatureMappingTest extends TestCase
         self::assertSame(0, $config['values']['month'][6]);
         self::assertArrayNotHasKey(13, $config['values']['month']);
         self::assertFalse(CircuitFeatureConfig::isEmpty($config));
+    }
+
+    /** Documents saved while the page still chose a feature group. */
+    public function testASavedDocumentWithAGroupKeepsItsFeaturesAndDropsTheGroup(): void
+    {
+        $saved = ['group_id' => 12, 'features' => ['transport' => 31], 'values' => ['transport' => ['flight' => 501]]];
+
+        foreach ([CircuitFeatureConfig::normalize($saved), PackageFeatureConfig::normalize($saved)] as $config) {
+            self::assertSame(['features', 'values'], array_keys($config));
+            self::assertSame(31, $config['features']['transport']);
+            self::assertSame(501, $config['values']['transport']['flight']);
+        }
     }
 
     public function testOnlyTheLinkedMonthsBecomeValuesInCalendarOrder(): void

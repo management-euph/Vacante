@@ -35,9 +35,6 @@ final class EurositeFeatureAssigner
 
     private readonly EurositeNormalizer $normalizer;
 
-    /** @var array<int, string> feature_id => CS-Cart feature type (S, M, …) */
-    private array $featureTypes = [];
-
     public function __construct(?EurositeNormalizer $normalizer = null)
     {
         $this->normalizer = $normalizer ?? new EurositeNormalizer();
@@ -175,8 +172,9 @@ final class EurositeFeatureAssigner
     }
 
     /**
-     * Select box: the first value. Multiple checkboxes: exactly these values
-     * (a value the hotel no longer has is removed).
+     * A list of one value, or a brand: the first value. Multiple checkboxes:
+     * exactly these values (a value the hotel no longer has is removed). A
+     * number list holds no words.
      *
      * @param array<int, list<int>> $wanted
      */
@@ -185,12 +183,8 @@ final class EurositeFeatureAssigner
         $count = 0;
         foreach ($wanted as $featureId => $variantIds) {
             $variantIds = array_values(array_unique($variantIds));
-            $this->featureTypes[$featureId] ??= TypeCoerce::toString(db_get_field(
-                'SELECT feature_type FROM ?:product_features WHERE feature_id = ?i',
-                $featureId,
-            ));
-            $count += match ($this->featureTypes[$featureId]) {
-                'S' => $this->assignSelectBoxValue($productId, $featureId, $variantIds[0]) ? 1 : 0,
+            $count += match ($this->featureType($featureId)) {
+                'S', 'E' => $this->assignSelectBoxValue($productId, $featureId, $variantIds[0]) ? 1 : 0,
                 'M' => $this->syncCheckboxValues($productId, $featureId, $variantIds),
                 default => 0,
             };

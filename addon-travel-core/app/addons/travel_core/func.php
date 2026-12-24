@@ -233,6 +233,11 @@ function fn_travel_core_ensure_schema(): void
     // stores that upgraded by pulling code.
     require_once __DIR__ . '/src/Repository/PackageSeoRepository.php';
     \Tygh\Addons\TravelCore\Repository\PackageSeoRepository::ensureTable();
+    // Feature Mappings no longer chooses a feature group: the Hotels tab's
+    // saved choice has no reader left (an empty value deletes the row).
+    if (function_exists('fn_set_storage_data')) {
+        fn_set_storage_data('travel_core_hotel_features', '');
+    }
 }
 
 /**

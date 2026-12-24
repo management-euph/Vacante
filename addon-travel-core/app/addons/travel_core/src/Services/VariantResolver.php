@@ -38,8 +38,14 @@ class VariantResolver implements VariantResolverInterface
      *
      * 1. If stored variant_id exists in CS-Cart, use it.
      * 2. If variant_source='manual', never auto-resolve (admin locked).
-     * 3. Try 3-pass name matching against existing CS-Cart variants.
-     * 4. Auto-create the variant if no match found.
+     * 3. If the feature cannot hold words (a Number, a Text, a number list…), stop.
+     * 4. Try 3-pass name matching against existing CS-Cart variants.
+     * 5. Auto-create the variant if no match found.
+     *
+     * A value with no feature of its own is looked for in the one chosen for
+     * its detail, and keeps that one from then on: together with a variant,
+     * and not one Feature Mappings flags, which it would keep after another
+     * is chosen.
      *
      * @param array<string, mixed> $mapping
      * @return int variant_id or 0
@@ -47,27 +53,36 @@ class VariantResolver implements VariantResolverInterface
     #[\Override]
     public function ensureVariantExists(array $mapping): int
     {
-        $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-        $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
         $mapId = TypeCoerce::toInt($mapping['map_id'] ?? 0);
-        $variantSource = $mapping['variant_source'] ?? 'auto';
-
         if ($mapId <= 0) {
             return 0;
         }
 
+        $ownFeature = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
+        $featureType = TypeCoerce::toString($mapping['feature_type'] ?? '');
+        $featureId = $ownFeature > 0 || $featureType === '' ? $ownFeature : FeatureMapper::getFeatureId($featureType);
         if ($featureId <= 0) {
-            $featureType = $mapping['feature_type'] ?? '';
-            if ($featureType !== '') {
-                $featureId = FeatureMapper::getFeatureId(TypeCoerce::toString($featureType));
-                if ($featureId > 0) {
-                    $this->repo->updateFeatureId($mapId, $featureId);
-                }
-            }
-            if ($featureId <= 0) {
-                return 0;
-            }
+            return 0;
         }
+
+        $variantId = $this->variantIn($featureId, $mapId, $mapping);
+        if ($variantId > 0 && $ownFeature <= 0 && $this->holdsWords($featureId)) {
+            $this->repo->updateFeatureId($mapId, $featureId);
+        }
+
+        return $variantId;
+    }
+
+    /**
+     * The mapping's variant in the feature: the stored one, one of its name,
+     * or a new one; 0 when there is none.
+     *
+     * @param array<string, mixed> $mapping
+     */
+    private function variantIn(int $featureId, int $mapId, array $mapping): int
+    {
+        $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
+        $variantSource = $mapping['variant_source'] ?? 'auto';
 
         // Check if stored variant still exists in CS-Cart
         if ($variantId > 0) {
@@ -87,6 +102,11 @@ class VariantResolver implements VariantResolverInterface
         // Never auto-resolve manually locked mappings
         if ($variantSource === 'manual') {
             return $variantId;
+        }
+
+        // Nothing is linked to, or made in, a feature Feature Mappings flags
+        if (!$this->holdsWords($featureId)) {
+            return 0;
         }
 
         // Try 3-pass name match against existing CS-Cart variants
@@ -170,6 +190,9 @@ class VariantResolver implements VariantResolverInterface
 
             // Pass 3: Normalized match — strips punctuation, collapses whitespace
             $normalized = self::normalizeName($name);
+            if ($normalized === '') {
+                continue; // Nothing is left of "★★★★", nor of "★★★"
+            }
             $rows = db_get_array(
                 'SELECT v.variant_id, vd.variant
                  FROM ?:product_feature_variants v
@@ -207,6 +230,9 @@ class VariantResolver implements VariantResolverInterface
             }
         }
         $normalized = self::normalizeName($name);
+        if ($normalized === '') {
+            return null;
+        }
         foreach ($variantNameToId as $vName => $vId) {
             if (self::normalizeName((string) $vName) === $normalized) {
                 return $vId;

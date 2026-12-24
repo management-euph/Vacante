@@ -1397,15 +1397,69 @@ summary.travel-fold::-webkit-details-marker {
     color: #4b5563;
 }
 
-/* A chosen feature that no longer exists; a package fact's feature that holds a hotel detail */
+/* What is wrong with a row's feature: used twice, a style that cannot hold
+   the detail, no value linked, or gone (components/feature_select.tpl) */
 .travel-fm-flag {
     margin-top: 4px;
     font-size: 12px;
+    line-height: 1.4;
 }
 
-/* "Apply to all hotels with packages" (Packages tab), under the Save button */
+/* The product type tabs, each with its number of details to check */
+.travel-fm-tabs {
+    margin-bottom: 15px;
+}
+
+.travel-fm-tabs__count {
+    display: inline-block;
+    min-width: 12px;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #fdecc8;
+    color: #7a4f00;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* "Apply to all circuits" / "Apply to all hotels with packages", under the
+   Save button, with what it writes and skips */
 .travel-fm-apply {
-    margin-top: 15px;
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #e1e6ec;
+    border-radius: 10px;
+}
+
+.travel-fm-apply__check {
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #3d4650;
+}
+
+.travel-fm-apply__check strong {
+    color: #1f2933;
+}
+
+.travel-fm-apply__check ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.travel-fm-apply__save {
+    display: inline-block;
+    margin-top: 6px;
+    font-weight: 600;
+    color: #8a3b0c;
+}
+
+.travel-fm-apply__save[hidden] {
+    display: none;
 }
 
 .travel-fm-table td,
@@ -1794,6 +1848,12 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     color: #3d4650;
 }
 
+/* On the Circuits and Packages tabs, between the intro and the rows (the
+   Hotels dashboard spaces its parts itself) */
+.travel-fm-intro + .travel-fm-attention {
+    margin-bottom: 16px;
+}
+
 .travel-fm-attention__title {
     color: #1f2933;
 }
@@ -1853,15 +1913,6 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     color: #5b6573;
 }
 
-/* The group bar under the card's title */
-.travel-fm-details__bar {
-    padding: 0 20px 18px;
-}
-
-.travel-fm-details__bar .travel-fg-bar {
-    margin: 0;
-}
-
 .travel-fm-details__scroll {
     position: relative;
     overflow-x: auto;
@@ -1905,8 +1956,8 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     border-bottom: 0;
 }
 
-/* One width whatever the row's tag says, so the columns stay put as the
-   group or a feature changes (the tag and its link wrap under the list) */
+/* One width whatever the line under the list says, so the columns stay put
+   as a feature changes (its group and Edit wrap) */
 .travel-fm-details__feature {
     width: 300px;
 }
@@ -1934,135 +1985,15 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     border-top: 1px solid #e9edf2;
 }
 
-/* The feature group a Feature Mappings tab lists first, in a bar at the top
-   of its form (components/feature_group_bar.tpl): the choice, the check of
-   where the chosen features stand, and "Not saved yet" with Undo and Save.
-   Under each feature, its group tag (components/feature_select.tpl).
-   feature-group-bar.js keeps them up to date before Save. */
-.travel-fg-bar {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0 0 16px;
-    padding: 12px 14px;
-    background: #f6f8fb;
-    border: 1px solid #e1e6ec;
-    border-radius: 8px;
-}
-
-.travel-fg-bar__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
-}
-
-.travel-fg-bar__label {
-    margin: 0;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #1f2933;
-}
-
-.travel-fg-bar__select {
-    width: auto;
-    min-width: 210px;
-    max-width: 100%;
-    margin: 0;
-}
-
-.travel-fg-bar__hint {
-    margin: 0;
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: #5b6573;
-}
-
-.travel-fg-check,
-.travel-fg-check__home,
-.travel-fg-bar__unsaved {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-}
-
-.travel-fg-check__home {
-    font-size: 13px;
-    color: #3b4048;
-}
-
-.travel-fg-bar__unsaved {
-    margin-left: auto;
-}
-
-.travel-fg-check__home[hidden],
-.travel-fg-bar__unsaved[hidden],
-.travel-fg-unsaved[hidden],
-.travel-fg-meta__note[hidden] {
-    display: none;
-}
-
-.travel-fg-check__chip,
-.travel-fg-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: #eef1f4;
-    color: #4a5563;
-    font-weight: 600;
-}
-
-.travel-fg-check__chip {
-    padding: 4px 11px;
-    font-size: 13px;
-    line-height: 1.35;
-}
-
-.travel-fg-check__chip.is-in,
-.travel-fg-tag.is-in {
-    background: #e7f6ec;
-    color: #0f6a36;
-}
-
-.travel-fg-check__chip.is-out,
-.travel-fg-tag.is-out {
-    background: #fef3c7;
-    border-color: #f5c66b;
-    color: #8a3b0c;
-}
-
-/* A check mark, drawn in the text's colour */
-.travel-fg-check__chip.is-in::before,
-.travel-fg-tag.is-in::before {
-    content: "";
-    flex: none;
-    width: 4px;
-    height: 8px;
-    margin: 0 2px 2px 1px;
-    border: solid currentColor;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-
-.travel-fg-check__chip.is-out::before {
-    content: "!";
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #b45309;
-    color: #fff;
-    font-size: 11px;
-    line-height: 1;
-}
-
+/* A Feature Mappings tab's form: "Not saved yet" with Undo beside its Save
+   (components/feature_form_foot.tpl), and one feature choice per row
+   (components/feature_select.tpl): its list, then the feature's style and
+   group with Edit, then what is wrong with it. feature-mapping-form.js keeps
+   them up to date. */
 .travel-fg-unsaved {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-size: 13px;
     font-weight: 600;
     color: #8a3b0c;
@@ -2072,11 +2003,14 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     margin-right: 12px;
 }
 
-/* One feature choice: its list, then its note and group tag */
 .travel-fg-field {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+}
+
+/* Only what shows takes room: a row with nothing to say ends at its list */
+.travel-fg-meta > * {
+    margin-top: 5px;
 }
 
 .travel-fg-field.is-unset select {
@@ -2084,7 +2018,7 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
 }
 
 .travel-fg-meta,
-.travel-fg-meta__tag {
+.travel-fg-meta__group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -2093,7 +2027,9 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     line-height: 1.4;
 }
 
-.travel-fg-meta__tag:empty {
+.travel-fg-unsaved[hidden],
+.travel-fg-meta__note[hidden],
+.travel-fg-meta__group[hidden] {
     display: none;
 }
 
@@ -2107,17 +2043,14 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
 }
 
 .travel-fg-tag {
-    gap: 5px;
-    padding: 1px 8px;
-    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #eef1f4;
+    color: #4a5563;
+    font-weight: 600;
 }
 
-.travel-fg-tag.is-in::before {
-    width: 3px;
-    height: 7px;
-}
-
-.travel-fg-change {
+.travel-fg-edit {
     font-weight: 600;
     white-space: nowrap;
 }
@@ -2709,15 +2642,19 @@ a.travel-fm-tile--link .travel-fm-tile__hint {
     margin: 0 0 12px;
 }
 
-.travel-fm-panel label.travel-fm-field {
+.travel-fm-panel .travel-fm-field {
     display: block;
     margin-bottom: 10px;
-    font-weight: 600;
     color: #4b5563;
 }
 
-.travel-fm-panel label.travel-fm-field input[type="text"],
-.travel-fm-panel label.travel-fm-field select {
+.travel-fm-panel label.travel-fm-field,
+.travel-fm-panel .travel-fm-field label {
+    font-weight: 600;
+}
+
+.travel-fm-panel .travel-fm-field input[type="text"],
+.travel-fm-panel .travel-fm-field select {
     display: block;
     width: 100%;
     box-sizing: border-box;

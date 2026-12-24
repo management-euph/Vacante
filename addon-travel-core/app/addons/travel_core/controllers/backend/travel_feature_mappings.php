@@ -16,19 +16,21 @@ use Tygh\Registry;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\SessionAccessor;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
-use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 use Tygh\Addons\TravelCore\Services\FeatureMapBulk;
 use Tygh\Addons\TravelCore\Services\FeatureMapBulkResult;
 use Tygh\Addons\TravelCore\Services\FeatureMapListQuery;
 use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\FeatureMappingChecks;
 use Tygh\Addons\TravelCore\Services\FeatureMapUndo;
 use Tygh\Addons\TravelCore\Services\HotelFeatureSettings;
 use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
 use Tygh\Addons\TravelCore\TravelConstants;
+use Tygh\Addons\TravelCore\ViewModels\FeatureDashboardView;
 use Tygh\Addons\TravelCore\ViewModels\FeatureMapBulkNotice;
+use Tygh\Addons\TravelCore\ViewModels\FeatureMappingEditView;
 use Tygh\Addons\TravelCore\ViewModels\FeatureMappingsListView;
 use Tygh\Addons\TravelCore\ViewModels\FeatureMappingsView;
-use Tygh\Addons\TravelCore\ViewModels\HotelFeaturesCardView;
+use Tygh\Addons\TravelCore\ViewModels\FeatureTabView;
 use Tygh\Addons\TravelCore\ViewModels\UnmappedValuesView;
 
 /** @var \Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface $repo */
@@ -304,7 +306,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 // Check if already mapped (facility could be hotel_facility, room_facility, or beach_access)
                 $mapping = FeatureMapper::resolveFacility($provider, $facilityId);
-                if (empty($mapping)) {
+                if (empty($mapping) && !FeatureMapper::isSwitchedOff($provider, 'hotel_facility', $facilityId)) {
                     // Track as unmapped — default to hotel_facility
                     FeatureMapper::trackUnmapped($provider, 'hotel_facility', $facilityId, $facilityName);
                     $newUnmapped++;
@@ -344,70 +346,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // ── GET: Manage (dashboard or paginated list) ──
 if ($mode === 'manage') {
     $featureTypeFilter = RequestCoerce::string($_REQUEST, 'feature_type');
+    $lang = TypeCoerce::toString(DESCR_SL);
+    $checks = FeatureMappingChecks::load($lang);
+    $aliasCounts = $repo->getAliasCountsBySource();
+    $registered = array_map(static fn (array $p): string => $p['label'], TravelProviderRegistry::all());
 
-    // ── Dashboard mode (no feature_type selected) ──
-    if (empty($featureTypeFilter) || !in_array($featureTypeFilter, $validFeatureTypes, true)) {
-
-        // Per-type stats for dashboard cards
-        $typeStats = $repo->getTypeStats();
-
-        // Enrich with configured feature IDs
-        foreach ($typeStats as $ft => &$stat) {
-            $stat['feature_id'] = FeatureMapper::getFeatureId($ft);
-            $stat['total'] = TypeCoerce::toInt($stat['total'] ?? 0);
-            $stat['active'] = TypeCoerce::toInt($stat['active'] ?? 0);
-            $stat['unmapped'] = TypeCoerce::toInt($stat['unmapped'] ?? 0);
-            $stat['auto_registered'] = TypeCoerce::toInt($stat['auto_registered'] ?? 0);
-        }
-        unset($stat);
-
-        // Unmapped values count
-        $unmappedCount = $repo->getUnmappedCount();
-
-        // Global stats
-        $stats = $repo->getGlobalStats();
-
-        // Which providers' values reach each type (chips per row)
-        $aliasCounts = $repo->getAliasCountsBySource();
-        $providers = FeatureMappingsView::providers(array_map(static fn (array $p): string => $p['label'], TravelProviderRegistry::all()), $aliasCounts);
-        $featureNames = $repo->getFeatureNames(array_values(array_filter(array_map(static fn (array $st): int => TypeCoerce::toInt($st['feature_id']), $typeStats))), TypeCoerce::toString(DESCR_SL));
-        foreach ($typeStats as $ft => &$stat) {
-            $stat['coverage'] = FeatureMappingsView::coverage($providers, $aliasCounts, (string) $ft);
-            $stat['feature_name'] = $featureNames[TypeCoerce::toInt($stat['feature_id'])] ?? '';
-        }
-        unset($stat);
-
-        // Providers with scan config (for "Scan Facilities" dropdown)
-        $scanProviders = array_keys(TravelProviderRegistry::getAllScanConfigs());
-
-        $view->assign('view_mode', 'dashboard');
-        $view->assign('type_stats', $typeStats);
-        $view->assign('type_labels', FeatureMappingsView::typeLabels());
-        $view->assign('alias_providers', count(array_filter($aliasCounts, static fn (array $c): bool => array_sum($c) > 0)));
-        $view->assign('unmapped_count', $unmappedCount);
-        $view->assign('mapping_stats', $stats);
-        $view->assign('feature_types', $validFeatureTypes);
-        $view->assign('scan_providers', $scanProviders);
-        $view->assign('alias_gaps', \Tygh\Addons\TravelCore\Services\AliasCoverage::gaps($aliasCounts));
-        $view->assign('hotel_card', HotelFeaturesCardView::load(TypeCoerce::toString(DESCR_SL), $typeStats));
-    } else {
+    if (in_array($featureTypeFilter, $validFeatureTypes, true)) {
         // ── List mode (feature_type selected, paginated) ──
-        $lang = TypeCoerce::toString(DESCR_SL);
-        $featureId = FeatureMapper::getFeatureId($featureTypeFilter);
-        $feature = FeatureCatalog::features($lang)[$featureId] ?? null;
-        $listVars = FeatureMappingsListView::build(
+        $pageVars = FeatureMappingsListView::build(
             $repo,
+            $checks,
             FeatureMapListQuery::fromRequest($_REQUEST),
             $lang,
-            array_map(static fn (array $p): string => $p['label'], TravelProviderRegistry::all()),
+            $registered,
             static fn (string $provider): bool => fn_travel_core_self_heal_known($provider . '_aliases'),
             TypeCoerce::toInt(Registry::get('settings.Appearance.admin_elements_per_page')) ?: 25,
-            ['id' => $featureId, 'name' => $feature['name'] ?? ''],
         );
-        foreach ($listVars as $name => $value) {
-            $view->assign($name, $value);
-        }
-        $view->assign('feature_types', $validFeatureTypes);
+    } else {
+        // ── Dashboard mode (no feature_type selected) ──
+        $pageVars = FeatureDashboardView::build($repo, $checks, $aliasCounts, $registered, array_keys(TravelProviderRegistry::getAllScanConfigs()));
+    }
+    foreach ($pageVars + ['fm_tab_counts' => FeatureTabView::counts($checks, $aliasCounts)] as $name => $value) {
+        $view->assign($name, $value);
     }
 }
 
@@ -451,28 +411,11 @@ if ($mode === 'edit') {
         return [CONTROLLER_STATUS_REDIRECT, 'travel_feature_mappings.manage'];
     }
 
-    // Load all CS-Cart product features for the feature dropdown
-    $allFeatures = $repo->findAllCsCartFeatures(TypeCoerce::toString(DESCR_SL));
-
-    // Load variants for the currently selected feature
-    $featureVariants = [];
-    if (!empty($mapping['cscart_feature_id'])) {
-        $featureVariants = $repo->findVariantsForFeature(TypeCoerce::toInt($mapping['cscart_feature_id']), TypeCoerce::toString(DESCR_SL));
+    $lang = TypeCoerce::toString(DESCR_SL);
+    $registered = array_map(static fn (array $p): string => $p['label'], TravelProviderRegistry::all());
+    foreach (FeatureMappingEditView::build($repo, FeatureMappingChecks::load($lang), $mapping, $registered, $lang) as $name => $value) {
+        $view->assign($name, $value);
     }
-
-    // Load aliases for this mapping, grouped into one card per provider
-    $aliases = $repo->getAliasesForMapping($mapId);
-    $aliasCounts = $repo->getAliasCountsBySource();
-    $providers = FeatureMappingsView::providers(array_map(static fn (array $p): string => $p['label'], TravelProviderRegistry::all()), $aliasCounts);
-    $mappingType = TypeCoerce::toString($mapping['feature_type'] ?? '');
-
-    $view->assign('alias_cards', FeatureMappingsView::aliasCards($providers, $aliasCounts, $mappingType, $aliases));
-    $view->assign('type_label', FeatureMappingsView::typeLabel($mappingType));
-    $view->assign('created_by_key', FeatureMappingsView::createdByKey(TypeCoerce::toString($mapping['mapping_source'] ?? '')));
-    $view->assign('mapping', $mapping);
-    $view->assign('all_features', $allFeatures);
-    $view->assign('feature_variants', $featureVariants);
-    $view->assign('aliases', $aliases);
 }
 
 // ── GET: AJAX — load variants for a feature (used by edit page) ──

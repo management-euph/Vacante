@@ -162,7 +162,9 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
             }
         }
 
-        $this->syncCheckboxValues($productId, $featureId, array_keys($wantedVariants));
+        // A list or a brand holds one value: the first, as Eurosite writes it
+        $limit = $this->featureType($featureId) === 'M' ? null : 1;
+        $this->syncCheckboxValues($productId, $featureId, array_slice(array_keys($wantedVariants), 0, $limit));
     }
 
     /**
@@ -315,19 +317,19 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
                 // Keep the gap visible on the Feature Mappings screen.
                 FeatureMapper::handleUnmapped(self::API_SOURCE, 'region', $regionId, $regionName);
             } else {
+                $mapping = $this->withFeature($mapping);
                 $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
-                if ($featureId <= 0) {
-                    $featureId = $this->getFeatureId('region');
-                }
 
-                $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-                if ($featureId > 0 && $variantId <= 0) {
-                    $variantId = $this->autoCreateVariant($featureId, $mapping);
-                }
+                if ($this->holdsWords($featureId)) {
+                    $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
+                    if ($variantId <= 0) {
+                        $variantId = $this->autoCreateVariant($featureId, $mapping);
+                    }
 
-                if ($featureId > 0 && $variantId > 0) {
-                    $this->assignSelectBoxValue($productId, $featureId, $variantId);
-                    return;
+                    if ($variantId > 0) {
+                        $this->assignSelectBoxValue($productId, $featureId, $variantId);
+                        return;
+                    }
                 }
             }
         }
@@ -385,19 +387,25 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
             $mapping = $entry['mapping'];
 
             if ($mapping === null) {
-                FeatureMapper::handleUnmapped(self::API_SOURCE, 'hotel_facility', $entry['id'], $entry['name']);
-                $unmapped[] = $entry['id'] . ':' . $entry['name'];
+                if (!FeatureMapper::isSwitchedOff(self::API_SOURCE, 'hotel_facility', $entry['id'])) {
+                    FeatureMapper::handleUnmapped(self::API_SOURCE, 'hotel_facility', $entry['id'], $entry['name']);
+                    $unmapped[] = $entry['id'] . ':' . $entry['name'];
+                }
                 continue;
             }
 
-            $featureId = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
-            $variantId = TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0);
-
-            if ($featureId <= 0) {
-                $unmapped[] = $entry['id'] . ':' . $entry['name'];
+            $chosen = FeatureMapper::getFeatureId(TypeCoerce::toString($mapping['feature_type'] ?? ''));
+            $ownFeature = TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0);
+            $featureId = $ownFeature > 0 ? $ownFeature : $chosen;
+            if (!$this->holdsWords($featureId)) {
+                // The Feature Mappings lists flag the chosen feature, not another that a value has
+                if ($chosen <= 0 || $featureId !== $chosen) {
+                    $unmapped[] = $entry['id'] . ':' . $entry['name'];
+                }
                 continue;
             }
 
+            $variantId = $ownFeature > 0 ? TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0) : 0;
             if ($variantId <= 0) {
                 // Only auto-create if at least one sibling has a variant
                 $hasMappedSibling = TypeCoerce::toInt(db_get_field(
@@ -409,7 +417,9 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
                     $featureId,
                 ));
                 if ($hasMappedSibling > 0) {
-                    $variantId = $this->autoCreateVariant($featureId, $mapping);
+                    $variantId = $ownFeature > 0
+                        ? $this->autoCreateVariant($featureId, $mapping)
+                        : TypeCoerce::toInt($this->withFeature($mapping)['cscart_variant_id'] ?? 0);
                 }
                 if ($variantId <= 0) {
                     $unmapped[] = $entry['id'] . ':' . $entry['name'];
@@ -511,21 +521,60 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
         return $variantId;
     }
 
+    /**
+     * The feature chosen for a detail on Feature Mappings › Hotels; 0 when
+     * none is, or when its style cannot hold the detail (the page flags it).
+     */
     private function getFeatureId(string $featureType): int
     {
-        return FeatureMapper::getFeatureId($featureType);
+        $featureId = FeatureMapper::getFeatureId($featureType);
+
+        return $this->holdsWords($featureId) ? $featureId : 0;
     }
 
     /**
-     * Auto-create a CS-Cart feature variant from mapping display names.
+     * A value with no feature of its own takes the one chosen for its detail
+     * and keeps it, with the variant of its name there, as the other
+     * suppliers' syncs do. Unchanged when it has one, or when the chosen one
+     * cannot hold it.
+     *
+     * @param array<string, mixed> $mapping
+     * @return array<string, mixed>
+     */
+    private function withFeature(array $mapping): array
+    {
+        $featureId = $this->getFeatureId(TypeCoerce::toString($mapping['feature_type'] ?? ''));
+        if (TypeCoerce::toInt($mapping['cscart_feature_id'] ?? 0) > 0 || $featureId <= 0) {
+            return $mapping;
+        }
+
+        $variantId = FeatureMapper::getVariantResolver()->ensureVariantExists($mapping);
+        if ($variantId > 0) {
+            FeatureMapper::clearCache(); // It holds the value as it was
+        }
+
+        return ['cscart_feature_id' => $variantId > 0 ? $featureId : 0, 'cscart_variant_id' => $variantId] + $mapping;
+    }
+
+    /**
+     * The feature's variant of the mapping's name, made when there is none:
+     * an admin, another supplier or the previous hotel may have made it.
+     * None for a value the admin keeps as "Not mapped".
      * @param array<string, mixed> $mapping
      */
     private function autoCreateVariant(int $featureId, array $mapping): int
     {
+        if (($mapping['variant_source'] ?? '') === 'manual') {
+            return 0;
+        }
+
         $nameEn = TypeCoerce::toString($mapping['display_name_en'] ?? $mapping['canonical_code'] ?? '');
         $nameRo = TypeCoerce::toString($mapping['display_name_ro'] ?? $nameEn);
 
-        $variantId = $this->createVariant($featureId, $nameEn, $nameRo);
+        $variantId = FeatureMapper::getVariantResolver()->findVariantByName($mapping, $featureId);
+        if ($variantId <= 0) {
+            $variantId = $this->createVariant($featureId, $nameEn, $nameRo);
+        }
 
         if ($variantId > 0 && !empty($mapping['map_id'])) {
             db_query(

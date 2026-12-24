@@ -5642,14 +5642,6 @@ msgctxt "Languages::travel_core.fmc_intro"
 msgid "Choose the CS-Cart feature each circuit detail is written to. The feature keeps its own style (number, text or a list of values), so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al circuitului. Caracteristica își păstrează stilul (număr, text sau listă de valori), deci filtrele din magazin rămân cele configurate în CS-Cart."
 
-msgctxt "Languages::travel_core.fmc_group"
-msgid "Feature group for circuits"
-msgstr "Grupul de caracteristici pentru circuite"
-
-msgctxt "Languages::travel_core.fmc_group_any"
-msgid "Any group (nothing marked)"
-msgstr "Orice grup (nimic marcat)"
-
 msgctxt "Languages::travel_core.fmc_col_fact"
 msgid "Circuit detail"
 msgstr "Detaliu circuit"
@@ -5659,8 +5651,8 @@ msgid "CS-Cart feature"
 msgstr "Caracteristică CS-Cart"
 
 msgctxt "Languages::travel_core.fmc_col_type"
-msgid "Feature style"
-msgstr "Stilul caracteristicii"
+msgid "Style it needs"
+msgstr "Stilul necesar"
 
 msgctxt "Languages::travel_core.fmc_col_rule"
 msgid "How the value is made"
@@ -5759,8 +5751,8 @@ msgid "Link each calendar month to one of the values you filled in on the featur
 msgstr "Legați fiecare lună calendaristică de una dintre valorile completate la caracteristică (ex. „Mai” sau „Mai 2027”)."
 
 msgctxt "Languages::travel_core.fmc_values_first"
-msgid "Choose its feature above and save; the feature's values then appear here to be linked."
-msgstr "Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate."
+msgid "Choose its feature above and save; the feature's values then appear here to be linked. If none appear, first add values to the feature in Products › Features."
+msgstr "Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate. Dacă nu apare niciuna, adăugați mai întâi valori caracteristicii în Produse › Caracteristici."
 
 msgctxt "Languages::travel_core.fmc_saved"
 msgid "The circuit feature mapping was saved."
@@ -5855,12 +5847,12 @@ msgid "Each \"not included\" item of the circuit, by its title, as one value of 
 msgstr "Fiecare element „neinclus” al circuitului, după titlu, ca o valoare a caracteristicii (folosiți o caracteristică cu căsuțe). O valoare lipsă este creată; un titlu este tăiat la 255 de litere."
 
 msgctxt "Languages::travel_core.fmc_type_C"
-msgid "Single checkbox (yes/no): cannot hold these values"
-msgstr "O singură căsuță (da/nu): nu poate păstra aceste valori"
+msgid "Single checkbox (yes/no)"
+msgstr "O singură căsuță (da/nu)"
 
 msgctxt "Languages::travel_core.fmc_type_D"
-msgid "Date: cannot hold these values"
-msgstr "Dată: nu poate păstra aceste valori"
+msgid "Date"
+msgstr "Dată"
 
 msgctxt "Languages::travel_core.fmc_type_other"
 msgid "Style not supported here"
@@ -6143,14 +6135,6 @@ msgctxt "Languages::travel_core.fmh_title"
 msgid "CS-Cart features for hotel details"
 msgstr "Caracteristici CS-Cart pentru detaliile hotelurilor"
 
-msgctxt "Languages::travel_core.fmh_group"
-msgid "Feature group for hotels"
-msgstr "Grupul de caracteristici pentru hoteluri"
-
-msgctxt "Languages::travel_core.fm_group_hint"
-msgid "Its features come first in every list below. A chosen feature from another group is marked on its row."
-msgstr "Caracteristicile lui apar primele în fiecare listă de mai jos. O caracteristică aleasă din alt grup este marcată pe rândul ei."
-
 msgctxt "Languages::travel_core.fmh_col_detail"
 msgid "Hotel detail"
 msgstr "Detaliu hotel"
@@ -6219,77 +6203,17 @@ msgctxt "Languages::travel_core.fmh_saved"
 msgid "The CS-Cart features for hotel details were saved."
 msgstr "Caracteristicile CS-Cart pentru detaliile hotelurilor au fost salvate."
 
-msgctxt "Languages::travel_core.fmh_attention_outside"
-msgid "[count] hotel details are written to a feature outside the [group] group."
-msgstr "[count] detalii ale hotelului se scriu într-o caracteristică din afara grupului [group]."
-
-msgctxt "Languages::travel_core.fm_optgroup_chosen"
-msgid "[group] (this tab's group)"
-msgstr "[group] (grupul acestei file)"
-
-msgctxt "Languages::travel_core.fm_change_group"
-msgid "Change its group in Products › Features"
-msgstr "Schimbați-i grupul în Produse › Caracteristici"
-
-msgctxt "Languages::travel_core.fg_check_any"
-msgid "No group chosen: every feature is listed alike, none is marked"
-msgstr "Niciun grup ales: toate caracteristicile sunt listate la fel, niciuna nu este marcată"
-
-msgctxt "Languages::travel_core.fg_check_empty"
-msgid "No feature chosen yet"
-msgstr "Nicio caracteristică aleasă încă"
-
-msgctxt "Languages::travel_core.fg_check_all_in"
-msgid "All [count] chosen features are in [group]"
-msgstr "Toate cele [count] caracteristici alese sunt în [group]"
-
-msgctxt "Languages::travel_core.fg_check_one_in"
-msgid "The chosen feature is in [group]"
-msgstr "Caracteristica aleasă este în [group]"
-
-msgctxt "Languages::travel_core.fg_check_out"
-msgid "[count] of [total] chosen features are not in [group]"
-msgstr "[count] din [total] caracteristici alese nu sunt în [group]"
-
-msgctxt "Languages::travel_core.fg_check_out_one"
-msgid "1 of [total] chosen features is not in [group]"
-msgstr "1 din [total] caracteristici alese nu este în [group]"
-
-msgctxt "Languages::travel_core.fg_check_one_out"
-msgid "The chosen feature is not in [group]"
-msgstr "Caracteristica aleasă nu este în [group]"
-
-msgctxt "Languages::travel_core.fg_home_all"
-msgid "They are all in [group]."
-msgstr "Toate sunt în [group]."
-
-msgctxt "Languages::travel_core.fg_home_one"
-msgid "It is in [group]."
-msgstr "Este în [group]."
-
-msgctxt "Languages::travel_core.fg_use"
-msgid "Use [group]"
-msgstr "Folosiți [group]"
-
 msgctxt "Languages::travel_core.fg_tag_in"
 msgid "In [group]"
 msgstr "În [group]"
-
-msgctxt "Languages::travel_core.fg_tag_out"
-msgid "In [current], not [group]"
-msgstr "În [current], nu în [group]"
-
-msgctxt "Languages::travel_core.fg_tag_out_none"
-msgid "In no group, not [group]"
-msgstr "În niciun grup, nu în [group]"
 
 msgctxt "Languages::travel_core.fg_tag_none"
 msgid "In no group"
 msgstr "În niciun grup"
 
-msgctxt "Languages::travel_core.fg_change"
-msgid "Change its group"
-msgstr "Schimbați-i grupul"
+msgctxt "Languages::travel_core.fg_edit"
+msgid "Edit this feature in Products › Features"
+msgstr "Editează caracteristica în Produse › Caracteristici"
 
 msgctxt "Languages::travel_core.fg_unsaved"
 msgid "Not saved yet"
@@ -6298,6 +6222,122 @@ msgstr "Nesalvat încă"
 msgctxt "Languages::travel_core.fg_undo"
 msgid "Undo"
 msgstr "Anulați"
+
+msgctxt "Languages::travel_core.fgu_used"
+msgid "used by [use]"
+msgstr "folosită de [use]"
+
+msgctxt "Languages::travel_core.fgu_values"
+msgid "[detail] ([count] values)"
+msgstr "[detail] (valori: [count])"
+
+msgctxt "Languages::travel_core.fgu_also_one"
+msgid "Also used by [use]. Change one of the two."
+msgstr "Folosită și de [use]. Schimbați una dintre cele două."
+
+msgctxt "Languages::travel_core.fgu_also_many"
+msgid "Also used by [use]. Each detail needs a feature of its own."
+msgstr "Folosită și de [use]. Fiecare detaliu are nevoie de caracteristica lui."
+
+msgctxt "Languages::travel_core.fgu_not_linked_transport"
+msgid "None of its values is linked to flight or bus yet. Link them under Transport values."
+msgstr "Nicio valoare a ei nu este legată încă de flight sau bus. Legați-le la „Valori pentru transport”."
+
+msgctxt "Languages::travel_core.fgu_not_linked_month"
+msgid "None of its values is linked to a month yet. Link them under Month values."
+msgstr "Nicio valoare a ei nu este legată încă de o lună. Legați-le la „Valori pentru lună”."
+
+msgctxt "Languages::travel_core.fgu_tab_count"
+msgid "To check: [count]"
+msgstr "De verificat: [count]"
+
+msgctxt "Languages::travel_core.fgu_attention_unset"
+msgid "No CS-Cart feature yet: [details]."
+msgstr "Fără caracteristică CS-Cart încă: [details]."
+
+msgctxt "Languages::travel_core.fgu_attention_own_values"
+msgid "[detail] has no CS-Cart feature, so its values may not reach the hotels. Values that keep a feature of their own: [count]."
+msgstr "[detail] nu are o caracteristică CS-Cart, deci valorile lui pot să nu ajungă la hoteluri. Valori care păstrează o caracteristică proprie: [count]."
+
+msgctxt "Languages::travel_core.fgu_attention_none_circuits"
+msgid "None of the [count] circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is."
+msgstr "Niciunul dintre cele [count] detalii ale circuitelor nu se scrie încă la circuite. „Aplică tuturor circuitelor” nu scrie nimic până nu alegeți o caracteristică."
+
+msgctxt "Languages::travel_core.fgu_attention_none_packages"
+msgid "None of the [count] package details is written to hotels yet. “Apply to all hotels with packages” writes nothing until one is."
+msgstr "Niciunul dintre cele [count] detalii ale pachetelor nu se scrie încă la hoteluri. „Aplică la toate hotelurile cu pachete” nu scrie nimic până nu alegeți o caracteristică."
+
+msgctxt "Languages::travel_core.fgu_style_list"
+msgid "a list of words"
+msgstr "o listă de cuvinte"
+
+msgctxt "Languages::travel_core.fgu_style_list_many"
+msgid "a list of words, best with checkboxes"
+msgstr "o listă de cuvinte, ideal cu căsuțe"
+
+msgctxt "Languages::travel_core.fgu_style_number"
+msgid "a number, a text or a list"
+msgstr "un număr, un text sau o listă"
+
+msgctxt "Languages::travel_core.fgu_style_checkbox"
+msgid "a single checkbox"
+msgstr "o singură căsuță"
+
+msgctxt "Languages::travel_core.fga_title"
+msgid "Apply check"
+msgstr "Verificare înainte de aplicare"
+
+msgctxt "Languages::travel_core.fga_writes"
+msgid "Writes [count] of [total]: [features]."
+msgstr "Scrie [count] din [total]: [features]."
+
+msgctxt "Languages::travel_core.fga_writes_none"
+msgid "Writes nothing yet."
+msgstr "Nu scrie nimic încă."
+
+msgctxt "Languages::travel_core.fga_same_feature"
+msgid "[details] are written to one feature (#[id]), so a product keeps at most one of them."
+msgstr "[details] se scriu la o singură caracteristică (#[id]), deci un produs păstrează cel mult unul dintre ele."
+
+msgctxt "Languages::travel_core.fga_skips_all"
+msgid "Skips all [count]: no feature chosen."
+msgstr "Le omite pe toate cele [count]: nicio caracteristică aleasă."
+
+msgctxt "Languages::travel_core.fga_skips_rest"
+msgid "Skips the other [count]: no feature chosen."
+msgstr "Omite celelalte [count]: nicio caracteristică aleasă."
+
+msgctxt "Languages::travel_core.fga_skips_no_feature"
+msgid "Skips [details]: no feature chosen."
+msgstr "Omite [details]: nicio caracteristică aleasă."
+
+msgctxt "Languages::travel_core.fga_skips_gone"
+msgid "Skips [details]: the chosen feature no longer exists."
+msgstr "Omite [details]: caracteristica aleasă nu mai există."
+
+msgctxt "Languages::travel_core.fga_skips_shared"
+msgid "Skips [details]: the chosen feature holds a hotel detail."
+msgstr "Omite [details]: caracteristica aleasă păstrează un detaliu al hotelului."
+
+msgctxt "Languages::travel_core.fga_skips_style"
+msgid "Skips [details]: the chosen feature's style cannot hold it."
+msgstr "Omite [details]: stilul caracteristicii alese nu îl poate păstra."
+
+msgctxt "Languages::travel_core.fga_skips_not_linked"
+msgid "Skips [details]: none of the feature's values is linked."
+msgstr "Omite [details]: nicio valoare a caracteristicii nu este legată."
+
+msgctxt "Languages::travel_core.fga_partly"
+msgid "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped."
+msgstr "[detail]: [linked] este legat, [unlinked] nu, deci [unlinked] se omite."
+
+msgctxt "Languages::travel_core.fga_months"
+msgid "[detail]: months linked: [count] of 12; the others are skipped."
+msgstr "[detail]: luni legate: [count] din 12; celelalte se omit."
+
+msgctxt "Languages::travel_core.fga_save_first"
+msgid "Save first: Apply writes the saved choices."
+msgstr "Salvați mai întâi: se aplică alegerile salvate."
 
 msgctxt "Languages::travel_core.fm_feature_missing"
 msgid "Feature #[id] no longer exists. Choose another one."
@@ -6318,10 +6358,6 @@ msgstr "Deschideți Mapare Caracteristici"
 msgctxt "Languages::travel_core.fmp_intro"
 msgid "A package is a hotel sold with transport, so its details are written to the hotel's own product. Choose the CS-Cart feature each package detail is written to. The feature keeps its own style, so the storefront filters stay the ones you set up in CS-Cart."
 msgstr "Un pachet este un hotel vândut cu transport, deci detaliile lui se scriu în produsul hotelului. Alegeți caracteristica CS-Cart în care se scrie fiecare detaliu al pachetului. Caracteristica își păstrează stilul, deci filtrele din magazin rămân cele configurate în CS-Cart."
-
-msgctxt "Languages::travel_core.fmp_group"
-msgid "Feature group for packages"
-msgstr "Grupul de caracteristici pentru pachete"
 
 msgctxt "Languages::travel_core.fmp_col_fact"
 msgid "Package detail"
@@ -6387,10 +6423,6 @@ msgctxt "Languages::travel_core.fmp_rule_arrival_airport"
 msgid "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
 msgstr "Doar zboruri: unde aterizează zborul (AYT – Antalya). O valoare lipsă este creată."
 
-msgctxt "Languages::travel_core.fmp_style_checkbox"
-msgid "Single checkbox (yes/no)"
-msgstr "O singură căsuță (da/nu)"
-
 msgctxt "Languages::travel_core.fmp_needs_checkbox"
 msgid "Cannot hold this detail: choose a single checkbox feature."
 msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică cu o singură căsuță."
@@ -6400,12 +6432,8 @@ msgid "Cannot hold this detail: choose a Number, Text or list feature."
 msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică Număr, Text sau listă."
 
 msgctxt "Languages::travel_core.fmp_needs_list"
-msgid "Cannot hold this detail: choose a list feature (one value or checkboxes)."
-msgstr "Nu poate păstra acest detaliu: alegeți o caracteristică listă (o valoare sau căsuțe)."
-
-msgctxt "Languages::travel_core.fmp_hotel_detail"
-msgid "Already holds a hotel detail ([detail], Feature Mappings › Hotels), so it is never written here. Choose another feature."
-msgstr "Păstrează deja un detaliu al hotelului ([detail], Mapare Caracteristici › Hoteluri), deci nu se scrie aici. Alegeți altă caracteristică."
+msgid "Cannot hold this detail: choose a list of words (one value or checkboxes)."
+msgstr "Nu poate păstra acest detaliu: alegeți o listă de cuvinte (o valoare sau căsuțe)."
 
 msgctxt "Languages::travel_core.fmp_later"
 msgid "Saving changes no product: the next package routes sync writes the features, or “Apply to all hotels with packages” below does it now."
@@ -6476,12 +6504,12 @@ msgid "Its values can't be deleted: disable one to stop giving it to hotels."
 msgstr "Valorile ei nu pot fi șterse: dezactivați una ca hotelurile să nu o mai primească."
 
 msgctxt "Languages::travel_core.fml_unlinked_one"
-msgid "1 value has no CS-Cart variant yet."
-msgstr "1 valoare nu are încă o variantă CS-Cart."
+msgid "1 value can be linked to a CS-Cart variant."
+msgstr "1 valoare poate fi legată de o variantă CS-Cart."
 
 msgctxt "Languages::travel_core.fml_unlinked"
-msgid "[count] values have no CS-Cart variant yet."
-msgstr "[count] valori nu au încă o variantă CS-Cart."
+msgid "[count] values can be linked to CS-Cart variants."
+msgstr "[count] valori pot fi legate de variante CS-Cart."
 
 msgctxt "Languages::travel_core.fml_unlinked_text"
 msgid "A sync links each one to the [feature] variant with the same name, or creates that variant, the first time it gives a hotel the value. Link them now to check them in Products › Features first."
@@ -6694,6 +6722,10 @@ msgstr "Încă nelegate"
 msgctxt "Languages::travel_core.fmd_tile_unlinked_hint"
 msgid "linked when a hotel first gets them"
 msgstr "se leagă când un hotel le primește prima dată"
+
+msgctxt "Languages::travel_core.fmd_tile_unlinked_waiting"
+msgid "some wait for a feature that fits"
+msgstr "unele așteaptă o caracteristică potrivită"
 
 msgctxt "Languages::travel_core.fmd_tile_unlinked_none"
 msgid "every value has a CS-Cart variant"

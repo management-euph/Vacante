@@ -16,11 +16,14 @@ declare(strict_types=1);
 use Tygh\Tygh;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\CircuitFeatureConfig;
-use Tygh\Addons\TravelCore\Services\FeatureCatalog;
-use Tygh\Addons\TravelCore\Services\FeatureGroupChoice;
+use Tygh\Addons\TravelCore\Services\FeatureMapper;
+use Tygh\Addons\TravelCore\Services\FeatureMappingChecks;
+use Tygh\Addons\TravelCore\Services\FeatureUses;
 use Tygh\Addons\TravelCore\Services\PackageFeatureConfig;
 use Tygh\Addons\TravelCore\Services\PackageFeatures;
 use Tygh\Addons\TravelCore\Services\TravelProviderRegistry;
+use Tygh\Addons\TravelCore\ViewModels\CircuitFeaturesPageView;
+use Tygh\Addons\TravelCore\ViewModels\FeatureTabView;
 use Tygh\Addons\TravelCore\ViewModels\PackageFeaturesPageView;
 
 if (!defined('BOOTSTRAP')) { exit('Access denied'); }
@@ -90,40 +93,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     return [CONTROLLER_STATUS_REDIRECT, in_array($mode, ['update_packages', 'apply_packages'], true) ? 'travel_circuit_features.packages' : 'travel_circuit_features.manage'];
 }
 
-// ── GET: Circuits tab — one feature per circuit fact ──
-// Every feature is offered, the tab's group first and the other groups after
-// it (FeatureGroupChoice); a mapped feature outside the group is marked, and
-// the check beside the group counts them (FeatureGroupChoice::summary()).
-if ($mode === 'manage') {
-    $lang = TypeCoerce::toString(DESCR_SL);
-    $config = CircuitFeatureConfig::load();
-    $groups = FeatureCatalog::groups($lang);
-    $features = FeatureCatalog::features($lang);
-    $groupId = FeatureGroupChoice::groupOf($config['group_id'], $groups);
-    $placement = [];
-    foreach ($config['features'] as $field => $featureId) {
-        $placement[$field] = FeatureGroupChoice::placement($featureId, $features, $groupId);
+// ── GET: Circuits and Packages tabs — one feature per fact ──
+// Every feature is offered, by CS-Cart group; one that another tab uses
+// can't be chosen (FeatureTabView).
+if ($mode === 'manage' || $mode === 'packages') {
+    $checks = FeatureMappingChecks::load(TypeCoerce::toString(DESCR_SL));
+    $view->assign('fm_tab', $mode === 'manage' ? FeatureUses::CIRCUITS : FeatureUses::PACKAGES);
+    $view->assign('fm_tab_counts', FeatureTabView::counts($checks, FeatureMapper::getRepository()->getAliasCountsBySource()));
+    if ($mode === 'manage') {
+        $view->assign('circuit_page', CircuitFeaturesPageView::build($checks));
+    } else {
+        $view->assign('package_page', PackageFeaturesPageView::build($checks, TravelProviderRegistry::packageFeatureProviders()));
     }
-
-    $view->assign('fm_tab', 'circuits');
-    $view->assign('circuit_config', $config);
-    $view->assign('circuit_fields', CircuitFeatureConfig::FIELDS);
-    $view->assign('circuit_transports', CircuitFeatureConfig::TRANSPORTS);
-    $view->assign('circuit_groups', $groups);
-    $view->assign('circuit_group_id', $groupId);
-    $view->assign('circuit_group_name', $groups[$groupId] ?? '');
-    $view->assign('circuit_feature_list', $features);
-    $view->assign('circuit_optgroups', FeatureGroupChoice::optgroups($features, $groups, $groupId));
-    $view->assign('circuit_placement', $placement);
-    $view->assign('circuit_summary', FeatureGroupChoice::summary($config['features'], $features, $groupId));
-    $view->assign('transport_variants', FeatureCatalog::variants($config['features']['transport'], $lang));
-    $view->assign('month_variants', FeatureCatalog::variants($config['features']['month'], $lang));
-}
-
-// ── GET: Packages tab — one feature per package fact ──
-// The same choice as on the Circuits tab, plus the hotel detail a feature
-// already holds (PackageFeaturesPageView).
-if ($mode === 'packages') {
-    $view->assign('fm_tab', 'packages');
-    $view->assign('package_page', PackageFeaturesPageView::load(TypeCoerce::toString(DESCR_SL)));
 }

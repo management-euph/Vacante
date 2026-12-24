@@ -47,9 +47,9 @@ if (!defined('DIR_ROOT')) {
 // or in the specific methods under test.
 
 if (!function_exists('__')) {
-    function __(string $key): string
+    function __(string $key, array $params = []): string
     {
-        return $key;
+        return \Tygh\Addons\TravelCore\Tests\Support\LabelStub::label($key, $params);
     }
 }
 

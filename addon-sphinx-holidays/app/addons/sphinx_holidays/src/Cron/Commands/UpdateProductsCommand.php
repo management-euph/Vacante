@@ -176,7 +176,7 @@ class UpdateProductsCommand extends AbstractSyncCommand
             "SELECT h.hotel_id, h.product_id, h.name, h.classification, h.property_type,
                     h.description, h.short_description, h.destination_name,
                     h.country_name, h.country_code, h.region_name, h.rating, h.latitude, h.longitude,
-                    h.facilities_json, h.boards_json
+                    h.facilities_json, h.boards_json, h.is_adults_only
              FROM ?:sphinx_hotels h
              WHERE h.sync_status = 'active'
                AND h.product_id IS NOT NULL AND h.product_id > 0
