@@ -134,6 +134,54 @@ As built:
     (`FeatureMapper::getFeatureId()`): the feature is the one chosen on the
     page. Stores that have one saved keep it.
 
+**Proposed, not built** (the mockup's step 3, board F): when a hotel detail
+gets another feature, its values go with it, in the same Save. Until then the
+feature of a hotel detail that has one should not be changed. Seen by running
+the suppliers' code on a stand-in store:
+
+- Save changes only the setting, and a value's own feature decides where it
+  goes. So Novoton and Eurosite go on writing the old feature. Sphinx does so
+  for the facilities, and for the region in the jobs that read its number (a
+  new hotel, `reassign_features`); for the stars, the meal plan, the property
+  type and the travel group it writes the old feature's variants under the
+  new one. "Link variants" repairs none of it. Only the city follows by
+  itself, and no supplier writes the room type.
+- Save has to give each value of the detail the new feature and the variant
+  of its name there, also the values only Sphinx linked (a variant, no
+  feature of their own). A value the admin keeps is listed, to choose again.
+- Save sends every row of its tab, so an older page undoes a newer choice. It
+  needs a check of what the page was loaded with.
+- Nothing in the add-ons takes the old values off the products. That can only
+  come after a sync has written the new ones, for the suppliers' products and
+  the detail's own variants, so Save has to note the old feature and variant
+  numbers.
+- To decide: what happens to the old values (a button that first says how
+  many there are, leave them, or take them off), and whether the facilities
+  move the same way.
+
+**Older bugs found on the way** (2026-12-24), not fixed, in `main` before this
+branch too:
+
+- Sphinx meal plans: the hotels are stored with Travel Core's codes (AI, HB,
+  BB), while the provider values seeded for Sphinx are its names ("All
+  Inclusive"). Only RO is both, so only "Room Only" reaches the hotels.
+- Sphinx "Adults Only": `assign_boards` and `update_products` read the hotels
+  without `is_adults_only`, so they take the travel group off again.
+- Novoton, in a checkbox feature: a hotel whose stars, property type or
+  resort change keeps the old value beside the new one
+  (`FeatureMapper::assignFeatureViaCore()` only adds there). "Adults Only"
+  stays on a hotel that no longer is, whatever the feature's style.
+- A facility or a place that is switched off ("Active" unticked) comes back
+  as a new value: the look-up reads the active ones only, and the sync then
+  registers it again. "Not mapped" with "Keep this variant" does keep it off.
+- After a linked variant is deleted in CS-Cart, Sphinx goes on writing its
+  number.
+- With Romanian as the only active language, an old value is not taken off a
+  checkbox feature: the writers read what the product has in English
+  (`CsCartFeatureAssignment`).
+- `assign_boards` stops after 5 minutes and the next night starts again from
+  the first hotel, so in a big store the last ones may never be reached.
+
 ## 3. Package features (canvas: Feature Mappings › Packages) — built
 
 A provider-neutral `PackageFeatureFacts` DTO in Travel Core, built from the
