@@ -13,7 +13,7 @@ use Tygh\Addons\TravelCore\Services\FeatureUses;
  * Feature Mappings › Circuits: one row per circuit fact with the feature it
  * is written to and what is wrong with it (FeatureTabView); the lists of
  * features, by CS-Cart group (FeatureOptgroups); the transport and month
- * values to link; "Needs attention"; and what "Apply to all circuits" writes
+ * values to choose from; "Needs attention"; and what "Apply to all circuits" writes
  * and skips.
  *
  * @phpstan-import-type Optgroup from FeatureOptgroups

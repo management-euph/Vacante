@@ -78,9 +78,8 @@ As built:
     facility details of a hotel, which are written together.
   - `FeatureMappingChecks`: what keeps a detail from its products, from what
     is saved, by the rules the writers follow: no feature, a feature that no
-    longer exists, one used by another detail, one whose style cannot hold
-    the detail (`FeatureValueWriter::STYLES`), and a transport or month with
-    no linked value of that feature.
+    longer exists, one used by another detail, and one whose style cannot
+    hold the detail (`FeatureValueWriter::STYLES`).
   - `FeatureTabView` puts them on the page: the "used by" note in the lists,
     the red lines under a row, "Needs attention", the number on each tab, and
     the Apply check: how many details "Apply" writes, which of them go to one
@@ -92,9 +91,9 @@ As built:
   - A feature another tab uses can't be chosen, except the one saved in the
     row: a browser does not send a disabled option, so Save would unmap it.
     Two rows of one tab are told, not stopped, so they can swap features.
-  - The writers follow the same rules. A transport or month writes only a
-    link to a value of the feature chosen now (`FeatureValueWriter::ownLinks()`):
-    until then a changed feature could get the old one's value. Package facts
+  - The writers follow the same rules. A transport or month never
+    writes a value of the feature chosen before
+    (`FeatureValueWriter::ownLinks()`). Package facts
     are not written to a feature a hotel value uses, not only to the 11
     details'. A circuit's feature style is checked before anything is made.
     So is a hotel detail's, by Novoton, Sphinx and Eurosite alike
@@ -135,7 +134,19 @@ As built:
     (`FeatureMapper::getFeatureId()`): the feature is the one chosen on the
     page. Stores that have one saved keep it.
 
-**Proposed, not built** (the mockup's step 3, board F): when a hotel detail
+**Transport and month values fill themselves in** (24 Dec 2026, the owner's
+choice, in place of the mockup's step 4 and of a "Link by name" button or
+job). The admin creates the features and chooses them on the page, no more.
+When a circuit or a package is written (a sync, a new product, Apply), its
+transport and months are looked up in the chosen feature by name, in English
+or Romanian (`TripValueNames`: "Flight", "Avion", "Plane"…; "May", "Mai"), and
+a value the feature lacks is added in both languages, the months in calendar
+order (`FeatureValueWriter::knownVariants()`). The lists under "Transport
+values" and "Month values" stay, on "Automatic, by name": a value with another
+name ("May 2027") can still be chosen there and wins.
+
+**Dropped** (24 Dec 2026: the owner starts with a new, empty store, so no
+product holds an old value). The mockup's step 3, board F: when a hotel detail
 gets another feature, its values go with it, in the same Save. Until then the
 feature of a hotel detail that has one should not be changed. Seen by running
 the suppliers' code on a stand-in store:
@@ -192,10 +203,10 @@ routes that reach the hotel (the `PackageRouteSet` the Packages tab reads).
 
 | Fact | Sphinx | Eurosite | Feature styles |
 |---|---|---|---|
-| Transport | `transport_type` (flight, bus) | `transport` (plane, bus) | values linked by hand, as for circuits |
+| Transport | `transport_type` (flight, bus) | `transport` (plane, bus) | found by name, created when missing, as for circuits |
 | Departure city | `departure_name` | `dep_city_name` | created when missing |
 | Nights | route `duration` | the package-nights setting | Number (the shortest) or a list (each) |
-| Departure month | `available_dates` from today | `dates_json` from today | months linked by hand, as for circuits |
+| Departure month | `available_dates` from today | `dates_json` from today | found by name, created when missing, as for circuits |
 | Package available | any date ahead | any date ahead | **single checkbox** (yes/no), new for this fact |
 | Departure airport | `departure_iata` + name | — | created when missing |
 | Arrival airport | `arrival_iata` + name | — | created when missing |
@@ -236,8 +247,8 @@ As built:
   coach only has no airport). A hotel with no departure ahead has every
   mapped package feature cleared, many products at once, and only those that
   hold a value are touched.
-- Why a mapped fact was not written is counted per fact, as "transport:
-  value not linked (12 hotels)". It shows after Apply and in the sync's
+- Why a mapped fact was not written is counted per fact, as "nights:
+  feature style cannot hold this detail (12 hotels)". It shows after Apply and in the sync's
   output.
 - The suppliers implement `PackageFeatureSourceInterface::productRoutes()`.
   It lists every hotel product with the routes that reach it, grouped so

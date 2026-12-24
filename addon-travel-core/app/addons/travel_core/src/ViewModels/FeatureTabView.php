@@ -19,7 +19,7 @@ use Tygh\Addons\TravelCore\Services\FeatureValueWriter;
  * @phpstan-import-type FeatureUse from FeatureUses
  * @phpstan-import-type FeatureProblem from FeatureMappingChecks
  * @phpstan-type UsedOption array{text: string, count: int, blocked: bool}
- * @phpstan-type FeatureChoice array{feature_id: int, name: string, style: string, need: string, styles: string, facility: bool, uses: array<int, UsedOption>, values: string, gone: bool, also: string, misfit: bool, unlinked: string}
+ * @phpstan-type FeatureChoice array{feature_id: int, name: string, style: string, need: string, styles: string, facility: bool, uses: array<int, UsedOption>, values: string, gone: bool, also: string, misfit: bool}
  * @phpstan-type ApplyCheck array{count: int, lines: list<string>}
  */
 final readonly class FeatureTabView
@@ -129,12 +129,10 @@ final readonly class FeatureTabView
         $chosen = $this->checks->chosen($this->tab);
         $written = [];
         $skipped = [];
-        $notes = [];
         foreach ($chosen as $field => $featureId) {
             $reason = $this->checks->skipped($this->tab, $field);
             if ($reason === '') {
                 $written[$featureId][] = FeatureMappingText::detail($this->tab, $field);
-                $notes[] = $this->partlyLinked($field);
             } else {
                 $skipped[$reason][] = FeatureMappingText::detail($this->tab, $field);
             }
@@ -171,7 +169,7 @@ final readonly class FeatureTabView
             $lines[] = self::text('travel_core.fga_skips_no_feature', ['[details]' => implode(', ', $noFeature)]);
         }
 
-        return ['count' => $count, 'lines' => [...$lines, ...array_values(array_filter($notes, static fn (string $note): bool => $note !== ''))]];
+        return ['count' => $count, 'lines' => $lines];
     }
 
     /**
@@ -214,7 +212,6 @@ final readonly class FeatureTabView
             'gone' => isset($texts[FeatureMappingChecks::GONE]),
             'also' => $texts[FeatureMappingChecks::SHARED] ?? '',
             'misfit' => isset($texts[FeatureMappingChecks::STYLE]),
-            'unlinked' => $texts[FeatureMappingChecks::NOT_LINKED] ?? '',
         ];
     }
 
@@ -245,26 +242,6 @@ final readonly class FeatureTabView
         return [count($unset) === $total
             ? self::text('travel_core.fgu_attention_none_' . $this->tab, ['[count]' => $total])
             : self::text('travel_core.fgu_attention_unset', ['[details]' => implode(', ', $unset)])];
-    }
-
-    /** What is left out of a transport or a month row whose values are only partly linked; '' when nothing is. */
-    private function partlyLinked(string $field): string
-    {
-        $links = $this->checks->links($this->tab, $field);
-        $all = ($this->tab === FeatureUses::PACKAGES ? $this->checks->packages : $this->checks->circuits)['values'][$field] ?? [];
-        if ($links === null || count($links) === count($all)) {
-            return '';
-        }
-        $detail = FeatureMappingText::detail($this->tab, $field);
-        if ($field === 'month') {
-            return self::text('travel_core.fga_months', ['[detail]' => $detail, '[count]' => count($links)]);
-        }
-
-        return self::text('travel_core.fga_partly', [
-            '[detail]' => $detail,
-            '[linked]' => implode(', ', array_keys($links)),
-            '[unlinked]' => implode(', ', array_keys(array_diff_key($all, $links))),
-        ]);
     }
 
     /** @param array<string, int|string> $params */

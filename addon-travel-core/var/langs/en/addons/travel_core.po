@@ -5662,9 +5662,9 @@ msgctxt "Languages::travel_core.fmc_not_mapped"
 msgid "Not mapped"
 msgstr "Not mapped"
 
-msgctxt "Languages::travel_core.fmc_not_linked"
-msgid "Not linked"
-msgstr "Not linked"
+msgctxt "Languages::travel_core.fmc_value_auto"
+msgid "Automatic, by name"
+msgstr "Automatic, by name"
 
 msgctxt "Languages::travel_core.fmc_field_transport"
 msgid "Transport"
@@ -5691,8 +5691,8 @@ msgid "Tags"
 msgstr "Tags"
 
 msgctxt "Languages::travel_core.fmc_rule_transport"
-msgid "The value you link below to flight and to bus. An unlinked one is left out."
-msgstr "The value you link below to flight and to bus. An unlinked one is left out."
+msgid "The value for plane or coach (flight, bus), found by name. A missing value is created."
+msgstr "The value for plane or coach (flight, bus), found by name. A missing value is created."
 
 msgctxt "Languages::travel_core.fmc_rule_duration"
 msgid "The number of nights, in the feature's own style: the number for a Number feature, the matching value of a list (e.g. \"7 nights\"; created when missing)."
@@ -5703,8 +5703,8 @@ msgid "Each destination is looked up in the static destinations and rolled up to
 msgstr "Each destination is looked up in the static destinations and rolled up to its country. A missing value is created."
 
 msgctxt "Languages::travel_core.fmc_rule_month"
-msgid "The months with a departure still on sale, as the values you link below. Refreshed on each circuits sync."
-msgstr "The months with a departure still on sale, as the values you link below. Refreshed on each circuits sync."
+msgid "The months with a departure still on sale, found by name. A missing value is created. Refreshed on each circuits sync."
+msgstr "The months with a departure still on sale, found by name. A missing value is created. Refreshed on each circuits sync."
 
 msgctxt "Languages::travel_core.fmc_rule_departure_city"
 msgid "The cities the circuit leaves from, as the provider prices them. A missing value is created."
@@ -5746,13 +5746,13 @@ msgctxt "Languages::travel_core.fmc_month_values"
 msgid "Month values"
 msgstr "Month values"
 
-msgctxt "Languages::travel_core.fmc_month_hint"
-msgid "Link each calendar month to one of the values you filled in on the feature (e.g. \"May\" or \"May 2027\")."
-msgstr "Link each calendar month to one of the values you filled in on the feature (e.g. \"May\" or \"May 2027\")."
+msgctxt "Languages::travel_core.fmc_values_hint"
+msgid "Nothing to do here: each sync and Apply look in the feature you chose for the value by name, in English or Romanian (\"May\" or \"Mai\"), and add it when it is missing. Choose one yourself only for a value with another name."
+msgstr "Nothing to do here: each sync and Apply look in the feature you chose for the value by name, in English or Romanian (\"May\" or \"Mai\"), and add it when it is missing. Choose one yourself only for a value with another name."
 
 msgctxt "Languages::travel_core.fmc_values_first"
-msgid "Choose its feature above and save; the feature's values then appear here to be linked. If none appear, first add values to the feature in Products › Features."
-msgstr "Choose its feature above and save; the feature's values then appear here to be linked. If none appear, first add values to the feature in Products › Features."
+msgid "The feature has no values yet, or none is chosen above. The values appear here once they are added."
+msgstr "The feature has no values yet, or none is chosen above. The values appear here once they are added."
 
 msgctxt "Languages::travel_core.fmc_saved"
 msgid "The circuit feature mapping was saved."
@@ -6239,14 +6239,6 @@ msgctxt "Languages::travel_core.fgu_also_many"
 msgid "Also used by [use]. Each detail needs a feature of its own."
 msgstr "Also used by [use]. Each detail needs a feature of its own."
 
-msgctxt "Languages::travel_core.fgu_not_linked_transport"
-msgid "None of its values is linked to flight or bus yet. Link them under Transport values."
-msgstr "None of its values is linked to flight or bus yet. Link them under Transport values."
-
-msgctxt "Languages::travel_core.fgu_not_linked_month"
-msgid "None of its values is linked to a month yet. Link them under Month values."
-msgstr "None of its values is linked to a month yet. Link them under Month values."
-
 msgctxt "Languages::travel_core.fgu_tab_count"
 msgid "To check: [count]"
 msgstr "To check: [count]"
@@ -6323,18 +6315,6 @@ msgctxt "Languages::travel_core.fga_skips_style"
 msgid "Skips [details]: the chosen feature's style cannot hold it."
 msgstr "Skips [details]: the chosen feature's style cannot hold it."
 
-msgctxt "Languages::travel_core.fga_skips_not_linked"
-msgid "Skips [details]: none of the feature's values is linked."
-msgstr "Skips [details]: none of the feature's values is linked."
-
-msgctxt "Languages::travel_core.fga_partly"
-msgid "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped."
-msgstr "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped."
-
-msgctxt "Languages::travel_core.fga_months"
-msgid "[detail]: months linked: [count] of 12; the others are skipped."
-msgstr "[detail]: months linked: [count] of 12; the others are skipped."
-
 msgctxt "Languages::travel_core.fga_save_first"
 msgid "Save first: Apply writes the saved choices."
 msgstr "Save first: Apply writes the saved choices."
@@ -6396,8 +6376,8 @@ msgid "Arrival airport"
 msgstr "Arrival airport"
 
 msgctxt "Languages::travel_core.fmp_rule_transport"
-msgid "Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out."
-msgstr "Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out."
+msgid "Each way the hotel is reached (bus, flight), found by name. A missing value is created."
+msgstr "Each way the hotel is reached (bus, flight), found by name. A missing value is created."
 
 msgctxt "Languages::travel_core.fmp_rule_departure_city"
 msgid "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
@@ -6408,8 +6388,8 @@ msgid "The stays on sale, in the feature's own style: a Number feature gets the 
 msgstr "The stays on sale, in the feature's own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest."
 
 msgctxt "Languages::travel_core.fmp_rule_month"
-msgid "The months with a departure still ahead, as the values you link below."
-msgstr "The months with a departure still ahead, as the values you link below."
+msgid "The months with a departure still ahead, found by name. A missing value is created."
+msgstr "The months with a departure still ahead, found by name. A missing value is created."
 
 msgctxt "Languages::travel_core.fmp_rule_available"
 msgid "Ticked while the hotel has a departure ahead: a “with transport” filter."

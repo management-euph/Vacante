@@ -5662,9 +5662,9 @@ msgctxt "Languages::travel_core.fmc_not_mapped"
 msgid "Not mapped"
 msgstr "Nemapat"
 
-msgctxt "Languages::travel_core.fmc_not_linked"
-msgid "Not linked"
-msgstr "Nelegat"
+msgctxt "Languages::travel_core.fmc_value_auto"
+msgid "Automatic, by name"
+msgstr "Automat, după nume"
 
 msgctxt "Languages::travel_core.fmc_field_transport"
 msgid "Transport"
@@ -5691,8 +5691,8 @@ msgid "Tags"
 msgstr "Etichete"
 
 msgctxt "Languages::travel_core.fmc_rule_transport"
-msgid "The value you link below to flight and to bus. An unlinked one is left out."
-msgstr "Valoarea pe care o legați mai jos de flight și de bus. Una nelegată este lăsată deoparte."
+msgid "The value for plane or coach (flight, bus), found by name. A missing value is created."
+msgstr "Valoarea pentru avion sau autocar (flight, bus), găsită după nume. O valoare lipsă este creată."
 
 msgctxt "Languages::travel_core.fmc_rule_duration"
 msgid "The number of nights, in the feature's own style: the number for a Number feature, the matching value of a list (e.g. \"7 nights\"; created when missing)."
@@ -5703,8 +5703,8 @@ msgid "Each destination is looked up in the static destinations and rolled up to
 msgstr "Fiecare destinație este căutată în destinațiile statice și ridicată la țara ei. O valoare lipsă este creată."
 
 msgctxt "Languages::travel_core.fmc_rule_month"
-msgid "The months with a departure still on sale, as the values you link below. Refreshed on each circuits sync."
-msgstr "Lunile cu o plecare încă la vânzare, ca valorile pe care le legați mai jos. Actualizate la fiecare sincronizare a circuitelor."
+msgid "The months with a departure still on sale, found by name. A missing value is created. Refreshed on each circuits sync."
+msgstr "Lunile cu o plecare încă la vânzare, găsite după nume. O valoare lipsă este creată. Actualizate la fiecare sincronizare a circuitelor."
 
 msgctxt "Languages::travel_core.fmc_rule_departure_city"
 msgid "The cities the circuit leaves from, as the provider prices them. A missing value is created."
@@ -5746,13 +5746,13 @@ msgctxt "Languages::travel_core.fmc_month_values"
 msgid "Month values"
 msgstr "Valori pentru lună"
 
-msgctxt "Languages::travel_core.fmc_month_hint"
-msgid "Link each calendar month to one of the values you filled in on the feature (e.g. \"May\" or \"May 2027\")."
-msgstr "Legați fiecare lună calendaristică de una dintre valorile completate la caracteristică (ex. „Mai” sau „Mai 2027”)."
+msgctxt "Languages::travel_core.fmc_values_hint"
+msgid "Nothing to do here: each sync and Apply look in the feature you chose for the value by name, in English or Romanian (\"May\" or \"Mai\"), and add it when it is missing. Choose one yourself only for a value with another name."
+msgstr "Nu aveți nimic de făcut aici: fiecare sincronizare și „Aplică” caută valoarea după nume în caracteristica aleasă, în engleză sau română („May” sau „Mai”), și o adaugă dacă lipsește. Alegeți una doar pentru o valoare cu alt nume."
 
 msgctxt "Languages::travel_core.fmc_values_first"
-msgid "Choose its feature above and save; the feature's values then appear here to be linked. If none appear, first add values to the feature in Products › Features."
-msgstr "Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate. Dacă nu apare niciuna, adăugați mai întâi valori caracteristicii în Produse › Caracteristici."
+msgid "The feature has no values yet, or none is chosen above. The values appear here once they are added."
+msgstr "Caracteristica nu are încă valori sau nu este aleasă niciuna mai sus. Valorile apar aici după ce sunt adăugate."
 
 msgctxt "Languages::travel_core.fmc_saved"
 msgid "The circuit feature mapping was saved."
@@ -6239,14 +6239,6 @@ msgctxt "Languages::travel_core.fgu_also_many"
 msgid "Also used by [use]. Each detail needs a feature of its own."
 msgstr "Folosită și de [use]. Fiecare detaliu are nevoie de caracteristica lui."
 
-msgctxt "Languages::travel_core.fgu_not_linked_transport"
-msgid "None of its values is linked to flight or bus yet. Link them under Transport values."
-msgstr "Nicio valoare a ei nu este legată încă de flight sau bus. Legați-le la „Valori pentru transport”."
-
-msgctxt "Languages::travel_core.fgu_not_linked_month"
-msgid "None of its values is linked to a month yet. Link them under Month values."
-msgstr "Nicio valoare a ei nu este legată încă de o lună. Legați-le la „Valori pentru lună”."
-
 msgctxt "Languages::travel_core.fgu_tab_count"
 msgid "To check: [count]"
 msgstr "De verificat: [count]"
@@ -6323,18 +6315,6 @@ msgctxt "Languages::travel_core.fga_skips_style"
 msgid "Skips [details]: the chosen feature's style cannot hold it."
 msgstr "Omite [details]: stilul caracteristicii alese nu îl poate păstra."
 
-msgctxt "Languages::travel_core.fga_skips_not_linked"
-msgid "Skips [details]: none of the feature's values is linked."
-msgstr "Omite [details]: nicio valoare a caracteristicii nu este legată."
-
-msgctxt "Languages::travel_core.fga_partly"
-msgid "[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped."
-msgstr "[detail]: [linked] este legat, [unlinked] nu, deci [unlinked] se omite."
-
-msgctxt "Languages::travel_core.fga_months"
-msgid "[detail]: months linked: [count] of 12; the others are skipped."
-msgstr "[detail]: luni legate: [count] din 12; celelalte se omit."
-
 msgctxt "Languages::travel_core.fga_save_first"
 msgid "Save first: Apply writes the saved choices."
 msgstr "Salvați mai întâi: se aplică alegerile salvate."
@@ -6396,8 +6376,8 @@ msgid "Arrival airport"
 msgstr "Aeroport de sosire"
 
 msgctxt "Languages::travel_core.fmp_rule_transport"
-msgid "Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out."
-msgstr "Fiecare mod în care se ajunge la hotel (bus, flight), ca valoarea pe care o legați mai jos. Una nelegată este lăsată deoparte."
+msgid "Each way the hotel is reached (bus, flight), found by name. A missing value is created."
+msgstr "Fiecare mod în care se ajunge la hotel (bus, flight), găsit după nume. O valoare lipsă este creată."
 
 msgctxt "Languages::travel_core.fmp_rule_departure_city"
 msgid "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
@@ -6408,8 +6388,8 @@ msgid "The stays on sale, in the feature's own style: a Number feature gets the 
 msgstr "Sejururile de vânzare, în stilul caracteristicii: o caracteristică Număr primește cel mai scurt, una Text le enumeră, căsuțele primesc fiecare sejur („7 nopți”, create dacă lipsesc), o listă cu o valoare pe cel mai scurt."
 
 msgctxt "Languages::travel_core.fmp_rule_month"
-msgid "The months with a departure still ahead, as the values you link below."
-msgstr "Lunile care mai au plecări, ca valorile pe care le legați mai jos."
+msgid "The months with a departure still ahead, found by name. A missing value is created."
+msgstr "Lunile care mai au plecări, găsite după nume. O valoare lipsă este creată."
 
 msgctxt "Languages::travel_core.fmp_rule_available"
 msgid "Ticked while the hotel has a departure ahead: a “with transport” filter."

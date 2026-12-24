@@ -70,7 +70,7 @@ final class PackageFeatures
 
     /**
      * Why mapped features were not written, over every hotel product written
-     * by this object: "transport: value not linked (12 hotels)".
+     * by this object: "nights: feature style cannot hold this detail (12 hotels)".
      *
      * @return list<string>
      */

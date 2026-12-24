@@ -2,8 +2,8 @@
  * Feature Mappings › Circuits — which CS-Cart feature each circuit fact is
  * written to (CircuitFeaturesPageView). The feature keeps its own style
  * (number, text, list), so the storefront filters stay CS-Cart's. Transport
- * and month are linked to the values the admin created; countries, departure
- * cities and tags get a value created when it is missing. Every feature is
+ * and month values are found by name, or the admin chooses one; those, and
+ * countries, departure cities and tags, get a value created when it is missing. Every feature is
  * listed, by CS-Cart feature group; one that Hotels or Packages uses can't be
  * chosen (components/feature_select.tpl).
  *}
@@ -51,6 +51,8 @@
     </table>
     </div>
 
+    <p class="muted">{__("travel_core.fmc_values_hint")}</p>
+
     <h4>{__("travel_core.fmc_transport_values")}</h4>
     {if $cp.transport_variants}
         {foreach $cp.transports as $code}
@@ -58,7 +60,7 @@
                 <label class="control-label" for="fmc_transport_{$code}"><code>{$code}</code></label>
                 <div class="controls">
                     <select id="fmc_transport_{$code}" name="circuit_features[values][transport][{$code}]">
-                        <option value="0">{__("travel_core.fmc_not_linked")}</option>
+                        <option value="0">{__("travel_core.fmc_value_auto")}</option>
                         {foreach $cp.transport_variants as $variant_id => $variant_name}
                             <option value="{$variant_id}"{if $cp.values.transport.$code == $variant_id} selected="selected"{/if}>{$variant_name|escape:"html"}</option>
                         {/foreach}
@@ -72,13 +74,12 @@
 
     <h4>{__("travel_core.fmc_month_values")}</h4>
     {if $cp.month_variants}
-        <p class="muted">{__("travel_core.fmc_month_hint")}</p>
         {for $month = 1 to 12}
             <div class="control-group">
                 <label class="control-label" for="fmc_month_{$month}">{__("travel_core.fmc_month_`$month`")}</label>
                 <div class="controls">
                     <select id="fmc_month_{$month}" name="circuit_features[values][month][{$month}]">
-                        <option value="0">{__("travel_core.fmc_not_linked")}</option>
+                        <option value="0">{__("travel_core.fmc_value_auto")}</option>
                         {foreach $cp.month_variants as $variant_id => $variant_name}
                             <option value="{$variant_id}"{if $cp.values.month.$month == $variant_id} selected="selected"{/if}>{$variant_name|escape:"html"}</option>
                         {/foreach}

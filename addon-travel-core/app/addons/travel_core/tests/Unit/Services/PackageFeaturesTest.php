@@ -52,7 +52,7 @@ final class PackageFeaturesTest extends TestCase
         DbStub::reset();
     }
 
-    /** Transport mapped (the coach linked, the plane not), and "Package available". */
+    /** Transport mapped (the coach's value chosen, the plane's found by name), and "Package available". */
     private static function assigner(): PackageFeatureAssigner
     {
         return new PackageFeatureAssigner(
@@ -117,7 +117,7 @@ final class PackageFeaturesTest extends TestCase
     {
         $source = self::source([
             ['product_ids' => [101, 102], 'routes' => self::routes('bus', '2027-06-12')],
-            ['product_ids' => [103], 'routes' => self::routes('flight', '2027-06-12')],     // the plane is not linked
+            ['product_ids' => [103], 'routes' => self::routes('flight', '2027-06-12')],
             ['product_ids' => [104, 105], 'routes' => self::routes('bus', '2026-11-01')],   // its last departure has passed
             ['product_ids' => [106], 'routes' => new PackageRouteSet([], [])],
         ]);
@@ -129,7 +129,7 @@ final class PackageFeaturesTest extends TestCase
             $lines[] = $line;
         }))->applyProvider('sphinx', self::TODAY);
 
-        self::assertSame(['written' => 3, 'cleared' => 1, 'notes' => ['transport: value not linked (1 hotel)']], $result);
+        self::assertSame(['written' => 3, 'cleared' => 1, 'notes' => []], $result);
         self::assertSame([null], $source->asked, 'every hotel product');
         self::assertSame(['sphinx: 3 hotels with packages written, 1 cleared'], $lines);
     }
@@ -179,7 +179,7 @@ final class PackageFeaturesTest extends TestCase
 
         $result = (new PackageFeatures(self::assigner()))->applyAll(self::TODAY);
 
-        self::assertSame(['written' => 3, 'cleared' => 0, 'notes' => ['transport: value not linked (2 hotels)']], $result);
+        self::assertSame(['written' => 3, 'cleared' => 0, 'notes' => []], $result);
         self::assertSame([[null], [null]], [$sphinx->asked, $eurosite->asked]);
         self::assertSame([], iterator_to_array((static fn (): iterable => yield from TravelProviderRegistry::packageProductRoutes('novoton', self::TODAY))(), false));
     }

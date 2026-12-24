@@ -58,25 +58,15 @@ final class FeatureMappingChecksTest extends TestCase
         self::assertSame([FeatureMappingChecks::STYLE], self::kinds(FeatureChecks::store(packages: ['features' => ['arrival_airport' => 45]]), FeatureUses::PACKAGES, 'arrival_airport'));
     }
 
-    public function testATransportOrAMonthNeedsALinkedValueOfTheFeatureItself(): void
+    /** Its values are found by name, whatever is chosen for them. */
+    public function testATransportOrAMonthNeedsNoValueChosen(): void
     {
-        $none = FeatureChecks::store(packages: ['features' => ['transport' => 21, 'month' => 24, 'departure_city' => 22]]);
-        self::assertSame([FeatureMappingChecks::NOT_LINKED], self::kinds($none, FeatureUses::PACKAGES, 'transport'));
-        self::assertSame([FeatureMappingChecks::NOT_LINKED], self::kinds($none, FeatureUses::PACKAGES, 'month'));
-        self::assertSame([], self::kinds($none, FeatureUses::PACKAGES, 'departure_city'), 'its values are made by name');
-        self::assertNull($none->links(FeatureUses::PACKAGES, 'departure_city'));
-        self::assertNull($none->links(FeatureUses::HOTELS, 'stars'));
+        $none = FeatureChecks::store(packages: ['features' => ['transport' => 21, 'month' => 24]]);
+        self::assertSame([], self::kinds($none, FeatureUses::PACKAGES, 'transport'));
+        self::assertSame([], self::kinds($none, FeatureUses::PACKAGES, 'month'));
 
         $old = FeatureChecks::store(circuits: ['features' => ['transport' => 41], 'values' => ['transport' => ['flight' => 502, 'bus' => 501]]]);
-        self::assertSame([FeatureMappingChecks::NOT_LINKED], self::kinds($old, FeatureUses::CIRCUITS, 'transport'), 'the links of #21, chosen before');
-
-        $half = FeatureChecks::store(circuits: ['features' => ['transport' => 41], 'values' => ['transport' => ['flight' => 701, 'bus' => 501]]]);
-        self::assertSame([], self::kinds($half, FeatureUses::CIRCUITS, 'transport'));
-        self::assertSame(['flight' => 701], $half->links(FeatureUses::CIRCUITS, 'transport'));
-
-        $shared = FeatureChecks::store(circuits: ['features' => ['transport' => 21]], packages: ['features' => ['transport' => 21], 'values' => ['transport' => ['bus' => 501]]]);
-        self::assertSame([FeatureMappingChecks::SHARED, FeatureMappingChecks::NOT_LINKED], self::kinds($shared, FeatureUses::CIRCUITS, 'transport'));
-        self::assertSame([FeatureMappingChecks::SHARED], self::kinds($shared, FeatureUses::PACKAGES, 'transport'));
+        self::assertSame([], self::kinds($old, FeatureUses::CIRCUITS, 'transport'), 'the values of #21, chosen before, are left aside');
     }
 
     public function testTheDetailsOfATabWithSomethingWrong(): void
@@ -119,12 +109,12 @@ final class FeatureMappingChecksTest extends TestCase
         }
 
         self::assertSame(
-            ['transport' => '', 'countries' => 'style', 'month' => 'not_linked', 'departure_city' => '', 'tags' => 'gone', 'included' => '', 'not_included' => ''],
+            ['transport' => '', 'countries' => 'style', 'month' => '', 'departure_city' => '', 'tags' => 'gone', 'included' => '', 'not_included' => ''],
             array_intersect_key($skipped[FeatureUses::CIRCUITS], $circuits['features']),
             'a circuit is a product of its own: a feature the hotels use is still written, and flagged',
         );
         self::assertSame(
-            ['transport' => 'not_linked', 'departure_city' => 'shared', 'nights' => '', 'month' => '', 'available' => 'style', 'departure_airport' => 'shared', 'arrival_airport' => 'no_feature'],
+            ['transport' => '', 'departure_city' => 'shared', 'nights' => '', 'month' => '', 'available' => 'style', 'departure_airport' => 'shared', 'arrival_airport' => 'no_feature'],
             $skipped[FeatureUses::PACKAGES],
             'a package is the hotel itself: never on a feature the hotels use',
         );

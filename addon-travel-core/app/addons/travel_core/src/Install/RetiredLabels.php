@@ -30,7 +30,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 final class RetiredLabels
 {
     /** The self-heal stamp: change it whenever NAMES grows. */
-    public const string VERSION = '6';
+    public const string VERSION = '7';
 
     /** @var list<string> */
     public const array NAMES = [
@@ -170,6 +170,15 @@ final class RetiredLabels
         // feature that holds a hotel detail: every tab says both the same way now.
         'travel_core.fmp_style_checkbox',
         'travel_core.fmp_hotel_detail',
+        // Transport and month values linked by hand: a sync finds or makes them by
+        // name now (FeatureValueWriter::knownVariants()).
+        'travel_core.fmc_not_linked',
+        'travel_core.fmc_month_hint',
+        'travel_core.fgu_not_linked_transport',
+        'travel_core.fgu_not_linked_month',
+        'travel_core.fga_skips_not_linked',
+        'travel_core.fga_partly',
+        'travel_core.fga_months',
     ];
 
     /** @param string $tablePrefix the store's table prefix (config.table_prefix) */

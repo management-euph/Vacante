@@ -12,7 +12,7 @@ use Tygh\Addons\TravelCore\Tests\Support\DbStub;
 
 /**
  * A mapped circuit detail is never silently skipped: assign() says, for
- * each one, that it was written or why not (no data, value not linked, a
+ * each one, that it was written or why not (no data, no departure, a
  * style that cannot hold values), and makes no stray values on a feature
  * that cannot hold them.
  */
@@ -34,7 +34,7 @@ final class CircuitFeatureAssignerReportTest extends TestCase
         DbStub::$getField = static function (string $q, ...$p) use ($types): mixed {
             return str_contains($q, 'feature_type FROM') ? ($types[(int) ($p[0] ?? 0)] ?? '') : null;
         };
-        // the values of feature 10, the ones that can be linked
+        // the values of feature 10, the ones that can be chosen
         DbStub::$getFields = static fn (string $q, mixed ...$p): array => $q === 'SELECT variant_id FROM ?:product_feature_variants WHERE feature_id = ?i' && ($p[0] ?? 0) === 10 ? ['501', '605'] : [];
         DbStub::$query = function (string $q, ...$p): int {
             $this->queries[] = $q;
@@ -87,17 +87,71 @@ final class CircuitFeatureAssignerReportTest extends TestCase
         self::assertSame(0, $this->createdVariants());
     }
 
-    public function testATransportAndMonthsThatAreNotLinkedSaySo(): void
+    /** @return list<int> the values the product was given, each once */
+    private function given(): array
     {
-        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 10, 'month' => 10]));
+        $ids = [];
+        foreach ($this->params as $p) {
+            if (is_array($p[0] ?? null) && ($p[0]['variant_id'] ?? 0) > 0) {
+                $ids[] = (int) $p[0]['variant_id'];
+            }
+        }
 
-        $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', months: [5, 6]));
-
-        self::assertSame(CircuitFeatureAssigner::REPORT_NOT_LINKED, $assigner->report()['transport']);
-        self::assertSame(CircuitFeatureAssigner::REPORT_NOT_LINKED, $assigner->report()['month']);
+        return array_values(array_unique($ids));
     }
 
-    public function testLinkedTransportAndMonthsAreWritten(): void
+    /** @param array<string, int> $values the names of feature 10's values => variant_id */
+    private static function named(array $values): void
+    {
+        DbStub::$getArray = static function (string $q) use ($values): array {
+            $rows = [];
+            foreach (str_contains($q, 'product_feature_variant_descriptions') ? $values : [] as $name => $id) {
+                $rows[] = ['variant_id' => (string) $id, 'variant' => $name];
+            }
+
+            return $rows;
+        };
+    }
+
+    public function testAValueTheFeatureHasIsFoundByItsNameInEitherLanguage(): void
+    {
+        self::named(['avion' => 511, 'Mai' => 512, 'June' => 513]);
+        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 10, 'month' => 10]));
+
+        self::assertSame(2, $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', months: [6, 5])));
+        self::assertSame([511, 512, 513], $this->given());
+        self::assertSame(0, $this->createdVariants(), 'nothing is added beside them');
+    }
+
+    public function testAMissingTransportOrMonthIsAddedOnceInBothLanguages(): void
+    {
+        DbStub::$getFields = static fn (): array => ['en', 'ro'];
+        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 10, 'month' => 10]));
+
+        $assigner->assign(5, new CircuitFeatureFacts(transport: 'bus', months: [1]));
+        $assigner->assign(6, new CircuitFeatureFacts(transport: 'bus', months: [1]));
+
+        self::assertSame([['en', 'Coach'], ['ro', 'Autocar'], ['en', 'January'], ['ro', 'Ianuarie']], $this->variantNamesMade(), 'the second circuit uses the values made for the first');
+    }
+
+    public function testAOneValueListGetsTheFirstMonthAndMakesNoOther(): void
+    {
+        DbStub::$getFields = static fn (): array => ['en'];
+        (new CircuitFeatureAssigner(self::config(['month' => 14])))->assign(5, new CircuitFeatureFacts(months: [9, 5]));
+
+        self::assertSame([['en', 'May']], $this->variantNamesMade());
+    }
+
+    public function testATransportWithNoNameMakesNoValue(): void
+    {
+        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 10]));
+
+        self::assertSame(0, $assigner->assign(5, new CircuitFeatureFacts(transport: 'ferry')));
+        self::assertSame(['transport' => CircuitFeatureAssigner::REPORT_UNKNOWN], $assigner->report());
+        self::assertSame([], $this->queries);
+    }
+
+    public function testTheValuesTheAdminChoseAreWritten(): void
     {
         $assigner = new CircuitFeatureAssigner(self::config(['transport' => 10, 'month' => 10], ['transport' => ['flight' => 501], 'month' => [5 => 605]]));
 
@@ -109,27 +163,22 @@ final class CircuitFeatureAssignerReportTest extends TestCase
     }
 
     /** The feature was changed: 301 and 401 are values of the one it had before. */
-    public function testAValueLinkedWhileTheFactHadAnotherFeatureIsNotWritten(): void
+    public function testAValueChosenWhileTheFactHadAnotherFeatureIsNotWritten(): void
     {
-        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 10, 'month' => 10], ['transport' => ['flight' => 301], 'month' => [5 => 401]]));
+        self::named(['Flight' => 511, 'May' => 512]);
+        $assigner = new CircuitFeatureAssigner(self::config(['transport' => 10, 'month' => 10], ['transport' => ['flight' => 301], 'month' => [5 => 401, 6 => 605]]));
 
-        self::assertSame(0, $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', months: [5])));
-        self::assertSame(['transport' => CircuitFeatureAssigner::REPORT_NOT_LINKED, 'month' => CircuitFeatureAssigner::REPORT_NOT_LINKED], $assigner->report());
-        self::assertSame([], $this->queries, 'nothing written under the new feature');
-
-        $half = new CircuitFeatureAssigner(self::config(['month' => 10], ['month' => [5 => 401, 6 => 605]]));
-        self::assertSame(1, $half->assign(5, new CircuitFeatureFacts(months: [5, 6])));
-        $linked = array_filter(array_map(static fn (array $p): mixed => is_array($p[0] ?? null) ? ($p[0]['variant_id'] ?? null) : null, $this->params));
-        self::assertSame([605], array_values(array_unique($linked)), 'June only');
+        self::assertSame(2, $assigner->assign(5, new CircuitFeatureFacts(transport: 'flight', months: [5, 6])));
+        self::assertSame([511, 512, 605], $this->given(), 'the new feature\'s own, by name; June as chosen');
     }
 
-    public function testAMonthNotLinkedForTheCircuitSaysNoDepartureInALinkedMonth(): void
+    public function testNoDepartureOnSaleClearsTheMonths(): void
     {
         $assigner = new CircuitFeatureAssigner(self::config(['month' => 10], ['month' => [5 => 605]]));
 
-        $assigner->assign(5, new CircuitFeatureFacts(months: [9]));
-
-        self::assertSame(CircuitFeatureAssigner::REPORT_NO_MONTHS, $assigner->report()['month']);
+        self::assertSame(0, $assigner->assign(5, new CircuitFeatureFacts()));
+        self::assertSame(['month' => CircuitFeatureAssigner::REPORT_NO_MONTHS], $assigner->report());
+        self::assertSame(['DELETE FROM ?:product_features_values WHERE feature_id = ?i AND product_id = ?i'], $this->queries);
     }
 
     public function testAFeatureStyleThatCannotHoldValuesMakesNoStrayValues(): void

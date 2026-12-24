@@ -5145,9 +5145,9 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Not mapped',
         'ro' => 'Nemapat',
     ],
-    'travel_core.fmc_not_linked' => [
-        'en' => 'Not linked',
-        'ro' => 'Nelegat',
+    'travel_core.fmc_value_auto' => [
+        'en' => 'Automatic, by name',
+        'ro' => 'Automat, după nume',
     ],
     'travel_core.fmc_field_transport' => [
         'en' => 'Transport',
@@ -5174,8 +5174,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Etichete',
     ],
     'travel_core.fmc_rule_transport' => [
-        'en' => 'The value you link below to flight and to bus. An unlinked one is left out.',
-        'ro' => 'Valoarea pe care o legați mai jos de flight și de bus. Una nelegată este lăsată deoparte.',
+        'en' => 'The value for plane or coach (flight, bus), found by name. A missing value is created.',
+        'ro' => 'Valoarea pentru avion sau autocar (flight, bus), găsită după nume. O valoare lipsă este creată.',
     ],
     'travel_core.fmc_rule_duration' => [
         'en' => 'The number of nights, in the feature\'s own style: the number for a Number feature, the matching value of a list (e.g. "7 nights"; created when missing).',
@@ -5186,8 +5186,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Fiecare destinație este căutată în destinațiile statice și ridicată la țara ei. O valoare lipsă este creată.',
     ],
     'travel_core.fmc_rule_month' => [
-        'en' => 'The months with a departure still on sale, as the values you link below. Refreshed on each circuits sync.',
-        'ro' => 'Lunile cu o plecare încă la vânzare, ca valorile pe care le legați mai jos. Actualizate la fiecare sincronizare a circuitelor.',
+        'en' => 'The months with a departure still on sale, found by name. A missing value is created. Refreshed on each circuits sync.',
+        'ro' => 'Lunile cu o plecare încă la vânzare, găsite după nume. O valoare lipsă este creată. Actualizate la fiecare sincronizare a circuitelor.',
     ],
     'travel_core.fmc_rule_departure_city' => [
         'en' => 'The cities the circuit leaves from, as the provider prices them. A missing value is created.',
@@ -5229,13 +5229,13 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Month values',
         'ro' => 'Valori pentru lună',
     ],
-    'travel_core.fmc_month_hint' => [
-        'en' => 'Link each calendar month to one of the values you filled in on the feature (e.g. "May" or "May 2027").',
-        'ro' => 'Legați fiecare lună calendaristică de una dintre valorile completate la caracteristică (ex. „Mai” sau „Mai 2027”).',
+    'travel_core.fmc_values_hint' => [
+        'en' => 'Nothing to do here: each sync and Apply look in the feature you chose for the value by name, in English or Romanian ("May" or "Mai"), and add it when it is missing. Choose one yourself only for a value with another name.',
+        'ro' => 'Nu aveți nimic de făcut aici: fiecare sincronizare și „Aplică” caută valoarea după nume în caracteristica aleasă, în engleză sau română („May” sau „Mai”), și o adaugă dacă lipsește. Alegeți una doar pentru o valoare cu alt nume.',
     ],
     'travel_core.fmc_values_first' => [
-        'en' => 'Choose its feature above and save; the feature\'s values then appear here to be linked. If none appear, first add values to the feature in Products › Features.',
-        'ro' => 'Alegeți caracteristica mai sus și salvați; valorile ei apar apoi aici pentru a fi legate. Dacă nu apare niciuna, adăugați mai întâi valori caracteristicii în Produse › Caracteristici.',
+        'en' => 'The feature has no values yet, or none is chosen above. The values appear here once they are added.',
+        'ro' => 'Caracteristica nu are încă valori sau nu este aleasă niciuna mai sus. Valorile apar aici după ce sunt adăugate.',
     ],
     'travel_core.fmc_saved' => [
         'en' => 'The circuit feature mapping was saved.',
@@ -5480,14 +5480,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Also used by [use]. Each detail needs a feature of its own.',
         'ro' => 'Folosită și de [use]. Fiecare detaliu are nevoie de caracteristica lui.',
     ],
-    'travel_core.fgu_not_linked_transport' => [
-        'en' => 'None of its values is linked to flight or bus yet. Link them under Transport values.',
-        'ro' => 'Nicio valoare a ei nu este legată încă de flight sau bus. Legați-le la „Valori pentru transport”.',
-    ],
-    'travel_core.fgu_not_linked_month' => [
-        'en' => 'None of its values is linked to a month yet. Link them under Month values.',
-        'ro' => 'Nicio valoare a ei nu este legată încă de o lună. Legați-le la „Valori pentru lună”.',
-    ],
     'travel_core.fgu_tab_count' => [
         'en' => 'To check: [count]',
         'ro' => 'De verificat: [count]',
@@ -5564,18 +5556,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Skips [details]: the chosen feature\'s style cannot hold it.',
         'ro' => 'Omite [details]: stilul caracteristicii alese nu îl poate păstra.',
     ],
-    'travel_core.fga_skips_not_linked' => [
-        'en' => 'Skips [details]: none of the feature\'s values is linked.',
-        'ro' => 'Omite [details]: nicio valoare a caracteristicii nu este legată.',
-    ],
-    'travel_core.fga_partly' => [
-        'en' => '[detail]: [linked] is linked, [unlinked] is not, so [unlinked] is skipped.',
-        'ro' => '[detail]: [linked] este legat, [unlinked] nu, deci [unlinked] se omite.',
-    ],
-    'travel_core.fga_months' => [
-        'en' => '[detail]: months linked: [count] of 12; the others are skipped.',
-        'ro' => '[detail]: luni legate: [count] din 12; celelalte se omit.',
-    ],
     'travel_core.fga_save_first' => [
         'en' => 'Save first: Apply writes the saved choices.',
         'ro' => 'Salvați mai întâi: se aplică alegerile salvate.',
@@ -5637,8 +5617,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Aeroport de sosire',
     ],
     'travel_core.fmp_rule_transport' => [
-        'en' => 'Each way the hotel is reached (bus, flight), as the value you link below. An unlinked one is left out.',
-        'ro' => 'Fiecare mod în care se ajunge la hotel (bus, flight), ca valoarea pe care o legați mai jos. Una nelegată este lăsată deoparte.',
+        'en' => 'Each way the hotel is reached (bus, flight), found by name. A missing value is created.',
+        'ro' => 'Fiecare mod în care se ajunge la hotel (bus, flight), găsit după nume. O valoare lipsă este creată.',
     ],
     'travel_core.fmp_rule_departure_city' => [
         'en' => 'Every city a package leaves from (București, Cluj-Napoca). A missing value is created.',
@@ -5649,8 +5629,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Sejururile de vânzare, în stilul caracteristicii: o caracteristică Număr primește cel mai scurt, una Text le enumeră, căsuțele primesc fiecare sejur („7 nopți”, create dacă lipsesc), o listă cu o valoare pe cel mai scurt.',
     ],
     'travel_core.fmp_rule_month' => [
-        'en' => 'The months with a departure still ahead, as the values you link below.',
-        'ro' => 'Lunile care mai au plecări, ca valorile pe care le legați mai jos.',
+        'en' => 'The months with a departure still ahead, found by name. A missing value is created.',
+        'ro' => 'Lunile care mai au plecări, găsite după nume. O valoare lipsă este creată.',
     ],
     'travel_core.fmp_rule_available' => [
         'en' => 'Ticked while the hotel has a departure ahead: a “with transport” filter.',

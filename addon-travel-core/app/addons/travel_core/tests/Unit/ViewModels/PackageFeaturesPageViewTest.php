@@ -53,7 +53,7 @@ final class PackageFeaturesPageViewTest extends TestCase
         $page = self::page();
         $rows = array_column($page['rows'], 'choice', 'field');
 
-        self::assertSame([21, 'M', '', false, ''], [$rows['transport']['feature_id'], $rows['transport']['style'], $rows['transport']['also'], $rows['transport']['misfit'], $rows['transport']['unlinked']]);
+        self::assertSame([21, 'M', '', false], [$rows['transport']['feature_id'], $rows['transport']['style'], $rows['transport']['also'], $rows['transport']['misfit']]);
         self::assertSame([true, 'checkbox', 'C'], [$rows['available']['misfit'], $rows['available']['need'], $rows['available']['styles']], 'a list cannot say yes or no');
         self::assertSame('travel_core.fgu_also_one', $rows['departure_city']['also'], 'it holds the hotel\'s stars: never written');
         self::assertSame([true, '', false], [$rows['nights']['gone'], $rows['nights']['style'], $rows['nights']['misfit']], 'deleted in CS-Cart');
