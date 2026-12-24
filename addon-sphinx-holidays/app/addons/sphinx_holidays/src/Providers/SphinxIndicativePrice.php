@@ -6,17 +6,20 @@ namespace Tygh\Addons\SphinxHolidays\Providers;
 
 use Tygh\Addons\SphinxHolidays\Services\CalendarPriceBuilder;
 use Tygh\Addons\SphinxHolidays\Services\Container;
+use Tygh\Addons\SphinxHolidays\Services\LiveHotelPrices;
 use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
 use Tygh\Addons\TravelCore\Contracts\IndicativePriceSourceInterface;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\CurrencyService;
 
 /**
- * Sphinx's indicative prices for the hotel page: the hotel's stored calendar
- * prices (the calendar_prices cron — per check-in date, Sphinx's saved offer
- * for N nights and two adults, in the offer's own currency), with commission,
- * in the store's primary currency, divided by N. The title row's "from" price
- * is the lowest.
+ * Sphinx's indicative prices for the hotel page: per check-in date, the price
+ * of N nights for two adults, with commission, in the store's primary
+ * currency, divided by N. The title row's "from" price is the lowest.
+ *
+ * A date's price is the cheapest a live search found lately
+ * (LiveHotelPrices); a date none asked about has the offer Sphinx saved, as
+ * the calendar_prices cron stored it. Both in the offer's own currency.
  *
  * A price Sphinx updated too long ago (SavedHotelOffers::MAX_AGE_HOURS) is not
  * shown, so prices go away by themselves should the cron stop or fail; nor is
@@ -36,14 +39,18 @@ final class SphinxIndicativePrice implements IndicativePriceSourceInterface
     /** @var \Closure(): int */
     private readonly \Closure $nights;
 
+    /** @var \Closure(string, int): array<string, array{price: float, currency: string}> hotel id + nights => what live searches found, by check-in date (0: no room) */
+    private readonly \Closure $live;
+
     /**
      * Tests inject the readers; the defaults read the store.
      *
      * @param (\Closure(string): string)|null $rawCalendar
      * @param (\Closure(float, string): float)|null $toStorePrice
      * @param (\Closure(): int)|null $nights
+     * @param (\Closure(string, int): array<string, array{price: float, currency: string}>)|null $live
      */
-    public function __construct(?\Closure $rawCalendar = null, ?\Closure $toStorePrice = null, ?\Closure $nights = null)
+    public function __construct(?\Closure $rawCalendar = null, ?\Closure $toStorePrice = null, ?\Closure $nights = null, ?\Closure $live = null)
     {
         $this->rawCalendar = $rawCalendar
             ?? static fn (string $hotelId): string => Container::getHotelRepository()->getCalendarPricesRaw($hotelId);
@@ -51,6 +58,7 @@ final class SphinxIndicativePrice implements IndicativePriceSourceInterface
             ? SphinxCircuitProductProvider::storePrice($stay, $currency)
             : 0.0;
         $this->nights = $nights ?? static fn (): int => self::storedNights();
+        $this->live = $live ?? static fn (string $hotelId, int $nights): array => (new LiveHotelPrices())->forHotel($hotelId, $nights);
     }
 
     #[\Override]
@@ -92,7 +100,7 @@ final class SphinxIndicativePrice implements IndicativePriceSourceInterface
     }
 
     /**
-     * The hotel's stored prices still fresh, from today on.
+     * The hotel's prices still fresh, from today on, by date.
      *
      * @return array<string, array{price: float, currency: string}> check-in date => raw stay total and its currency
      */
@@ -111,6 +119,11 @@ final class SphinxIndicativePrice implements IndicativePriceSourceInterface
                 $stays[$date] = ['price' => $price, 'currency' => TypeCoerce::toString($offer['currency'] ?? '')];
             }
         }
+
+        // A live search's price goes before the saved one; one that found no
+        // room leaves the date without a price.
+        $stays = array_filter(($this->live)($hotelId, $this->nightCount()) + $stays, static fn (array $stay): bool => $stay['price'] > 0);
+        ksort($stays);
 
         return $stays;
     }

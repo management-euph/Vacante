@@ -83,6 +83,7 @@ polls-to-first-offer, and time-to-complete.
 - During an in-flight search the cache key is empty, so concurrent first
   visitors each run their own search (no partial is served). This is the
   cache-stampede window addressed by **P1** below — accepted for now.
+  *(Dec 2026: they read the same search, [ADR-0002](0002-shared-live-search-and-kept-prices.md).)*
 - If the user navigates away before the stream ends, nothing is cached (same
   cost as a miss). Acceptable.
 - `maxPolls` bail does **not** finalize → no partial is cached as complete.

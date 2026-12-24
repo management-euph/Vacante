@@ -1210,6 +1210,44 @@ describe('results that keep arriving (Sphinx polls)', () => {
         vi.unstubAllGlobals();
     });
 
+    it('waits for a free search, says so, and goes on by itself without using up its polls', async () => {
+        const answers = [
+            { status: 'waiting', done: false, html: '', wait: 12, message: 'Mulți clienți caută.' },
+            { status: 'pending', done: false, html: '', cursor: 'c1' },
+            { status: 'completed', done: true, html: RESULTS_HTML(['dbl']), cursor: null },
+        ];
+        const fetch = vi.fn(async () => ({ ok: true, json: async () => answers.shift() }));
+        vi.stubGlobal('fetch', fetch);
+        vi.useFakeTimers();
+        // Sphinx refused the search while the page was made: it says so from the start.
+        page().insertAdjacentHTML('beforeend', `
+            <div data-travel-live id="wait-live" data-travel-live-url="/poll?design=a" data-travel-live-interval="1" data-travel-live-max="2" data-travel-live-wait="53">
+                <p data-travel-live-status><span data-travel-live-text="Căutăm oferte…">Mulți clienți caută în acest moment.</span></p>
+                <div data-travel-live-results></div>
+            </div>`);
+        const live = document.getElementById('wait-live');
+        const text = live.querySelector('[data-travel-live-text]');
+        window.TravelPdpDesignA.armLiveResults();
+
+        await vi.advanceTimersByTimeAsync(52000);
+        expect(fetch).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(text.textContent).toBe('Mulți clienți caută.');
+
+        await vi.advanceTimersByTimeAsync(11000);
+        expect(fetch).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(text.textContent).toBe('Căutăm oferte…');
+        await vi.advanceTimersByTimeAsync(10);
+        // Two polls allowed, three made: the wait was none.
+        expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/poll?design=a', '/poll?design=a', '/poll?design=a&cursor=c1']);
+        expect(live.hasAttribute('data-travel-live-done')).toBe(true);
+        expect(live.querySelectorAll('[data-travel-room]')).toHaveLength(1);
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
     function RESULTS_HTML(rooms) {
         const options = {
             dbl: [['bb', 615], ['ai', 845]],

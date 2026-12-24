@@ -82,6 +82,7 @@ addon-sphinx-holidays/
 | `sphinx_package_routes` | Cached flight/bus routes for packages |
 | `sphinx_sync_log` | Sync operation history with timing and error tracking |
 | `sphinx_cache` | API response cache with TTL-based expiry |
+| `sphinx_live_prices` | Cheapest price live searches found per hotel, check-in date and nights (two adults), kept 48 hours |
 
 ### API Endpoints Covered
 

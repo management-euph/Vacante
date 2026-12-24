@@ -275,6 +275,19 @@ class SphinxApi
     }
 
     /**
+     * searchHotels() for a shopper: never waits for the live-search limit.
+     * Refused for it, the answer is null and getHttpClient()->waitSeconds()
+     * says when to ask again (SharedHotelSearch).
+     *
+     * @param array<string, mixed> $params as searchHotels()
+     * @return array<string, mixed>|null {cursor, ...}
+     */
+    public function searchHotelsNow(array $params): ?array
+    {
+        return $this->decoder->search($this->client->postNow('/api/v1/hotels/search', $params));
+    }
+
+    /**
      * Extract the search_id embedded in a `cursor` JWT returned by the search API.
      *
      * The cursor is a JWT whose payload (the middle, base64url-encoded segment)
@@ -371,6 +384,18 @@ class SphinxApi
     public function searchPackages(array $params): ?array
     {
         return $this->decoder->search($this->client->post('/api/v1/packages/search', $params));
+    }
+
+    /**
+     * searchPackages() for a shopper: never waits for the live-search limit
+     * (see searchHotelsNow()).
+     *
+     * @param array<string, mixed> $params as searchPackages()
+     * @return array<string, mixed>|null
+     */
+    public function searchPackagesNow(array $params): ?array
+    {
+        return $this->decoder->search($this->client->postNow('/api/v1/packages/search', $params));
     }
 
     /**

@@ -10,12 +10,14 @@ declare(strict_types=1);
  * There is no results page of its own: a search without design=a, or for a
  * hotel that is not synced, has no page.
  *
- * Starts the search (SphinxApi::searchHotels). Cached or already finished
- * results render at once as the room cards (DesignARates); a running search
- * renders a live container that the page's script fills by polling
+ * Opens the search (SharedHotelSearch: one another hotel of the destination
+ * started for the same dates and guests, else a new one). Cached or already
+ * finished results render at once as the room cards (DesignARates); a running
+ * search renders a live container that the page's script fills by polling
  * sphinx_booking.search_poll (design=a), so the PHP thread never waits on
- * the API's cursor. Several rooms: one offer books them all, a card per
- * combination of rooms.
+ * the API's cursor, nor for a free search when Sphinx's limit is reached: the
+ * container says so and the poll starts it. Several rooms: one offer books
+ * them all, a card per combination of rooms.
  *
  * @package SphinxHolidays
  * @since   1.0.0
@@ -32,7 +34,11 @@ use Tygh\Addons\SphinxHolidays\Services\CacheService;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\SphinxHolidays\Services\DesignARates;
+use Tygh\Addons\SphinxHolidays\Services\LiveHotelPrices;
+use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
+use Tygh\Addons\SphinxHolidays\Services\SharedHotelSearch;
 use Tygh\Addons\SphinxHolidays\Services\SphinxAvailabilityRecorder;
+use Tygh\Addons\SphinxHolidays\Services\StayFromPrice;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Results\DesignA;
@@ -204,41 +210,15 @@ try {
         }
     }
 
-    // Instant "from" price: cache/hotels returns a cached minimum synchronously
-    // (~1s, no cursor polling), shown in the loading state while the live offers
-    // stream in. It is a general cached minimum (not the date-specific price), so
-    // the template labels it "from". Only fetched on a cache miss (async path).
-    $fromPriceMs = 0;
-    if ($hotel_id !== '') {
-        $fromPriceStart = microtime(true);
-        $cacheResp = $api->cacheHotels(['hotel_ids' => [(int) $hotel_id]]);
-        $fromPriceMs = (int) round((microtime(true) - $fromPriceStart) * 1000);
-        if (is_array($cacheResp)) {
-            $meta = TypeCoerce::toStringMap($cacheResp['meta'] ?? []);
-            $stats = TypeCoerce::toStringMap($meta['stats'] ?? []);
-            $minPrice = TypeCoerce::toStringMap($stats['min_price'] ?? []);
-            $rawFrom = TypeCoerce::toFloat($minPrice['price'] ?? 0);
-            if ($rawFrom > 0) {
-                $view->assign('sphinx_from_price', [
-                    'price' => Container::getCartService()->applyCommission($rawFrom),
-                    'currency' => TypeCoerce::toString($minPrice['currency'] ?? ''),
-                    'nights' => TypeCoerce::toInt($minPrice['nights'] ?? 0),
-                ]);
-            }
-        }
-    }
+    // The destination's search: a kept one, else a new one. JS will poll for
+    // its results; with the limit reached, the poll starts it.
+    $sharedSearch = SharedHotelSearch::forStore($api);
+    $opened = $sharedSearch->open($apiSearchParams, $forceRefresh);
+    $searchState = $opened['state'];
+    $searchResponse = $opened['answer'];
+    $searchWait = $opened['wait'];
 
-    // No cache — initiate async search, JS will poll for results
-    $searchResponse = $api->searchHotels($apiSearchParams);
-
-    // SphinxApi::searchHotels returns the canonical decoded shape — the
-    // polling token is always under `cursor` (ResponseDecoder folds the
-    // legacy top-level `search_id` into it).
-    $searchToken = is_array($searchResponse)
-        ? TypeCoerce::toString($searchResponse['cursor'] ?? '')
-        : '';
-
-    if ($searchToken === '') {
+    if ($searchState['token'] === '' && $searchWait === 0) {
         $httpClient = $api->getHttpClient();
         fn_log_event('general', 'runtime', [
             'message' => 'Sphinx searchHotels returned no search token (cursor/search_id)',
@@ -260,11 +240,17 @@ try {
         return;
     }
 
-    $searchIdStr = $searchToken;
+    // The page's own id for this search: two hotels read the same one.
+    $searchIdStr = bin2hex(random_bytes(16));
+    $searchNights = TypeCoerce::toInt($templateParams['nights']);
     $initialStatus = TypeCoerce::toString($searchResponse['status'] ?? 'pending');
     $initialResults = TypeCoerce::toRowList($searchResponse['results'] ?? []);
-    // The whole destination's offers, for Travel Core's availability records.
+    // The whole destination's offers, for Travel Core's availability records
+    // and the prices shown without a search.
     (new SphinxAvailabilityRecorder())->searchFound($initialResults, $check_in, date('Y-m-d H:i:s'));
+    if (LiveHotelPrices::isForTwo($occupancy)) {
+        (new LiveHotelPrices())->found($initialResults, $check_in, $searchNights, $searchState['started_at']);
+    }
 
     // Narrow to the requested hotel when this is a product-page (hotel_id)
     // search — searching by destination can return the whole destination.
@@ -334,7 +320,6 @@ try {
         SearchMetrics::record(SearchMetrics::EVENT_SYNC_COMPLETE, [
             'hotel_id' => $hotel_id,
             'offers' => count($initialResults),
-            'from_price_ms' => $fromPriceMs,
         ]);
         return;
     }
@@ -349,18 +334,41 @@ try {
         ]);
     }
 
+    // While Sphinx searches: the price of this very stay known without it
+    // (StayFromPrice), as "from". Asked after the search is on its way.
+    $fromPriceMs = 0;
+    if ($searchState['total'] === null) {
+        $fromPriceStart = microtime(true);
+        try {
+            $fromPrice = (new StayFromPrice(new SavedHotelOffers($api)))->forStays($hotel_id, [$check_in], $searchNights, $occupancy, 1)[$check_in] ?? null;
+            if ($fromPrice !== null) {
+                $view->assign('sphinx_from_price', [
+                    'price' => Container::getCartService()->applyCommission($fromPrice['price']),
+                    'currency' => $fromPrice['currency'],
+                ]);
+            }
+        } catch (\RuntimeException) {
+            // Sphinx gave no saved offer: the live ones are on their way.
+        }
+        $fromPriceMs = (int) round((microtime(true) - $fromPriceStart) * 1000);
+    }
+
     // Store search params in session so search_poll can cache completed results
     /** @var array<string, mixed> $session */
     $session = &Tygh::$app['session'];
     $session['sphinx_search_' . $searchIdStr] = [
         'params' => $searchParams,
+        // The search read (SharedHotelSearch), and how often the page waited
+        // for a free one.
+        'search' => $searchState,
+        'waits' => $searchWait > 0 ? 1 : 0,
         'cache_key' => $cacheEnabled && $cacheTtl > 0 ? CacheService::buildSearchKey($cacheParams) : '',
         'cache_ttl' => $cacheTtl,
         'filter_hotel_id' => $hotel_id,
         // For the alternative-date probe on terminal-empty polls (with the
         // rooms of 'params'):
         'check_in' => $check_in,
-        'nights' => TypeCoerce::toInt($templateParams['nights']),
+        'nights' => $searchNights,
         // P0b metrics: search start + poll counter, read back by search_poll to
         // time first-offer/complete. docs/adr/0001-availability-early-render-and-metrics.md
         'started_at_ms' => $requestStartedMs,
@@ -373,7 +381,11 @@ try {
     SearchMetrics::record(SearchMetrics::EVENT_SEARCH_START, [
         'hotel_id' => $hotel_id,
         'from_price_ms' => $fromPriceMs,
-        'cache' => 'miss',
+        'cache' => match (true) {
+            $searchWait > 0 => 'wait',
+            $searchState['shared'] => 'shared',
+            default => 'miss',
+        },
     ]);
 
     $view->assign('sphinx_search_status', 'pending');
@@ -384,6 +396,8 @@ try {
         ])),
         'interval' => 250,
         'max_polls' => ConfigProvider::getSearchMaxPolls(),
+        // Seconds before the first poll: the limit is reached.
+        'wait' => $searchWait,
     ]);
 } catch (\Throwable $e) {
     fn_log_event('general', 'runtime', [

@@ -119,7 +119,7 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Schema {
 
             $gate = strpos($poll, "if (\$searchId === '' || !DesignA::requested(\$_REQUEST)) {");
             $expired = strpos($poll, "if (\$designASearch === []) {");
-            $api = strpos($poll, '$api->getHotelResults(');
+            $api = strpos($poll, '$sharedSearch->read(');
             foreach ([$gate, $expired, $api] as $at) {
                 self::assertIsInt($at);
             }
@@ -149,6 +149,43 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Schema {
             }
             self::assertStringContainsString("\$result['marketing_price'] = \$cartService->applyCommission(", $poll, 'the struck price on the price\'s scale');
             self::assertStringContainsString("\$result['marketing_price'] = \$cartService->applyCommission(", self::source('controllers/frontend/sphinx_booking/search.php'));
+        }
+
+        /** Sphinx's limit on searches reached: the page says so and starts the search by itself, a few times. */
+        public function testTheLimitOnSearchesIsAWaitNotAnError(): void
+        {
+            $search = self::source('controllers/frontend/sphinx_booking/search.php');
+            $poll = self::source('controllers/frontend/sphinx_booking/search_poll.php');
+            $page = self::theme('views/sphinx_booking/search.tpl');
+
+            self::assertStringContainsString("if (\$searchState['token'] === '' && \$searchWait === 0) {", $search, 'an error only when Sphinx did not answer');
+            self::assertStringContainsString("'wait' => \$searchWait,", $search);
+            self::assertStringContainsString("\$givesUp = \$searchMeta['waits'] > LiveSearchLimit::MAX_WAITS;", $poll);
+            self::assertStringContainsString("'status' => \$givesUp ? 'error' : 'waiting',", $poll);
+            self::assertStringContainsString("'message' => __('sphinx_holidays.search_waiting'),", $poll);
+            self::assertStringContainsString('data-travel-live-wait="{$sphinx_design_a_live.wait}"', $page);
+            self::assertStringContainsString('data-travel-live-text="{$_sx_searching|escape:html}"', $page);
+            // A search that did not finish is not "no availability".
+            self::assertStringContainsString('data-unfinished="{__("sphinx_holidays.search_unfinished")|escape:html}"', $page);
+            self::assertStringContainsString("{if \$sphinx_search_status == 'error'}{__(\"sphinx_holidays.search_unfinished\")|escape:html}{else}", $page);
+        }
+
+        /** Two hotels read one search: each page has an id of its own, and what a search brought is recorded once. */
+        public function testTheDestinationsSearchIsShared(): void
+        {
+            $search = self::source('controllers/frontend/sphinx_booking/search.php');
+            $poll = self::source('controllers/frontend/sphinx_booking/search_poll.php');
+
+            self::assertStringContainsString('$opened = $sharedSearch->open($apiSearchParams, $forceRefresh);', $search);
+            self::assertStringContainsString('$searchIdStr = bin2hex(random_bytes(16));', $search);
+            self::assertStringNotContainsString('searchHotels(', $search);
+            self::assertStringNotContainsString('getHotelResults(', $poll);
+            $once = (int) strpos($poll, "if (\$searchState['total'] === null) {");
+            self::assertGreaterThan(0, $once);
+            foreach (['->searchFound($results,', '$livePrices->found($results,', '$livePrices->ended('] as $record) {
+                self::assertGreaterThan($once, strpos($poll, $record), $record);
+            }
+            self::assertLessThan((int) strpos($search, 'new StayFromPrice('), (int) strpos($search, '$sharedSearch->open('), 'the search first: the page waits for it');
         }
 
         public function testTheTermsEndpointAnswersTheCardOnly(): void

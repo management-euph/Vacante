@@ -17,13 +17,25 @@ namespace Tygh\Addons\SphinxHolidays\Install;
  * request. It ADDS what is missing and DROPS the retired columns
  * ($retiredColumns) that are still there — fresh installs already get
  * complete tables from the base CREATEs, and tables that don't exist yet
- * are skipped entirely.
+ * are skipped entirely, but for the ones added since (LIVE_PRICES).
  *
  * Keep the lists in sync with addon.xml's `for="upgrade"` items: every new
  * upgrade ALTER gets a matching entry here so existing installs converge.
  */
 final class SchemaMigrator
 {
+    /** addon.xml's sphinx_live_prices, for the stores installed before it. */
+    private const string LIVE_PRICES = "CREATE TABLE IF NOT EXISTS `?:sphinx_live_prices` (
+            `hotel_id`      VARCHAR(100) NOT NULL COMMENT 'Sphinx hotel id',
+            `check_in`      DATE NOT NULL,
+            `nights`        SMALLINT UNSIGNED NOT NULL,
+            `price`         DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT 'Cheapest offer of the stay for two adults, supplier price (0: no room)',
+            `currency`      CHAR(3) NOT NULL DEFAULT '',
+            `seen_at`       DATETIME NOT NULL COMMENT 'When the live search that found it started',
+            PRIMARY KEY (`hotel_id`, `nights`, `check_in`),
+            KEY `idx_seen_at` (`seen_at`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
     private static bool $done = false;
 
     /**
@@ -106,7 +118,7 @@ final class SchemaMigrator
             ],
         ];
 
-        $tables = array_values(array_unique(array_merge(array_keys($columns), array_keys($indexes), array_keys($retiredColumns), ['sphinx_cache'])));
+        $tables = array_values(array_unique(array_merge(array_keys($columns), array_keys($indexes), array_keys($retiredColumns), ['sphinx_cache', 'sphinx_live_prices'])));
         $prefixed = array_map(static fn (string $t): string => $prefix . $t, $tables);
 
         // Two catalog reads cover every check below.
@@ -145,6 +157,11 @@ final class SchemaMigrator
             $table = isset($row['TABLE_NAME']) && is_scalar($row['TABLE_NAME']) ? (string) $row['TABLE_NAME'] : '';
             $index = isset($row['INDEX_NAME']) && is_scalar($row['INDEX_NAME']) ? (string) $row['INDEX_NAME'] : '';
             $haveIndex[$table][$index] = true;
+        }
+
+        // Installed (its hotels are there) before this table came.
+        if (isset($haveColumn[$prefix . 'sphinx_hotels']) && !isset($haveColumn[$prefix . 'sphinx_live_prices'])) {
+            db_query(self::LIVE_PRICES);
         }
 
         $added = [];

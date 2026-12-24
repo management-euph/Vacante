@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\SphinxHolidays\Api\SphinxHttpClient;
+use Tygh\Addons\SphinxHolidays\Services\LiveSearchLimit;
 use Tygh\Addons\SphinxHolidays\Services\PackageHotelOffers;
 use Tygh\Addons\SphinxHolidays\SphinxApi;
+use Tygh\Addons\SphinxHolidays\Tests\Support\MemoryCache;
 
 /**
  * "Camere și prețuri" on a hotel's page by plane (board 16.2): this hotel's
@@ -47,6 +50,16 @@ final class PackageHotelOffersTest extends TestCase
         ];
     }
 
+    /** @param int $wait the seconds Sphinx asked to wait (0: not refused for the limit) */
+    private function http(int $wait = 0, ?int $left = null): SphinxHttpClient
+    {
+        $http = $this->createMock(SphinxHttpClient::class);
+        $http->method('waitSeconds')->willReturn($wait);
+        $http->method('getRateLimitRemaining')->willReturn($left);
+
+        return $http;
+    }
+
     /**
      * @param list<array<string, mixed>|null> $pages the results pages
      * @param list<array<string, mixed>> $asked filled with the search params
@@ -54,7 +67,8 @@ final class PackageHotelOffersTest extends TestCase
     private function api(?array $start, array $pages, array &$asked): SphinxApi
     {
         $api = $this->createMock(SphinxApi::class);
-        $api->method('searchPackages')->willReturnCallback(static function (array $params) use ($start, &$asked): ?array {
+        $api->method('getHttpClient')->willReturn($this->http());
+        $api->method('searchPackagesNow')->willReturnCallback(static function (array $params) use ($start, &$asked): ?array {
             $asked[] = $params;
 
             return $start;
@@ -171,6 +185,38 @@ final class PackageHotelOffersTest extends TestCase
         $answer = $offers->forHotel('3612', 'flight', 10, '2027-04-24', 7, [['adults' => 2, 'children_ages' => []]]);
         self::assertFalse($answer['error']);
         self::assertSame(['o1'], array_column($answer['blocks'][0]['offers'], 'offer_id'), 'what was found so far');
+    }
+
+    /** Sphinx's limit on searches is reached: the page is told how long to wait, and nothing else is asked. */
+    public function testTheLimitReachedSaysHowLongToWait(): void
+    {
+        $api = $this->createMock(SphinxApi::class);
+        $api->method('getHttpClient')->willReturn($this->http(41));
+        $api->expects($this->once())->method('searchPackagesNow')->willReturn(null);
+        $api->expects($this->never())->method('getPackageResults');
+        $cache = new MemoryCache();
+        $offers = new PackageHotelOffers($api, static fn (float $p): float => $p, limit: new LiveSearchLimit($cache));
+        $rooms = [['adults' => 2, 'children_ages' => []]];
+
+        self::assertSame(['blocks' => [], 'error' => true, 'wait' => 41], $offers->forHotel('3612', 'flight', 10, '2027-04-03', 7, $rooms));
+        self::assertSame(['blocks' => [], 'error' => true], $offers->forHotel('3612', 'flight', 10, '2027-04-10', 7, $rooms, false), 'a price nobody asked for: no search');
+    }
+
+    /** The dates next to the chosen one are looked up only while enough searches are left for the shoppers. */
+    public function testAPriceNobodyAskedForNeedsSpareSearches(): void
+    {
+        foreach ([[6, true], [5, false]] as [$left, $searched]) {
+            $asked = [];
+            $api = $this->api(['search_id' => 's', 'cursor' => 'c'], [['results' => [], 'cursor' => null]], $asked);
+            $limit = new LiveSearchLimit(new MemoryCache());
+            $limit->note($this->http(0, $left));
+            $answer = (new PackageHotelOffers($api, static fn (float $p): float => $p, limit: $limit))
+                ->forHotel('3612', 'flight', 10, '2027-04-10', 7, [['adults' => 2, 'children_ages' => []]], false);
+
+            self::assertCount($searched ? 1 : 0, $asked, "{$left} left");
+            self::assertSame(!$searched, $answer['error']);
+            self::assertArrayNotHasKey('wait', $answer);
+        }
     }
 
     public function testNoOfferIsAnAnswer(): void

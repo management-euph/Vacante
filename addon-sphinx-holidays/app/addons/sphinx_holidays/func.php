@@ -153,6 +153,7 @@ function fn_sphinx_holidays_uninstall(): bool
     db_query("DROP TABLE IF EXISTS ?:sphinx_image_sync_queue");
     db_query("DROP TABLE IF EXISTS ?:sphinx_destination_whitelist");
     db_query("DROP TABLE IF EXISTS ?:sphinx_cache");
+    db_query("DROP TABLE IF EXISTS ?:sphinx_live_prices");
     db_query("DROP TABLE IF EXISTS ?:sphinx_sync_log");
     db_query("DROP TABLE IF EXISTS ?:sphinx_bookings");
     db_query("DROP TABLE IF EXISTS ?:sphinx_package_routes");

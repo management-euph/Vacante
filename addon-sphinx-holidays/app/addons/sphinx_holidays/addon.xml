@@ -507,6 +507,19 @@
                 KEY `idx_expires` (`expires_at`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         </item>
+        <!-- What live searches found: the cheapest price of each hotel's stay for two -->
+        <item>
+            CREATE TABLE IF NOT EXISTS `?:sphinx_live_prices` (
+                `hotel_id`      VARCHAR(100) NOT NULL COMMENT 'Sphinx hotel id',
+                `check_in`      DATE NOT NULL,
+                `nights`        SMALLINT UNSIGNED NOT NULL,
+                `price`         DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT 'Cheapest offer of the stay for two adults, supplier price (0: no room)',
+                `currency`      CHAR(3) NOT NULL DEFAULT '',
+                `seen_at`       DATETIME NOT NULL COMMENT 'When the live search that found it started',
+                PRIMARY KEY (`hotel_id`, `nights`, `check_in`),
+                KEY `idx_seen_at` (`seen_at`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        </item>
         <!-- Upgrade: when a destination was first listed (the whitelist's "new" flag) -->
         <item for="upgrade">
             ALTER TABLE `?:sphinx_destinations`
@@ -793,6 +806,7 @@
         <item for="uninstall">DROP TABLE IF EXISTS `?:sphinx_image_sync_queue`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:sphinx_destination_whitelist`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:sphinx_cache`</item>
+        <item for="uninstall">DROP TABLE IF EXISTS `?:sphinx_live_prices`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:sphinx_sync_log`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:sphinx_bookings`</item>
         <item for="uninstall">DROP TABLE IF EXISTS `?:sphinx_package_routes`</item>

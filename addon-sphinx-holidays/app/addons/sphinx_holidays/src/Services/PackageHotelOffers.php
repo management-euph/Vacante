@@ -15,9 +15,15 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  *
  * packages/search is asked with hotel_ids (seen live: it answers only that
  * hotel's offers, while hotels/search ignores hotel_ids) and polled to its
- * end, or for at most $budgetSeconds: the page waits for it. The offers that travel the same way make one block (the transport,
- * then their rooms), cheapest first: the transport is shown once above the
- * rooms, and a second block only when another flight leaves that day.
+ * end, or for at most $budgetSeconds: the page waits for it. The offers that
+ * travel the same way make one block (the transport, then their rooms),
+ * cheapest first: the transport is shown once above the rooms, and a second
+ * block only when another flight leaves that day.
+ *
+ * Each departure not asked about lately is a live search, of the 10 a minute
+ * Sphinx allows the whole store (LiveSearchLimit): with none left the answer
+ * says how long to wait, and a price nobody asked for (a date next to the
+ * chosen one) is looked up only while enough are left.
  *
  * "Rezervă" opens the package booking form on the offer's id
  * (sphinx_booking.package_booking_form), which verifies it with Sphinx.
@@ -37,6 +43,7 @@ final class PackageHotelOffers
      * @param \Closure(): void|null $pause between two empty pages of a search still running
      * @param float $budgetSeconds how long a search may run: then the offers found so far
      * @param \Closure(): float|null $clock the time in seconds (null: microtime)
+     * @param LiveSearchLimit|null $limit what is left of Sphinx's limit on searches (null: not looked at)
      */
     public function __construct(
         private readonly SphinxApi $api,
@@ -47,6 +54,7 @@ final class PackageHotelOffers
         private readonly ?\Closure $pause = null,
         private readonly float $budgetSeconds = 25.0,
         private readonly ?\Closure $clock = null,
+        private readonly ?LiveSearchLimit $limit = null,
     ) {
     }
 
@@ -62,10 +70,11 @@ final class PackageHotelOffers
      * @param string $date the departure date, Y-m-d
      * @param int $nights the nights at the hotel
      * @param list<array{adults: int, children_ages: list<int>}> $occupancy one entry per room
+     * @param bool $asked false: a price nobody asked for, given up when few searches are left
      *
-     * @return array{blocks: list<array{transport: string, flight: array{outbound: array<string, string|int>|null, inbound: array<string, string|int>|null}|null, check_in: string, check_out: string, offers: list<array{offer_id: string, rooms: list<array{name: string, count: int}>, meal: string, confirmation: string, price: float, currency: string}>}>, error: bool} error when Sphinx gave no answer
+     * @return array{blocks: list<array{transport: string, flight: array{outbound: array<string, string|int>|null, inbound: array<string, string|int>|null}|null, check_in: string, check_out: string, offers: list<array{offer_id: string, rooms: list<array{name: string, count: int}>, meal: string, confirmation: string, price: float, currency: string}>}>, error: bool, wait?: int} error when Sphinx gave no answer; wait: ask again after so many seconds, the limit is reached
      */
-    public function forHotel(string $hotelId, string $transport, int $departureId, string $date, int $nights, array $occupancy): array
+    public function forHotel(string $hotelId, string $transport, int $departureId, string $date, int $nights, array $occupancy, bool $asked = true): array
     {
         $params = [
             'departure_date' => $date,
@@ -83,9 +92,9 @@ final class PackageHotelOffers
             $params['ignore_domains'] = $ignore;
         }
 
-        $offers = $this->search($params);
-        if ($offers === null) {
-            return ['blocks' => [], 'error' => true];
+        $offers = $this->search($params, $asked);
+        if (is_int($offers)) {
+            return ['blocks' => [], 'error' => true] + ($offers > 0 ? ['wait' => $offers] : []);
         }
 
         return ['blocks' => $this->blocks($offers, $hotelId, $transport), 'error' => false];
@@ -93,13 +102,15 @@ final class PackageHotelOffers
 
     /**
      * The offers of a search polled to its end, from the cache when it was
-     * asked a short while ago; null when Sphinx gave no answer.
+     * asked a short while ago; a number when there is no answer: the seconds
+     * to wait before asking again, 0 when it is not the limit.
      *
      * @param array<string, mixed> $params packages/search
+     * @param bool $asked false: only while enough searches are left
      *
-     * @return list<array<string, mixed>>|null
+     * @return list<array<string, mixed>>|int
      */
-    private function search(array $params): ?array
+    private function search(array $params, bool $asked): array|int
     {
         $key = CacheService::buildSearchKey(['_type' => 'package_hotel'] + $params);
         if ($this->cache !== null && $this->cacheTtl > 0) {
@@ -109,12 +120,18 @@ final class PackageHotelOffers
             }
         }
 
+        if (!$asked && $this->limit?->hasSpare() === false) {
+            return 0;
+        }
+
         $startedAt = $this->now();
-        $start = $this->api->searchPackages($params);
+        $start = $this->api->searchPackagesNow($params);
+        $client = $this->api->getHttpClient();
+        $this->limit?->note($client);
         $searchId = TypeCoerce::toString($start['search_id'] ?? '');
         $cursor = TypeCoerce::toString($start['cursor'] ?? '');
         if ($start === null || ($searchId === '' && $cursor === '')) {
-            return null;
+            return $client->waitSeconds();
         }
 
         $offers = [];
@@ -122,7 +139,7 @@ final class PackageHotelOffers
         for ($poll = 0; $poll < $this->maxPolls; $poll++) {
             $page = $this->api->getPackageResults($searchId, $cursor !== '' ? $cursor : null);
             if ($page === null) {
-                return $offers === [] ? null : $offers;
+                return $offers === [] ? 0 : $offers;
             }
             $rows = TypeCoerce::toRowList($page['results'] ?? []);
             array_push($offers, ...$rows);
@@ -134,7 +151,7 @@ final class PackageHotelOffers
             // The page waits for this answer: past the budget, what was found
             // so far (none found: no answer).
             if ($this->now() - $startedAt >= $this->budgetSeconds) {
-                return $offers === [] ? null : $offers;
+                return $offers === [] ? 0 : $offers;
             }
             if ($rows === [] && $this->pause !== null) {
                 ($this->pause)();

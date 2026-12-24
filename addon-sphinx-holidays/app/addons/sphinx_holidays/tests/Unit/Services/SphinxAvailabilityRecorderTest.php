@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Tygh\Addons\SphinxHolidays\Api\SphinxHttpClient;
 use Tygh\Addons\SphinxHolidays\Repository\HotelSkipRepository;
 use Tygh\Addons\SphinxHolidays\Services\HotelAvailabilityGate;
+use Tygh\Addons\SphinxHolidays\Services\LiveHotelPrices;
 use Tygh\Addons\SphinxHolidays\Services\SphinxAvailabilityRecorder;
 use Tygh\Addons\SphinxHolidays\Services\SphinxAvailabilitySource;
 use Tygh\Addons\SphinxHolidays\SphinxApi;
@@ -157,7 +158,7 @@ final class SphinxAvailabilityRecorderTest extends TestCase
         ]);
         $skip->method('findGateStates')->willReturn([]);
 
-        (new HotelAvailabilityGate($api, $skip, 0, 0))->apply('GR', [5], [], static function (): void {
+        (new HotelAvailabilityGate($api, $skip, 0, 0, prices: $this->createStub(LiveHotelPrices::class)))->apply('GR', [5], [], static function (): void {
         });
 
         $checked = $this->sql[0];
@@ -165,6 +166,35 @@ final class SphinxAvailabilityRecorderTest extends TestCase
         self::assertStringContainsString("'H1', 42, 'GR|Halkidiki (5)', 'Hotel H1',", $checked, 'on request is an offer here, though the gate counts immediate only');
         self::assertStringContainsString("'H2', 0, 'GR|Halkidiki (5)', 'Hotel H2',", $checked);
         self::assertStringContainsString("('sphinx', 'H3',", $this->sql[1], 'a polled offer of a hotel the gate does not decide');
+    }
+
+    /** The gate's searches keep their prices too; only one read to its end says a hotel has no room. */
+    public function testTheGatesSearchesKeepTheirPrices(): void
+    {
+        foreach ([[['results' => [['hotel_id' => 'H3']], 'cursor' => null], true], [null, false], [['results' => [], 'cursor' => null], false]] as $i => [$polled, $ends]) {
+            $http = $this->createMock(SphinxHttpClient::class);
+            $http->method('isCircuitOpen')->willReturn(false);
+            $api = $this->createMock(SphinxApi::class);
+            $api->method('getHttpClient')->willReturn($http);
+            $api->method('searchHotels')->willReturn(['cursor' => 'c1']);
+            $api->method('getHotelResults')->willReturn($polled);
+            $skip = $this->createMock(HotelSkipRepository::class);
+            $skip->method('findAvailabilityGateCandidates')->willReturn([['hotel_id' => 'H1', 'destination_id' => 5, 'product_id' => 42, 'product_skip_reason' => '']]);
+            $skip->method('findGateStates')->willReturn([]);
+            $prices = $this->createMock(LiveHotelPrices::class);
+            $found = [];
+            $prices->method('found')->willReturnCallback(static function (array $offers, string $checkIn, int $nights) use (&$found): void {
+                if ($offers !== []) {
+                    $found[] = [array_column($offers, 'hotel_id'), $checkIn, $nights];
+                }
+            });
+            $prices->expects($ends ? $this->exactly(3) : $this->never())->method('ended')->with(5);
+
+            (new HotelAvailabilityGate($api, $skip, 0, 0, prices: $prices))->apply('GR', [5], [], static function (): void {
+            });
+
+            self::assertSame($ends ? [[['H3'], date('Y-m-d', strtotime('+14 days')), 7], [['H3'], date('Y-m-d', strtotime('+30 days')), 7], [['H3'], date('Y-m-d', strtotime('+60 days')), 7]] : [], $found, "case {$i}");
+        }
     }
 
     public function testASearchRecordsTheOffersOfListedHotelsOnly(): void

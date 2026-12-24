@@ -45,6 +45,19 @@ final class PackageResultsWiringTest extends TestCase
         self::assertLessThan(strpos($controller, "\$view->assign('sphinx_package_results', \$allResults);"), strpos($controller, $filter));
     }
 
+    /** Sphinx's limit on searches reached: the page says so and loads itself again, a few times. */
+    public function testTheLimitOnSearchesIsAWaitNotNoPackages(): void
+    {
+        $controller = self::read('controllers/frontend/sphinx_booking/package_search.php');
+        self::assertStringContainsString('$searchResponse = $api->searchPackagesNow($searchParams);', $controller);
+        self::assertStringContainsString('if ($wait > 0 && $waited < LiveSearchLimit::MAX_WAITS) {', $controller);
+        self::assertStringContainsString("'waited' => \$waited + 1,", $controller);
+        self::assertStringContainsString("\$view->assign('sphinx_package_waiting', true);", $controller);
+
+        $page = self::read('../../../design/themes/responsive/templates/addons/sphinx_holidays/views/sphinx_booking/package_search.tpl');
+        self::assertLessThan(strpos($page, '__("sphinx_holidays.no_packages_found")'), strpos($page, '{elseif $sphinx_package_waiting}'));
+    }
+
     public function testTheBookingFormTurnsAwayAPackageTheStoreCannotSell(): void
     {
         $form = self::read('controllers/frontend/sphinx_booking/package_booking_form.php');

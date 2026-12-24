@@ -26,8 +26,8 @@ final class HotelOnlySearchTest extends TestCase
         $guard = strpos($search, "if (\$hotelRow === null) {\n        return [CONTROLLER_STATUS_NO_PAGE];");
 
         self::assertNotFalse($guard);
-        self::assertLessThan((int) strpos($search, '$api->cacheHotels('), $guard, 'refused before any search');
-        self::assertLessThan((int) strpos($search, '$api->searchHotels('), $guard, 'refused before any search');
+        self::assertLessThan((int) strpos($search, '$sharedSearch->open('), $guard, 'refused before any search');
+        self::assertLessThan((int) strpos($search, 'new StayFromPrice('), $guard, 'refused before any price is asked');
         self::assertStringNotContainsString("} elseif (\$destination_id > 0) {", $search);
     }
 

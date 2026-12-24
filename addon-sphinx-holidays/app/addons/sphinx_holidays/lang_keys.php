@@ -715,6 +715,14 @@ return [
         'en' => 'Return',
         'ro' => 'Retur',
     ],
+    'sphinx_holidays.search_unfinished' => [
+        'en' => 'The search could not finish. Please search again in a minute.',
+        'ro' => 'Căutarea nu s-a putut finaliza. Vă rugăm să căutați din nou peste un minut.',
+    ],
+    'sphinx_holidays.search_waiting' => [
+        'en' => 'Many customers are searching right now. Your search starts by itself in less than a minute; please keep this page open.',
+        'ro' => 'Mulți clienți caută în acest moment. Căutarea dvs. pornește singură în mai puțin de un minut; vă rugăm să lăsați pagina deschisă.',
+    ],
     'sphinx_holidays.searching_please_wait' => [
         'en' => 'Searching for live offers…',
         'ro' => 'Căutăm oferte în timp real…',

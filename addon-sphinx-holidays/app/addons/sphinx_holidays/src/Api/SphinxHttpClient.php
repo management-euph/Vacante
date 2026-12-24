@@ -17,6 +17,13 @@ use Tygh\Addons\TravelCore\Http\ResiliencePolicy;
  * surely never left (no connection, a rate-limit refusal). After an HTTP
  * 5xx or a timeout the booking may exist at Sphinx — maybeProcessed() says
  * so, and the caller checks before booking again.
+ *
+ * Live searches (hotels and packages) share one limit of 10 a minute, for
+ * the whole store. A shopper's search is sent with postNow(), which never
+ * waits: refused, it says how long to wait and the page asks again. A job's
+ * is sent with post(), which waits, and leaves the last ones of the minute
+ * to the shoppers. Every other endpoint has a limit of its own (2,000 a
+ * minute), so what is left is counted per limit.
  */
 class SphinxHttpClient
 {
@@ -25,6 +32,17 @@ class SphinxHttpClient
     private const int RATE_LIMIT_PAUSE_DEFAULT = 5;
     private const int RATE_LIMIT_MAX_WAIT = 120;
     private const int RATE_LIMIT_FALLBACK_WAIT = 60;
+
+    /** The endpoints that share the live-search limit, counted under SEARCHES. */
+    private const array SEARCH_ENDPOINTS = ['/api/v1/hotels/search', '/api/v1/packages/search'];
+    private const string SEARCHES = 'searches';
+
+    /** Live searches of a minute a job leaves to the shoppers, and requests of any other limit it leaves unused. */
+    private const int SEARCHES_LEFT_TO_SHOPPERS = 4;
+    private const int REQUESTS_LEFT = 2;
+
+    /** The limit counts per minute. */
+    private const int LIMIT_WINDOW = 60;
 
     /** cURL errors that prove the request never reached the server: no proxy, no host, no connection, no TLS. */
     private const array NOT_SENT_ERRNOS = [5, 6, 7, 35];
@@ -49,11 +67,20 @@ class SphinxHttpClient
     private ?int $retryAfter = null;
     private int $rateLimitHitCount = 0;
 
+    /** @var array<string, array{remaining: int, reset: int|null, at: int}> what each limit had left at its last answer */
+    private array $limits = [];
+
+    /** How long Sphinx asked to wait, when the last request was refused for the limit and not repeated. */
+    private int $waitSeconds = 0;
+
     /** The last request got no answer, but may have been processed (an HTTP 5xx, a timeout). */
     private bool $maybeProcessed = false;
 
     /** @var (\Closure(string, string, list<string>, ?string): array{body: string|false, code: int, errno?: int, error?: string, headers?: list<string>})|null */
     private ?\Closure $exec;
+
+    /** @var \Closure(int): void */
+    private \Closure $sleep;
 
     /**
      * @param string $baseUrl the API's base URL
@@ -66,6 +93,7 @@ class SphinxHttpClient
      * @param bool $debugLogging log rate limits and pauses
      * @param ResiliencePolicy|null $resilience the backoff and circuit state (built from the above when null)
      * @param (\Closure(string, string, list<string>, ?string): array{body: string|false, code: int, errno?: int, error?: string, headers?: list<string>})|null $exec test seam: one HTTP exchange (method, url, headers, body) instead of cURL
+     * @param (\Closure(int): void)|null $sleep test seam: the pause of a rate limit, in seconds
      */
     public function __construct(
         string $baseUrl,
@@ -78,8 +106,12 @@ class SphinxHttpClient
         bool $debugLogging = false,
         ?ResiliencePolicy $resilience = null,
         ?\Closure $exec = null,
+        ?\Closure $sleep = null,
     ) {
         $this->exec = $exec;
+        $this->sleep = $sleep ?? static function (int $seconds): void {
+            sleep($seconds);
+        };
         $this->baseUrl = rtrim($baseUrl, '/');
         $this->apiKey = $apiKey;
         $this->maxRetries = $maxRetries;
@@ -139,6 +171,26 @@ class SphinxHttpClient
     }
 
     /**
+     * Send a POST a shopper waits for: no pause near the limit, and no
+     * waiting when Sphinx refuses it for too many requests. Then the answer
+     * is null and waitSeconds() says when to ask again.
+     *
+     * @param string $endpoint API endpoint
+     * @param array<string, mixed> $data Request body (will be JSON-encoded)
+     * @return array<string, mixed>|null Decoded JSON response or null on failure
+     */
+    public function postNow(string $endpoint, array $data = []): ?array
+    {
+        return $this->request('POST', $this->baseUrl . $endpoint, $data, true, false);
+    }
+
+    /** The seconds to wait before asking again; 0 unless the last request, sent with postNow(), was refused for the limit. */
+    public function waitSeconds(): int
+    {
+        return $this->waitSeconds;
+    }
+
+    /**
      * Whether the last request, which got no answer, may still have been
      * processed (an HTTP 5xx, a timeout) — false for a refusal (4xx) or a
      * request that never left (circuit open, no connection).
@@ -154,11 +206,14 @@ class SphinxHttpClient
      * @param string $url the full URL
      * @param array<string, mixed> $body
      * @param bool $resend false: never resend once the request may have reached the server
+     * @param bool $wait false: never pause for the rate limit; a refusal is the answer
      * @return array<string, mixed>|null
      */
-    private function request(string $method, string $url, ?array $body = null, bool $resend = true): ?array
+    private function request(string $method, string $url, ?array $body = null, bool $resend = true, bool $wait = true): ?array
     {
         $this->maybeProcessed = false;
+        $this->waitSeconds = 0;
+        $limit = $this->limitOf($url);
 
         // Circuit breaker check
         if ($this->isCircuitOpen()) {
@@ -170,13 +225,8 @@ class SphinxHttpClient
         $delaysTaken = 0;
 
         while ($attempt <= $this->maxRetries) {
-            // Proactive throttle: pause when approaching rate limit
-            if ($this->rateLimitRemaining !== null && $this->rateLimitRemaining <= 2) {
-                $pauseSeconds = ($this->rateLimitReset !== null)
-                    ? max(1, min(30, $this->rateLimitReset - time()))
-                    : self::RATE_LIMIT_PAUSE_DEFAULT;
-                $this->log("Approaching rate limit (remaining={$this->rateLimitRemaining}). Pausing {$pauseSeconds}s.");
-                sleep($pauseSeconds);
+            if ($wait) {
+                $this->pauseNearLimit($limit);
             }
 
             // Reset per-attempt header state
@@ -195,6 +245,7 @@ class SphinxHttpClient
             [$response, $this->lastHttpCode, $curlErrno, $curlError] = $this->send($method, $url, $headers, $payload);
 
             $this->lastResponseRaw = is_string($response) ? $response : null;
+            $this->countLimit($limit);
 
             // cURL error (network failure)
             if ($response === false) {
@@ -233,11 +284,19 @@ class SphinxHttpClient
                     $waitSeconds = self::RATE_LIMIT_FALLBACK_WAIT;
                 }
                 $waitSeconds = min($waitSeconds, self::RATE_LIMIT_MAX_WAIT);
+                if (!$wait) {
+                    $this->waitSeconds = $waitSeconds;
+                    $this->lastError = "Rate limited. Ask again in {$waitSeconds}s.";
+                    $this->log("Rate limited on {$method} {$url}; not waiting {$waitSeconds}s.");
+
+                    return null;
+                }
                 $this->lastError = "Rate limited. Waiting {$waitSeconds}s.";
                 if ($this->debugLogging) {
                     fn_log_event('general', 'runtime', ['message' => "[SphinxHttpClient] Rate limited on {$method} {$url}. Waiting {$waitSeconds}s. Remaining: {$this->rateLimitRemaining}, Limit: {$this->rateLimitLimit}"]);
                 }
-                sleep($waitSeconds);
+                ($this->sleep)($waitSeconds);
+                unset($this->limits[$limit]); // waited for: a new minute
                 $attempt++;
                 continue;
             }
@@ -288,6 +347,46 @@ class SphinxHttpClient
 
         // All retries exhausted
         return null;
+    }
+
+    /** The limit a request counts against: the live searches' own, else its endpoint's. */
+    private function limitOf(string $url): string
+    {
+        $endpoint = strtok(substr($url, strlen($this->baseUrl)), '?');
+
+        return in_array($endpoint, self::SEARCH_ENDPOINTS, true) ? self::SEARCHES : (string) $endpoint;
+    }
+
+    /** Remember what the last answer said is left of its limit. */
+    private function countLimit(string $limit): void
+    {
+        if ($this->rateLimitRemaining !== null) {
+            $this->limits[$limit] = ['remaining' => $this->rateLimitRemaining, 'reset' => $this->rateLimitReset, 'at' => time()];
+        }
+    }
+
+    /**
+     * Pause before a job's request when its limit is nearly used up. Sphinx
+     * names the end of the minute only when it refuses; for the live
+     * searches a whole minute after the last answer is surely a new one.
+     */
+    private function pauseNearLimit(string $limit): void
+    {
+        $known = $this->limits[$limit] ?? null;
+        $searches = $limit === self::SEARCHES;
+        if ($known === null || $known['remaining'] > ($searches ? self::SEARCHES_LEFT_TO_SHOPPERS : self::REQUESTS_LEFT)) {
+            return;
+        }
+        unset($this->limits[$limit]);
+        $pauseSeconds = match (true) {
+            $known['reset'] !== null => max(1, min($searches ? self::LIMIT_WINDOW : 30, $known['reset'] - time())),
+            $searches => self::LIMIT_WINDOW - (time() - $known['at']),
+            default => self::RATE_LIMIT_PAUSE_DEFAULT,
+        };
+        if ($pauseSeconds > 0) {
+            $this->log("Approaching rate limit (remaining={$known['remaining']}). Pausing {$pauseSeconds}s.");
+            ($this->sleep)($pauseSeconds);
+        }
     }
 
     /**

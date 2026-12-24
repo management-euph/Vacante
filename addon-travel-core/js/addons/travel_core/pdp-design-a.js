@@ -1427,9 +1427,12 @@
      * the most polls); each answer — JSON {html, done, cursor} — brings the
      * whole results component for what has arrived so far. It replaces the
      * last one with what the guest chose kept: filters, sort, "see all",
-     * each room's option (by the builder's stable keys), the focus. At the
-     * end the container fires travel:live-done ({data: the last answer,
-     * shown: whether a room came}): the supplier's script says when none did.
+     * each room's option (by the builder's stable keys), the focus. A search
+     * the supplier cannot start yet waits: {wait, message} are the seconds
+     * until the next poll and what the page says meanwhile (from the start:
+     * data-travel-live-wait, the text already written). At the end the
+     * container fires travel:live-done ({data: the last answer, shown:
+     * whether a room came}): the supplier's script says when none did.
      */
 
     function stateOf(holder) {
@@ -1522,6 +1525,9 @@
         var max = toInt(live.getAttribute('data-travel-live-max')) || 30;
         var holder = live.querySelector('[data-travel-live-results]');
         var status = live.querySelector('[data-travel-live-status]');
+        // Its attribute is the text while searching.
+        var text = live.querySelector('[data-travel-live-text]');
+        var wait = toInt(live.getAttribute('data-travel-live-wait'));
         var polls = 0;
         var cursor = '';
         var last = null;
@@ -1534,6 +1540,11 @@
                 bubbles: true,
                 detail: { data: last, shown: !!(holder && holder.querySelector('[data-travel-room]')) },
             }));
+        };
+        var say = function (message) {
+            if (text && text.textContent !== message) {
+                text.textContent = message;
+            }
         };
         var poll = function () {
             // A new search replaced this one: let it go.
@@ -1560,10 +1571,19 @@
                         holder.innerHTML = data.html;
                         restore(holder, state);
                     }
+                    var pause = data && !data.done ? toInt(data.wait) : 0;
+                    if (pause > 0) {
+                        // No search yet: this was not one of its polls.
+                        polls -= 1;
+                        say(String(data.message || ''));
+                        setTimeout(poll, pause * 1000);
+                        return;
+                    }
                     if ((data && data.done) || polls >= max) {
                         stop();
                         return;
                     }
+                    say(text ? text.getAttribute('data-travel-live-text') : '');
                     setTimeout(poll, interval);
                 })
                 .catch(function () {
@@ -1576,6 +1596,10 @@
         };
         if (url === '' || !holder) {
             stop();
+            return;
+        }
+        if (wait > 0) {
+            setTimeout(poll, wait * 1000);
             return;
         }
         poll();

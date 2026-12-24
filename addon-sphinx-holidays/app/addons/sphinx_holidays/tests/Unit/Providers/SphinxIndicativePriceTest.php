@@ -12,7 +12,8 @@ use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
 /**
  * Sphinx's "de la X / noapte" on the hotel page: the cheapest stored stay
  * (calendar_prices cron: per check-in date, N nights, two adults, the
- * offer's own currency) priced for the store, then divided by N.
+ * offer's own currency) priced for the store, then divided by N. What a
+ * live search found for a date goes before the stored price.
  */
 final class SphinxIndicativePriceTest extends TestCase
 {
@@ -50,6 +51,27 @@ final class SphinxIndicativePriceTest extends TestCase
         // 2500 RON is 500 EUR; the store does not have XXX.
         self::assertEqualsWithDelta(500 / 7, $source->nightlyFromPrice('1'), 0.0001);
         self::assertEqualsWithDelta([100.0, 500 / 7], array_values($source->nightlyCalendar('1')), 0.0001);
+    }
+
+    public function testALiveSearchsPriceGoesBeforeTheStoredOne(): void
+    {
+        $day = static fn (int $days): string => date('Y-m-d', strtotime("+{$days} days"));
+        $asked = [];
+        $source = new SphinxIndicativePrice(
+            static fn (string $hotelId): string => (string) json_encode([$day(5) => self::stored(3810.0), $day(6) => self::stored(700.0), $day(8) => self::stored(1400.0)]),
+            static fn (float $stay, string $currency): float => $stay,
+            static fn (): int => 7,
+            static function (string $hotelId, int $nights) use (&$asked, $day): array {
+                $asked[] = [$hotelId, $nights];
+
+                // Dearer rooms saved for the 5th; none left on the 6th; the 7th was never saved.
+                return [$day(5) => ['price' => 1260.0, 'currency' => 'EUR'], $day(6) => ['price' => 0.0, 'currency' => ''], $day(7) => ['price' => 910.0, 'currency' => 'EUR']];
+            },
+        );
+
+        self::assertSame([$day(5) => 180.0, $day(7) => 130.0, $day(8) => 200.0], $source->nightlyCalendar('3615'));
+        self::assertSame(130.0, $source->nightlyFromPrice('3615'), 'not the 700 of the date without a room');
+        self::assertSame(['3615', 7], $asked[0]);
     }
 
     public function testAPriceSphinxUpdatedTooLongAgoIsNotShown(): void

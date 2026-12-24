@@ -71,6 +71,7 @@ class HotelAvailabilityGate
         private readonly int $pollIntervalSecs = self::POLL_INTERVAL,
         private readonly int $pollDeadlineSecs = self::POLL_DEADLINE,
         private readonly SphinxAvailabilityRecorder $recorder = new SphinxAvailabilityRecorder(),
+        private readonly LiveHotelPrices $prices = new LiveHotelPrices(),
     ) {
     }
 
@@ -159,13 +160,14 @@ class HotelAvailabilityGate
                 }
 
                 $checkIn = date('Y-m-d', strtotime("+{$daysAhead} days"));
+                $startedAt = time();
                 $searchResponse = $this->api->searchHotels([
                     'destination_id' => $destId,
                     'check_in' => $checkIn,
                     'check_out' => date('Y-m-d', strtotime('+' . ($daysAhead + self::NIGHTS) . ' days')),
                     'occupancy' => [['adults' => self::ADULTS, 'children_ages' => []]],
                     'currency' => $currency,
-                ]);
+                ] + ConfigProvider::ignoredDomainsParam());
 
                 if (!is_array($searchResponse)) {
                     $errors++;
@@ -184,17 +186,26 @@ class HotelAvailabilityGate
                 $inline = TypeCoerce::toRowList($searchResponse['results'] ?? []);
                 $availableSet += OfferAvailability::collectImmediateHotelIds($inline);
                 SphinxAvailabilityRecorder::addOffers($tally, $inline, $checkIn);
+                $this->prices->found($inline, $checkIn, self::NIGHTS, $startedAt);
+                $complete = true;
+                $seen = count($inline);
                 $cursor = TypeCoerce::toString($searchResponse['cursor'] ?? '');
                 if ($cursor !== '') {
-                    $poll = $this->pollImmediateHotelIds($cursor, $tally, $checkIn);
+                    $poll = $this->pollImmediateHotelIds($cursor, $tally, $checkIn, $startedAt);
                     $availableSet += $poll['ids'];
-                    if (!$poll['complete']) {
+                    $complete = $poll['complete'];
+                    $seen += $poll['offers'];
+                    if (!$complete) {
                         $errors++;
                         $answered = false;
                         if ($errors <= 5) {
                             $output("    [WARN] availability search for destination {$destId} (+{$daysAhead}d window) did not finish — its hotels are left as they are");
                         }
                     }
+                }
+
+                if ($complete && $seen > 0) {
+                    $this->prices->ended($destId, $checkIn, self::NIGHTS, $startedAt);
                 }
 
                 if ($debug) {
@@ -362,14 +373,16 @@ class HotelAvailabilityGate
      * not complete.
      *
      * Every offer polled, immediate or not, also goes into $offers, for
-     * Travel Core's availability records.
+     * Travel Core's availability records, and its price is kept
+     * (LiveHotelPrices).
      *
-     * @return array{ids: array<string, true>, complete: bool}
+     * @return array{ids: array<string, true>, offers: int, complete: bool}
      */
-    private function pollImmediateHotelIds(string $cursorToken, OfferTally $offers, string $checkIn): array
+    private function pollImmediateHotelIds(string $cursorToken, OfferTally $offers, string $checkIn, int $startedAt): array
     {
         /** @var array<string, true> $hotelIds */
         $hotelIds = [];
+        $seen = 0;
         $cursor = $cursorToken;
         $deadline = time() + $this->pollDeadlineSecs;
 
@@ -381,13 +394,15 @@ class HotelAvailabilityGate
 
             $batch = TypeCoerce::toRowList($response['results'] ?? []);
             if ($batch !== []) {
+                $seen += count($batch);
                 $hotelIds += OfferAvailability::collectImmediateHotelIds($batch);
                 SphinxAvailabilityRecorder::addOffers($offers, $batch, $checkIn);
+                $this->prices->found($batch, $checkIn, self::NIGHTS, $startedAt);
             }
 
             $nextCursor = TypeCoerce::toString($response['cursor'] ?? '');
             if ($nextCursor === '') {
-                return ['ids' => $hotelIds, 'complete' => true]; // cursor:null → definitive end of search
+                return ['ids' => $hotelIds, 'offers' => $seen, 'complete' => true]; // cursor:null → definitive end of search
             }
             $cursor = $nextCursor;
 
@@ -396,6 +411,6 @@ class HotelAvailabilityGate
             }
         }
 
-        return ['ids' => $hotelIds, 'complete' => false];
+        return ['ids' => $hotelIds, 'offers' => $seen, 'complete' => false];
     }
 }

@@ -58,10 +58,14 @@ function initialRooms(roomsData, maxRooms) {
 /** How long the page waits for a quote (the server's search stops at 25 s). */
 const QUOTE_TIMEOUT_MS = 45000;
 
+/** How often the page waits for a free search before it says it failed. */
+const QUOTE_WAITS = 3;
+
 /**
- * The answer of one quote, or null when it failed, took too long or was
- * dropped (the bar moved on: `signal` aborts it, so it does not keep one of
- * the browser's few connections to the store busy).
+ * The answer of one quote ({wait, message} when the supplier's limit on
+ * searches is reached), or null when it failed, took too long or was dropped
+ * (the bar moved on: `signal` aborts it, so it does not keep one of the
+ * browser's few connections to the store busy).
  */
 function fetchQuote(url, signal) {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -73,7 +77,10 @@ function fetchQuote(url, signal) {
     }
     return fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, signal: controller ? controller.signal : undefined })
         .then((response) => (response.ok ? response.json() : null))
-        .then((answer) => (answer && !answer.error && Array.isArray(answer.blocks) ? answer : null))
+        .then((answer) => {
+            if (answer && answer.wait > 0) return { wait: answer.wait, message: answer.message || '' };
+            return answer && !answer.error && Array.isArray(answer.blocks) ? answer : null;
+        })
         .catch(() => null)
         .finally(() => {
             if (timer) clearTimeout(timer);
@@ -195,7 +202,20 @@ export default function PackageBar({ config }) {
         } catch (_) { /* the address stays */ }
         setPrices((previous) => (previous.key === pricesKey ? previous : { key: pricesKey, byDate: {} }));
 
-        fetchQuote(packageQuoteUrl(base, quoteDispatch, choice), signal).then(async (answer) => {
+        // With no search free the panel says so, and the quote is asked again.
+        const askQuote = async () => {
+            const url = packageQuoteUrl(base, quoteDispatch, choice);
+            let answer = await fetchQuote(url, signal);
+            for (let waits = 0; !cancelled && answer && answer.wait && waits < QUOTE_WAITS; waits += 1) {
+                setQuote({ status: 'waiting', data: null, choice, message: answer.message });
+                const pause = answer.wait * 1000;
+                await new Promise((resolve) => { setTimeout(resolve, pause); });
+                if (cancelled) return null;
+                answer = await fetchQuote(url, signal);
+            }
+            return answer && answer.wait ? null : answer;
+        };
+        askQuote().then(async (answer) => {
             if (cancelled) return;
             if (answer === null) {
                 setQuote({ status: 'error', data: null, choice });
@@ -206,10 +226,11 @@ export default function PackageBar({ config }) {
 
             for (const other of neighbourDates(dates.list, date, nights, 4)) {
                 if (cancelled) return;
-                const otherAnswer = await fetchQuote(packageQuoteUrl(base, quoteDispatch, { ...choice, date: other }), signal);
+                // Nobody asked for these: the supplier may leave them out.
+                const otherAnswer = await fetchQuote(`${packageQuoteUrl(base, quoteDispatch, { ...choice, date: other })}&extra=1`, signal);
                 if (cancelled) return;
                 setPrices((previous) => (previous.key === pricesKey
-                    ? { key: pricesKey, byDate: { ...previous.byDate, [other]: otherAnswer ? cheapest(otherAnswer.blocks) : null } }
+                    ? { key: pricesKey, byDate: { ...previous.byDate, [other]: otherAnswer && otherAnswer.blocks ? cheapest(otherAnswer.blocks) : null } }
                     : previous));
             }
         });
@@ -266,7 +287,7 @@ export default function PackageBar({ config }) {
     const bookHref = (offer) => packageBookUrl(base, bookingDispatch, quote.choice || { rooms: settledRooms }, offer);
 
     const group = groups[monthIndex] || null;
-    const searching = asked && quote.status === 'loading';
+    const searching = asked && (quote.status === 'loading' || quote.status === 'waiting');
     const knownPrices = prices.key === pricesKey ? prices.byDate : {};
     const note = transport === 'bus'
         ? t('packagePricesNoteBus', 'Total prices for [party], with the return coach trip and the accommodation.')

@@ -235,7 +235,10 @@ them once.
   from `rooms_data`). The API search covers the whole destination
   (`hotel_ids` returns nothing) and is narrowed to this hotel afterwards.
 - Cache: `search:v2:<md5>` in `?:sphinx_cache` when `enable_api_cache` and
-  `cache_ttl_search` (900 s) allow; `refresh=1` evicts.
+  `cache_ttl_search` (900 s) allow; `refresh=1` evicts. As long, the search
+  itself is kept: another hotel of the destination, for the same dates and
+  guests, reads the same one (`SharedHotelSearch`,
+  [ADR-0002](adr/0002-shared-live-search-and-kept-prices.md)).
 - Usually the first answer is only a cursor → status `pending`; the page
   polls `sphinx_booking.search_poll` (JSON, `search_max_polls` 30). Dec 2026:
   travel_core's `pdp-design-a.js` drives it from the live container

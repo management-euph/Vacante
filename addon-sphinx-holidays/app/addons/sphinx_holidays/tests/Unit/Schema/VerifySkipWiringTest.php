@@ -136,8 +136,9 @@ final class VerifySkipWiringTest extends TestCase
             self::src('controllers/frontend/sphinx_booking/search.php'),
         );
         self::assertStringContainsString(
-            "TypeCoerce::toInt(\$searchMeta['cache_ttl'])",
+            'OfferSnapshotStore::remember($accumulated, $keepFor)',
             self::src('controllers/frontend/sphinx_booking/search_poll.php'),
         );
+        self::assertSame(3, substr_count(self::src('controllers/frontend/sphinx_booking/search_poll.php'), '$keepFor'), 'the cached cards and their snapshots, for as long');
     }
 }

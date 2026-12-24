@@ -4,8 +4,11 @@ declare(strict_types=1);
 namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\SphinxHolidays\Repository\LiveHotelPriceRepository;
 use Tygh\Addons\SphinxHolidays\Services\AlternativeDateProber;
+use Tygh\Addons\SphinxHolidays\Services\LiveHotelPrices;
 use Tygh\Addons\SphinxHolidays\Services\SavedHotelOffers;
+use Tygh\Addons\SphinxHolidays\Services\StayFromPrice;
 
 final class AlternativeDateProberTest extends TestCase
 {
@@ -60,7 +63,7 @@ final class AlternativeDateProberTest extends TestCase
         // Pinned clock: without it the -7/-3 windows silently drop off as the
         // real date approaches 2026-07-14 (this test failed in CI on
         // 2026-07-11 with 2 alternatives instead of 3).
-        $alternatives = (new AlternativeDateProber($saved))->probe('61992', '2026-07-14', 7, [$room], '2026-07-01');
+        $alternatives = (new AlternativeDateProber(self::prices($saved)))->probe('61992', '2026-07-14', 7, [$room], '2026-07-01');
 
         self::assertSame([
             ['check_in' => '2026-07-07', 'check_out' => '2026-07-14', 'price' => 901.0, 'currency' => 'RON'],
@@ -71,11 +74,17 @@ final class AlternativeDateProberTest extends TestCase
         self::assertCount(4, $asked, 'the fifth date is not asked about');
     }
 
+    /** The saved offers' prices; no live search found anything. */
+    private static function prices(SavedHotelOffers $saved): StayFromPrice
+    {
+        return new StayFromPrice($saved, new LiveHotelPrices(new LiveHotelPriceRepository(), static fn (): bool => true));
+    }
+
     public function testProbeAsksNothingWithoutAHotelOrForSeveralRooms(): void
     {
         $saved = $this->createMock(SavedHotelOffers::class);
         $saved->expects($this->never())->method('forStay');
-        $prober = new AlternativeDateProber($saved);
+        $prober = new AlternativeDateProber(self::prices($saved));
         $room = ['adults' => 2, 'children_ages' => []];
 
         self::assertSame([], $prober->probe('', '2026-07-14', 7, [$room], '2026-07-01'));
