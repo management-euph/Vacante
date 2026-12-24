@@ -65,6 +65,15 @@ final class AliasSeeder
         self::seedGroup('room_facility', NovotonAliasSeedData::roomFacilityAliases());
         self::seedGroup('beach_access', NovotonAliasSeedData::beachAccessAliases());
 
+        // Novoton's "Parking" (2) was linked to "Free Parking": it does not
+        // say that. The alias key holds the value it links to, so the old
+        // link would stay beside the new one.
+        db_query(
+            "DELETE a FROM ?:travel_api_alias a JOIN ?:travel_feature_map m ON m.map_id = a.map_id
+             WHERE a.api_source = 'novoton' AND a.api_value = '2'
+               AND m.feature_type = 'hotel_facility' AND m.canonical_code = 'free_parking'",
+        );
+
         // Travel groups are derived from facilities at runtime
         // (TravelGroupResolver::derive); cities and regions are registered
         // by FeatureMapper::resolveOrRegister(): neither is seeded.

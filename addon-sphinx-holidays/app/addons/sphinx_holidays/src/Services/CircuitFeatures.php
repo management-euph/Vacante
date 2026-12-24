@@ -172,8 +172,6 @@ final class CircuitFeatures
             months: self::months($departures['months'], $thisMonth),
             departureCities: array_values(array_unique(array_filter(array_column($departures['cities'], 'name'), static fn (string $name): bool => $name !== ''))),
             tags: array_values(array_unique($tags)),
-            included: self::titles($details['included'] ?? []),
-            notIncluded: self::titles($details['not_included'] ?? []),
             difficulty: self::difficulty($details['difficulty'] ?? null),
             groupSize: self::groupSize($details['group_size'] ?? null),
             stars: self::stars($row['itinerary_json'] ?? null, $details['accommodation'] ?? null),
@@ -214,25 +212,6 @@ final class CircuitFeatures
         sort($stars);
 
         return $stars;
-    }
-
-    /**
-     * The titles of a details list ("included", "not_included"): each once,
-     * the empty ones left out.
-     *
-     * @return list<string>
-     */
-    public static function titles(mixed $items): array
-    {
-        $titles = [];
-        foreach (TypeCoerce::toRowList($items) as $item) {
-            $title = trim(TypeCoerce::toString($item['title'] ?? ''));
-            if ($title !== '') {
-                $titles[] = $title;
-            }
-        }
-
-        return array_values(array_unique($titles));
     }
 
     /**

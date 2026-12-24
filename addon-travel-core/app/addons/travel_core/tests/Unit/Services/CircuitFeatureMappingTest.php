@@ -77,15 +77,13 @@ final class CircuitFeatureMappingTest extends TestCase
         self::assertSame('1 noapte', CircuitFeatureAssigner::nightsLabel(1, 'ro'));
     }
 
-    public function testIncludedAndNotIncludedAreCircuitDetailsToMap(): void
+    /** They are texts of each circuit's own, shown on its page (CircuitDetails): a choice saved before is dropped. */
+    public function testWhatThePriceIncludesIsNoFeature(): void
     {
-        self::assertContains('included', CircuitFeatureConfig::FIELDS);
-        self::assertContains('not_included', CircuitFeatureConfig::FIELDS);
+        $config = CircuitFeatureConfig::normalize(['features' => ['tags' => '40', 'included' => '41', 'not_included' => '42']]);
 
-        $config = CircuitFeatureConfig::normalize(['features' => ['included' => '41', 'not_included' => '42']]);
-
-        self::assertSame(41, $config['features']['included']);
-        self::assertSame(42, $config['features']['not_included']);
+        self::assertSame(CircuitFeatureConfig::FIELDS, array_keys($config['features']));
+        self::assertSame(['tags' => 40], array_filter($config['features']));
     }
 
     public function testAValueNameFitsTheVariantNameColumn(): void

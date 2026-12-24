@@ -26,8 +26,8 @@ final readonly class PackageFeatureFacts
      * @param list<int> $nights the stays offered, each once, shortest first
      * @param list<int> $months the calendar months (1–12) with a departure, from this month to a year ahead
      * @param bool $available whether a departure is ahead: the hotel is sold with transport
-     * @param list<string> $departureAirports the airports a flight leaves from, "OTP – București", each once
-     * @param list<string> $arrivalAirports the airports a flight lands at, "KVA – Kavala", each once
+     * @param list<string> $departureAirports the airports a flight leaves from, by IATA code ("OTP"), each once
+     * @param list<string> $arrivalAirports the airports a flight lands at, by IATA code ("KVA"), each once
      */
     public function __construct(
         public array $transports = [],
@@ -81,10 +81,10 @@ final readonly class PackageFeatureFacts
                 }
             }
             if ($route->transport === PackageRoute::FLIGHT && $route->fromAirport !== '') {
-                $from[self::airport($route->fromAirport, $route->fromName)] = true;
+                $from[self::airport($route->fromAirport)] = true;
             }
             if ($route->transport === PackageRoute::FLIGHT && $route->toAirport !== '') {
-                $to[self::airport($route->toAirport, $route->toName)] = true;
+                $to[self::airport($route->toAirport)] = true;
             }
         }
 
@@ -99,13 +99,10 @@ final readonly class PackageFeatureFacts
         );
     }
 
-    /** "OTP – București"; the code alone when the supplier names no place. */
-    private static function airport(string $code, string $name): string
+    /** The code alone: the place beside it is the resort sold, not the airport's ("HER", for Malia as for Stalis). */
+    private static function airport(string $code): string
     {
-        $code = strtoupper(trim($code));
-        $name = trim($name);
-
-        return $name !== '' ? $code . ' – ' . $name : $code;
+        return strtoupper(trim($code));
     }
 
     /**

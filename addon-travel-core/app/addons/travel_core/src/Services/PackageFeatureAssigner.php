@@ -172,9 +172,9 @@ final class PackageFeatureAssigner
         return match ($field) {
             'transport' => $this->known($productId, $featureId, $facts->transports, TripValueNames::TRANSPORTS, $links['transport']),
             'month' => $this->known($productId, $featureId, $facts->months, TripValueNames::MONTHS, $links['month']),
-            'departure_city' => $this->named($productId, $featureId, $facts->departureCities),
-            'departure_airport' => $this->named($productId, $featureId, $facts->departureAirports),
-            'arrival_airport' => $this->named($productId, $featureId, $facts->arrivalAirports),
+            'departure_city' => $this->places($productId, $featureId, $facts->departureCities, PlaceNames::identify(...)),
+            'departure_airport' => $this->places($productId, $featureId, $facts->departureAirports, AirportNames::identify(...)),
+            'arrival_airport' => $this->places($productId, $featureId, $facts->arrivalAirports, AirportNames::identify(...)),
             'nights' => $this->numbers($productId, $featureId, $facts->nights),
             default => $this->checked($productId, $featureId, $facts->available),
         };
@@ -201,11 +201,12 @@ final class PackageFeatureAssigner
     }
 
     /**
-     * An open list: the values named, a missing one created.
+     * An open list of places: one value each, a missing one created.
      *
      * @param list<string> $names
+     * @param \Closure(string): (array{code: string, en: string, ro: string}|null) $identify the place a name means
      */
-    private function named(int $productId, int $featureId, array $names): string
+    private function places(int $productId, int $featureId, array $names, \Closure $identify): string
     {
         if ($names === []) {
             $this->writer->clear($productId, $featureId);
@@ -213,7 +214,7 @@ final class PackageFeatureAssigner
             return self::REPORT_CLEARED;
         }
 
-        return $this->writer->setVariants($productId, $featureId, $this->writer->variantIds($featureId, $names)) > 0
+        return $this->writer->setVariants($productId, $featureId, $this->writer->placeVariants($featureId, $names, $identify)) > 0
             ? self::REPORT_WRITTEN
             : self::REPORT_STYLE;
     }

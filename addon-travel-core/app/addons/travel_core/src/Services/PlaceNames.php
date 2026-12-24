@@ -8,10 +8,11 @@ use Tygh\Addons\TravelCore\Helpers\LatinScript;
 
 /**
  * One name per place for the hotel details City and Region (Feature Mappings
- * › Hotels). Suppliers write the same resort in many ways: Novoton sends
- * "GOLDEN SANDS" and, in its Bulgarian list, "ЗЛАТНИ ПЯСЪЦИ"; Sphinx and
- * Eurosite send "Nisipurile de Aur". identify() gives every one of them the
- * same code, so they share one value, and the names a new value is made with.
+ * › Hotels) and the departure cities of circuits and packages. Suppliers
+ * write the same resort in many ways: Novoton sends "GOLDEN SANDS" and, in
+ * its Bulgarian list, "ЗЛАТНИ ПЯСЪЦИ"; Sphinx and Eurosite send "Nisipurile
+ * de Aur". identify() gives every one of them the same code, so they share
+ * one value, and the names a new value is made with.
  *
  * Capitals, diacritics, punctuation and the alphabet never make a second
  * place. A different name does, unless PLACES knows the pair: it holds the
@@ -56,6 +57,31 @@ final class PlaceNames
         ['Hurghada', 'Hurghada', ['Hurgada']],
         ['Sharm el-Sheikh', 'Sharm el-Sheikh', ['Sharm el sheyh']],
         ['Djerba', 'Djerba', ['Dzherba']],
+        // Where trips leave from: Eurosite sends "Bucharest", Sphinx "Bucuresti"
+        ['Bucharest', 'București', []],
+        ['Budapest', 'Budapesta', []],
+        ['Cluj-Napoca', 'Cluj-Napoca', []],
+    ];
+
+    /**
+     * Romania's and Moldova's towns and resorts that the suppliers send
+     * without their own letters ("Timisoara", "Targu-Mures"): the name is
+     * the same in every language. A name that has none of ă, â, î, ș, ț
+     * needs no line here.
+     *
+     * @var list<string>
+     */
+    private const array ROMANIA = [
+        'Bacău', 'Băile Felix', 'Băile Govora', 'Băile Herculane', 'Băile Olănești', 'Băile Tușnad', 'Balș',
+        'Bălți', 'Bârlad', 'Bistrița', 'Borșa', 'Botoșani', 'Brăila', 'Brașov', 'Buhuși', 'Bumbești-Jiu',
+        'Bușteni', 'Buzău', 'Căciulata', 'Călărași', 'Călimănești', 'Câmpina', 'Câmpulung Moldovenesc',
+        'Caransebeș', 'Cârțișoara', 'Cernavodă', 'Chișinău', 'Comănești', 'Constanța', 'Costinești', 'Crișan',
+        'Delta Dunării', 'Fălticeni', 'Fetești', 'Filiași', 'Focșani', 'Galați', 'Hațeg', 'Iași', 'Lepșa',
+        'Luduș', 'Mediaș', 'Moinești', 'Năvodari', 'Negrești-Oaș', 'Ocna Mureș', 'Onești', 'Oțelu Roșu',
+        'Păltiniș', 'Pârâul Rece', 'Petroșani', 'Piatra Neamț', 'Pitești', 'Ploiești', 'Poiana Brașov',
+        'Poiana Mărului', 'Râmnicu Sărat', 'Râmnicu Vâlcea', 'Rânca', 'Râșnov', 'Reșița', 'Săcele', 'Sebeș',
+        'Șelimbăr', 'Sfântu Gheorghe', 'Sighetu Marmației', 'Sighișoara', 'Slănic Moldova', 'Slănic Prahova',
+        'Târgoviște', 'Târgu Jiu', 'Târgu Mureș', 'Târgu Neamț', 'Târgu Ocna', 'Timișoara', 'Vărbila', 'Zărnești',
     ];
 
     /** Words that stay small inside a name: "Palma de Mallorca", "Băile Herculane și Orșova". */
@@ -64,7 +90,7 @@ final class PlaceNames
     /** The length of ?:travel_feature_map.canonical_code. */
     private const int CODE_LENGTH = 100;
 
-    /** @var array<string, int>|null the code of a spelling => its key in PLACES */
+    /** @var array<string, array{code: string, en: string, ro: string}>|null the code of a spelling => the place */
     private static ?array $known = null;
 
     /**
@@ -88,9 +114,7 @@ final class PlaceNames
 
         $known = self::known()[$code] ?? null;
         if ($known !== null) {
-            [$en, $ro] = self::PLACES[$known];
-
-            return ['code' => self::code($en), 'en' => $en, 'ro' => $ro];
+            return $known;
         }
         $name = self::cased($name);
 
@@ -134,7 +158,7 @@ final class PlaceNames
     }
 
     /** "St.Constantine & Elena" => "st_constantine_elena": small letters, no diacritics, everything else one "_". */
-    private static function code(string $name): string
+    public static function code(string $name): string
     {
         $plain = class_exists(\Transliterator::class) ? \Transliterator::create('Latin-ASCII')?->transliterate($name) : null;
         if (!is_string($plain)) {
@@ -148,15 +172,19 @@ final class PlaceNames
         return trim(substr(trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower($plain)), '_'), 0, self::CODE_LENGTH), '_');
     }
 
-    /** @return array<string, int> */
+    /** @return array<string, array{code: string, en: string, ro: string}> */
     private static function known(): array
     {
         if (self::$known === null) {
             self::$known = [];
-            foreach (self::PLACES as $key => [$en, $ro, $others]) {
+            foreach (self::PLACES as [$en, $ro, $others]) {
                 foreach ([$en, $ro, ...$others] as $spelling) {
-                    self::$known[self::code($spelling)] = $key;
+                    self::$known[self::code($spelling)] = ['code' => self::code($en), 'en' => $en, 'ro' => $ro];
                 }
+            }
+            foreach (self::ROMANIA as $name) {
+                $code = self::code($name);
+                self::$known[$code] = ['code' => $code, 'en' => $name, 'ro' => $name];
             }
         }
 

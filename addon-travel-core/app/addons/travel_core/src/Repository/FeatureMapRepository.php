@@ -8,6 +8,7 @@ use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FacilityLabelResolver;
 use Tygh\Addons\TravelCore\Services\FeatureCatalog;
+use Tygh\Addons\TravelCore\Services\FeatureMapper;
 
 /**
  * Database-backed repository for travel_feature_map + travel_api_alias.
@@ -266,11 +267,15 @@ class FeatureMapRepository implements FeatureMapRepositoryInterface
     public function purgeResolvedUnmapped(array $codeTypes): void
     {
         // Values that now have an alias of their provider (e.g. seeded after
-        // they were logged) no longer wait for anyone.
+        // they were logged) no longer wait for anyone. A facility is logged
+        // as a hotel facility, whichever of the facility lists it is in.
         db_query(
             'DELETE u FROM ?:travel_unmapped_values u
              JOIN ?:travel_api_alias a ON a.api_source = u.api_source AND a.api_value = u.api_value
-             JOIN ?:travel_feature_map m ON m.map_id = a.map_id AND m.feature_type = u.feature_type',
+             JOIN ?:travel_feature_map m ON m.map_id = a.map_id
+              AND (m.feature_type = u.feature_type OR (u.feature_type IN (?a) AND m.feature_type IN (?a)))',
+            FeatureMapper::FACILITY_TYPES,
+            FeatureMapper::FACILITY_TYPES,
         );
         if ($codeTypes !== []) {
             db_query(

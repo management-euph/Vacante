@@ -300,10 +300,8 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
             $mapping = $entry['mapping'];
 
             if ($mapping === null) {
-                if (!FeatureMapper::isSwitchedOff(self::API_SOURCE, 'hotel_facility', $entry['id'])) {
-                    FeatureMapper::handleUnmapped(self::API_SOURCE, 'hotel_facility', $entry['id'], $entry['name']);
-                    $unmapped[] = $entry['id'] . ':' . $entry['name'];
-                }
+                // It waits on the Unmapped values page, unless it is switched off
+                FeatureMapper::handleUnmapped(self::API_SOURCE, 'hotel_facility', $entry['id'], $entry['name']);
                 continue;
             }
 
@@ -320,20 +318,9 @@ class SphinxFeatureAssigner implements SphinxFeatureAssignerInterface
 
             $variantId = $ownFeature > 0 ? TypeCoerce::toInt($mapping['cscart_variant_id'] ?? 0) : 0;
             if ($variantId <= 0) {
-                // Only auto-create if at least one sibling has a variant
-                $hasMappedSibling = TypeCoerce::toInt(db_get_field(
-                    "SELECT COUNT(*) FROM ?:travel_feature_map
-                     WHERE feature_type IN ('hotel_facility', 'room_facility', 'beach_access')
-                       AND cscart_feature_id = ?i
-                       AND cscart_variant_id IS NOT NULL AND cscart_variant_id > 0
-                     LIMIT 1",
-                    $featureId,
-                ));
-                if ($hasMappedSibling > 0) {
-                    $variantId = $ownFeature > 0
-                        ? $this->autoCreateVariant($featureId, $mapping)
-                        : TypeCoerce::toInt($this->withFeature($mapping)['cscart_variant_id'] ?? 0);
-                }
+                $variantId = $ownFeature > 0
+                    ? $this->autoCreateVariant($featureId, $mapping)
+                    : TypeCoerce::toInt($this->withFeature($mapping)['cscart_variant_id'] ?? 0);
                 if ($variantId <= 0) {
                     $unmapped[] = $entry['id'] . ':' . $entry['name'];
                     continue;

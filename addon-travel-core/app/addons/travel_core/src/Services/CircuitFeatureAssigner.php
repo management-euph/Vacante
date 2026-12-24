@@ -119,14 +119,22 @@ final class CircuitFeatureAssigner
             }
         }
 
-        foreach (['countries' => $facts->countries, 'departure_city' => $facts->departureCities, 'tags' => $facts->tags, 'included' => $facts->included, 'not_included' => $facts->notIncluded] as $field => $names) {
+        $words = [
+            'countries' => [$facts->countries, WorldCountries::identify(...)],
+            'departure_city' => [$facts->departureCities, PlaceNames::identify(...)],
+            'tags' => [$facts->tags, null],
+        ];
+        foreach ($words as $field => [$names, $place]) {
             if ($features[$field] <= 0) {
                 continue;
             }
             if ($names === []) {
                 $this->report[$field] = self::REPORT_NO_DATA;
             } else {
-                $written += $this->note($field, $this->writer->setVariants($productId, $features[$field], $this->writer->variantIds($features[$field], $names)));
+                $variants = $place !== null
+                    ? $this->writer->placeVariants($features[$field], $names, $place)
+                    : $this->writer->variantIds($features[$field], $names);
+                $written += $this->note($field, $this->writer->setVariants($productId, $features[$field], $variants));
             }
         }
 

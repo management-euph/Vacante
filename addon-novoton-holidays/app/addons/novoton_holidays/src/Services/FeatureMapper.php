@@ -25,6 +25,9 @@ class FeatureMapper
         syncCheckboxValues as private syncCheckboxes;
     }
 
+    /** @var array<string, string> facility number => Novoton's name for it */
+    private array $facilityNames = [];
+
     /**
      * Assign a single feature value to a product via travel_core.
      *
@@ -114,7 +117,7 @@ class FeatureMapper
         foreach ($providerCodes as $code) {
             $mapping = CoreFeatureMapper::resolveWithVariantFacility($apiSource, $code);
             if ($mapping === null || $mapping === []) {
-                CoreFeatureMapper::handleUnmapped($apiSource, 'hotel_facility', $code);
+                CoreFeatureMapper::handleUnmapped($apiSource, 'hotel_facility', $code, $this->facilityName($code));
                 continue;
             }
 
@@ -136,6 +139,18 @@ class FeatureMapper
         }
 
         return $totalAssigned;
+    }
+
+    /**
+     * What Novoton calls a facility, for the Unmapped values page: the number
+     * alone tells the admin nothing.
+     */
+    private function facilityName(string $code): string
+    {
+        return $this->facilityNames[$code] ??= TypeCoerce::toString(db_get_field(
+            "SELECT COALESCE(NULLIF(facility_name_en, ''), facility_name) FROM ?:novoton_facilities WHERE facility_id = ?i",
+            (int) $code,
+        ));
     }
 
     /**

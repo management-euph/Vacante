@@ -76,12 +76,12 @@ final class CircuitFeatureAssignerReportTest extends TestCase
 
     public function testMappedFactsWithNothingStoredSayNoData(): void
     {
-        $assigner = new CircuitFeatureAssigner(self::config(['countries' => 10, 'departure_city' => 10, 'tags' => 10, 'included' => 10, 'duration' => 10, 'transport' => 10]));
+        $assigner = new CircuitFeatureAssigner(self::config(['countries' => 10, 'departure_city' => 10, 'tags' => 10, 'duration' => 10, 'transport' => 10]));
 
         $written = $assigner->assign(5, new CircuitFeatureFacts());
 
         self::assertSame(0, $written);
-        foreach (['countries', 'departure_city', 'tags', 'included', 'duration', 'transport'] as $field) {
+        foreach (['countries', 'departure_city', 'tags', 'duration', 'transport'] as $field) {
             self::assertSame(CircuitFeatureAssigner::REPORT_NO_DATA, $assigner->report()[$field], $field);
         }
         self::assertSame(0, $this->createdVariants());
@@ -183,13 +183,13 @@ final class CircuitFeatureAssignerReportTest extends TestCase
 
     public function testAFeatureStyleThatCannotHoldValuesMakesNoStrayValues(): void
     {
-        $assigner = new CircuitFeatureAssigner(self::config(['countries' => 11, 'included' => 11], ['transport' => []]));
+        $assigner = new CircuitFeatureAssigner(self::config(['countries' => 11, 'departure_city' => 11], ['transport' => []]));
 
-        $written = $assigner->assign(5, new CircuitFeatureFacts(countries: ['Malta'], included: ['Zbor']));
+        $written = $assigner->assign(5, new CircuitFeatureFacts(countries: ['Malta'], departureCities: ['Iași']));
 
         self::assertSame(0, $written);
         self::assertSame(CircuitFeatureAssigner::REPORT_STYLE, $assigner->report()['countries']);
-        self::assertSame(CircuitFeatureAssigner::REPORT_STYLE, $assigner->report()['included']);
+        self::assertSame(CircuitFeatureAssigner::REPORT_STYLE, $assigner->report()['departure_city']);
         self::assertSame(0, $this->createdVariants(), 'no value is made on a single checkbox');
     }
 

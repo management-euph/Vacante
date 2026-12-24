@@ -9,6 +9,10 @@ namespace Tygh\Addons\TravelCore\Dto\Circuit;
  * features (Feature Mappings › Circuits): each field is the provider's own
  * value; which feature it lands in, and as which value, is the admin's
  * mapping (CircuitFeatureConfig).
+ *
+ * What the price includes and does not include is no feature: it is a text
+ * of each circuit's own that no list or filter could hold. The circuit's page
+ * shows it from the stored details (CircuitDetails).
  */
 final readonly class CircuitFeatureFacts
 {
@@ -19,8 +23,6 @@ final readonly class CircuitFeatureFacts
      * @param list<int> $months the calendar months (1–12) with a departure still on sale
      * @param list<string> $departureCities the cities it leaves from, by name
      * @param list<string> $tags the provider's tags, by name
-     * @param list<string> $included what the price includes, one entry per item
-     * @param list<string> $notIncluded what it does not include, one entry per item
      * @param int $difficulty how demanding it is, 1 (easy) to 5 (challenging); 0 when unknown
      * @param int $groupSize the most people in its group (the fewest when only that is known); 0 when unknown
      * @param list<int> $stars the stars of its hotels (1–5), each once, lowest first
@@ -32,8 +34,6 @@ final readonly class CircuitFeatureFacts
         public array $months = [],
         public array $departureCities = [],
         public array $tags = [],
-        public array $included = [],
-        public array $notIncluded = [],
         public int $difficulty = 0,
         public int $groupSize = 0,
         public array $stars = [],

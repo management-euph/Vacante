@@ -78,8 +78,9 @@ Table: travel_api_alias (Provider-specific aliases)
   Strict (unknown codes logged + skipped):
     - property_rating, meals, property_type, travel_group, beach_access
 
-  Dynamic (unknown codes auto-registered):
-    - hotel_facility, room_facility, resort
+  Dynamic (since 2026-12-24 an unknown facility waits on Unmapped values;
+  only cities and regions register themselves):
+    - hotel_facility, room_facility
 
   Sphinx uses Travel Core's canonical codes directly and has no strict/dynamic
   concept — unmapped values are simply skipped.
@@ -149,7 +150,7 @@ Table: travel_api_alias (Provider-specific aliases)
     assignSelectBox()            — S-type: DELETE old + INSERT new (with skip-if-same)
     assignCheckbox()             — M-type: INSERT if not present
     assignMultipleCheckboxes()   — Diff-based sync: add new, remove stale
-    handleUnmapped()             — Strict: log+skip; Dynamic: auto-register
+    handleUnmapped()             — Strict: log+skip; facility: waits for the admin
     getActiveLanguages()         — Cached active language codes from CS-Cart
 
   Strengths:
@@ -226,8 +227,8 @@ Table: travel_api_alias (Provider-specific aliases)
 
   S4. Strict vs Dynamic Classification (Novoton)
       Controlled feature types (star ratings, meals) reject unknown values
-      to prevent data pollution, while open-ended types (facilities, resorts)
-      auto-register new values from the API.
+      to prevent data pollution. New cities and regions register themselves;
+      new facilities wait for the admin (since 2026-12-24).
 
   S5. Diff-Based Sync (Novoton)
       For M-type (Multiple Checkboxes) features, the system calculates a diff

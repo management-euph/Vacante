@@ -77,13 +77,13 @@ final class FeatureTabViewTest extends TestCase
 
     public function testWhatIsWrongWithTheSavedFeatureIsSaidUnderItsList(): void
     {
-        $circuits = new FeatureTabView(self::example(['features' => ['transport' => 21, 'countries' => 44, 'included' => 40, 'not_included' => 40, 'tags' => 99, 'month' => 24]]), FeatureUses::CIRCUITS);
+        $circuits = new FeatureTabView(self::example(['features' => ['transport' => 21, 'countries' => 44, 'departure_city' => 40, 'month' => 40, 'tags' => 99]]), FeatureUses::CIRCUITS);
 
         self::assertSame('Also used by Packages › Transport. Change one of the two.', $circuits->choice('transport')['also']);
-        self::assertSame('Also used by Not included in the price. Change one of the two.', $circuits->choice('included')['also'], 'a detail of the same tab, without its name');
+        self::assertSame('Also used by Departure month. Change one of the two.', $circuits->choice('departure_city')['also'], 'a detail of the same tab, without its name');
         self::assertSame([true, '', 'O'], [$circuits->choice('countries')['misfit'], $circuits->choice('countries')['also'], $circuits->choice('countries')['style']]);
         self::assertSame([true, 99, ''], [$circuits->choice('tags')['gone'], $circuits->choice('tags')['feature_id'], $circuits->choice('tags')['style']]);
-        self::assertSame([false, '', false], [$circuits->choice('month')['gone'], $circuits->choice('month')['also'], $circuits->choice('month')['misfit']], 'its values are found by name: none has to be chosen');
+        self::assertSame([false, false], [$circuits->choice('month')['gone'], $circuits->choice('month')['misfit']], 'its values are found by name: none has to be chosen');
 
         $packages = new FeatureTabView(self::example(['features' => ['transport' => 21, 'stars' => 21]]), FeatureUses::PACKAGES);
         self::assertSame('Also used by Circuits › Transport, Hotel stars. Each detail needs a feature of its own.', $packages->choice('transport')['also']);
@@ -92,14 +92,14 @@ final class FeatureTabViewTest extends TestCase
     public function testNeedsAttentionOnCircuits(): void
     {
         self::assertSame(
-            ['None of the 11 circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is.'],
+            ['None of the 9 circuit details is written to circuits yet. “Apply to all circuits” writes nothing until one is.'],
             (new FeatureTabView(self::example(), FeatureUses::CIRCUITS))->attention(),
         );
 
-        $some = new FeatureTabView(self::example(['features' => ['transport' => 21, 'duration' => 44, 'countries' => 44, 'departure_city' => 50, 'included' => 40], 'values' => ['transport' => ['flight' => 502]]]), FeatureUses::CIRCUITS);
+        $some = new FeatureTabView(self::example(['features' => ['transport' => 21, 'duration' => 44, 'countries' => 44, 'departure_city' => 50], 'values' => ['transport' => ['flight' => 502]]]), FeatureUses::CIRCUITS);
         self::assertSame(
             [
-                'No CS-Cart feature yet: Departure month, Tags, Not included in the price, Difficulty, Group size, Hotel stars.',
+                'No CS-Cart feature yet: Departure month, Tags, Difficulty, Group size, Hotel stars.',
                 'Transport: Also used by Packages › Transport. Change one of the two.',
                 'Duration (nights): Also used by Countries visited. Change one of the two.',
                 'Countries visited: Also used by Duration (nights). Change one of the two. Cannot hold this detail: choose a list of words (one value or checkboxes).',
@@ -143,23 +143,22 @@ final class FeatureTabViewTest extends TestCase
     {
         $apply = static fn (array $circuits): array => (new FeatureTabView(self::example($circuits), FeatureUses::CIRCUITS))->apply();
 
-        self::assertSame(['count' => 0, 'lines' => ['Writes nothing yet.', 'Skips all 11: no feature chosen.']], $apply([]));
+        self::assertSame(['count' => 0, 'lines' => ['Writes nothing yet.', 'Skips all 9: no feature chosen.']], $apply([]));
         self::assertSame(
-            ['count' => 1, 'lines' => ['Writes 1 of 11: Transport #41.', 'Skips the other 10: no feature chosen.']],
+            ['count' => 1, 'lines' => ['Writes 1 of 9: Transport #41.', 'Skips the other 8: no feature chosen.']],
             $apply(['features' => ['transport' => 41], 'values' => ['transport' => ['flight' => 701, 'bus' => 702]]]),
         );
         self::assertSame(1, $apply(['features' => ['transport' => 41]])['count'], 'no value chosen: found by name');
         self::assertSame(
-            ['count' => 8, 'lines' => [
-                'Writes 8 of 11: Transport #41, Group size #44, Departure month #24, City #10, Included #40.',
+            ['count' => 6, 'lines' => [
+                'Writes 6 of 9: Transport #41, Group size #44, Departure month #24, City #10.',
                 'Duration (nights), Difficulty, Group size are written to one feature (#44), so a product keeps at most one of them.',
-                'Included in the price, Not included in the price are written to one feature (#40), so a product keeps at most one of them.',
                 "Skips Countries visited: the chosen feature's style cannot hold it.",
                 'Skips Tags: the chosen feature no longer exists.',
                 'Skips Hotel stars: no feature chosen.',
             ]],
             $apply([
-                'features' => ['transport' => 41, 'duration' => 44, 'countries' => 42, 'month' => 24, 'departure_city' => 10, 'tags' => 99, 'included' => 40, 'not_included' => 40, 'difficulty' => 44, 'group_size' => 44],
+                'features' => ['transport' => 41, 'duration' => 44, 'countries' => 42, 'month' => 24, 'departure_city' => 10, 'tags' => 99, 'difficulty' => 44, 'group_size' => 44],
                 'values' => ['transport' => ['flight' => 701, 'bus' => 501], 'month' => [5 => 605]],
             ]),
             'in the order of the rows; a feature two circuit details share is named once, then said to keep one of them',
@@ -189,9 +188,9 @@ final class FeatureTabViewTest extends TestCase
             hotels: ['stars' => 9, 'board' => 13, 'room_type' => 12, 'property_type' => 8, 'region' => 11, 'city' => 10, 'travel_group' => 7, 'hotel_facility' => 6, 'room_facility' => 4, 'beach_access' => 5],
             packages: ['features' => ['transport' => 21, 'departure_city' => 22, 'nights' => 23, 'month' => 24, 'available' => 25], 'values' => ['transport' => ['bus' => 501], 'month' => [5 => 605]]],
         );
-        self::assertSame(['hotels' => 5, 'circuits' => 11, 'packages' => 2], FeatureTabView::counts($store, []), 'five of the features are not in this store');
+        self::assertSame(['hotels' => 5, 'circuits' => 9, 'packages' => 2], FeatureTabView::counts($store, []), 'five of the features are not in this store');
         self::assertSame(
-            ['hotels' => 6, 'circuits' => 11, 'packages' => 2],
+            ['hotels' => 6, 'circuits' => 9, 'packages' => 2],
             FeatureTabView::counts($store, ['novoton' => ['board' => 7, 'room_type' => 3, 'property_type' => 2]]),
             'Novoton sends no stars: one more detail to check, once',
         );
@@ -220,7 +219,7 @@ final class FeatureTabViewTest extends TestCase
 
         self::assertSame('Folosită și de Pachete › Transport. Schimbați una dintre cele două.', $view->choice('transport')['also']);
         self::assertSame(
-            ['Scrie 2 din 11: Transport #21, Transport #41.', 'Omite celelalte 9: nicio caracteristică aleasă.'],
+            ['Scrie 2 din 9: Transport #21, Transport #41.', 'Omite celelalte 7: nicio caracteristică aleasă.'],
             $view->apply()['lines'],
         );
         self::assertSame('{"6":"Facilități hotel (valori: 85)","50":"Facilități hotel: Spa"}', (new FeatureTabView(self::example(), FeatureUses::HOTELS))->choice('hotel_facility')['values']);

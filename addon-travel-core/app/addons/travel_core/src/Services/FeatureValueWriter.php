@@ -57,6 +57,9 @@ final class FeatureValueWriter
     /** @var array<int, array<int|string, int>> feature_id => variant name => variant_id (a numeric name such as "7" is an int key in PHP) */
     private array $variants = [];
 
+    /** @var array<int, array<string, int>> feature_id => a place's code => the variant that stands for it (placeVariants()) */
+    private array $places = [];
+
     /** @var array<int, list<int>> feature_id => its variant ids, for the features whose values are linked */
     private array $ownIds = [];
 
@@ -211,6 +214,47 @@ final class FeatureValueWriter
                     $known[$name] = $id;
                     $this->variants[$featureId][$name] = $id;
                 }
+            }
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * The values that stand for places (cities, countries, airports): the
+     * feature's value that means the same place, whoever wrote its name and
+     * however ("Bucuresti", "București", "Bucharest"), else one made with
+     * the place's English and Romanian names.
+     *
+     * @param list<string> $names as the suppliers send them
+     * @param \Closure(string): (array{code: string, en: string, ro: string}|null) $identify the place a name means: PlaceNames, WorldCountries or AirportNames
+     *
+     * @return list<int> each once, in the order of the names
+     */
+    public function placeVariants(int $featureId, array $names, \Closure $identify): array
+    {
+        if (!isset($this->places[$featureId])) {
+            $this->places[$featureId] = [];
+            foreach ($this->variantNames($featureId) as $known => $id) {
+                $code = $identify((string) $known)['code'] ?? '';
+                if ($code !== '') {
+                    $this->places[$featureId][$code] ??= $id;
+                }
+            }
+        }
+        $ids = [];
+        foreach ($names as $name) {
+            $place = $identify($name);
+            if ($place === null) {
+                continue;
+            }
+            $id = $this->places[$featureId][$place['code']] ?? 0;
+            if ($id === 0) {
+                $id = $this->createVariant($featureId, self::fit($place['en']), self::fit($place['ro']));
+                $this->places[$featureId][$place['code']] = $id;
             }
             if ($id > 0) {
                 $ids[] = $id;

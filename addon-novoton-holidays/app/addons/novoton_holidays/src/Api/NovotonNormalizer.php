@@ -20,6 +20,9 @@ use Tygh\Addons\TravelCore\ValueObjects\BoardType;
 
 class NovotonNormalizer implements ProviderNormalizerInterface
 {
+    /** Novoton lists "All Inclusive" among a hotel's facilities: it is a meal plan, which the hotel's boards already say. */
+    private const int ALL_INCLUSIVE_FACILITY = 27;
+
     #[\Override]
     public function getProviderName(): string
     {
@@ -103,7 +106,7 @@ class NovotonNormalizer implements ProviderNormalizerInterface
     {
         $id = TypeCoerce::toInt($rawValue);
 
-        return $id > 0 ? (string) $id : null;
+        return $id > 0 && $id !== self::ALL_INCLUSIVE_FACILITY ? (string) $id : null;
     }
 
     #[\Override]

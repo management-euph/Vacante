@@ -20,7 +20,8 @@ use Tygh\Addons\TravelCore\Repository\FeatureMapRepository;
  *
  * Supports:
  * - Multi-pass fuzzy matching (exact > prefix > contains)
- * - Auto-registration of unmapped values for dynamic feature types
+ * - New cities and regions registered by themselves; any other unknown value
+ *   waits on the Unmapped values page
  * - 3-pass variant name matching (exact → case-insensitive → normalized)
  * - Auto-creation of CS-Cart variants
  * - Manual lock (variant_source='manual') to prevent auto-overwrite
@@ -51,8 +52,10 @@ class FeatureMapper implements FeatureMapperInterface
     ];
 
     /**
-     * Dynamic feature types: unknown codes are auto-registered as new mappings.
-     * These grow organically as new hotels/facilities appear in API data.
+     * Dynamic feature types: values can be added and deleted. Only a place is
+     * added by itself (PlaceNames::FEATURE_TYPES). An unknown facility waits on
+     * the Unmapped values page: Eurosite's are free text ("Hotelul are 6
+     * etaje"), and each phrase would be one more value of the filter.
      */
     public const array DYNAMIC_FEATURE_TYPES = [
         'hotel_facility', 'room_facility', 'region', 'city', 'beach_access',
@@ -191,7 +194,7 @@ class FeatureMapper implements FeatureMapperInterface
      * resolveWithVariant(), after a new value was registered: a hotel gets a
      * City or Region no supplier sent before the first time it is synced, not
      * the second. Null for a value the admin switched off, and for one that
-     * is not registered by itself (STRICT_FEATURE_TYPES).
+     * is not registered by itself (only places are).
      *
      * @return array<string, mixed>|null
      */
@@ -241,11 +244,12 @@ class FeatureMapper implements FeatureMapperInterface
     /**
      * Handle an unmapped API value based on feature type classification.
      *
-     * - Strict types: log a warning + track in travel_unmapped_values
-     * - Dynamic types: auto-register as a new mapping row + alias
+     * - Every type: track in travel_unmapped_values
+     * - Strict types: log a warning too
+     * - Places: register as a new mapping row + alias
      * - A value the admin switched off: nothing
      *
-     * @return int|null map_id of the auto-registered row (dynamic), or null (strict/failed)
+     * @return int|null map_id of the row registered for a place, or null
      */
     #[\Override]
     public static function handleUnmapped(string $apiSource, string $featureType, string $apiValue, string $apiLabel = ''): ?int
@@ -270,7 +274,7 @@ class FeatureMapper implements FeatureMapperInterface
             return null;
         }
 
-        if (in_array($featureType, self::DYNAMIC_FEATURE_TYPES, true)) {
+        if (in_array($featureType, PlaceNames::FEATURE_TYPES, true)) {
             return self::registerUnmapped($apiSource, $featureType, $apiValue, $apiLabel);
         }
 
@@ -278,7 +282,8 @@ class FeatureMapper implements FeatureMapperInterface
     }
 
     /**
-     * Auto-register an unmapped API value as a real mapping + alias.
+     * Register an unmapped API value as a real mapping + alias: a place by
+     * itself, any other when the admin asks for it (Unmapped values › Create new).
      *
      * Creates a travel_feature_map row (mapping_source='auto', status='A')
      * and a travel_api_alias row linking the API value. A place gets its code

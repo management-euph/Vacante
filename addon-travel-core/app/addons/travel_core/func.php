@@ -100,7 +100,6 @@ function fn_travel_core_uninstall(): bool
 function fn_travel_core_post_install(): bool
 {
     fn_travel_core_ensure_schema();
-    fn_travel_core_seed_feature_map();
     // Seed the labels rather than trusting CS-Cart's install-time .po import:
     // it only covers the languages the store had when the pack was imported,
     // and lang_keys.php entries added since the .po was last regenerated would
@@ -241,6 +240,9 @@ function fn_travel_core_ensure_schema(): void
     if (function_exists('fn_set_storage_data')) {
         fn_set_storage_data('travel_core_hotel_features', '');
     }
+    // The standard values added since the store was set up, before the
+    // suppliers' own heals (their init.php) link theirs to them.
+    fn_travel_core_seed_feature_map();
 }
 
 /**
@@ -540,7 +542,15 @@ function fn_travel_core_seed_feature_map(): void
         ['hotel_facility', 'relaxation_area',     'Relaxation Area',          'Zonă de relaxare'],
         ['hotel_facility', 'sauna',               'Sauna',                    'Saună'],
         ['hotel_facility', 'entertainment',       'Entertainment',            'Divertisment'],
+        ['hotel_facility', 'night_club',          'Night Club',               'Club de noapte'],
         ['hotel_facility', 'balneology',          'Balneology',               'Balneologie'],
+        ['hotel_facility', 'steam_bath',          'Steam Bath/Hammam',        'Baie de aburi/hammam'],
+        ['hotel_facility', 'jacuzzi',             'Hot Tub/Jacuzzi',          'Jacuzzi'],
+        ['hotel_facility', 'solarium',            'Solarium',                 'Solar'],
+        ['hotel_facility', 'beauty_salon',        'Beauty Salon/Hairdresser', 'Salon de înfrumusețare'],
+        ['hotel_facility', 'billiards',           'Billiards',                'Biliard'],
+        ['hotel_facility', 'table_tennis',        'Table Tennis',             'Tenis de masă'],
+        ['hotel_facility', 'barbecue',            'Barbecue',                 'Grătar'],
         // Parking & Transport
         ['hotel_facility', 'free_parking',        'Free Parking',             'Parcare gratuită'],
         ['hotel_facility', 'secured_parking',     'Secured Parking',          'Parcare securizată'],
@@ -554,6 +564,7 @@ function fn_travel_core_seed_feature_map(): void
         ['hotel_facility', 'ev_charger',          'Electric Car Charger',     'Stație încărcare mașini electrice'],
         // Front Desk & Services
         ['hotel_facility', 'front_desk_24h',      '24-Hour Front Desk',       'Recepție non-stop'],
+        ['hotel_facility', 'reception',           'Front Desk',               'Recepție'],
         ['hotel_facility', 'tour_desk',           'Tour Desk',                'Birou de turism'],
         ['hotel_facility', 'currency_exchange',   'Currency Exchange',        'Schimb valutar'],
         ['hotel_facility', 'luggage_storage',     'Luggage Storage',          'Cameră de bagaje'],
@@ -572,6 +583,10 @@ function fn_travel_core_seed_feature_map(): void
         ['hotel_facility', 'babysitting',         'Babysitting/Child Services','Babysitting/servicii copii'],
         ['hotel_facility', 'cafe',                'On-site Café',             'Cafenea la proprietate'],
         ['hotel_facility', 'invoice_available',   'Invoice Available',        'Factură disponibilă'],
+        ['hotel_facility', 'lift',                'Lift',                     'Lift'],
+        ['hotel_facility', 'shops',               'Shops',                    'Magazine'],
+        ['hotel_facility', 'atm',                 'ATM',                      'Bancomat'],
+        ['hotel_facility', 'medical_services',    'Medical Services',         'Servicii medicale'],
         // Outdoor
         ['hotel_facility', 'outdoor_furniture',   'Outdoor Furniture',        'Mobilier exterior'],
         ['hotel_facility', 'garden',              'Garden',                   'Grădină'],
@@ -609,6 +624,7 @@ function fn_travel_core_seed_feature_map(): void
         ['beach_access', 'beach_bar',           'Beach Bar',                'Bar pe plajă'],
         ['beach_access', 'blue_flag_beach',     'Blue Flag Beach',          'Plajă cu Steag Albastru'],
         ['beach_access', 'first_line',          'First Line',               'Prima linie'],
+        ['beach_access', 'private_beach',       'Private Beach',            'Plajă privată'],
 
         // ── Room Facilities — in-room amenities ──
         ['room_facility', 'air_conditioning',    'Air Conditioning',         'Aer condiționat'],
@@ -650,6 +666,9 @@ function fn_travel_core_seed_feature_map(): void
         ['room_facility', 'kitchenette',         'Kitchenette',              'Chicineta'],
         ['room_facility', 'bathtub',             'Bathtub',                  'Cadă de baie'],
         ['room_facility', 'baby_crib',           'Baby Crib',                'Pătuț pentru bebeluși'],
+        ['room_facility', 'balcony',             'Balcony',                  'Balcon'],
+        ['room_facility', 'iron',                'Iron',                     'Fier de călcat'],
+        ['room_facility', 'radio',               'Radio',                    'Radio'],
     ];
 
     foreach ($seeds as [$featureType, $canonicalCode, $nameEn, $nameRo]) {

@@ -183,7 +183,7 @@ Key findings:
             - room_facility (M) — room-level amenities
             - beach_access (S) — beach proximity classification
             All use Novoton facility IDs as provider_code.
-            Dynamic: unknown IDs auto-registered.
+            Unknown IDs wait on Unmapped values (since 2026-12-24).
 
   Sphinx:   Single "facility" type (M) — all amenities in one bucket.
             Uses canonical codes from travel_feature_map.

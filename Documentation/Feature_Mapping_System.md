@@ -396,7 +396,7 @@ Provides all CRUD operations plus **in-memory caching** to avoid repeated DB que
 | `findByFeatureType()` | `(featureType, provider) → array` | All active mappings for a type, indexed by `provider_code` |
 | `getFeatureId()` | `(featureType, provider) → ?int` | Get the CS-Cart feature_id for a feature type. **Cached** |
 | `getCsCartFeatureType()` | `(featureType, provider) → ?string` | Returns `'S'` or `'M'` from the mapping table |
-| `registerUnmapped()` | `(provider, featureType, providerCode, displayName) → int` | Auto-creates a row with `mapping_source='auto'` for dynamic types. Uses `INSERT IGNORE` to avoid duplicates |
+| `registerUnmapped()` | `(provider, featureType, providerCode, displayName) → int` | Creates a row with `mapping_source='auto'`: for a city or a region by itself, for a facility only when the admin asks on Unmapped values. Uses `INSERT IGNORE` to avoid duplicates |
 | `save()` | `(data) → int` | Upsert: if unique key exists, update; otherwise insert. Respects `mapping_source='manual'` |
 | `updateVariantId()` | `(mappingId, variantId) → bool` | Stores the auto-created CS-Cart variant ID back in the mapping row |
 | `updateLastSynced()` | `(mappingId) → bool` | Updates `last_synced_at` timestamp |
@@ -448,8 +448,11 @@ Step 1: findMapping(provider, featureType, providerCode)
             ├── Strict type (board, star_rating, property_type)
             │   → Log warning + return false (SKIP)
             │
-            └── Dynamic type (hotel_facility, room_facility, resort)
-                → registerUnmapped() → auto-create row + return false
+            ├── Facility (hotel_facility, room_facility)
+            │   → wait on Unmapped values + return false (SKIP)
+            │
+            └── City, region
+                → registerUnmapped() → auto-create row
 
 Step 2: updateLastSynced(mapping_id)
         → Track that this code was seen from the API
@@ -679,6 +682,8 @@ private function assignCheckbox(int $productId, int $featureId, int $variantId):
 
 ### 6.5 `handleUnmapped()` — What Happens With Unknown Codes
 
+> Since 2026-12-24 only a city or a region is registered by itself. An unknown facility waits on Feature Mappings › Unmapped values, where the admin links it or makes a value of it (`FeatureMapper::handleUnmapped()` in travel_core). The code below is the older Novoton version.
+
 ```php
 private function handleUnmapped(string $provider, string $featureType, string $providerCode): bool
 {
@@ -718,8 +723,8 @@ Defined in `Constants.php` (lines 172–223):
 | Property Type | `FEATURE_TYPE_PROPERTY_TYPE` | `S` (SelectBox) | **Strict** | Logged + skipped | `feature_id_property_type` | `hotel`, `villa`, `apartment` |
 | Travel Group | `FEATURE_TYPE_TRAVEL_GROUP` | `M` (Multiple Checkboxes) | **Strict** | Logged + skipped | `feature_id_travel_group` | `adults_only`, `3`, `23`, `26` |
 | Beach Access | `FEATURE_TYPE_BEACH_ACCESS` | `S` (SelectBox) | **Strict** | Logged + skipped | `feature_id_beach_access` | `31` |
-| Hotel Facility | `FEATURE_TYPE_HOTEL_FACILITY` | `M` (Multiple Checkboxes) | **Dynamic** | Auto-registered | `feature_id_hotel_facility` | `4`, `15`, `42` (facility IDs) |
-| Room Facility | `FEATURE_TYPE_ROOM_FACILITY` | `M` (Multiple Checkboxes) | **Dynamic** | Auto-registered | `feature_id_room_facility` | `8`, `23` (facility IDs) |
+| Hotel Facility | `FEATURE_TYPE_HOTEL_FACILITY` | `M` (Multiple Checkboxes) | **Dynamic** | Waits on Unmapped values | `feature_id_hotel_facility` | `4`, `15`, `42` (facility IDs) |
+| Room Facility | `FEATURE_TYPE_ROOM_FACILITY` | `M` (Multiple Checkboxes) | **Dynamic** | Waits on Unmapped values | `feature_id_room_facility` | `8`, `23` (facility IDs) |
 | City, Region | `PlaceNames::FEATURE_TYPES` (travel_core) | `S` (SelectBox) | **Dynamic** | Auto-registered, one value per place for every supplier | `feature_id_city`, `feature_id_region` (travel_core) | `sunny_beach`, `golden_sands` |
 
 > The separate Resort / Location type was removed on 2026-12-24: it held the city a second time. See "City and Region, one name per place" in `docs/packages-features-seo-plan.md`.
@@ -767,20 +772,9 @@ public const STRICT_FEATURE_TYPES = [
 
 ### Dynamic Feature Types
 
-```php
-public const DYNAMIC_FEATURE_TYPES = [
-    'hotel_facility',   // Hundreds of possible facility IDs
-    'room_facility',    // Dozens of possible facility IDs
-    'resort',           // New resorts appear as hotels are added
-];
-```
-
-**Behavior:**
-- Unknown codes are **auto-registered** via `registerUnmapped()` with `mapping_source='auto'`
-- New hotel facilities and resorts are discovered naturally during API sync
-- Auto-registered facilities default to `is_active='N'` (admin must activate)
-- Auto-registered resorts default to `is_active='Y'` (immediately usable)
-- Display name defaults to the provider code itself (admin can rename later)
+`FeatureMapper::DYNAMIC_FEATURE_TYPES` in travel_core. **Behavior:**
+- A new **city or region** is registered by the sync that meets it, one value per place for every supplier (`PlaceNames`), and the hotel has it in that same sync
+- A new **facility** is not registered by itself: it waits on Feature Mappings › Unmapped values, where the admin links it to a value or makes one of it (since 2026-12-24)
 
 ---
 
@@ -1118,7 +1112,7 @@ class SphinxNormalizer implements ProviderNormalizerInterface
 
 ### Step 2: Seed Sphinx Mapping Rows
 
-Run a seeding function (or let auto-registration handle it) to create `provider='sphinx'` rows:
+Run a seeding function to create `provider='sphinx'` rows:
 
 ```php
 $repo->save([
