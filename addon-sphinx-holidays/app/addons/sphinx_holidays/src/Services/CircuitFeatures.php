@@ -24,8 +24,6 @@ use Tygh\Addons\TravelCore\Services\CircuitFeatureConfig;
  *  - months, departure cities: from the departures the sync saved
  *    (?:travel_circuit_departures, read from the rates), from today on
  *  - tags: the tag names
- *  - included, not included: the titles of what the price includes and does
- *    not (details_json, saved from the static list)
  *  - difficulty: details_json difficulty.level (1–5)
  *  - group size: details_json group_size.max (min when there is no max)
  *  - stars: the itinerary days' hotel categories and the trip's own hotel
