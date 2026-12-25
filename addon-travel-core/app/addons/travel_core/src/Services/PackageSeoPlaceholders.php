@@ -17,8 +17,8 @@ use Tygh\Addons\TravelCore\Dto\Package\PackageRouteSet;
  * (PackageFeatureFacts): a hotel with none has no package placeholders, and
  * its Hotels templates write its page title, meta description and keywords.
  *
- * A value that reads differently by language (the transport, the months,
- * the season, the next date) is a closure the engine calls with the page's
+ * A value that reads differently by language (the transport, the cities, the
+ * months, the season, the next date) is a closure the engine calls with the page's
  * language (fn_travel_core_seo_placeholders_in()).
  *
  * Its {{year}} is the departures' (the hotel's own is today's), so a
@@ -119,10 +119,11 @@ final class PackageSeoPlaceholders
         $monthList = array_map('strval', array_keys($months));
         sort($monthList);
         $lengths = array_keys($nights);
+        $cityNames = self::byDates($cities);
 
         return [
             'transport' => static fn (string $lang): string => self::transport($words, $lang, $translate),
-            'departure_cities' => self::byDates($cities),
+            'departure_cities' => static fn (string $lang): array => PlaceTexts::inLanguage($cityNames, $lang),
             'nights' => $lengths === [] ? '' : (min($lengths) === max($lengths) ? (string) min($lengths) : min($lengths) . '-' . max($lengths)),
             'season' => static fn (string $lang): string => self::season($monthList, $lang),
             'months' => static fn (string $lang): array => array_map(

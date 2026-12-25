@@ -96,7 +96,7 @@ function fn_travel_core_build_star_emoji(int $stars): string
  *
  * Supports pipe modifiers: {{name|upper}}, {{city|lower}}, {{price|round}}.
  * Arrays are joined as comma-separated (first 3 items).
- * Leftover unreplaced tokens are removed.
+ * Leftover unreplaced tokens are removed, and a sentence left with no value at all.
  * Dangling separators are cleaned up.
  * Extra spaces are collapsed.
  *
@@ -123,6 +123,22 @@ function fn_travel_core_render_seo_template(string $pattern, array $placeholders
         }
     }
 
+    // A sentence whose placeholders are all empty says nothing ("Departures from .")
+    $pattern = (string) preg_replace_callback(
+        '/[^.!?<>]*\{\{[^.!?<>]*[.!?]/',
+        static function (array $sentence) use ($resolved): string {
+            preg_match_all('/\{\{([a-z_][a-z0-9_]*)/', $sentence[0], $keys);
+            foreach ($keys[1] as $key) {
+                if (($resolved[$key] ?? '') !== '') {
+                    return $sentence[0];
+                }
+            }
+
+            return '';
+        },
+        $pattern,
+    );
+
     // Replace {{key}} and {{key|modifier}} in one pass
     $result = (string) preg_replace_callback(
         '/\{\{([a-z_][a-z0-9_]*)(?:\|([a-z_]+))?}}/',
@@ -137,13 +153,14 @@ function fn_travel_core_render_seo_template(string $pattern, array $placeholders
     );
 
     // Clean up dangling separators left by empty placeholders
-    $result = (string) preg_replace('/,\s*,/', ',', $result);           // collapse double commas
+    $result = (string) preg_replace('/,(?:\s*,)+/', ',', $result);      // "a, , , b" → "a, b"
     $result = (string) preg_replace('/\s*-\s*,/', ',', $result);        // "- ," → ","
     $result = (string) preg_replace('/,\s*-\s*/', ' - ', $result);      // ", -" → " - "
     $result = (string) preg_replace('/^\s*[-,]\s*/', '', $result);       // leading separator
     $result = (string) preg_replace('/\s*[-,]\s*$/', '', $result);       // trailing separator
     $result = (string) preg_replace('/\(\s*\)/', '', $result);           // empty parentheses
     $result = (string) preg_replace('/\s*-\s*-\s*/', ' - ', $result);   // double dashes
+    $result = (string) preg_replace('/\s*:\s*([.,;!?]|$)/', '$1', $result); // "by plane: ." → "by plane."
 
     // Collapse multiple spaces and trim
     return trim((string) preg_replace('/\s{2,}/', ' ', $result));

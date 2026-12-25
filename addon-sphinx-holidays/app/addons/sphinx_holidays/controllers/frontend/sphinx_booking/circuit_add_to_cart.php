@@ -22,6 +22,7 @@ use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
 use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
+use Tygh\Addons\TravelCore\Services\PlaceTexts;
 
     $cartService = new CartService();
 
@@ -253,7 +254,7 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
         // Shown on the order: the quote's meal plan and the departure city,
         // from the server-side quote (the form only for display text).
         'meal_name' => $storedQuote['meal_type'],
-        'departure_name' => $storedQuote['departure_name'] !== '' ? $storedQuote['departure_name'] : $departure_name,
+        'departure_name' => PlaceTexts::one($storedQuote['departure_name'] !== '' ? $storedQuote['departure_name'] : $departure_name, TypeCoerce::toString(CART_LANGUAGE)),
         'check_in' => $departure_date, 'check_out' => $check_out, 'nights' => $duration_nights,
         'duration_days' => $duration_days,
         'adults' => $adults, 'children' => $children, 'children_ages' => $children_ages,

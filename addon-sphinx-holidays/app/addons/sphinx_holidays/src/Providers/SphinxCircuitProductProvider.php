@@ -14,6 +14,7 @@ use Tygh\Addons\TravelCore\Helpers\PlainText;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Repository\CircuitDepartureRepository;
 use Tygh\Addons\TravelCore\Services\CurrencyService;
+use Tygh\Addons\TravelCore\Services\PlaceTexts;
 use Tygh\Addons\TravelCore\ViewModels\CircuitDetailsViewFactory;
 
 /**
@@ -96,18 +97,23 @@ final class SphinxCircuitProductProvider implements CircuitProductProviderInterf
         }
 
         [$starsMin, $starsMax] = self::hotelStars($row['itinerary_json'] ?? null);
+        // The places as the page's language names them ("București", "Roma")
+        $lang = defined('CART_LANGUAGE') ? TypeCoerce::toString(CART_LANGUAGE) : 'ro';
 
         return new CircuitPage(
             self::PROVIDER,
             (string) $circuitId,
             TypeCoerce::toString($row['name'] ?? ''),
-            ($this->departureCities)((string) $circuitId),
+            array_map(
+                static fn (array $city): array => ['id' => $city['id'], 'name' => PlaceTexts::one($city['name'], $lang)],
+                ($this->departureCities)((string) $circuitId),
+            ),
             TypeCoerce::toInt($row['duration_days'] ?? 0),
             TypeCoerce::toInt($row['duration_nights'] ?? 0),
             $starsMin,
             $starsMax,
             self::transport(TypeCoerce::toString($row['transport_type'] ?? '')),
-            self::route(TypeCoerce::toString($row['destination_names'] ?? '')),
+            PlaceTexts::inLanguage(self::route(TypeCoerce::toString($row['destination_names'] ?? '')), $lang),
             max(0.0, ($this->fromPrice)((string) $circuitId)),
         );
     }

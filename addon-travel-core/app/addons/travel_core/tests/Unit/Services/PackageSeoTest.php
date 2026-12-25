@@ -41,7 +41,7 @@ final class PackageSeoTest extends TestCase
 
     private const array SERENIS_RO = ['page_title' => 'Serenis – sejur cu avionul', 'meta_description' => 'Sejur la Serenis, cu avionul din București: 7 nopți, iunie.', 'meta_keywords' => 'Serenis, Side'];
 
-    private const array SERENIS_EN = ['page_title' => 'Serenis – holiday by plane', 'meta_description' => 'Holiday at Serenis, by plane from București: 7 nights, June.', 'meta_keywords' => 'Serenis, Side'];
+    private const array SERENIS_EN = ['page_title' => 'Serenis – holiday by plane', 'meta_description' => 'Holiday at Serenis, by plane from Bucharest: 7 nights, June.', 'meta_keywords' => 'Serenis, Side'];
 
     /** @var array<int, array<string, array<string, string>>> product => language => the three fields, in ?:product_descriptions */
     private array $current = [];

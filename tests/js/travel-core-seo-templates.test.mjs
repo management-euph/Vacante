@@ -264,4 +264,14 @@ describe('render() follows fn_travel_core_render_seo_template', () => {
         expect(render('{{name}} ({{missing}})', { name: 'A' })).toBe('A');
         expect(render('{{missing}} - {{name}}', { name: 'A' })).toBe('A');
     });
+
+    it('leaves no ": ." and no sentence without a value', () => {
+        const tpl = 'Circuit {{duration}}: {{route}}. Plecări din {{departure_cities}}. Rezervă acum.';
+
+        expect(render(tpl, { duration: '5 zile', departure_cities: ['București'] })).toBe('Circuit 5 zile. Plecări din București. Rezervă acum.');
+        expect(render(tpl, { duration: '5 zile', route: ['Roma', 'Napoli'], departure_cities: [] })).toBe('Circuit 5 zile: Roma, Napoli. Rezervă acum.');
+        expect(render(tpl, {})).toBe('Rezervă acum.');
+        expect(render('{{name}}, {{countries}}, {{route}}, circuit', { name: 'Benelux' })).toBe('Benelux, circuit');
+        expect(render('Ora 10:30: {{route}}', { route: ['Roma'] })).toBe('Ora 10:30: Roma');
+    });
 });

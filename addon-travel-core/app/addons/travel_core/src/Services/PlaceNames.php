@@ -76,7 +76,7 @@ final class PlaceNames
         'Bălți', 'Bârlad', 'Bistrița', 'Borșa', 'Botoșani', 'Brăila', 'Brașov', 'Buhuși', 'Bumbești-Jiu',
         'Bușteni', 'Buzău', 'Căciulata', 'Călărași', 'Călimănești', 'Câmpina', 'Câmpulung Moldovenesc',
         'Caransebeș', 'Cârțișoara', 'Cernavodă', 'Chișinău', 'Comănești', 'Constanța', 'Costinești', 'Crișan',
-        'Delta Dunării', 'Fălticeni', 'Fetești', 'Filiași', 'Focșani', 'Galați', 'Hațeg', 'Iași', 'Lepșa',
+        'Delta Dunării', 'Făgăraș', 'Fălticeni', 'Fetești', 'Filiași', 'Focșani', 'Galați', 'Hațeg', 'Iași', 'Lepșa',
         'Luduș', 'Mediaș', 'Moinești', 'Năvodari', 'Negrești-Oaș', 'Ocna Mureș', 'Onești', 'Oțelu Roșu',
         'Păltiniș', 'Pârâul Rece', 'Petroșani', 'Piatra Neamț', 'Pitești', 'Ploiești', 'Poiana Brașov',
         'Poiana Mărului', 'Râmnicu Sărat', 'Râmnicu Vâlcea', 'Rânca', 'Râșnov', 'Reșița', 'Săcele', 'Sebeș',

@@ -46,10 +46,10 @@ final class SphinxCircuitProductProviderTest extends TestCase
     {
         self::answer([
             'circuit_id' => '17', 'name' => 'Creta clasică', 'duration_days' => '5', 'duration_nights' => '4',
-            'transport_type' => 'flight', 'destination_names' => 'Heraklion, Rethymno, Chania, Heraklion',
+            'transport_type' => 'flight', 'destination_names' => 'Heraklion, Rethymno, Chania, Grecia, Heraklion',
         ]);
 
-        $cities = [['id' => '111', 'name' => 'Cluj-Napoca'], ['id' => '222', 'name' => 'București'], ['id' => '333', 'name' => 'Iași']];
+        $cities = [['id' => '111', 'name' => 'Cluj-Napoca'], ['id' => '222', 'name' => 'Bucuresti'], ['id' => '333', 'name' => 'Iași']];
         $asked = [];
         $circuit = (new SphinxCircuitProductProvider(null, static function (string $id) use (&$asked, $cities): array {
             $asked[] = $id;
@@ -65,14 +65,14 @@ final class SphinxCircuitProductProviderTest extends TestCase
         self::assertSame([5, 4], [$circuit->durationDays, $circuit->durationNights]);
         self::assertSame([
             ['id' => '111', 'name' => 'Cluj-Napoca'],
-            ['id' => '222', 'name' => 'București'],
+            ['id' => '222', 'name' => 'Bucharest'],
             ['id' => '333', 'name' => 'Iași'],
-        ], $circuit->departures);
+        ], $circuit->departures, 'in the page\'s language, this suite\'s being English');
         self::assertSame('222', $circuit->defaultDepartureId());
-        self::assertSame('București', $circuit->defaultDepartureName());
+        self::assertSame('Bucharest', $circuit->defaultDepartureName());
         // Under its title: its transport and route, each place once (board 16.3).
         self::assertSame(CircuitPage::FLIGHT, $circuit->transport);
-        self::assertSame(['Heraklion', 'Rethymno', 'Chania'], $circuit->route);
+        self::assertSame(['Heraklion', 'Rethymno', 'Chania', 'Greece'], $circuit->route);
         self::assertStringContainsString("sync_status = 'active'", self::$queries[0][0], 'a circuit no longer sold is not claimed');
         self::assertSame([110], self::$queries[0][1]);
     }

@@ -24,6 +24,7 @@ use Tygh\Addons\SphinxHolidays\Services\CircuitQuoteStore;
 use Tygh\Addons\SphinxHolidays\Services\CircuitRoomOffers;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
+use Tygh\Addons\TravelCore\Services\PlaceTexts;
 
 /** @var \Smarty $view */
 $view = Tygh::$app['view'];
@@ -159,7 +160,7 @@ try {
         'title' => TypeCoerce::toString($quote['title'] ?? ''),
         'departure_date' => $departure_date,
         'departure_id' => $departure_id,
-        'departure_name' => TypeCoerce::toString($quoteDeparture['name'] ?? ''),
+        'departure_name' => PlaceTexts::one(TypeCoerce::toString($quoteDeparture['name'] ?? ''), TypeCoerce::toString(CART_LANGUAGE)),
         'transport_type' => TypeCoerce::toString($quote['transport_type'] ?? ''),
         'duration_days' => TypeCoerce::toInt($quoteDuration['days'] ?? 0),
         'duration_nights' => TypeCoerce::toInt($quoteDuration['nights'] ?? 0),

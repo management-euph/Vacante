@@ -102,7 +102,8 @@ final class PackageSeoPlaceholdersTest extends TestCase
         ]);
 
         self::assertNotNull($placeholders);
-        self::assertSame(['București', 'Cluj-Napoca', 'Craiova', 'Bacău', 'Iași', 'SBZ'], $placeholders['departure_cities']);
+        self::assertSame(['București', 'Cluj-Napoca', 'Craiova', 'Bacău', 'Iași', 'SBZ'], self::in($placeholders, 'departure_cities', 'ro'));
+        self::assertSame(['Bucharest', 'Cluj-Napoca', 'Craiova', 'Bacău', 'Iași', 'SBZ'], self::in($placeholders, 'departure_cities', 'en'));
     }
 
     public function testTheStaysOffered(): void
