@@ -71,7 +71,8 @@ class CompleteProductsCommand extends ReassignFeaturesCommand
     /**
      * For tests: the service that fills a product and a clock (seconds).
      *
-     * @param (\Closure(): float)|null $clock
+     * @param ProductCompleter $completer fills one product
+     * @param (\Closure(): float)|null $clock seconds, for the time budget
      */
     public function useServices(ProductCompleter $completer, ?\Closure $clock = null): void
     {
