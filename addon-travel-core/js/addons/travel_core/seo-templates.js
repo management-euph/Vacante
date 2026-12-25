@@ -52,22 +52,31 @@
             return '';
         }
         var data = placeholders || {};
-        var out = String(pattern).replace(TOKEN, function (all, key, modifier) {
+        var valueOf = function (key) {
             var value = data[key];
             if (Array.isArray(value)) {
                 value = value.map(function (item) { return String(item).trim(); })
                     .filter(Boolean).slice(0, 3).join(', ');
             }
-            value = value === undefined || value === null ? '' : String(value);
+            return value === undefined || value === null ? '' : String(value);
+        };
+        // A sentence whose placeholders are all empty says nothing ("Departures from .")
+        var out = String(pattern).replace(/[^.!?<>]*\{\{[^.!?<>]*[.!?]/g, function (sentence) {
+            var keys = sentence.match(/\{\{[a-z_][a-z0-9_]*/g) || [];
+            return keys.some(function (key) { return valueOf(key.slice(2)) !== ''; }) ? sentence : '';
+        });
+        out = out.replace(TOKEN, function (all, key, modifier) {
+            var value = valueOf(key);
             return modifier ? applyModifier(value, modifier) : value;
         });
-        out = out.replace(/,\s*,/g, ',')
+        out = out.replace(/,(?:\s*,)+/g, ',')
             .replace(/\s*-\s*,/g, ',')
             .replace(/,\s*-\s*/g, ' - ')
             .replace(/^\s*[-,]\s*/, '')
             .replace(/\s*[-,]\s*$/, '')
             .replace(/\(\s*\)/g, '')
-            .replace(/\s*-\s*-\s*/g, ' - ');
+            .replace(/\s*-\s*-\s*/g, ' - ')
+            .replace(/\s*:\s*([.,;!?]|$)/g, '$1');
         return out.replace(/\s{2,}/g, ' ').trim();
     }
 

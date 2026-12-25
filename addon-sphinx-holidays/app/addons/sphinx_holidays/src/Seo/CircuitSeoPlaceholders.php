@@ -11,6 +11,7 @@ use Tygh\Addons\SphinxHolidays\Services\CircuitFeatures;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Repository\CircuitDepartureRepository;
 use Tygh\Addons\TravelCore\Services\DateHelper;
+use Tygh\Addons\TravelCore\Services\PlaceTexts;
 
 /**
  * The placeholders of a Sphinx circuit's SEO templates (SEO Templates ›
@@ -21,8 +22,8 @@ use Tygh\Addons\TravelCore\Services\DateHelper;
  * next date, the months, the lowest price).
  *
  * A value that reads differently by language (the duration, the transport,
- * the difficulty, the next date, the months) is a closure the engine calls
- * with the page's language (fn_travel_core_seo_placeholders_in()).
+ * the difficulty, the places, the next date, the months) is a closure the
+ * engine calls with the page's language (fn_travel_core_seo_placeholders_in()).
  *
  * @phpstan-type Departure array{departure_code: string, departure_name: string, departure_date: string, price: float, currency: string, availability: string, seats: int|null}
  */
@@ -242,6 +243,7 @@ final class CircuitSeoPlaceholders
             default => '',
         };
         $difficulty = $facts->difficulty;
+        $route = SphinxCircuitProductProvider::route(TypeCoerce::toString($row['destination_names'] ?? ''));
 
         return [
             'name' => TypeCoerce::toString($row['name'] ?? ''),
@@ -260,9 +262,9 @@ final class CircuitSeoPlaceholders
                 TypeCoerce::toString($row['summary'] ?? ''),
                 TypeCoerce::toString($row['description'] ?? ''),
             ),
-            'route' => SphinxCircuitProductProvider::route(TypeCoerce::toString($row['destination_names'] ?? '')),
-            'countries' => $facts->countries,
-            'departure_cities' => $facts->departureCities,
+            'route' => static fn (string $lang): array => PlaceTexts::inLanguage($route, $lang),
+            'countries' => static fn (string $lang): array => PlaceTexts::inLanguage($facts->countries, $lang),
+            'departure_cities' => static fn (string $lang): array => PlaceTexts::inLanguage($facts->departureCities, $lang),
             'next_departure' => static fn (string $lang): string => self::date($next, $lang),
             'months' => static fn (string $lang): array => array_map(
                 static fn (string $month): string => DateHelper::monthName((int) substr($month, 5, 2), $lang),

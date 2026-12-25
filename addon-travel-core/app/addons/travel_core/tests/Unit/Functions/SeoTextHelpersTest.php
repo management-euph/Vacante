@@ -143,6 +143,26 @@ namespace Tygh\Addons\TravelCore\Tests\Unit\Functions {
             $this->assertSame('Hotel X', $out);
         }
 
+        public function testRenderSeoTemplateLeavesNoTraceOfWhatIsMissing(): void
+        {
+            $template = 'Circuit {{duration}} {{transport}}: {{route}}. Plecări din {{departure_cities}}. Rezervă acum.';
+            $circuit = ['duration' => '5 zile', 'transport' => 'cu avionul', 'departure_cities' => ['București']];
+
+            // Most circuits have no places: no ": ." is left.
+            $this->assertSame(
+                'Circuit 5 zile cu avionul. Plecări din București. Rezervă acum.',
+                fn_travel_core_render_seo_template($template, $circuit),
+            );
+            // A sentence with no value goes; one without placeholders stays.
+            $this->assertSame(
+                'Circuit 5 zile cu avionul: Roma, Napoli. Rezervă acum.',
+                fn_travel_core_render_seo_template($template, ['route' => ['Roma', 'Napoli'], 'departure_cities' => []] + $circuit),
+            );
+            $this->assertSame('Rezervă acum.', fn_travel_core_render_seo_template($template, []));
+            $this->assertSame('Benelux, circuit', fn_travel_core_render_seo_template('{{name}}, {{countries}}, {{route}}, circuit', ['name' => 'Benelux']));
+            $this->assertSame('Ora 10:30: Roma', fn_travel_core_render_seo_template('Ora 10:30: {{route}}', ['route' => ['Roma']]));
+        }
+
         public function testRenderSeoTemplateEmptyPatternReturnsEmpty(): void
         {
             $this->assertSame('', fn_travel_core_render_seo_template('', ['name' => 'Hotel X']));

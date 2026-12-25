@@ -405,7 +405,8 @@ Whatever is chosen:
   nights, transport ("cu avionul" / "by plane", "cu autocarul" / "by coach"),
   difficulty_label, group_size, stars ("4", "3-4"), tags, circuit_id,
   description (Sphinx's summary and description), route, countries,
-  departure_cities, next_departure ("29 aprilie 2027"), months (a year
+  departure_cities (these three in the page's language, see "The places"
+  below), next_departure ("29 aprilie 2027"), months (a year
   ahead), min_price (the lowest departure, total for 2 adults, as the store
   sells it, rounded), currency, year.
 - **Built-in circuit templates.** Name and address `{{name}}`; page title
@@ -414,6 +415,20 @@ Whatever is chosen:
   din …" in Romanian); keywords `{{name}}, {{countries}}, {{route}}, circuit
   {{transport}}`; Full description empty. The price and the next date are
   offered but left out of the defaults: they change between two applies.
+- **What is missing leaves no trace.** Most of Sphinx's circuits have no
+  places (122 of the 129 on sale on its test server, 25 December 2026), so
+  their description ended "cu avionul: ." and their keywords had ", ,". The
+  engine (`fn_travel_core_render_seo_template()` and its copy in
+  `seo-templates.js`) now drops the colon, every extra comma, and a sentence
+  whose placeholders are all empty.
+- **The places, in the page's language** (`PlaceTexts`): "București",
+  "Pitești", "Roma" on a Romanian page, "Bucharest" and "Rome" on an English
+  one, for the circuits' and the packages' texts, the circuit's page and its
+  booking. For text only: Sphinx also has a Naples in Florida, so the cities
+  abroad are not in `PlaceNames`, which names the hotels' City and Region.
+- **Romanian only for now** (owner's decision, 25 December 2026): the store
+  sells to Romanians, and Sphinx sends circuits only in Romanian. English
+  comes later, with a translation service.
 - **When they are applied.** `CircuitProductFactory` renders them for a new
   product (its first language, then each other language), and "Apply
   templates now" writes every circuit with a product, its departures read

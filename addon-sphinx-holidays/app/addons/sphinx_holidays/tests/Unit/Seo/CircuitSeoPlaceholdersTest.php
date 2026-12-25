@@ -130,9 +130,11 @@ final class CircuitSeoPlaceholdersTest extends TestCase
         self::assertSame('30', $placeholders['group_size'], 'the most travellers');
         self::assertSame('3-4', $placeholders['stars'], 'the route\'s and the trip\'s own hotels');
         self::assertSame(['Senior Voyage'], $placeholders['tags']);
-        self::assertSame(['Istanbul', 'Cappadocia', 'Pamukkale'], $placeholders['route'], 'the places in order, each once');
-        self::assertSame(['Turcia'], $placeholders['countries']);
-        self::assertSame(['București', 'Cluj-Napoca', 'Iași'], $placeholders['departure_cities'], 'in the order of their first date, a past one left out');
+        self::assertSame(['Istanbul', 'Cappadocia', 'Pamukkale'], self::in($placeholders, 'route', 'ro'), 'the places in order, each once');
+        self::assertSame(['Turcia'], self::in($placeholders, 'countries', 'ro'));
+        self::assertSame(['Turkey'], self::in($placeholders, 'countries', 'en'));
+        self::assertSame(['București', 'Cluj-Napoca', 'Iași'], self::in($placeholders, 'departure_cities', 'ro'), 'in the order of their first date, a past one left out');
+        self::assertSame(['Bucharest', 'Cluj-Napoca', 'Iași'], self::in($placeholders, 'departure_cities', 'en'));
         self::assertSame(
             CircuitProductFactory::fullDescription('Istanbul & Cappadocia', "Ziua 1\nZiua 2"),
             $placeholders['description'],
@@ -169,7 +171,7 @@ final class CircuitSeoPlaceholdersTest extends TestCase
         self::assertSame(['', ''], [$placeholders['group_size'], $placeholders['stars']]);
         self::assertSame('', self::in($placeholders, 'next_departure', 'ro'));
         self::assertSame([], self::in($placeholders, 'months', 'ro'));
-        self::assertSame([], $placeholders['departure_cities']);
+        self::assertSame([], self::in($placeholders, 'departure_cities', 'ro'));
         self::assertSame(['', ''], [$placeholders['min_price'], $placeholders['currency']]);
         self::assertSame('', $placeholders['description']);
         self::assertSame(
@@ -241,8 +243,8 @@ final class CircuitSeoPlaceholdersTest extends TestCase
 
         self::assertSame([['196']], $asked);
         self::assertSame('Turcia Clasică', $circuit['name']);
-        self::assertSame(['Turcia'], $circuit['countries']);
-        self::assertSame(['București', 'Cluj-Napoca'], $circuit['departure_cities']);
+        self::assertSame(['Turcia'], self::in($circuit, 'countries', 'ro'));
+        self::assertSame(['București', 'Cluj-Napoca'], self::in($circuit, 'departure_cities', 'ro'));
         self::assertSame(['5453', 'RON (EUR)'], [$circuit['min_price'], $circuit['currency']], 'the lowest price above nothing, as the store sells it');
         self::assertSame([], $placeholders->forCircuit(7), 'a circuit that is not stored');
     }
