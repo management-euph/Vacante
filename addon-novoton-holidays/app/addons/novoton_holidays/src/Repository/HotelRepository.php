@@ -307,12 +307,13 @@ class HotelRepository implements HotelRepositoryInterface
     /**
      * @param list<string> $excludeResorts
      * @param list<string>|null $onlyResorts null = every resort; a list = only these (the destination whitelist)
+     * @param bool $withoutPrices also the hotels Novoton still lists but has no prices for
      * @return list<array<string, mixed>>
      */
     #[\Override]
-    public function findUnlinkedWithPrices(string $country, array $excludeResorts = [], int $limit = 0, ?array $onlyResorts = null): array
+    public function findUnlinkedWithPrices(string $country, array $excludeResorts = [], int $limit = 0, ?array $onlyResorts = null, bool $withoutPrices = false): array
     {
-        return $this->search->findUnlinkedWithPrices($country, $excludeResorts, $limit, $onlyResorts);
+        return $this->search->findUnlinkedWithPrices($country, $excludeResorts, $limit, $onlyResorts, $withoutPrices);
     }
 
     /**

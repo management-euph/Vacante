@@ -188,7 +188,8 @@ Travel Core commands.
 | `exchange_rates` | `exchange_rates` | Update BNR currency rates (daily) |
 | `resinfo` | `resinfo` | Check ASK bookings status (default mode) |
 | `offers_update` | `offers_update` | Sync only changed offers (delta sync) |
-| `add_hotels_as_products` | - | Import hotels as CS-Cart products |
+| `add_hotels_as_products` | - | Import hotels as CS-Cart products: those with prices, and with the setting "Also add hotels without prices" the others too |
+| `complete_products` | - | Fill what existing `NVT…` products are missing, with or without prices (`&status=1`, `&limit=N`, `&hotel_id=X`, `&max_time=MINUTES`) |
 | `room_price` | `prices` | Check which hotels have active prices |
 | `resort_list` | - | Sync resort/destination list from API |
 | `alternative_rs` | - | Check for alternative offers |

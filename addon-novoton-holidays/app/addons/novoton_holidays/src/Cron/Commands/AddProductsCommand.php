@@ -19,6 +19,13 @@ use Tygh\Addons\TravelCore\Services\TravelGroupResolver;
 class AddProductsCommand extends AbstractCronCommand
 {
     /**
+     * With "Also add hotels without prices" and no &limit: hotels per country
+     * and run, priced ones first. Each takes a description, its photos and
+     * its facilities, and a country can have a thousand.
+     */
+    private const int WITHOUT_PRICES_LIMIT = 100;
+
+    /**
      * @return list<string>
      */
     #[\Override]
@@ -29,7 +36,7 @@ class AddProductsCommand extends AbstractCronCommand
 
     public static function getDescription(): string
     {
-        return 'Add hotels with prices as CS-Cart products';
+        return 'Add hotels with prices as CS-Cart products (a setting also adds those without)';
     }
 
     /**
@@ -42,6 +49,10 @@ class AddProductsCommand extends AbstractCronCommand
         // What may be sold: the destination whitelist once saved, else the
         // dashboard's excluded resorts. One rule for every product creator.
         $scope = DestinationScope::current();
+        $withoutPrices = $scope->addsHotelsWithoutPrices();
+        if ($withoutPrices && $limit <= 0) {
+            $limit = self::WITHOUT_PRICES_LIMIT;
+        }
 
         // Determine countries: explicit &country= param, or all selected in addon settings
         $countryParam = PriceInfoFormatter::toScalar($this->getParam('country', ''));
@@ -71,8 +82,16 @@ class AddProductsCommand extends AbstractCronCommand
             : 'Scope: selected countries minus the excluded resorts (no destination whitelist saved yet).');
         // Make the hard prerequisite + available knobs explicit in the output, so
         // an empty run is never mistaken for "nothing to do". Only priced
-        // (has_room_price='Y'), not-yet-linked hotels are added.
-        $this->output('Prerequisite: run mode=room_price first — it sets has_room_price=Y (the flag this mode requires).');
+        // (has_room_price='Y'), not-yet-linked hotels are added, unless the
+        // setting also adds those without prices.
+        if ($withoutPrices) {
+            $this->output('Hotels without prices are added too (setting "Also add hotels without prices"), priced ones first.');
+        } else {
+            $this->output('Prerequisite: run mode=room_price first — it sets has_room_price=Y (the flag this mode requires).');
+            if (ConfigProvider::isAddHotelsWithoutPrices()) {
+                $this->output('"Also add hotels without prices" is on but does nothing until a destination whitelist is saved (Novoton -> Destinations).');
+            }
+        }
         $this->output('Options: &country=XX  &limit=N  &exclude_resorts=a,b (added to the saved scope)   |   already-linked hotels are skipped (no force re-add).');
         // {root} › {country} › {resort} for every hotel; with no root, no
         // hotel becomes a product (a product that already exists is linked).
@@ -102,7 +121,7 @@ class AddProductsCommand extends AbstractCronCommand
                 $this->output('Excluding resorts (' . count($query['exclude']) . '): ' . implode(', ', $query['exclude']));
             }
 
-            $hotels = $hotelRepo->findUnlinkedWithPrices($country, $query['exclude'], $limit, $query['only']);
+            $hotels = $hotelRepo->findUnlinkedWithPrices($country, $query['exclude'], $limit, $query['only'], $withoutPrices);
             $this->output('Found ' . count($hotels) . ' hotels to add.');
 
             if (empty($hotels)) {
@@ -115,6 +134,8 @@ class AddProductsCommand extends AbstractCronCommand
 
                 if ($total === 0) {
                     $this->output("  → No hotels are synced for {$country}. Run mode=hotel_list first, then mode=room_price.");
+                } elseif ($withoutPrices) {
+                    $this->output("  → Every hotel Novoton lists in {$country}, in the destinations sold, already has a product — nothing new to add.");
                 } elseif ($priced === 0) {
                     $this->output("  → 0 of {$total} synced hotels have prices yet — mode=room_price has not checked {$country} yet.");
                     $this->output('    It checks every sold resort once a week. To check this country now, run it with &resorts=all');

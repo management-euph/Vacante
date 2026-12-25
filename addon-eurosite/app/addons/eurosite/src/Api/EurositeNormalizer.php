@@ -98,7 +98,7 @@ final class EurositeNormalizer implements ProviderNormalizerInterface
     {
         $name = strtr(mb_strtolower(TypeCoerce::toString($rawValue), 'UTF-8'), ['ă' => 'a', 'â' => 'a', 'î' => 'i']);
         foreach (self::ROOM_PATTERNS as $code => $words) {
-            if (preg_match('/\b(?:' . $words . ')\b/u', $name) === 1) {
+            if (preg_match('/\b(' . $words . ')\b/u', $name) === 1) {
                 return $code;
             }
         }

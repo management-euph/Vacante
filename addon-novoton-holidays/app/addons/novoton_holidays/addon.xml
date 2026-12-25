@@ -158,6 +158,15 @@
                         <default_value>555</default_value>
                         <variants/>
                     </item>
+                    <!-- Hotels Novoton lists but has no prices for yet become
+                         products too, in the destinations saved on the
+                         Destinations page
+                         (DestinationScope::addsHotelsWithoutPrices()). -->
+                    <item id="add_hotels_without_prices">
+                        <type>checkbox</type>
+                        <default_value>N</default_value>
+                        <variants/>
+                    </item>
                     <item id="delete_products_on_uninstall">
                         <type>checkbox</type>
                         <default_value>N</default_value>

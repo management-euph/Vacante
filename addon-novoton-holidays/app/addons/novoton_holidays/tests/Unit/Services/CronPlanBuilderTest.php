@@ -60,7 +60,7 @@ final class CronPlanBuilderTest extends TestCase
             'resort_list', 'list_facilities',
             'hotel_list', 'hotel_info_batched', 'hotel_facilities_batched', 'refresh_images', 'geocode_addresses',
             'sync_priceinfo_batched', 'compute_prices', 'recompute_calendar_prices', 'room_price',
-            'add_hotels_as_products', 'reassign_features', 'backfill_images', 'offers_update',
+            'add_hotels_as_products', 'complete_products', 'reassign_features', 'backfill_images', 'offers_update',
             'resinfo', 'cleanup',
         ], self::flatten($stages));
     }
@@ -77,6 +77,7 @@ final class CronPlanBuilderTest extends TestCase
             ['sync_priceinfo_batched', 'compute_prices'],
             ['room_price', 'add_hotels_as_products'],
             ['add_hotels_as_products', 'offers_update'],
+            ['add_hotels_as_products', 'complete_products'],
             ['add_hotels_as_products', 'reassign_features'],
             ['add_hotels_as_products', 'backfill_images'],
         ] as [$first, $then]) {
@@ -209,7 +210,7 @@ final class CronPlanBuilderTest extends TestCase
         self::assertSame('0 1 * * 0  php /var/www/html/app/addons/novoton_holidays/cron.php access_key=' . self::KEY . ' mode=resort_list', $lines[3]);
 
         $commands = array_values(array_filter($lines, static fn (string $l): bool => !str_starts_with($l, '#')));
-        self::assertCount(17, $commands);
+        self::assertCount(18, $commands);
         foreach ($commands as $line) {
             self::assertMatchesRegularExpression('/^\S+ \S+ \S+ \S+ \S+  php \//', $line);
         }

@@ -16,9 +16,11 @@ namespace Tygh\Addons\NovotonHolidays\Helpers;
 
 use Tygh\Addons\NovotonHolidays\Api\Contracts\HotelApiClientInterface;
 use Tygh\Addons\NovotonHolidays\Exceptions\ApiException;
+use Tygh\Addons\NovotonHolidays\Services\Categories\CountryNames;
 use Tygh\Addons\NovotonHolidays\Services\ConfigProvider;
 use Tygh\Addons\NovotonHolidays\Services\HotelImageSync;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+use Tygh\Addons\TravelCore\Services\PlaceNames;
 
 class ProductFactory implements ProductFactoryInterface
 {
@@ -166,10 +168,16 @@ class ProductFactory implements ProductFactoryInterface
     /**
      * Build the placeholder map for SEO template rendering from Novoton hotel data.
      *
+     * City, region and country are written as each language writes them
+     * ("Nisipurile de Aur", "Grecia"), so they are closures the SEO engine
+     * calls per language. The address keeps Novoton's names ("_slug"):
+     * applying the templates again must not move a live page.
+     *
      * @param array<string, mixed> $hotel Hotel row from novoton_hotels table
      * @param string $displayName Formatted display name (Title Case, with property type)
      * @param string $description API description text
-     * @return array<string, string|list<string>> Key => value map (keys without braces)
+     *
+     * @return array<string, string|list<string>|array<string, string>|\Closure(string): string> Key => value map (keys without braces)
      */
     public static function buildNovotonPlaceholders(array $hotel, string $displayName, string $description = ''): array
     {
@@ -185,12 +193,17 @@ class ProductFactory implements ProductFactoryInterface
             ));
         }
 
+        $city = TypeCoerce::toString($hotel['city'] ?? '');
+        $country = TypeCoerce::toString($hotel['country'] ?? '');
+        $region = TypeCoerce::toString($hotel['region'] ?? '');
+
         return [
             'name' => $displayName,
             'raw_name' => TypeCoerce::toString($hotel['hotel_name'] ?? ''),
-            'city' => TypeCoerce::toString($hotel['city'] ?? ''),
-            'country' => TypeCoerce::toString($hotel['country'] ?? ''),
-            'region' => TypeCoerce::toString($hotel['region'] ?? ''),
+            'city' => static fn (string $langCode): string => self::placeName($city, $langCode),
+            'country' => static fn (string $langCode): string => self::countryName($country, $langCode),
+            'region' => static fn (string $langCode): string => self::placeName($region, $langCode),
+            '_slug' => ['city' => $city, 'country' => $country, 'region' => $region],
             'star_rating' => TypeCoerce::toString($hotel['star_rating'] ?? ''),
             'stars_emoji' => fn_travel_core_build_star_emoji(TypeCoerce::toInt($hotel['star_rating'] ?? 0)),
             'hotel_type' => TypeCoerce::toString($hotel['hotel_type'] ?? ''),
@@ -201,6 +214,21 @@ class ProductFactory implements ProductFactoryInterface
             'latitude' => TypeCoerce::toString($hotel['latitude'] ?? ''),
             'longitude' => TypeCoerce::toString($hotel['longitude'] ?? ''),
         ];
+    }
+
+    /** GOLDEN SANDS: "Nisipurile de Aur" in Romanian, "Golden Sands" in any other language. */
+    private static function placeName(string $name, string $langCode): string
+    {
+        $place = PlaceNames::identify($name);
+
+        return $place === null ? '' : ($langCode === 'ro' ? $place['ro'] : $place['en']);
+    }
+
+    private static function countryName(string $country, string $langCode): string
+    {
+        $country = trim($country);
+
+        return $country === '' ? '' : (CountryNames::forLanguages(mb_strtoupper($country), [$langCode], true)[$langCode] ?? $country);
     }
 
     /**

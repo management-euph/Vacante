@@ -577,6 +577,7 @@ function fn_travel_core_seo_field_template(string $set, string $field, string $l
  *
  * @param string $set The template set: 'sphinx_holidays' (its hotels), 'sphinx_holidays:circuits'
  * @param array<string, mixed> $placeholders Key => value map for template rendering (a closure: per language, fn_travel_core_seo_placeholders_in)
+ *        "_slug" => key => value map: what the address uses in place of those keys
  * @param int $productId 0 = new product (all enabled fields applied), >0 = existing
  * @param string|null $itemId The supplier's id of the hotel or circuit: appended to an address another product holds
  * @param string $langCode Storefront language to render for ('' = CART_LANGUAGE)
@@ -655,7 +656,10 @@ function fn_travel_core_apply_seo_fields(string $set, array $placeholders, int $
 
         // Render the field
         if ($productKey === 'seo_name') {
-            $rendered = fn_travel_core_render_seo_slug($template, $placeholders, $langCode);
+            // "_slug": values the address uses instead, so it does not change
+            // when a text placeholder starts reading differently per language.
+            $slugValues = is_array($placeholders['_slug'] ?? null) ? $placeholders['_slug'] : [];
+            $rendered = fn_travel_core_render_seo_slug($template, [...$placeholders, ...TypeCoerce::toStringMap($slugValues)], $langCode);
             // Another product holding this address (two hotels of the same
             // name in one city) gets the hotel's (or circuit's) id appended.
             // This check used to need fn_generate_seo_name(), which CS-Cart

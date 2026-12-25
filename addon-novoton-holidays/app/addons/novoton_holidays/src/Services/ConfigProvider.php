@@ -140,6 +140,12 @@ class ConfigProvider extends AbstractConfigProvider
         return (self::settings()['delete_products_on_uninstall'] ?? 'N') === 'Y';
     }
 
+    /** Read it through DestinationScope::addsHotelsWithoutPrices(), which also needs a saved whitelist. */
+    public static function isAddHotelsWithoutPrices(): bool
+    {
+        return (self::settings()['add_hotels_without_prices'] ?? 'N') === 'Y';
+    }
+
     public static function isShowCalendarPrices(): bool
     {
         return (self::settings()['show_calendar_prices'] ?? 'Y') === 'Y';

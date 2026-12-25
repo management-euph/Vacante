@@ -2,7 +2,7 @@
 
 Updated 4 November 2026.
 
-Production needs 40 cron lines: 1 for Travel Core, 15 for Novoton, 12 for Eurosite and 12 for Sphinx, plus up to 10 more depending on what you sell. The times follow the suppliers' answers of 28 October 2026 and are ordered so no job starts before the one it depends on. Their answers, what changed and the questions still open are at the end.
+Production needs 40 cron lines: 1 for Travel Core, 15 for Novoton, 12 for Eurosite and 12 for Sphinx, plus up to 11 more depending on what you sell. The times follow the suppliers' answers of 28 October 2026 and are ordered so no job starts before the one it depends on. Their answers, what changed and the questions still open are at the end.
 
 This plan replaces the schedule in `CRON_JOBS.txt` (March 2026). `Production_Cron_Plan.pdf` is a print copy of `Production_Cron_Plan.md`; when they differ, the .md is right. When a job is added, moved or dropped, change its row in the .md in the same pull request.
 
@@ -55,7 +55,7 @@ One line is needed; the other two depend on how you sell. None of them calls a s
 
 ## Novoton
 
-15 lines are needed and 2 are optional. Novoton asked (28 Oct 2026) for at most 5 requests at once and 5 a second, and no bulk work between 03:00 and 04:00, their busiest hour; every request of the store passes one gate that keeps to the limit, and both numbers are settings (Advanced). The heaviest loads are now the full passes, from 05:00: hotel details every 3 days in February–May and every 7 days otherwise, season prices monthly. In between, only what `offers_update` names is fetched again. The API calls are named as in Novoton's XML API document, with its function numbers.
+15 lines are needed and 3 are optional. Novoton asked (28 Oct 2026) for at most 5 requests at once and 5 a second, and no bulk work between 03:00 and 04:00, their busiest hour; every request of the store passes one gate that keeps to the limit, and both numbers are settings (Advanced). The heaviest loads are now the full passes, from 05:00: hotel details every 3 days in February–May and every 7 days otherwise, season prices monthly. In between, only what `offers_update` names is fetched again. The API calls are named as in Novoton's XML API document, with its function numbers.
 
 | Job | Needed | When | What it does | API calls per run |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,8 @@ One line is needed; the other two depend on how you sell. None of them calls a s
 | `compute_prices` | Yes | `*/5 * * * *` every 5 minutes | Lowest price, seasons, early booking | None |
 | `recompute_calendar_prices` | Yes | `30 3 * * *` daily 03:30 | Rebuilds the booking calendar's prices | None |
 | `room_price` | Yes | `0 4 * * *` daily 04:00 | The weekly availability check: each night a seventh of the resorts you sell, on the check dates. It marks the hotels with prices, and products are created only for those. Its dates, calls and minutes per run are settings (Advanced, Weekly availability check); it ends by 04:20. Dates none of a resort's hotels has published prices for are not asked (a setting, on by default), so out of season it makes far fewer calls | `room_price` (no. 3): about 60 at most, one at a time (1 per resort and date with published prices), never more than 120 (a setting); `resort_list` (no. 16): 1 per country you sell |
-| `add_hotels_as_products` | Yes | `30 4 * * *` daily 04:30, after `room_price` | Creates products for priced hotels | `hotel_description` (no. 5) and `hotel_images` (no. 6): 1 each per new product |
+| `add_hotels_as_products` | Yes | `30 4 * * *` daily 04:30, after `room_price` | Creates products for priced hotels; with the setting "Also add hotels without prices", up to 100 more per country and night | `hotel_description` (no. 5) and `hotel_images` (no. 6): 1 each per new product |
+| `complete_products` | Optional | `45 4 * * *` daily 04:45 | Fills what products with a Novoton code are missing (name, texts, category, photos, features), with or without prices; needed after importing products from another store, usually nothing to do. Starts no hotel after 30 minutes; a hotel Novoton has no text or photos for is asked again after 7 days | `hotel_facilities` (no. 27), `hotel_description` (no. 5) and `hotel_images` (no. 6): at most 1 each per product it fills, then the image downloads |
 | `reassign_features` | Yes | `0 5 * * *` daily 05:00 | Stars, resort, boards and facilities onto products | None |
 | `offers_update` | Yes | `0 5,17 * * *` daily 05:00 and 17:00 | Changed offers in every country you sell: marks the packages for `priceinfo` and the hotels for `hotelinfo`; adds new hotels | `offers_update` (no. 25): 1 per country; for each new hotel `hotelinfo`, `hotel_description` and `hotel_images` |
 | `resinfo` | Yes | `*/15 * * * *` every 15 minutes | Bookings on request (ASK) only, until the answer is OK, ST or RQ; RQ goes to the alternatives jobs | `resinfo` (no. 15): 1 per booking still ASK |

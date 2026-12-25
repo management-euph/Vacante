@@ -200,12 +200,13 @@ class AdminCronService implements AdminCronServiceInterface
 
             // Same scope as add_hotels_as_products: the destination whitelist,
             // or the dashboard's excluded resorts until one is saved.
-            $query = DestinationScope::current()->productQuery($country);
+            $scope = DestinationScope::current();
+            $query = $scope->productQuery($country);
             if ($query['skip']) {
                 $this->output("Not in the destination whitelist — skipped.\n");
                 continue;
             }
-            $hotels = $hotelRepo->findUnlinkedWithPrices($country, $query['exclude'], $limit, $query['only']);
+            $hotels = $hotelRepo->findUnlinkedWithPrices($country, $query['exclude'], $limit, $query['only'], $scope->addsHotelsWithoutPrices());
 
             if (empty($hotels)) {
                 $this->output("No hotels to add.\n");
