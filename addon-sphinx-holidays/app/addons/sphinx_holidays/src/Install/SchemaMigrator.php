@@ -12,9 +12,9 @@ namespace Tygh\Addons\SphinxHolidays\Install;
  * installed sites never received schema deltas — code shipped ahead of a
  * hand-applied ALTER crashed on missing columns (INSTALL.md §8 documented
  * this as a manual deploy-checklist step). Mirrors travel_core's
- * fn_travel_core_ensure_schema(): called on admin page load (init.php via
- * the fn_sphinx_holidays_ensure_schema shell, AREA 'A'), guarded once per
- * request. It ADDS what is missing and DROPS the retired columns
+ * SchemaMigrator: called on admin page load (init.php, AREA 'A') and, through
+ * the fn_sphinx_holidays_ensure_schema shell, by the cron and the add-on's
+ * own pages; guarded once per request. It ADDS what is missing and DROPS the retired columns
  * ($retiredColumns) that are still there — fresh installs already get
  * complete tables from the base CREATEs, and tables that don't exist yet
  * are skipped entirely, but for the ones added since (LIVE_PRICES).

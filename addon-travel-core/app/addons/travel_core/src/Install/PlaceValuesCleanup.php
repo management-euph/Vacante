@@ -14,8 +14,8 @@ namespace Tygh\Addons\TravelCore\Install;
  *    its name now (PlaceNames), so it is one value for every supplier.
  *
  * Only Travel Core's mapping rows go. CS-Cart's features, their values and
- * the products keep theirs. Runs with every schema heal; once done it finds
- * nothing.
+ * the products keep theirs. Runs at install and with init.php's values heal,
+ * before StandardValues; once done it finds nothing.
  */
 final class PlaceValuesCleanup
 {

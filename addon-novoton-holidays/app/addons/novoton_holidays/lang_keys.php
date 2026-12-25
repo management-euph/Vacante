@@ -563,6 +563,15 @@ return [
         'en' => 'Failed ([n])',
         'ro' => 'Eșuate ([n])',
     ],
+    // The folded card's one line: how many runs the log holds.
+    'novoton_holidays.dash_activity_runs' => [
+        'en' => 'Runs: [n]',
+        'ro' => 'Rulări: [n]',
+    ],
+    'novoton_holidays.dash_activity_runs_failed' => [
+        'en' => 'failed: [n]',
+        'ro' => 'eșuate: [n]',
+    ],
     'novoton_holidays.dash_activity_ok' => [
         'en' => 'OK',
         'ro' => 'OK',

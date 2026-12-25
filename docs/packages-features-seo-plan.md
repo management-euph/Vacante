@@ -57,7 +57,7 @@ As built:
 - Until 2026-12-21 each tab also chose a group of its own: that group came
   first in the lists, and a feature outside it was tagged. It changed nothing
   that is written, and each list and row already show a feature's group.
-  Nothing reads what the tabs had saved: `fn_travel_core_ensure_schema()`
+  Nothing reads what the tabs had saved: Travel Core's `Install\SchemaMigrator`
   deletes the Hotels tab's row, and `FeatureMappingDocument` ignores the
   `group_id` in the other two until the next save writes them without it.
 - Hotels: `HotelFeatureSettings` (the 11 settings) and
@@ -189,7 +189,8 @@ the suppliers' real data:
   277 phrases: 927 of the 1,485 mentions get a value, up from 465. Parking,
   Wi-Fi and internet that cost extra are kept apart from the free ones.
 - 17 standard values were added, and the standard values reach stores updated
-  by pulling code, not only new ones (`fn_travel_core_ensure_schema()`).
+  by pulling code, not only new ones (`Install\StandardValues`, run by
+  `init.php` itself: some CS-Cart versions load it before `func.php`).
 - Three mistakes: Novoton's facility 27, "All Inclusive", is a meal plan and
   no longer makes a facility called "27"; its "Parking" is no longer called
   free; Sphinx's "boarding-house" is a guest house.

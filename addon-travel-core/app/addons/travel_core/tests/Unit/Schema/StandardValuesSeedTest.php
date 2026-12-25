@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tygh\Addons\TravelCore\Tests\Unit\Schema;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\TravelCore\Install\StandardValues;
+use Tygh\Addons\TravelCore\Tests\Support\DbStub;
 
 /**
  * The standard values reach a store updated by pulling code, not only a new
@@ -13,25 +15,32 @@ use PHPUnit\Framework\TestCase;
  */
 final class StandardValuesSeedTest extends TestCase
 {
-    private static function body(string $function): string
+    protected function tearDown(): void
+    {
+        DbStub::reset();
+    }
+
+    public function testTheInstallAndTheUpdateSeedThem(): void
     {
         $func = (string) file_get_contents(dirname(__DIR__, 3) . '/func.php');
-        $start = (int) strpos($func, "function {$function}(");
+        $init = (string) file_get_contents(dirname(__DIR__, 3) . '/init.php');
 
-        return substr($func, $start, (int) strpos($func, "\n}\n", $start) - $start);
+        self::assertSame(2, substr_count($func, 'StandardValues::seed();'), 'the install, and the syncs by the function they call');
+        self::assertStringContainsString('StandardValues::seed();', $init);
+        self::assertStringNotContainsString("function_exists('fn_travel_core_ensure_schema')", $init, 'func.php may not be loaded yet');
     }
 
-    public function testTheRuntimeHealSeedsThemAndTheInstallRunsTheHeal(): void
+    public function testNoValueIsListedTwiceAndTheAdminsNamesStay(): void
     {
-        self::assertStringContainsString('fn_travel_core_seed_feature_map();', self::body('fn_travel_core_ensure_schema'));
-        self::assertStringContainsString('fn_travel_core_ensure_schema();', self::body('fn_travel_core_post_install'));
-        self::assertStringContainsString('INSERT IGNORE INTO ?:travel_feature_map', self::body('fn_travel_core_seed_feature_map'), 'what the admin renamed stays');
-    }
+        $keys = [];
+        DbStub::$query = static function (string $query, mixed ...$params) use (&$keys): int {
+            self::assertStringContainsString('INSERT IGNORE INTO ?:travel_feature_map', $query, 'what the admin renamed stays');
+            $keys[] = strtolower(implode('.', array_slice($params, 0, 2)));
 
-    public function testNoValueIsListedTwice(): void
-    {
-        preg_match_all("/^        \\['([a-z_]+)',\\s*'([^']+)',/m", self::body('fn_travel_core_seed_feature_map'), $rows, PREG_SET_ORDER);
-        $keys = array_map(static fn (array $row): string => strtolower("{$row[1]}.{$row[2]}"), $rows);
+            return 1;
+        };
+
+        StandardValues::seed();
 
         self::assertGreaterThan(150, count($keys));
         self::assertSame([], array_diff_assoc($keys, array_unique($keys)));

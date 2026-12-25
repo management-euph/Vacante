@@ -173,20 +173,17 @@ if (defined('AREA') && AREA === 'A' && function_exists('fn_sphinx_holidays_seed_
 // helpers): the catalog reads + conditional ALTERs run once per deployed
 // version of SchemaMigrator.php, then every admin request pays a single
 // ?:storage_data read.
-if (defined('AREA') && AREA === 'A' && function_exists('fn_sphinx_holidays_ensure_schema')) {
+// The class, not fn_sphinx_holidays_ensure_schema(): that lives in func.php,
+// which some cores include after this file (see the language heal above).
+if (defined('AREA') && AREA === 'A' && function_exists('fn_travel_core_self_heal_due')) {
     $__spx_heal_fp = (string) @md5_file(__DIR__ . '/src/Install/SchemaMigrator.php');
-    if (!function_exists('fn_travel_core_self_heal_due')
-        || fn_travel_core_self_heal_due('sphinx_schema', $__spx_heal_fp)
-    ) {
-        if (function_exists('fn_travel_core_self_heal_guard')) {
-            // Never let a heal 503 the admin — see fn_travel_core_self_heal_guard.
-            fn_travel_core_self_heal_guard('sphinx_schema', 'fn_sphinx_holidays_ensure_schema');
-        } else {
-            fn_sphinx_holidays_ensure_schema();
-        }
-        if (function_exists('fn_travel_core_self_heal_stamp')) {
-            fn_travel_core_self_heal_stamp('sphinx_schema', $__spx_heal_fp);
-        }
+    if (fn_travel_core_self_heal_due('sphinx_schema', $__spx_heal_fp)) {
+        // Never let a heal 503 the admin — see fn_travel_core_self_heal_guard.
+        fn_travel_core_self_heal_guard('sphinx_schema', static function (): void {
+            $prefix = \Tygh\Registry::get('config.table_prefix');
+            \Tygh\Addons\SphinxHolidays\Install\SchemaMigrator::ensure(is_scalar($prefix) ? (string) $prefix : 'cscart_');
+        });
+        fn_travel_core_self_heal_stamp('sphinx_schema', $__spx_heal_fp);
     }
     unset($__spx_heal_fp);
 }

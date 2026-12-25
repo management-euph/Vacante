@@ -39,10 +39,11 @@ final class PlaceValuesCleanupTest extends TestCase
         self::assertStringContainsString("REGEXP '^region_[0-9]+$'", $deletes[1][1]);
     }
 
-    public function testItRunsWithTheSchemaHeal(): void
+    /** At install and on an update: init.php runs it by itself (InitFirstSchemaHealTest boots it). */
+    public function testItRunsAtInstallAndOnAnUpdate(): void
     {
-        $func = (string) file_get_contents(dirname(__DIR__, 3) . '/func.php');
-
-        self::assertStringContainsString('PlaceValuesCleanup::run();', $func);
+        foreach (['func.php', 'init.php'] as $file) {
+            self::assertStringContainsString('PlaceValuesCleanup::run();', (string) file_get_contents(dirname(__DIR__, 3) . '/' . $file), $file);
+        }
     }
 }

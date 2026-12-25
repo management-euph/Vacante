@@ -1047,6 +1047,24 @@
     padding: 0 16px 16px;
 }
 
+/* The activity card's heading, which folds it (Travel Core's fold): the
+ * filters beside it when unfolded, and then they say the counts. */
+.novoton-activity__head {
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 12px 16px 0;
+}
+
+.novoton-activity__head [aria-expanded="true"] > .travel-cron-commands__summary {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .novoton-activity__head {
+        align-items: flex-start;
+    }
+}
+
 /* "Delete logs…": the button beside the filters, and its dialog (a native
  * <dialog>, opened modal by sync-log-clear.js). The admin's own rules for
  * legend, label, select and h2 are undone inside it. */
@@ -1056,6 +1074,10 @@
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
+}
+
+.novoton-activity__tools[hidden] {
+    display: none;
 }
 
 /* The filter by job, beside Toate / Eșuate: its label, select and Show

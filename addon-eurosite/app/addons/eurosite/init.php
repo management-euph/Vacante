@@ -40,20 +40,20 @@ require_once __DIR__ . '/autoload.php';
 // catalog reads + conditional DDL run once per deployed SchemaMigrator.php,
 // then every request pays a single ?:storage_data read). Dev stores symlink
 // the addon and never rerun addon.xml — this is how new tables/columns land.
-if (defined('AREA') && AREA === 'A' && function_exists('fn_eurosite_ensure_schema')) {
+// The class, not fn_eurosite_ensure_schema(): that lives in func.php, which
+// some cores include after this file (see the language heal below).
+if (defined('AREA') && AREA === 'A' && function_exists('fn_travel_core_self_heal_due')) {
     $__eu_heal_fp = (string) @md5_file(__DIR__ . '/src/Install/SchemaMigrator.php');
-    if (!function_exists('fn_travel_core_self_heal_due')
-        || fn_travel_core_self_heal_due('eurosite_schema', $__eu_heal_fp)
-    ) {
-        if (function_exists('fn_travel_core_self_heal_guard')) {
-            // Never let a heal 503 the admin — see fn_travel_core_self_heal_guard.
-            fn_travel_core_self_heal_guard('eurosite_schema', 'fn_eurosite_ensure_schema');
-        } else {
-            fn_eurosite_ensure_schema();
-        }
-        if (function_exists('fn_travel_core_self_heal_stamp')) {
-            fn_travel_core_self_heal_stamp('eurosite_schema', $__eu_heal_fp);
-        }
+    if (fn_travel_core_self_heal_due('eurosite_schema', $__eu_heal_fp)) {
+        // Never let a heal 503 the admin — see fn_travel_core_self_heal_guard.
+        fn_travel_core_self_heal_guard('eurosite_schema', static function (): void {
+            $prefix = Registry::get('config.table_prefix');
+            \Tygh\Addons\Eurosite\Install\SchemaMigrator::ensure(is_scalar($prefix) ? (string) $prefix : 'cscart_');
+            // func.php requires the same file, once: the order does not matter.
+            require_once __DIR__ . '/functions/install.php';
+            fn_eurosite_remove_seeded_menu_once();
+        });
+        fn_travel_core_self_heal_stamp('eurosite_schema', $__eu_heal_fp);
     }
     unset($__eu_heal_fp);
 }

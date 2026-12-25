@@ -2500,6 +2500,14 @@ msgctxt "Languages::novoton_holidays.dash_activity_failed"
 msgid "Failed ([n])"
 msgstr "Failed ([n])"
 
+msgctxt "Languages::novoton_holidays.dash_activity_runs"
+msgid "Runs: [n]"
+msgstr "Runs: [n]"
+
+msgctxt "Languages::novoton_holidays.dash_activity_runs_failed"
+msgid "failed: [n]"
+msgstr "failed: [n]"
+
 msgctxt "Languages::novoton_holidays.dash_activity_ok"
 msgid "OK"
 msgstr "OK"

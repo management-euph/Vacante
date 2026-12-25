@@ -254,8 +254,10 @@ runbook, including the `gh secret set` / `gh variable set` commands, is in
 
 Every schema change must land in **both** places: the `addon.xml`
 CREATE TABLE (fresh installs) **and** the addon's self-heal path
-(installed sites): travel_core's `fn_travel_core_ensure_schema()` or
-sphinx's `Install\SchemaMigrator` column/index maps. The self-heals run
+(installed sites): each add-on's `Install\SchemaMigrator` (travel_core's
+values for Feature Mappings are in `Install\StandardValues`). `init.php` calls
+the class, never a function of `func.php`: some CS-Cart versions load
+`init.php` first, and there the function does not exist yet. The self-heals run
 automatically on the first admin request after a deploy (stamp-gated in
 `?:storage_data`, re-armed whenever the defining file changes), so no
 manual deploy-checklist step is needed. (Historical context:

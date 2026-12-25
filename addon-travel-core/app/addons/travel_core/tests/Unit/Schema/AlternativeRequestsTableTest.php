@@ -46,8 +46,7 @@ final class AlternativeRequestsTableTest extends TestCase
 
     public function testTheRuntimeHealCreatesTheTable(): void
     {
-        $func = (string) file_get_contents(dirname(__DIR__, 3) . '/func.php');
-        $heal = substr($func, (int) strpos($func, 'function fn_travel_core_ensure_schema('));
+        $heal = (string) file_get_contents(dirname(__DIR__, 3) . '/src/Install/SchemaMigrator.php');
 
         self::assertStringContainsString('AlternativeRequestRepository::ensureTable();', $heal);
     }
