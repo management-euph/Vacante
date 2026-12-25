@@ -2109,8 +2109,8 @@ msgid "Reassign features"
 msgstr "Reatribuire caracteristici"
 
 msgctxt "Languages::novoton_holidays.dash_job_reassign_features_desc"
-msgid "Re-applies stars, resort, boards and facilities to products"
-msgstr "Reaplică stelele, stațiunea, tipurile de masă și facilitățile pe produse"
+msgid "Re-applies stars, places, boards, room types and facilities to products"
+msgstr "Reaplică stelele, orașul și regiunea, tipurile de masă, tipurile de cameră și facilitățile pe produse"
 
 msgctxt "Languages::novoton_holidays.dash_job_backfill_images"
 msgid "Backfill images"
@@ -2499,6 +2499,14 @@ msgstr "Toate ([n])"
 msgctxt "Languages::novoton_holidays.dash_activity_failed"
 msgid "Failed ([n])"
 msgstr "Eșuate ([n])"
+
+msgctxt "Languages::novoton_holidays.dash_activity_runs"
+msgid "Runs: [n]"
+msgstr "Rulări: [n]"
+
+msgctxt "Languages::novoton_holidays.dash_activity_runs_failed"
+msgid "failed: [n]"
+msgstr "eșuate: [n]"
 
 msgctxt "Languages::novoton_holidays.dash_activity_ok"
 msgid "OK"

@@ -346,6 +346,8 @@ class AddProductsCommand extends AbstractCronCommand
             }
         }
 
+        $featureMapper->assignRoomTypes($productId, $hotelData, $normalizer);
+
         // Facilities — resolved via travel_core canonical mapping (travel_feature_map + travel_api_alias)
         $allFacilityIds = $facilityRepo->getIdsForHotel($hotelId);
         if (!empty($allFacilityIds)) {

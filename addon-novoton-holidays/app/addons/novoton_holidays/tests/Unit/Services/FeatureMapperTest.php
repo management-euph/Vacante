@@ -6,6 +6,7 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Services;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\NovotonHolidays\Api\NovotonNormalizer;
 use Tygh\Addons\NovotonHolidays\Services\FeatureMapper;
 use Tygh\Addons\NovotonHolidays\Tests\Support\DbStub;
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
@@ -122,6 +123,51 @@ final class FeatureMapperTest extends TestCase
 
             self::assertSame($fits, $write(), $detail);
             self::assertSame($fits, $this->writes !== [], $detail);
+        }
+    }
+
+    /** @return array<string, array{0: mixed, 1: list<string>}> hotelinfo's rooms (real hotels) => the room types */
+    public static function roomLists(): array
+    {
+        $room = static fn (string $name, string $type): array => ['IdRoom' => $name, 'Type' => $type, 'RB' => '2'];
+
+        return [
+            'each type once' => [[$room('DBL 2+0', 'DBL'), $room('DBL 2+1 SEA', 'DBL'), $room('TRP 2+1 SEA', 'TRP'), $room('SGL', 'SGL')], ['DBL', 'TRP', 'SGL']],
+            'Novoton\'s own words' => [[$room('QUAD 3+1 SEA', 'QUADRUPLE'), $room('QUAT 2+2', 'QUATRIPLE'), $room('1-BR APP 2+2', 'APP')], ['QUAD', 'APT']],
+            'the types beside the usual ones' => [[$room('FAM 2+2', 'FAMILY'), $room('MAISONETTE 4+1', 'MAISONETTE'), $room('VILLA 4+1', 'VILLA')], ['FAMILY', 'MAISONETTE', 'VILLA']],
+            'a studio or a suite sold to one person is no single room' => [
+                [$room('SGL STUDIO', 'SGL'), $room('SGL JUNIOR SUITE', 'SGL'), $room('SGL 1-BR SUITE DELUXE', 'SGL'), $room('STUDIO 2+1', 'STUDIO')],
+                ['STUDIO'],
+            ],
+            'a single room with a view is one' => [[$room('SGL PARTIAL SEA', 'SGL')], ['SGL']],
+            'the only room arrives as itself, not a list' => [$room('DBL 2+2', 'DBL'), ['DBL']],
+            'a type Novoton adds shows on Unmapped values' => [[$room('BUNGALOW 2+2', 'BUNGALOW')], ['BUNGALOW']],
+            'no room list' => [null, []],
+            'an empty one' => ['', []],
+        ];
+    }
+
+    /** @param list<string> $types */
+    #[DataProvider('roomLists')]
+    public function testTheRoomTypesComeFromTheHotelsRoomList(mixed $rooms, array $types): void
+    {
+        self::assertSame($types, FeatureMapper::roomTypes(['rooms' => $rooms], new NovotonNormalizer()));
+    }
+
+    /** Written beside the meals wherever a hotel gets its details; a hotel without a room list keeps what it has. */
+    public function testRoomTypesAreWrittenWithTheOtherDetails(): void
+    {
+        $this->storeWithAFeatureOfStyle('M');
+        $mapper = new FeatureMapper();
+
+        self::assertSame(0, $mapper->assignRoomTypes(5, [], new NovotonNormalizer()));
+        self::assertSame([], $this->writes);
+        self::assertSame(1, $mapper->assignRoomTypes(5, ['rooms' => ['IdRoom' => 'DBL 2+0', 'Type' => 'DBL']], new NovotonNormalizer()));
+        self::assertNotSame([], $this->writes);
+
+        foreach (['AddProductsCommand', 'ReassignFeaturesCommand'] as $command) {
+            $code = (string) file_get_contents(dirname(__DIR__, 3) . "/src/Cron/Commands/{$command}.php");
+            self::assertSame(1, substr_count($code, '$featureMapper->assignRoomTypes($productId, $hotelData, $normalizer);'), $command);
         }
     }
 

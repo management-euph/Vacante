@@ -45,10 +45,8 @@ final class PackageSeoTableTest extends TestCase
 
     public function testTheRuntimeHealCreatesTheTable(): void
     {
-        $func = (string) file_get_contents(self::root() . '/func.php');
-        $heal = substr($func, (int) strpos($func, 'function fn_travel_core_ensure_schema('));
+        $heal = (string) file_get_contents(self::root() . '/src/Install/SchemaMigrator.php');
 
-        self::assertStringContainsString("require_once __DIR__ . '/src/Repository/PackageSeoRepository.php';", $heal, 'by path: post_install runs before the autoloader');
         self::assertStringContainsString('PackageSeoRepository::ensureTable();', $heal);
     }
 

@@ -164,8 +164,8 @@ return [
         'ro' => 'Reatribuire caracteristici',
     ],
     'novoton_holidays.dash_job_reassign_features_desc' => [
-        'en' => 'Re-applies stars, resort, boards and facilities to products',
-        'ro' => 'Reaplică stelele, stațiunea, tipurile de masă și facilitățile pe produse',
+        'en' => 'Re-applies stars, places, boards, room types and facilities to products',
+        'ro' => 'Reaplică stelele, orașul și regiunea, tipurile de masă, tipurile de cameră și facilitățile pe produse',
     ],
     'novoton_holidays.dash_job_backfill_images' => [
         'en' => 'Backfill images',
@@ -562,6 +562,15 @@ return [
     'novoton_holidays.dash_activity_failed' => [
         'en' => 'Failed ([n])',
         'ro' => 'Eșuate ([n])',
+    ],
+    // The folded card's one line: how many runs the log holds.
+    'novoton_holidays.dash_activity_runs' => [
+        'en' => 'Runs: [n]',
+        'ro' => 'Rulări: [n]',
+    ],
+    'novoton_holidays.dash_activity_runs_failed' => [
+        'en' => 'failed: [n]',
+        'ro' => 'eșuate: [n]',
     ],
     'novoton_holidays.dash_activity_ok' => [
         'en' => 'OK',

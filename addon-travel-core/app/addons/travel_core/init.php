@@ -48,18 +48,41 @@ require_once __DIR__ . '/functions/self_heal.php';
 // Load hook functions
 require_once __DIR__ . '/hooks.php';
 
-// Self-heal: ensure the tables that predate a migration get it (alias unique
-// key, bookings-grid index, unmapped-values table). The heal is idempotent
-// but costs catalog queries + a CREATE IF NOT EXISTS, so it is stamp-gated:
-// it runs once per deployed version of func.php (where its migrations live)
-// and every later admin request pays one ?:storage_data read.
-if (defined('AREA') && AREA === 'A' && function_exists('fn_travel_core_ensure_schema')) {
-    $__tc_heal_fp = (string) @md5_file(__DIR__ . '/func.php');
+// Self-heal, two parts, each once per deployed version of what it runs (every
+// later admin request pays one ?:storage_data read per part):
+//  - the tables, columns and indexes added since the store was set up;
+//  - the hotel details' values: Location's and the regions known by number
+//    go, the standard values added since come in, before the suppliers' own
+//    heals (their init.php) link theirs to them. On its own, so a table that
+//    cannot be changed never holds the values back.
+// The classes, NOT fn_travel_core_ensure_schema(): that lives in func.php,
+// and some CS-Cart versions include init.php FIRST (see the language heal
+// below). There function_exists() was always false, and no update reached
+// the store's tables or values, without a word.
+if (defined('AREA') && AREA === 'A') {
+    $__tc_install = __DIR__ . '/src/Install/';
+    $__tc_heal_fp = (string) @md5_file($__tc_install . 'SchemaMigrator.php');
     if (fn_travel_core_self_heal_due('travel_core_schema', $__tc_heal_fp)) {
-        fn_travel_core_self_heal_guard('travel_core_schema', 'fn_travel_core_ensure_schema');
+        fn_travel_core_self_heal_guard('travel_core_schema', static function (): void {
+            \Tygh\Addons\TravelCore\Install\SchemaMigrator::ensure(
+                \Tygh\Addons\TravelCore\Helpers\RegistryCoerce::string('config.table_prefix'),
+            );
+        });
         fn_travel_core_self_heal_stamp('travel_core_schema', $__tc_heal_fp);
     }
-    unset($__tc_heal_fp);
+
+    $__tc_heal_fp = md5(
+        (string) @md5_file($__tc_install . 'PlaceValuesCleanup.php')
+        . (string) @md5_file($__tc_install . 'StandardValues.php'),
+    );
+    if (fn_travel_core_self_heal_due('travel_core_values', $__tc_heal_fp)) {
+        fn_travel_core_self_heal_guard('travel_core_values', static function (): void {
+            \Tygh\Addons\TravelCore\Install\PlaceValuesCleanup::run();
+            \Tygh\Addons\TravelCore\Install\StandardValues::seed();
+        });
+        fn_travel_core_self_heal_stamp('travel_core_values', $__tc_heal_fp);
+    }
+    unset($__tc_install, $__tc_heal_fp);
 }
 
 // The classic hotel page ("Travel Core Template") is gone: wherever a store

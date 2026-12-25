@@ -23,6 +23,22 @@ class NovotonNormalizer implements ProviderNormalizerInterface
     /** Novoton lists "All Inclusive" among a hotel's facilities: it is a meal plan, which the hotel's boards already say. */
     private const int ALL_INCLUSIVE_FACILITY = 27;
 
+    /**
+     * Novoton's room types (hotelinfo's <Type>) written otherwise than ours;
+     * SGL, DBL, TRP, STUDIO, SUITE, FAMILY, VILLA and MAISONETTE are the same.
+     */
+    private const array ROOM_TYPES = [
+        'SINGLE' => 'SGL',
+        'DOUBLE' => 'DBL',
+        'TRIPLE' => 'TRP',
+        'TRPL' => 'TRP',
+        'QUADRUPLE' => 'QUAD',
+        'QUATRIPLE' => 'QUAD',
+        'APP' => 'APT',
+        'APARTMENT' => 'APT',
+        'FAM' => 'FAMILY',
+    ];
+
     #[\Override]
     public function getProviderName(): string
     {
@@ -61,44 +77,19 @@ class NovotonNormalizer implements ProviderNormalizerInterface
         return BoardType::isValid($canonical) ? $canonical : null;
     }
 
+    /**
+     * A room's own type (hotelinfo's <Type>: "DBL", "APP", "QUADRUPLE"). One
+     * not known here is returned as Novoton writes it, so it shows on
+     * Unmapped values.
+     */
     #[\Override]
     public function normalizeRoomTypeCode(mixed $rawValue): ?string
     {
-        if (empty($rawValue)) {
+        if (preg_match('/^[A-Z]{2,}/', strtoupper(trim(TypeCoerce::toString($rawValue))), $word) !== 1) {
             return null;
         }
 
-        $value = trim(TypeCoerce::toString($rawValue));
-        if ($value === '') {
-            return null;
-        }
-
-        $lower = mb_strtolower($value);
-
-        $prefixMap = [
-            'single' => 'SGL',
-            'double' => 'DBL',
-            'twin' => 'TWIN',
-            'triple' => 'TRP',
-            'quad' => 'QUAD',
-            'suite' => 'SUITE',
-            'apartment' => 'APT',
-            'studio' => 'STUDIO',
-            'family' => 'DBL',
-        ];
-
-        foreach ($prefixMap as $prefix => $code) {
-            if (str_starts_with($lower, $prefix)) {
-                return $code;
-            }
-        }
-
-        // Pass through short codes (DBL, SGL, etc.) as-is if uppercase
-        if (preg_match('/^[A-Z]{2,6}$/', $value) === 1) {
-            return $value;
-        }
-
-        return null;
+        return self::ROOM_TYPES[$word[0]] ?? $word[0];
     }
 
     #[\Override]
@@ -109,15 +100,10 @@ class NovotonNormalizer implements ProviderNormalizerInterface
         return $id > 0 && $id !== self::ALL_INCLUSIVE_FACILITY ? (string) $id : null;
     }
 
+    /** A name ("GUEST HOUSE ELA"), or the type the hotel sync stored for it ("guest_house"). */
     #[\Override]
     public function normalizePropertyType(mixed $rawValue): ?string
     {
-        $trimmed = trim(TypeCoerce::toString($rawValue));
-
-        if ($trimmed === '') {
-            return null;
-        }
-
-        return (new PropertyTypeDetector())->detectFromName($trimmed);
+        return (new PropertyTypeDetector())->detectFromName(strtr(TypeCoerce::toString($rawValue), '_-', '  '));
     }
 }

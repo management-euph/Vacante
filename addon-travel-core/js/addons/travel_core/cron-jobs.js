@@ -10,7 +10,8 @@
 //    menus of its last rows);
 //  - the "Cron commands" block: folded on load behind its heading, CLI / URL
 //    switch, a choice of plans where the add-on offers one, masked key,
-//    Copy all;
+//    Copy all; any other card folds the same way (data-travel-cron-fold:
+//    Novoton's "Recent sync activity");
 //  - a job's Run, and the runs in its ⋯ menu, start the job in its row:
 //    the row says it is running, with a clock, then shows its new state and
 //    "View log" (the run's text, in a window inside the page); Check status
@@ -961,12 +962,16 @@
     // with its hint and its count — installing two would run every job twice.
     //
     // The card is folded on load: the commands are needed once, when the
-    // cron is set up, and they made the tallest card on the page. Its
-    // heading's button unfolds it, and the browser remembers an unfolded
+    // cron is set up, and they made the tallest card on the page.
+    //
+    // ── A folded card: "Cron commands", and any with data-travel-cron-fold ──
+    //
+    // Its heading's button unfolds it, and the browser remembers an unfolded
     // card for next time. Opening the page at the card's #id, or following
     // a link to it ("Copy the commands again"), unfolds it without
-    // remembering. With storage off (a private window, a policy) it simply
-    // starts folded.
+    // remembering, and so does a page that renders it unfolded (a list the
+    // admin just filtered). With storage off (a private window, a policy) it
+    // simply starts as the page renders it.
     var UNFOLDED = 'travelCronCommandsOpen:';
 
     function remembered(id) {
@@ -992,7 +997,7 @@
     // A link to a folded card unfolds it before the browser scrolls there.
     // One listener for the page: it finds the card when the link is used, so
     // a card that admin AJAX navigation brought in is found too.
-    function bindCommandLinks() {
+    function bindFoldLinks() {
         if (shared.commandLinksBound) { return; }
         shared.commandLinksBound = true;
         document.addEventListener('click', function (e) {
@@ -1002,6 +1007,37 @@
             if (card && typeof card.__travelCronUnfold === 'function') {
                 card.__travelCronUnfold();
             }
+        });
+    }
+
+    // "parts": what the fold hides, one element or more.
+    function foldable(root, toggle, parts) {
+        // "keep" remembers it (a click on the heading); a link or the page's #id does not.
+        function setOpen(open, keep) {
+            parts.forEach(function (part) { part.hidden = !open; });
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (keep && root.id) {
+                remember(root.id, open);
+            }
+        }
+
+        toggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            setOpen(toggle.getAttribute('aria-expanded') !== 'true', true);
+        });
+        root.__travelCronUnfold = function () { setOpen(true, false); };
+        setOpen(toggle.getAttribute('aria-expanded') === 'true'
+            || (root.id !== '' && (remembered(root.id) || window.location.hash === '#' + root.id)), false);
+        bindFoldLinks();
+    }
+
+    function initFolds() {
+        each('[data-travel-cron-fold]', function (root) {
+            var toggle = root.querySelector('[data-travel-cron-fold-toggle]');
+            var parts = Array.prototype.slice.call(root.querySelectorAll('[data-travel-cron-fold-part]'));
+            if (root.__travelCronFold || !toggle || parts.length === 0) { return; }
+            root.__travelCronFold = true;
+            foldable(root, toggle, parts);
         });
     }
 
@@ -1047,24 +1083,8 @@
                 });
             }
 
-            // Fold or unfold; "keep" remembers it (a click on the heading),
-            // a link or the page's #id does not.
-            function setOpen(open, keep) {
-                body.hidden = !open;
-                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-                if (keep && root.id) {
-                    remember(root.id, open);
-                }
-            }
-
             if (toggle && body) {
-                toggle.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    setOpen(body.hidden, true);
-                });
-                root.__travelCronUnfold = function () { setOpen(true, false); };
-                setOpen(root.id !== '' && (remembered(root.id) || window.location.hash === '#' + root.id), false);
-                bindCommandLinks();
+                foldable(root, toggle, [body]);
             }
 
             formats.forEach(function (b) {
@@ -1264,6 +1284,7 @@
         initRunForms();
         initRunning();
         initCommands();
+        initFolds();
         initMenus();
     }
 

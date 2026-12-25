@@ -29,7 +29,7 @@ final class EurositeAliasSeeder
         'stars' => ['1', '2', '3', '4', '5'],
         'property_type' => ['hotel', 'villa', 'apartment', 'guest_house', 'hostel', 'resort'],
         'board' => ['UAI', 'AIL', 'AI', 'FB', 'HB', 'BB', 'RO', 'SC'],
-        'room_type' => ['SGL', 'DBL', 'TWIN', 'TRP', 'QUAD', 'APT', 'STUDIO', 'SUITE'],
+        'room_type' => ['SGL', 'DBL', 'TWIN', 'TRP', 'QUAD', 'APT', 'STUDIO', 'SUITE', 'FAMILY', 'MAISONETTE', 'VILLA'],
     ];
 
     /**

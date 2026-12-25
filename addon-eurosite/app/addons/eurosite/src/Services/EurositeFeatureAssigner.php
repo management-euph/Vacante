@@ -13,7 +13,7 @@ use Tygh\Addons\TravelCore\Traits\CsCartFeatureAssignment;
 
 /**
  * Gives a Eurosite product the shared travel features (Feature Mappings):
- * star rating, property type, board, city, region, facilities and the travel
+ * star rating, property type, board, room types, city, region, facilities and the travel
  * groups derived from them, the same features Novoton and Sphinx products get.
  *
  * Every value goes through FeatureMapper as source "eurosite", so what a
@@ -25,6 +25,9 @@ use Tygh\Addons\TravelCore\Traits\CsCartFeatureAssignment;
  *  - category        <ProductCategory>, 1–5 stars
  *  - hotel_class     the offers' <Class> (Hotel, Vila, Apartament…), else the name
  *  - meals           the meal plans the offers sold ("Demipensiune|Mic dejun")
+ *  - rooms_json      the hotel's room list, code => name ("Dubla sea view"); a
+ *                    name that says no type ("Premium Room") gives none and
+ *                    is not listed as unmapped: they are hotels' own names
  *  - city_name       the city; its region is the one the same city has at
  *                    Novoton or Sphinx (PlaceRegions): Eurosite sends none
  *  - payload_json    ['facilities']: the operator's words from <DescriptionDet>;
@@ -75,11 +78,11 @@ final class EurositeFeatureAssigner
     }
 
     /**
-     * The codes each feature type gets for a hotel (pure: the normalizer only).
+     * The codes each feature type gets for a hotel (pure: the normalizer only);
+     * facilities as facilityKey => the operator's label.
      *
      * @param array<string, mixed> $hotel
-     * @return array{stars: list<string>, property_type: list<string>, board: list<string>, facilities: array<string, string>}
-     *                                                                                                                         facilities: facilityKey => the operator's label
+     * @return array{stars: list<string>, property_type: list<string>, board: list<string>, room_type: list<string>, facilities: array<string, string>}
      */
     public function codes(array $hotel): array
     {
@@ -92,6 +95,15 @@ final class EurositeFeatureAssigner
             $code = $this->normalizer->normalizeBoardCode($meal);
             if ($code !== null) {
                 $board[$code] = true;
+            }
+        }
+
+        $rooms = json_decode(TypeCoerce::toString($hotel['rooms_json'] ?? ''), true);
+        $roomTypes = [];
+        foreach (is_array($rooms) ? $rooms : [] as $room) {
+            $code = $this->normalizer->normalizeRoomTypeCode($room);
+            if ($code !== null) {
+                $roomTypes[$code] = $code;
             }
         }
 
@@ -109,6 +121,7 @@ final class EurositeFeatureAssigner
             'stars' => $stars !== null ? [$stars] : [],
             'property_type' => $property !== null ? [$property] : [],
             'board' => array_map('strval', array_keys($board)),
+            'room_type' => array_values($roomTypes),
             'facilities' => $facilities,
         ];
     }
@@ -127,7 +140,7 @@ final class EurositeFeatureAssigner
         $codes = $this->codes($hotel);
 
         $assigned = 0;
-        foreach (['stars', 'property_type', 'board'] as $type) {
+        foreach (['stars', 'property_type', 'board', 'room_type'] as $type) {
             $assigned += $this->assignType($productId, $type, $codes[$type]);
         }
         $assigned += $this->assignPlaces($productId, $hotel);

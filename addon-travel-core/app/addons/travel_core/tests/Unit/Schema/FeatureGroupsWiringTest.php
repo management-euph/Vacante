@@ -157,9 +157,7 @@ final class FeatureGroupsWiringTest extends TestCase
             self::assertSame(1, substr_count($page, '{include file="addons/travel_core/components/feature_form_foot.tpl"}'), $tab . ': one Save');
         }
 
-        $func = SourceCode::code(self::addonPath('func.php'));
-        $heal = substr($func, (int) strpos($func, 'function fn_travel_core_ensure_schema('));
-        self::assertStringContainsString("fn_set_storage_data('travel_core_hotel_features', '');", substr($heal, 0, (int) strpos($heal, "\n}\n")), 'the group the Hotels tab kept is deleted');
+        self::assertStringContainsString("fn_set_storage_data('travel_core_hotel_features', '');", SourceCode::code(self::addonPath('src/Install/SchemaMigrator.php')), 'the group the Hotels tab kept is deleted');
     }
 
     public function testSaveSaysWhatIsNotSavedYet(): void

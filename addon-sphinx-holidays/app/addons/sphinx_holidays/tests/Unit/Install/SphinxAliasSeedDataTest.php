@@ -57,9 +57,9 @@ final class SphinxAliasSeedDataTest extends TestCase
     #[DataProvider('aliasGroups')]
     public function testEveryCodeIsAStandardValueOfItsOwnList(string $type, array $aliases): void
     {
-        $func = (string) file_get_contents(dirname(__DIR__, 7) . '/addon-travel-core/app/addons/travel_core/func.php');
+        $values = (string) file_get_contents(dirname(__DIR__, 7) . '/addon-travel-core/app/addons/travel_core/src/Install/StandardValues.php');
         foreach (array_unique($aliases) as $code) {
-            self::assertMatchesRegularExpression("/\\['{$type}',\\s*'{$code}',/", $func, "{$type}: {$code}");
+            self::assertMatchesRegularExpression("/\\['{$type}',\\s*'{$code}',/", $values, "{$type}: {$code}");
         }
     }
 

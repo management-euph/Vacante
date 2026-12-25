@@ -2,8 +2,8 @@
 // Boots addon init.php files the way an OLDER CS-Cart core does: init.php is
 // included and func.php is NOT (older cores include init.php first; func.php
 // has not been loaded yet when init.php's self-heals run). Then prints, as
-// JSON, which language rows the language heals wrote and every heal failure
-// that was reported.
+// JSON, which language rows the language heals wrote, every heal failure that
+// was reported, the statements the schema heals ran and the heals stamped.
 //
 // That load order is the one that left the store rendering
 // "_travel_core.tools_cron_key_title": the heal called a func.php function
@@ -12,17 +12,19 @@
 //
 // argv[1..n]: init.php files to boot, in addon priority order (travel_core
 // first — the providers' heals use its fn_travel_core_* helpers).
+// SIM_AREA=A boots the admin area, where the schema heals run.
 
 declare(strict_types=1);
 
 define('BOOTSTRAP', true);
-define('AREA', 'C');
+define('AREA', getenv('SIM_AREA') === 'A' ? 'A' : 'C');
 define('CART_LANGUAGE', 'en');
 define('DESCR_SL', 'en');
 
 $GLOBALS['sim_lang'] = [];     // name => [lang_code => value]
 $GLOBALS['sim_storage'] = [];
 $GLOBALS['sim_events'] = [];
+$GLOBALS['sim_queries'] = [];
 
 // ── A tiny ?:language_values / ?:languages, just enough for LanguageDelivery ──
 function db_get_fields($q, ...$a) {
@@ -47,6 +49,7 @@ function db_get_field($q, ...$a) {
 function db_get_row($q, ...$a) { return []; }
 function db_get_hash_array($q, ...$a) { return []; }
 function db_query($q, ...$a) {
+    $GLOBALS['sim_queries'][] = implode(' ', [$q, ...array_map(static fn ($v): string => is_scalar($v) ? (string) $v : '', $a)]);
     if (str_starts_with($q, 'INSERT INTO ?:language_values')) {
         [$name, $lang, $value] = $a;
         $GLOBALS['sim_lang'][$name][$lang] = $value;
@@ -76,5 +79,7 @@ foreach (array_slice($argv, 1) as $init) {
 echo json_encode([
     'written' => array_keys($GLOBALS['sim_lang']),
     'heal_failures' => $GLOBALS['sim_events'],
+    'queries' => $GLOBALS['sim_queries'],
+    'stamped' => array_keys($GLOBALS['sim_storage']),
     'func_php_loaded' => function_exists('fn_travel_core_language_variables'),
 ], JSON_THROW_ON_ERROR);

@@ -99,7 +99,7 @@ final class LocationChainReachabilityTest extends TestCase
         // The admin-only gate that made this necessary is still the reason —
         // if init.php ever stops being AREA-gated this pin can be revisited.
         self::assertStringContainsString(
-            "AREA === 'A' && function_exists('fn_sphinx_holidays_ensure_schema')",
+            "if (defined('AREA') && AREA === 'A' && function_exists('fn_travel_core_self_heal_due')) {\n    \$__spx_heal_fp",
             self::src('init.php'),
         );
 

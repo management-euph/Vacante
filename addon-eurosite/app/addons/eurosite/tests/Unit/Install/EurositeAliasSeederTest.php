@@ -14,10 +14,10 @@ use Tygh\Addons\Eurosite\Services\FacilityTextParser;
  */
 final class EurositeAliasSeederTest extends TestCase
 {
-    /** @return array<string, true> "type:code" seeded by travel_core's fn_travel_core_seed_feature_map() */
+    /** @return array<string, true> "type:code" seeded by travel_core's StandardValues */
     private static function travelCoreCodes(): array
     {
-        $src = (string) file_get_contents(dirname(__DIR__, 7) . '/addon-travel-core/app/addons/travel_core/func.php');
+        $src = (string) file_get_contents(dirname(__DIR__, 7) . '/addon-travel-core/app/addons/travel_core/src/Install/StandardValues.php');
         preg_match_all("/\\['(\\w+)',\\s*'([^']+)'/", $src, $m, PREG_SET_ORDER);
         $codes = [];
         foreach ($m as $row) {
