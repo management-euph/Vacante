@@ -38,25 +38,23 @@ final class EurositeNormalizer implements ProviderNormalizerInterface
         'self catering' => 'SC',
     ];
 
-    /** Eurosite room GCode / names → canonical room-type codes. */
-    private const array ROOM_MAP = [
-        'sgl' => 'SGL',
-        'single' => 'SGL',
-        'db' => 'DBL',
-        'dbl' => 'DBL',
-        'double' => 'DBL',
-        'dubla' => 'DBL',
-        'twin' => 'TWIN',
-        'tw' => 'TWIN',
-        'tpl' => 'TRP',
-        'tripla' => 'TRP',
-        'triple' => 'TRP',
-        'quad' => 'QUAD',
-        'apt' => 'APT',
-        'apartament' => 'APT',
-        'apartment' => 'APT',
-        'studio' => 'STUDIO',
-        'suite' => 'SUITE',
+    /**
+     * Eurosite's room names (RO/EN, without diacritics) and GCodes → room
+     * type, the first that fits: a "Studio single use" is a studio, a "Dubla
+     * twin" a twin, an "Apartament in vila" an apartment.
+     */
+    private const array ROOM_PATTERNS = [
+        'APT' => 'ap|app|appt|apt|apart\w*|penthouse',
+        'STUDIO' => 'studio\w*|garsonier\w*',
+        'MAISONETTE' => 'mais+on+et\w*|mezonet\w*|duplex\w*',
+        'SUITE' => 'suites?|suit[ae]\w*',
+        'FAMILY' => 'famil\w*',
+        'QUAD' => 'quad\w*|cvadrupl\w*',
+        'TRP' => 'tripl\w*|trpl?|tpl',
+        'TWIN' => 'twin\w*|tw',
+        'DBL' => 'dubl\w*|doubl\w*|dbl|db|matrimon\w*|queen|king',
+        'SGL' => 'singl\w*|sgl',
+        'VILLA' => 'vill?a\w*',
     ];
 
     #[\Override]
@@ -94,18 +92,13 @@ final class EurositeNormalizer implements ProviderNormalizerInterface
         return null;
     }
 
+    /** Null when the name says no type ("Premium Room", "Pachet Aqua Detox"). */
     #[\Override]
     public function normalizeRoomTypeCode(mixed $rawValue): ?string
     {
-        $key = strtolower(trim(TypeCoerce::toString($rawValue)));
-        if ($key === '') {
-            return null;
-        }
-        if (isset(self::ROOM_MAP[$key])) {
-            return self::ROOM_MAP[$key];
-        }
-        foreach (self::ROOM_MAP as $needle => $code) {
-            if (str_contains($key, $needle)) {
+        $name = strtr(mb_strtolower(TypeCoerce::toString($rawValue), 'UTF-8'), ['ă' => 'a', 'â' => 'a', 'î' => 'i']);
+        foreach (self::ROOM_PATTERNS as $code => $words) {
+            if (preg_match('/\b(?:' . $words . ')\b/u', $name) === 1) {
                 return $code;
             }
         }

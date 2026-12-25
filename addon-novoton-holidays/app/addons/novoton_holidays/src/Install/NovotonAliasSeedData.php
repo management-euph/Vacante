@@ -64,6 +64,9 @@ final class NovotonAliasSeedData
             'SUITE' => 'SUITE',
             'APT' => 'APT',
             'STUDIO' => 'STUDIO',
+            'FAMILY' => 'FAMILY',
+            'MAISONETTE' => 'MAISONETTE',
+            'VILLA' => 'VILLA',
         ];
     }
 

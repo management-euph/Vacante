@@ -37,6 +37,9 @@ final class StandardValues
         ['room_type', 'SUITE', 'Suite',          'Suită'],
         ['room_type', 'APT',   'Apartment',      'Apartament'],
         ['room_type', 'STUDIO','Studio',         'Studio'],
+        ['room_type', 'FAMILY',     'Family Room', 'Cameră de familie'],
+        ['room_type', 'MAISONETTE', 'Maisonette',  'Maisonetă'],
+        ['room_type', 'VILLA',      'Villa',       'Vilă'],
 
         // Star ratings
         ['stars', '1', '1 Star',  '1 Stea'],

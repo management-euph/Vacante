@@ -65,6 +65,7 @@ final class EurositeFeatureAssignerTest extends TestCase
             'hotel_class' => 'Vila',
             'name' => 'VILA MARIA',
             'meals' => 'Demipensiune|Mic dejun|Demipensiune',
+            'rooms_json' => '{"5":"Apartament","2892":"Dubla","7":"Dubla sea view","8":"Premium room"}',
             'city_name' => 'Mamaia',
             'payload_json' => json_encode(['facilities' => ['Aer conditionat', 'Wi-fi', 'Parcare gratuita', 'aer condiționat']]),
         ]);
@@ -72,6 +73,7 @@ final class EurositeFeatureAssignerTest extends TestCase
         self::assertSame(['4'], $codes['stars']);
         self::assertSame(['villa'], $codes['property_type']);
         self::assertSame(['HB', 'BB'], $codes['board']);
+        self::assertSame(['APT', 'DBL'], $codes['room_type'], 'each type once; a name that says none is left out');
         self::assertSame(['aer conditionat', 'wi-fi', 'parcare gratuita'], array_keys($codes['facilities']));
         self::assertSame('Wi-fi', $codes['facilities']['wi-fi'], 'the operator label is kept for the Unmapped page');
     }
@@ -90,6 +92,7 @@ final class EurositeFeatureAssignerTest extends TestCase
 
         self::assertSame([], $codes['stars']);
         self::assertSame([], $codes['board']);
+        self::assertSame([], $codes['room_type']);
         self::assertSame([], $codes['facilities']);
     }
 

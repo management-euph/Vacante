@@ -188,7 +188,7 @@ class ReassignFeaturesCommand extends AbstractCronCommand
 
         $featureMapper->assignPlaces($productId, $hotel);
 
-        // Boards — read from stored hotel_data JSON (no API call needed)
+        // Boards and room types — read from stored hotel_data JSON (no API call needed)
         $hotelData = fn_novoton_holidays_get_hotel_data($hotelId);
         if (is_array($hotelData)) {
             $boards = is_array($hotelData['boards'] ?? null) ? $hotelData['boards'] : [];
@@ -207,6 +207,7 @@ class ReassignFeaturesCommand extends AbstractCronCommand
                     $featureMapper->assignMultipleViaCore($productId, 'board', array_unique($boardCodes));
                 }
             }
+            $featureMapper->assignRoomTypes($productId, $hotelData, $normalizer);
         }
 
         // Facilities

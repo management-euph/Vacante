@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tygh\Addons\NovotonHolidays\Cron\Commands;
 
 use Tygh\Addons\NovotonHolidays\Services\Container;
+use Tygh\Addons\NovotonHolidays\Services\FeatureMapper;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FeatureCatalog;
 use Tygh\Addons\TravelCore\Services\FeatureMapper as CoreFeatureMapper;
@@ -72,7 +73,7 @@ class DiagnoseFeaturesCommand extends ReassignFeaturesCommand
         // 1. Which feature types can assign at all on this store.
         $this->output('== configured CS-Cart feature ids (0 = assignments for that type NO-OP) ==');
         foreach ([
-            'stars', 'property_type', 'board', 'travel_group',
+            'stars', 'property_type', 'board', 'room_type', 'travel_group',
             'hotel_facility', 'room_facility', 'beach_access', 'city', 'region',
         ] as $type) {
             $fid = CoreFeatureMapper::getFeatureId($type);
@@ -92,6 +93,10 @@ class DiagnoseFeaturesCommand extends ReassignFeaturesCommand
         $this->output('  ' . str_pad('boards', 15) . (count($boards) > 0
             ? count($boards) . ' in stored hotel_data'
             : '(none in stored hotel_data — re-sync hotel info to fill Mese)'));
+        $rooms = is_array($hotelData) ? FeatureMapper::roomTypes($hotelData, Container::getInstance()->novotonNormalizer()) : [];
+        $this->output('  ' . str_pad('rooms', 15) . ($rooms !== []
+            ? implode(', ', $rooms)
+            : '(none in stored hotel_data — re-sync hotel info to fill Tip cameră)'));
         $facilityCount = TypeCoerce::toInt(db_get_field(
             'SELECT COUNT(*) FROM ?:novoton_hotel_facilities WHERE hotel_id = ?s',
             $hotelId,

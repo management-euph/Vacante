@@ -6,6 +6,7 @@ namespace Tygh\Addons\TravelCore\Tests\Unit\Install;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\TravelCore\Install\StandardValues;
 
 /**
  * An update reaches the store's tables and values whichever of init.php /
@@ -89,7 +90,11 @@ final class InitFirstSchemaHealTest extends TestCase
         $added = self::positions('INSERT IGNORE INTO ?:travel_feature_map');
 
         self::assertCount(1, $removed);
-        self::assertCount(180, $added, 'every standard value');
+        self::assertCount(
+            count((array) (new \ReflectionClassConstant(StandardValues::class, 'VALUES'))->getValue()),
+            $added,
+            'every standard value',
+        );
         self::assertGreaterThan($removed[0], $added[0]);
     }
 }

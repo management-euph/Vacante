@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\NovotonHolidays\Services;
 
+use Tygh\Addons\TravelCore\Contracts\ProviderNormalizerInterface;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\FeatureMapper as CoreFeatureMapper;
 use Tygh\Addons\TravelCore\Traits\CsCartFeatureAssignment;
@@ -162,6 +163,42 @@ class FeatureMapper
     public function assignPlaces(int $productId, array $hotel): void
     {
         $this->assignPlaceNames($productId, 'novoton', ['city' => $hotel['city'] ?? '', 'region' => $hotel['region'] ?? '']);
+    }
+
+    /**
+     * The hotel's room types, from the room list hotelinfo gave it.
+     *
+     * @param array<array-key, mixed> $hotelData the stored hotel_data
+     */
+    public function assignRoomTypes(int $productId, array $hotelData, ProviderNormalizerInterface $normalizer): int
+    {
+        return $this->assignMultipleViaCore($productId, 'room_type', self::roomTypes($hotelData, $normalizer));
+    }
+
+    /**
+     * Each room says its type (<Type>). "SGL STUDIO", "SGL JUNIOR SUITE" and
+     * "SGL 1-BR SUITE" are typed SGL too, but they are another room sold to
+     * one person, not a single room: left out.
+     *
+     * @param array<array-key, mixed> $hotelData
+     *
+     * @return list<string>
+     */
+    public static function roomTypes(array $hotelData, ProviderNormalizerInterface $normalizer): array
+    {
+        // One room arrives as the room itself, not a list.
+        $only = TypeCoerce::toStringMap($hotelData['rooms'] ?? []);
+        $types = [];
+        foreach (isset($only['IdRoom']) ? [$only] : TypeCoerce::toRowList($hotelData['rooms'] ?? []) as $room) {
+            $code = $normalizer->normalizeRoomTypeCode($room['Type'] ?? '');
+            $another = $code === 'SGL'
+                && preg_match('/\b(?:STUDIO|SUITE|APP|BR|FAM\w*|VILLA|MAISONETTE)\b/i', TypeCoerce::toString($room['IdRoom'] ?? '')) === 1;
+            if ($code !== null && !$another) {
+                $types[$code] = $code;
+            }
+        }
+
+        return array_values($types);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\Eurosite\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\Eurosite\Api\EurositeNormalizer;
 
@@ -43,6 +44,27 @@ final class EurositeNormalizerTest extends TestCase
         self::assertSame('UAI', $this->n->normalizeBoardCode('Ultra All Inclusive'));
         self::assertSame('AI', $this->n->normalizeBoardCode('All Inclusive Plus'));
         self::assertNull($this->n->normalizeBoardCode('Unknown plan'));
+    }
+
+    /** @return list<array{0: string, 1: string|null}> room names of real Eurosite hotels => the room type */
+    public static function roomNames(): array
+    {
+        return [
+            ['Dubla sea view', 'DBL'], ['Dublă superioară', 'DBL'], ['Camera matrimoniala', 'DBL'], ['Queen cu balcon', 'DBL'], ['Dubla in regim single', 'DBL'],
+            ['Dubla standard vila', 'DBL'], ['Single park view', 'SGL'], ['Dubla Twin', 'TWIN'], ['Camera tripla cu balcon', 'TRP'], ['Cvadruplă', 'QUAD'],
+            ['Dubla quad superior', 'QUAD'], ['Apartament 1 dormitor', 'APT'], ['Family Apartment', 'APT'], ['Apartament in vila B', 'APT'], ['Penthouse suite', 'APT'],
+            ['Garsonieră', 'STUDIO'], ['Studio  single use', 'STUDIO'], ['Junior Suite', 'SUITE'], ['Suită 2 dormitoare', 'SUITE'], ['Family suite', 'SUITE'],
+            ['Family room park view', 'FAMILY'], ['Cameră de familie', 'FAMILY'], ['Dubla family', 'FAMILY'],
+            ['Maisonnette 2 dormitoare', 'MAISONETTE'], ['Suite duplex triple', 'MAISONETTE'], ['Vila cu 2 dormitoare', 'VILLA'],
+            // Names that say no type
+            ['Premium room', null], ['Camera standard cu balcon 3*', null], ['Pachet Aqua Detox Spa', null], ['Bungalow', null],
+        ];
+    }
+
+    #[DataProvider('roomNames')]
+    public function testARoomsNameSaysItsType(string $name, ?string $type): void
+    {
+        self::assertSame($type, $this->n->normalizeRoomTypeCode($name));
     }
 
     public function testRoomTypeCodes(): void

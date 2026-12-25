@@ -196,6 +196,18 @@ the suppliers' real data:
   free; Sphinx's "boarding-house" is a guest house.
 - Values made in a store before this stay there until they are deleted.
 
+**Room type is filled from the room lists** (25 Dec 2026, the owner's choice).
+Until then nothing wrote it. Novoton (`FeatureMapper::roomTypes()`): each
+room's own `<Type>` in the stored hotelinfo; "SGL STUDIO" is a studio sold to
+one person, not a single room. Eurosite (`EurositeNormalizer`): the room's
+name ("Dubla sea view", "Garsoniera"). Sphinx: not filled, its hotels come
+without a room list. Three values were added, FAMILY, MAISONETTE and VILLA,
+to the eight there were. On the suppliers' real lists: all 105 Novoton hotels
+that had rooms (of 250 asked) and 1,205 of 1,212 Eurosite hotels get at least
+one; 146 of Eurosite's 5,788 rooms say no type ("Premium room", spa packages)
+and are left out, not listed as unmapped. A hotel can have several, so the
+CS-Cart feature should be multiple checkboxes.
+
 **What the price includes is no feature** (24 Dec 2026, the owner's choice).
 "Included" and "Not included in the price" are gone from the Circuits tab.
 Each circuit has its own texts (over 1,671 circuits, 1,789 different ones

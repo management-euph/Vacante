@@ -164,8 +164,8 @@ return [
         'ro' => 'Reatribuire caracteristici',
     ],
     'novoton_holidays.dash_job_reassign_features_desc' => [
-        'en' => 'Re-applies stars, resort, boards and facilities to products',
-        'ro' => 'Reaplică stelele, stațiunea, tipurile de masă și facilitățile pe produse',
+        'en' => 'Re-applies stars, places, boards, room types and facilities to products',
+        'ro' => 'Reaplică stelele, orașul și regiunea, tipurile de masă, tipurile de cameră și facilitățile pe produse',
     ],
     'novoton_holidays.dash_job_backfill_images' => [
         'en' => 'Backfill images',
