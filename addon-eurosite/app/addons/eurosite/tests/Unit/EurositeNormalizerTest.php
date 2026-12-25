@@ -56,6 +56,8 @@ final class EurositeNormalizerTest extends TestCase
             ['Garsonieră', 'STUDIO'], ['Studio  single use', 'STUDIO'], ['Junior Suite', 'SUITE'], ['Suită 2 dormitoare', 'SUITE'], ['Family suite', 'SUITE'],
             ['Family room park view', 'FAMILY'], ['Cameră de familie', 'FAMILY'], ['Dubla family', 'FAMILY'],
             ['Maisonnette 2 dormitoare', 'MAISONETTE'], ['Suite duplex triple', 'MAISONETTE'], ['Vila cu 2 dormitoare', 'VILLA'],
+            // A short word inside another is no type: "ap" in "Apelor"
+            ['Dubla STEAUA APELOR 1 - 4*', 'DBL'], ['Tripla STEAUA APELOR 2 - 4*', 'TRP'], ['Suite STEAUA APELOR 2 - 4*', 'SUITE'],
             // Names that say no type
             ['Premium room', null], ['Camera standard cu balcon 3*', null], ['Pachet Aqua Detox Spa', null], ['Bungalow', null],
         ];
