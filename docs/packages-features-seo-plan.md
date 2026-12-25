@@ -112,8 +112,9 @@ As built:
   - A value with no feature of its own takes the one chosen for its detail
     the first time a sync gives a hotel that value, together with a variant
     there (`VariantResolver::ensureVariantExists()`), and is written in that
-    same sync. Sphinx does so only for places and facilities, and still makes
-    no facility in a feature before one is linked there. Its stars, property
+    same sync. Sphinx does so only for places and facilities. (It used to
+    make no facility in a feature before one was linked there, so a new store
+    with Sphinx alone never got any.) Its stars, property
     types, meal plans and travel groups get a variant in the chosen feature
     but no feature of their own. It links a value to the variant that has its
     name before it makes one.
@@ -161,6 +162,46 @@ by Novoton, Sphinx and Eurosite (`CsCartFeatureAssignment::assignPlaceNames()`):
   50 km from the hotel is another one. If nothing settles it the region stays
   empty. Novoton goes first because Sphinx's list has a few cities in the
   wrong region (Borovets in Kyustendil, Gabrovo in Kardzhali).
+
+**One name per place, airport and facility everywhere else** (24 Dec 2026,
+the owner's choice). The same problem in the other lists, found by comparing
+the suppliers' real data:
+
+- **Departure city** (packages and circuits) goes through `PlaceNames` too,
+  which now lists the Romanian towns with their letters: "Bucuresti",
+  "Bucharest" and "București" are one value.
+- **Countries visited** come in English from Sphinx. `WorldCountries` gives
+  each country its two names, in Romanian as people say it ("Olanda").
+- **Airports** are known by their code. `AirportNames` names each by the city
+  it serves ("AYT – Antalya"). Before, the name was the resort sold with the
+  flight, which gave 16 airports 183 values. Sphinx sends Oradea's code (OMR)
+  for flights from Baia Mare; `PackageHotelRoutes` corrects it to BAY.
+- `FeatureValueWriter::placeVariants()` first looks for a value the feature
+  has under any of the place's names, then makes one, in both languages.
+- **Facilities:** only known ones become values. A facility no list knows is
+  no longer registered by itself (`FeatureMapper::handleUnmapped()`): it waits
+  on Unmapped values, where the admin links it or makes a value of it. It
+  stays on the hotel's page, which shows the supplier's own text. Eurosite's
+  are free text: over its 898 hotels with a text, 201 list facilities, in 827
+  different phrases, many of them sentences or a bar's own name.
+  `EurositeFeatureAssigner::facilityKey()` leaves out remarks, prices and
+  counts ("5 piscine exterioare", "Masaj (contra cost)"), and the seeder knows
+  277 phrases: 927 of the 1,485 mentions get a value, up from 465. Parking,
+  Wi-Fi and internet that cost extra are kept apart from the free ones.
+- 17 standard values were added, and the standard values reach stores updated
+  by pulling code, not only new ones (`fn_travel_core_ensure_schema()`).
+- Three mistakes: Novoton's facility 27, "All Inclusive", is a meal plan and
+  no longer makes a facility called "27"; its "Parking" is no longer called
+  free; Sphinx's "boarding-house" is a guest house.
+- Values made in a store before this stay there until they are deleted.
+
+**What the price includes is no feature** (24 Dec 2026, the owner's choice).
+"Included" and "Not included in the price" are gone from the Circuits tab.
+Each circuit has its own texts (over 1,671 circuits, 1,789 different ones
+included and 535 not), so no list could hold them and no filter could use
+them. They stay two lists of their own in the database
+(`?:sphinx_circuits.details_json`), which the circuits sync fills, and are
+shown on the circuit's page and in its product's admin tab.
 
 **Transport and month values fill themselves in** (24 Dec 2026, the owner's
 choice, in place of the mockup's step 4 and of a "Link by name" button or
@@ -232,12 +273,12 @@ routes that reach the hotel (the `PackageRouteSet` the Packages tab reads).
 | Fact | Sphinx | Eurosite | Feature styles |
 |---|---|---|---|
 | Transport | `transport_type` (flight, bus) | `transport` (plane, bus) | found by name, created when missing, as for circuits |
-| Departure city | `departure_name` | `dep_city_name` | created when missing |
+| Departure city | `departure_name` | `dep_city_name` | one value per city (`PlaceNames`), created when missing |
 | Nights | route `duration` | the package-nights setting | Number (the shortest) or a list (each) |
 | Departure month | `available_dates` from today | `dates_json` from today | found by name, created when missing, as for circuits |
 | Package available | any date ahead | any date ahead | **single checkbox** (yes/no), new for this fact |
-| Departure airport | `departure_iata` + name | — | created when missing |
-| Arrival airport | `arrival_iata` + name | — | created when missing |
+| Departure airport | `departure_iata` | — | one value per airport (`AirportNames`), created when missing |
+| Arrival airport | `arrival_iata` | — | the same |
 
 - The writer: `CircuitFeatureAssigner`'s rules generalised (feature style
   decides the shape), plus the single checkbox for "Package available".
@@ -265,7 +306,7 @@ As built:
   airport.
 - `PackageFeatureFacts::fromRoutes()`, the same for every supplier: only a
   departure ahead counts, as on the hotel's page. Months run from this month
-  to a year ahead. Airports come only from flights, as "OTP – București".
+  to a year ahead. Airports come only from flights, by their code.
 - The writer is `PackageFeatureAssigner` on `FeatureValueWriter`, which was
   taken out of `CircuitFeatureAssigner` (circuits use it too). Nights: a
   Number feature gets the shortest stay, a Text feature every stay,

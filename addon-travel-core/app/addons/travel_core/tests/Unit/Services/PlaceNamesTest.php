@@ -24,6 +24,9 @@ final class PlaceNamesTest extends TestCase
             'one letter more' => [['NESSEBAR', 'Nesebar', 'НЕСЕБЪР'], 'nessebar', 'Nessebar', 'Nessebar'],
             'a town that is a region too' => [['BURGAS', 'Bourgas', 'БУРГАС'], 'burgas', 'Burgas', 'Burgas'],
             'a Turkish one Novoton sends in Bulgarian' => [['АНТАЛИЯ', 'Antalya', 'ANTALYA'], 'antalya', 'Antalya', 'Antalya'],
+            'where trips leave from' => [['Bucuresti', 'București', 'Bucureşti', 'Bucharest', 'BUCHAREST'], 'bucharest', 'Bucharest', 'București'],
+            'a Romanian town sent without its letters' => [['Timisoara', 'TIMISOARA', 'Timișoara'], 'timisoara', 'Timișoara', 'Timișoara'],
+            'one with a hyphen, or without' => [['Targu-Mures', 'Targu Mures', 'Târgu Mureș'], 'targu_mures', 'Târgu Mureș', 'Târgu Mureș'],
             'a word ending in "ия"' => [['СОФИЯ', 'SOFIA', 'Sofia'], 'sofia', 'Sofia', 'Sofia'],
         ];
     }
@@ -39,11 +42,27 @@ final class PlaceNamesTest extends TestCase
 
     public function testAPlaceNoListKnowsKeepsItsName(): void
     {
-        self::assertSame(['code' => 'poiana_brasov', 'en' => 'Poiana Brașov', 'ro' => 'Poiana Brașov'], PlaceNames::identify('Poiana Brașov'));
-        self::assertSame('poiana_brasov', PlaceNames::identify('POIANA BRASOV')['code'] ?? '', 'diacritics and capitals make no second place');
+        self::assertSame(['code' => 'sf_gheorghe_delta', 'en' => 'Sf. Gheorghe Deltă', 'ro' => 'Sf. Gheorghe Deltă'], PlaceNames::identify('Sf. Gheorghe Deltă'));
+        self::assertSame('sf_gheorghe_delta', PlaceNames::identify('SF. GHEORGHE DELTA')['code'] ?? '', 'diacritics and capitals make no second place');
         self::assertNotSame(PlaceNames::identify('Mamaia')['code'] ?? '', PlaceNames::identify('Mamaia Nord')['code'] ?? '');
         self::assertNull(PlaceNames::identify(''));
         self::assertNull(PlaceNames::identify(' - '));
+    }
+
+    /** A spelling listed for two places would give one of them the other's value. */
+    public function testNoSpellingMeansTwoPlaces(): void
+    {
+        $places = (new \ReflectionClassConstant(PlaceNames::class, 'PLACES'))->getValue();
+        $romania = (new \ReflectionClassConstant(PlaceNames::class, 'ROMANIA'))->getValue();
+        self::assertIsArray($places);
+        self::assertIsArray($romania);
+        $seen = [];
+        foreach ([...$places, ...array_map(static fn (string $name): array => [$name, $name, []], $romania)] as [$en, $ro, $others]) {
+            foreach (array_unique(array_map(PlaceNames::code(...), [$en, $ro, ...$others])) as $code) {
+                self::assertArrayNotHasKey($code, $seen, "{$en}: also {$code}");
+                $seen[$code] = $en;
+            }
+        }
     }
 
     /** @return array<string, array{0: string, 1: string}> */

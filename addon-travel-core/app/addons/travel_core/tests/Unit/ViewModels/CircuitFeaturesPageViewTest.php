@@ -36,7 +36,7 @@ final class CircuitFeaturesPageViewTest extends TestCase
         self::assertTrue($rows['countries']['choice']['misfit'], 'a number holds no country');
         self::assertTrue($rows['tags']['choice']['gone']);
         self::assertSame(0, $rows['stars']['choice']['feature_id']);
-        self::assertSame(['countries', 'month', 'departure_city', 'tags', 'included', 'not_included'], array_keys(array_filter(array_column($page['rows'], 'several', 'field'))), 'the ones with several values');
+        self::assertSame(['countries', 'month', 'departure_city', 'tags'], array_keys(array_filter(array_column($page['rows'], 'several', 'field'))), 'the ones with several values');
 
         self::assertSame(2, $page['apply']['count'], 'the transport and the city, which it shares');
         self::assertCount(4, $page['attention'], 'the unset ones in one line, then the city, the countries and the tags');

@@ -49,14 +49,29 @@ final class EurositeFeatureAssigner
     /**
      * The form facility labels are aliased in: lower case, Romanian
      * diacritics folded, spaces collapsed, trailing punctuation dropped.
+     *
+     * What the operator adds to a facility is left out: a remark in brackets
+     * ("Masaj (contra cost)", "Sala de conferinte (cca 120 locuri)"), a price
+     * remark ("Telefon contracost") and a count ("5 piscine exterioare").
+     * Parking and Wi-Fi keep whether they are free, a value of its own.
      */
     public static function facilityKey(string $label): string
     {
         $key = mb_strtolower(trim($label), 'UTF-8');
         $key = strtr($key, ['ă' => 'a', 'â' => 'a', 'î' => 'i', 'ș' => 's', 'ş' => 's', 'ț' => 't', 'ţ' => 't']);
-        $key = (string) preg_replace('/\s+/u', ' ', $key);
+        $key = (string) preg_replace(['/\bwi\s*-?\s*fi\b/u', '/\bcontracost\b/u'], ['wi-fi', 'contra cost'], $key);
 
-        return trim($key, " \t.,;:!");
+        $paid = str_contains($key, 'contra cost') || str_contains($key, 'cu taxa');
+        $free = !$paid && str_contains($key, 'gratuit');
+        // "Seif (la receptie)" is the hotel's, not the room's
+        $key = (string) preg_replace('/^seif \(\s*la receptie/u', 'seif la receptie (', $key);
+        $key = (string) preg_replace(['/\([^)]*\)?/u', '/\bcontra cost\b/u', '/^\d+\s+/u', '/\s+/u'], [' ', ' ', '', ' '], $key);
+        $key = trim($key, " \t.,;:!");
+        if (preg_match('/^(?:parcare|wi-fi|internet)\b/u', $key) === 1 && ($paid || ($free && !str_contains($key, 'gratuit')))) {
+            $key .= $paid ? ' contra cost' : ' gratuit';
+        }
+
+        return $key;
     }
 
     /**

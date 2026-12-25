@@ -165,6 +165,8 @@ class SphinxNormalizer implements ProviderNormalizerInterface
             'guesthouse' => 'guest_house',
             'pension' => 'guest_house',
             'pensiune' => 'guest_house',
+            'boarding-house' => 'guest_house',
+            'boarding_house' => 'guest_house',
             'chalet' => 'chalet',
             'cabana' => 'chalet',
             'motel' => 'motel',

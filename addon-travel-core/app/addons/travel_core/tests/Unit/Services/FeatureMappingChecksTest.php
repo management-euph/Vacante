@@ -97,7 +97,7 @@ final class FeatureMappingChecksTest extends TestCase
     /** What "Apply" says it skips is what the writers skip: the same store given to both. */
     public function testWhatIsSkippedIsWhatTheWritersSkip(): void
     {
-        $circuits = ['features' => ['transport' => 41, 'month' => 24, 'countries' => 44, 'included' => 40, 'not_included' => 40, 'tags' => 99, 'departure_city' => 10], 'values' => ['transport' => ['flight' => 701], 'month' => [5 => 9999]]];
+        $circuits = ['features' => ['transport' => 41, 'month' => 24, 'countries' => 44, 'tags' => 99, 'departure_city' => 10], 'values' => ['transport' => ['flight' => 701], 'month' => [5 => 9999]]];
         $packages = ['features' => ['transport' => 21, 'month' => 24, 'departure_city' => 10, 'nights' => 23, 'available' => 22, 'departure_airport' => 50], 'values' => ['month' => [5 => 605]]];
         $checks = FeatureChecks::store(['city' => 10], $circuits, $packages, [['feature_type' => 'hotel_facility', 'feature_id' => 50, 'values' => 1, 'name' => 'Spa']]);
 
@@ -109,7 +109,7 @@ final class FeatureMappingChecksTest extends TestCase
         }
 
         self::assertSame(
-            ['transport' => '', 'countries' => 'style', 'month' => '', 'departure_city' => '', 'tags' => 'gone', 'included' => '', 'not_included' => ''],
+            ['transport' => '', 'countries' => 'style', 'month' => '', 'departure_city' => '', 'tags' => 'gone'],
             array_intersect_key($skipped[FeatureUses::CIRCUITS], $circuits['features']),
             'a circuit is a product of its own: a feature the hotels use is still written, and flagged',
         );
@@ -130,9 +130,9 @@ final class FeatureMappingChecksTest extends TestCase
         DbStub::$query = static fn (string $q): int => str_contains($q, 'INSERT INTO ?:product_feature_variants ') ? 99 : 1;
         try {
             $circuitWriter = new CircuitFeatureAssigner($checks->circuits);
-            $circuitWriter->assign(5, new CircuitFeatureFacts(transport: 'flight', nights: 7, countries: ['Malta'], departureCities: ['București'], tags: ['City break'], months: [5], included: ['Zbor'], notIncluded: ['Vize']));
+            $circuitWriter->assign(5, new CircuitFeatureFacts(transport: 'flight', nights: 7, countries: ['Malta'], departureCities: ['București'], tags: ['City break'], months: [5]));
             $packageWriter = new PackageFeatureAssigner($checks->packages, null, [10, 50]);
-            $packageWriter->assign(6, new PackageFeatureFacts(transports: ['bus'], departureCities: ['București'], nights: [7], months: [5], available: true, departureAirports: ['OTP – București'], arrivalAirports: ['AYT – Antalya']));
+            $packageWriter->assign(6, new PackageFeatureFacts(transports: ['bus'], departureCities: ['București'], nights: [7], months: [5], available: true, departureAirports: ['OTP'], arrivalAirports: ['AYT']));
         } finally {
             DbStub::reset();
         }

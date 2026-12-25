@@ -65,7 +65,7 @@ final class AliasSeederTest extends TestCase
             => $type === 'stars' ? [1 => '11', 2 => '12', 3 => '13', 4 => '14', 5 => '15'] : [];
         $aliases = [];
         DbStub::$query = static function (string $q, mixed ...$p) use (&$aliases): int {
-            if (str_contains($q, 'travel_api_alias')) {
+            if (str_contains($q, 'INSERT INTO ?:travel_api_alias')) {
                 $aliases[] = [$p[1], $p[2], $p[0]];
             }
 
@@ -76,5 +76,29 @@ final class AliasSeederTest extends TestCase
 
         self::assertContains(['novoton', '3', 13], $aliases);
         self::assertCount(5, array_filter($aliases, static fn (array $a): bool => $a[2] >= 11 && $a[2] <= 15));
+    }
+
+    /** A store that had "Parking" as "Free Parking": the alias key holds the value, so the old link has to go. */
+    public function testParkingLeavesFreeParking(): void
+    {
+        DbStub::$getField = static fn (): string => '1';
+        DbStub::$getHashSingleArray = static fn (string $q, array $k, string $type): array => $type === 'hotel_facility' ? ['parking' => '40', 'free_parking' => '41'] : [];
+        $parking = [];
+        DbStub::$query = static function (string $q, mixed ...$p) use (&$parking): int {
+            if (str_starts_with($q, 'DELETE a FROM ?:travel_api_alias')) {
+                $parking[] = $q;
+            } elseif (str_contains($q, 'INSERT INTO ?:travel_api_alias') && $p[2] === '2') {
+                $parking[] = $p[0];
+            }
+
+            return 1;
+        };
+
+        AliasSeeder::seed('cscart_');
+
+        self::assertCount(2, $parking);
+        self::assertSame(40, $parking[0]);
+        self::assertStringContainsString("a.api_value = '2'", (string) $parking[1]);
+        self::assertStringContainsString("m.canonical_code = 'free_parking'", (string) $parking[1]);
     }
 }

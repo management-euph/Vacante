@@ -75,8 +75,8 @@ final class PackageFeatureAssignerTest extends TestCase
             nights: [5, 7, 10],
             months: [5, 6, 12],
             available: true,
-            departureAirports: ['OTP – București'],
-            arrivalAirports: ['AYT – Antalya'],
+            departureAirports: ['OTP'],
+            arrivalAirports: ['AYT'],
         );
     }
 
@@ -164,6 +164,28 @@ final class PackageFeatureAssignerTest extends TestCase
         $assigner->assign(5, new PackageFeatureFacts());
         self::assertSame(['transport' => PackageFeatureAssigner::REPORT_CLEARED], $assigner->report(), 'no transport at all');
         self::assertSame([[10, 5]], $this->cleared());
+    }
+
+    /** Two hotels, two suppliers, five ways to write it: one value per city and per airport, named in both languages. */
+    public function testOneValuePerCityAndPerAirport(): void
+    {
+        DbStub::$getArray = static fn (string $q): array => str_contains($q, 'product_feature_variant_descriptions') ? [['variant_id' => '700', 'variant' => 'Antalya (AYT)'], ['variant_id' => '701', 'variant' => 'Bucharest']] : [];
+        $assigner = self::assigner(['departure_city' => 20, 'arrival_airport' => 40]);
+
+        $assigner->assign(5, new PackageFeatureFacts(departureCities: ['Bucuresti', 'București', 'Timisoara'], arrivalAirports: ['AYT', 'HER'], available: true));
+        $assigner->assign(6, new PackageFeatureFacts(departureCities: ['BUCHAREST', 'Timișoara'], arrivalAirports: ['HER'], available: true));
+
+        $made = [];
+        $given = [];
+        foreach ($this->queries as [$q, $p]) {
+            if (str_contains($q, 'INSERT INTO ?:product_feature_variant_descriptions')) {
+                $made[] = $p[2];
+            } elseif (str_contains($q, 'INSERT INTO ?:product_features_values ?e ON DUPLICATE') && is_array($p[0]) && $p[0]['lang_code'] === 'en') {
+                $given[] = [$p[0]['product_id'], $p[0]['feature_id'], $p[0]['variant_id']];
+            }
+        }
+        self::assertSame(['Timișoara', 'Timișoara', 'HER – Heraklion', 'HER – Heraklion'], $made, 'Bucharest and Antalya are there, the second under the admin\'s own name');
+        self::assertSame([[5, 20, 701], [5, 20, 99], [5, 40, 700], [5, 40, 99], [6, 20, 701], [6, 20, 99], [6, 40, 99]], $given);
     }
 
     public function testTheNightsInTheFeaturesOwnStyle(): void

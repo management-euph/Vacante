@@ -96,7 +96,7 @@ final class NovotonAliasSeedData
     public static function hotelFacilityAliases(): array
     {
         return [
-            '2' => 'free_parking',          // Parking
+            '2' => 'parking',               // Parking
             '3' => 'pets_allowed',          // Pets
             '6' => 'entertainment',         // Entertainment
             '7' => 'pool',                  // Outdoor swimming pool
@@ -114,7 +114,7 @@ final class NovotonAliasSeedData
             '23' => 'disabled_access',       // Suitable for people with disabilities
             '25' => 'ski_lift_transfer',     // Transport to the lift
             '26' => 'family_rooms',          // Suitable for families with children
-            // 27 = All Inclusive — skipped (board type, not a facility)
+            // 27 = All Inclusive: a meal plan (NovotonNormalizer::normalizeFacilityCode())
             '29' => 'ev_charger',            // Electric Car Charger
             '30' => 'travel_sustainable',    // Travel Sustainable
         ];

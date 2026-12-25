@@ -188,21 +188,6 @@ final class Constants
         self::FEATURE_TYPE_BEACH_ACCESS,
     ];
 
-    /** Strict feature types: unknown codes are logged + skipped, never auto-created */
-    public const array STRICT_FEATURE_TYPES = [
-        self::FEATURE_TYPE_PROPERTY_RATING,
-        self::FEATURE_TYPE_MEALS,
-        self::FEATURE_TYPE_PROPERTY_TYPE,
-        self::FEATURE_TYPE_TRAVEL_GROUP,
-        self::FEATURE_TYPE_BEACH_ACCESS,
-    ];
-
-    /** Dynamic feature types: unknown codes are auto-registered in the mapping table */
-    public const array DYNAMIC_FEATURE_TYPES = [
-        self::FEATURE_TYPE_HOTEL_FACILITY,
-        self::FEATURE_TYPE_ROOM_FACILITY,
-    ];
-
     // ========== Age Type Mapping (Novoton API IdAge → label) ==========
 
     public const array AGE_TYPE_MAP = [

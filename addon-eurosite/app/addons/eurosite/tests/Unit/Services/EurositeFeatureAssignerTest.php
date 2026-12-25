@@ -6,6 +6,7 @@ namespace Tygh\Addons\Eurosite\Tests\Unit\Services;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\Eurosite\Install\EurositeAliasSeeder;
 use Tygh\Addons\Eurosite\Services\EurositeFeatureAssigner;
 use Tygh\Addons\Eurosite\Tests\Support\DbStub;
 use Tygh\Addons\TravelCore\Contracts\FeatureMapRepositoryInterface;
@@ -27,6 +28,34 @@ final class EurositeFeatureAssignerTest extends TestCase
         self::assertSame('piscina exterioara', EurositeFeatureAssigner::facilityKey('Piscină  exterioară'));
         self::assertSame('wi-fi', EurositeFeatureAssigner::facilityKey('Wi-fi'));
         self::assertSame('', EurositeFeatureAssigner::facilityKey(' ; '));
+    }
+
+    /** @return array<string, array{0: string, 1: string|null}> the operator's words (real hotels) => the facility, null for none */
+    public static function facilityWords(): array
+    {
+        return [
+            'a remark in brackets' => ['Masaj (contra cost)', 'massage'],
+            'one with a price' => ['Seif (contra cost: 5,5 euro/zi)', 'safe'],
+            'one cut in the middle' => ['Seif la receptie (contra', 'safety_deposit_box'],
+            'a price without brackets' => ['Telefon contracost', 'telephone'],
+            'a count' => ['5 piscine exterioare', 'pool'],
+            'both' => ['3 sali de conferinte (capacitate de pana la 130/40/30 locuri)', 'conference_rooms'],
+            'the hotel\'s safe, not the room\'s' => ['Seif (la receptie)', 'safety_deposit_box'],
+            'Wi-Fi, however written' => ['Wi - Fi', 'free_wifi'],
+            'Wi-Fi that costs is not free' => ['Wifi (contra cost)', 'internet'],
+            'Wi-Fi in the lobby is not the room\'s' => ['Wi-Fi in zonele publice (gratuit)', 'internet'],
+            'parking that costs is not free' => ['Parcare (contra cost)', 'parking'],
+            'parking that is free' => ['Parcare (gratuita)', 'free_parking'],
+            'the opposite of a facility' => ['Nu se accepta animale de companie', null],
+            'a sentence' => ['Hotelul are 6 etaje', null],
+            'a bar\'s own name' => ['Lobby bar Cleopatra', null],
+        ];
+    }
+
+    #[DataProvider('facilityWords')]
+    public function testWhatTheOperatorAddsIsLeftOut(string $label, ?string $facility): void
+    {
+        self::assertSame($facility, EurositeAliasSeeder::FACILITIES[EurositeFeatureAssigner::facilityKey($label)] ?? null);
     }
 
     public function testAHotelRowGivesEveryFeatureItsCodes(): void

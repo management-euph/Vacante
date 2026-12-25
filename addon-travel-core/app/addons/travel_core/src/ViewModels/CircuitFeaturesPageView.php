@@ -23,7 +23,7 @@ use Tygh\Addons\TravelCore\Services\FeatureUses;
 final class CircuitFeaturesPageView
 {
     /** The facts with several values: a list of checkboxes keeps them all, one with a single value only the first. */
-    private const array SEVERAL = ['countries', 'month', 'departure_city', 'tags', 'included', 'not_included'];
+    private const array SEVERAL = ['countries', 'month', 'departure_city', 'tags'];
 
     /**
      * @return array{

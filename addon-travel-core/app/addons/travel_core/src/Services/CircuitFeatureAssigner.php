@@ -16,9 +16,10 @@ use Tygh\Addons\TravelCore\Dto\Circuit\CircuitFeatureFacts;
  *
  *  - transport, month: the value the admin chose for it, else the feature's
  *    value of that name, created when missing (TripValueNames).
- *  - countries, departure city, tags, included, not included: open lists; a
- *    value the feature does not have yet is created (cut to the 255 letters a
- *    value name holds).
+ *  - countries, departure city, tags: open lists; a value the feature does
+ *    not have yet is created (cut to the 255 letters a value name holds).
+ *    A country or a city is one value however it is written (WorldCountries,
+ *    PlaceNames).
  *  - duration, difficulty, group size, stars: numbers, in the feature's own
  *    style: a Number feature gets the number (the lowest of the stars), a
  *    Text feature its words ("7 nights", "4 stars"), a list the value that
@@ -119,14 +120,22 @@ final class CircuitFeatureAssigner
             }
         }
 
-        foreach (['countries' => $facts->countries, 'departure_city' => $facts->departureCities, 'tags' => $facts->tags, 'included' => $facts->included, 'not_included' => $facts->notIncluded] as $field => $names) {
+        $words = [
+            'countries' => [$facts->countries, WorldCountries::identify(...)],
+            'departure_city' => [$facts->departureCities, PlaceNames::identify(...)],
+            'tags' => [$facts->tags, null],
+        ];
+        foreach ($words as $field => [$names, $place]) {
             if ($features[$field] <= 0) {
                 continue;
             }
             if ($names === []) {
                 $this->report[$field] = self::REPORT_NO_DATA;
             } else {
-                $written += $this->note($field, $this->writer->setVariants($productId, $features[$field], $this->writer->variantIds($features[$field], $names)));
+                $variants = $place !== null
+                    ? $this->writer->placeVariants($features[$field], $names, $place)
+                    : $this->writer->variantIds($features[$field], $names);
+                $written += $this->note($field, $this->writer->setVariants($productId, $features[$field], $variants));
             }
         }
 

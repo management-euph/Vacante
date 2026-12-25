@@ -124,6 +124,8 @@ final class SphinxAliasSeedData
             'guesthouse' => 'guest_house',
             'pension' => 'guest_house',
             'pensiune' => 'guest_house',
+            'boarding-house' => 'guest_house',
+            'boarding_house' => 'guest_house',
             'chalet' => 'chalet',
             'cabana' => 'chalet',
             'motel' => 'motel',
@@ -163,11 +165,13 @@ final class SphinxAliasSeedData
             '182' => 'bowling',
             '183' => 'game_room',
             '184' => 'aqua_park',
+            '185' => 'room_service',
             '186' => 'tennis',
             '187' => 'horse_riding',
             '188' => 'ski_school',
             '189' => 'bike_rental',
             '192' => 'relaxation_area',
+            '168' => 'beauty_salon',        // "Bărbier/salon de frumuseţe"
             // Parking & Transport
             '47' => 'free_parking',
             '48' => 'secured_parking',
@@ -191,9 +195,11 @@ final class SphinxAliasSeedData
             '104' => 'meeting_facilities',
             '105' => 'business_centre',
             '106' => 'fax',
+            '119' => 'lift',
             '128' => 'conference_rooms',
             '155' => 'front_desk_24h',     // "Receptie nonstop" = same as 24h front desk
             '156' => 'wake_up_service',
+            '169' => 'fax',                 // "Fax/copiator"
             '170' => 'wake_up_service',     // "Serviciu de trezire/ceas desteptator" = same
             '172' => 'conference_rooms',    // "Sali de conferinte si petreceri" = same
             '195' => 'business_centre',     // Duplicate business centre entry
@@ -201,6 +207,7 @@ final class SphinxAliasSeedData
             '198' => 'invoice_available',
             '201' => 'express_checkin',
             '202' => 'babysitting',
+            '200' => 'shared_lounge',
             // Outdoor
             '72' => 'outdoor_furniture',
             '75' => 'garden',
@@ -208,7 +215,6 @@ final class SphinxAliasSeedData
             '77' => 'sun_terrace',
             // Security
             '153' => 'security_24h',
-            '154' => 'soundproof_rooms',
             '159' => 'security_alarm',
             '166' => 'fire_extinguishers',
             '171' => 'co_detector',
@@ -258,6 +264,7 @@ final class SphinxAliasSeedData
             '145' => 'toilet_paper',
             '146' => 'flat_screen_tv',
             '147' => 'soundproofing',
+            '154' => 'soundproof_rooms',
             '149' => 'dressing_room',
             '150' => 'cable_channels',
             '151' => 'carpet',
@@ -269,11 +276,12 @@ final class SphinxAliasSeedData
             '162' => 'internet',
             '164' => 'games_puzzles',
             '165' => 'bedside_socket',
+            '167' => 'view',                // "Vedere la curtea interioară"
+            '177' => 'radio',
             '190' => 'mosquito_net',
             '191' => 'fridge',
             '193' => 'wine_champagne',
             '194' => 'wardrobe',
-            '200' => 'shared_lounge',
         ];
     }
 

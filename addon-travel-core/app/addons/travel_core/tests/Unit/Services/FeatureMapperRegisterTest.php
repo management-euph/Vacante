@@ -122,13 +122,26 @@ final class FeatureMapperRegisterTest extends TestCase
         self::assertNull(FeatureMapper::resolveOrRegister('novoton', 'city', 'SIDE'));
     }
 
-    public function testANewFacilityIsStillRegistered(): void
+    /** Eurosite's facilities are free text: each phrase would be one more value of the filter. */
+    public function testAnUnknownFacilityWaitsForTheAdmin(): void
     {
         $repo = $this->createMock(FeatureMapRepositoryInterface::class);
         $repo->method('hasInactiveAlias')->willReturn(false);
-        $repo->expects(self::once())->method('insertMapping')->willReturn(8);
+        $repo->expects(self::never())->method('insertMapping');
+        $repo->expects(self::once())->method('trackUnmapped')->with('eurosite', 'hotel_facility', 'etaje', 'Hotelul are 6 etaje');
         FeatureMapper::setRepository($repo);
 
-        self::assertSame(8, FeatureMapper::handleUnmapped('sphinx', 'hotel_facility', '12', 'Casino'));
+        self::assertNull(FeatureMapper::handleUnmapped('eurosite', 'hotel_facility', 'etaje', 'Hotelul are 6 etaje'));
+    }
+
+    /** "Create new" on the Unmapped values page. */
+    public function testTheAdminCanMakeAFacilityOfIt(): void
+    {
+        $repo = $this->createMock(FeatureMapRepositoryInterface::class);
+        $repo->expects(self::once())->method('insertMapping')->with('hotel_facility', 'aerobic', 'Aerobic', 'Aerobic', null)->willReturn(8);
+        $repo->expects(self::once())->method('deleteUnmapped')->with('eurosite', 'hotel_facility', 'aerobic');
+        FeatureMapper::setRepository($repo);
+
+        self::assertSame(8, FeatureMapper::registerUnmapped('eurosite', 'hotel_facility', 'aerobic', 'Aerobic'));
     }
 }

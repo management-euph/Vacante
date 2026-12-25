@@ -1187,8 +1187,8 @@ return [
         'ro' => 'Valoare trimisă',
     ],
     'travel_core.fm_unmapped_col_hotels' => [
-        'en' => 'Hotels',
-        'ro' => 'Hoteluri',
+        'en' => 'Times seen',
+        'ro' => 'De câte ori',
     ],
     'travel_core.fm_unmapped_col_last_seen' => [
         'en' => 'Last seen',
@@ -5182,16 +5182,16 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Numărul de nopți, în stilul caracteristicii: numărul pentru o caracteristică Număr, valoarea potrivită dintr-o listă (ex. „7 nopți”; creată dacă lipsește).',
     ],
     'travel_core.fmc_rule_countries' => [
-        'en' => 'Each destination is looked up in the static destinations and rolled up to its country. A missing value is created.',
-        'ro' => 'Fiecare destinație este căutată în destinațiile statice și ridicată la țara ei. O valoare lipsă este creată.',
+        'en' => 'Each destination is looked up in the static destinations and rolled up to its country, one value per country (Greece). A missing value is created.',
+        'ro' => 'Fiecare destinație este căutată în destinațiile statice și ridicată la țara ei, câte o valoare pe țară (Grecia). O valoare lipsă este creată.',
     ],
     'travel_core.fmc_rule_month' => [
         'en' => 'The months with a departure still on sale, found by name. A missing value is created. Refreshed on each circuits sync.',
         'ro' => 'Lunile cu o plecare încă la vânzare, găsite după nume. O valoare lipsă este creată. Actualizate la fiecare sincronizare a circuitelor.',
     ],
     'travel_core.fmc_rule_departure_city' => [
-        'en' => 'The cities the circuit leaves from, as the provider prices them. A missing value is created.',
-        'ro' => 'Orașele din care pleacă circuitul, așa cum le tarifează furnizorul. O valoare lipsă este creată.',
+        'en' => 'The cities the circuit leaves from, one value per city (Bucharest), however the provider writes it. A missing value is created.',
+        'ro' => 'Orașele din care pleacă circuitul, câte o valoare pe oraș (București), oricum îl scrie furnizorul. O valoare lipsă este creată.',
     ],
     'travel_core.fmc_rule_tags' => [
         'en' => 'The provider\'s tags, by name. A missing value is created.',
@@ -5312,22 +5312,6 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
     'travel_core.fmc_ungrouped' => [
         'en' => 'Ungrouped features',
         'ro' => 'Caracteristici fără grup',
-    ],
-    'travel_core.fmc_field_included' => [
-        'en' => 'Included in the price',
-        'ro' => 'Inclus în preț',
-    ],
-    'travel_core.fmc_field_not_included' => [
-        'en' => 'Not included in the price',
-        'ro' => 'Neinclus în preț',
-    ],
-    'travel_core.fmc_rule_included' => [
-        'en' => 'Each "included" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters.',
-        'ro' => 'Fiecare element „inclus” al circuitului, după titlu, ca o valoare a caracteristicii (folosiți o caracteristică cu căsuțe). O valoare lipsă este creată; un titlu este tăiat la 255 de litere.',
-    ],
-    'travel_core.fmc_rule_not_included' => [
-        'en' => 'Each "not included" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters.',
-        'ro' => 'Fiecare element „neinclus” al circuitului, după titlu, ca o valoare a caracteristicii (folosiți o caracteristică cu căsuțe). O valoare lipsă este creată; un titlu este tăiat la 255 de litere.',
     ],
     'travel_core.fmc_field_difficulty' => [
         'en' => 'Difficulty',
@@ -5613,8 +5597,8 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Fiecare mod în care se ajunge la hotel (bus, flight), găsit după nume. O valoare lipsă este creată.',
     ],
     'travel_core.fmp_rule_departure_city' => [
-        'en' => 'Every city a package leaves from (București, Cluj-Napoca). A missing value is created.',
-        'ro' => 'Fiecare oraș din care pleacă un pachet (București, Cluj-Napoca). O valoare lipsă este creată.',
+        'en' => 'Every city a package leaves from (Bucharest, Cluj-Napoca), one value per city, however the provider writes it. A missing value is created.',
+        'ro' => 'Fiecare oraș din care pleacă un pachet (București, Cluj-Napoca), câte o valoare pe oraș, oricum îl scrie furnizorul. O valoare lipsă este creată.',
     ],
     'travel_core.fmp_rule_nights' => [
         'en' => 'The stays on sale, in the feature\'s own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest.',
@@ -5629,12 +5613,12 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'ro' => 'Bifată cât timp hotelul are o plecare viitoare: un filtru „cu transport”.',
     ],
     'travel_core.fmp_rule_departure_airport' => [
-        'en' => 'Flights only: the airport\'s code and city (OTP – București). A missing value is created.',
-        'ro' => 'Doar zboruri: codul și orașul aeroportului (OTP – București). O valoare lipsă este creată.',
+        'en' => 'Flights only: one value per airport, its code and city (OTP – Bucharest). A missing value is created.',
+        'ro' => 'Doar zboruri: câte o valoare pe aeroport, codul și orașul lui (OTP – București). O valoare lipsă este creată.',
     ],
     'travel_core.fmp_rule_arrival_airport' => [
-        'en' => 'Flights only: where the flight lands (AYT – Antalya). A missing value is created.',
-        'ro' => 'Doar zboruri: unde aterizează zborul (AYT – Antalya). O valoare lipsă este creată.',
+        'en' => 'Flights only: where the flight lands (AYT – Antalya), one value per airport for all the resorts it serves. A missing value is created.',
+        'ro' => 'Doar zboruri: unde aterizează zborul (AYT – Antalya), câte o valoare pe aeroport pentru toate stațiunile deservite. O valoare lipsă este creată.',
     ],
     'travel_core.fmp_needs_checkbox' => [
         'en' => 'Cannot hold this detail: choose a single checkbox feature.',

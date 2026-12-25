@@ -288,6 +288,17 @@ final class PackageHotelRoutesTest extends TestCase
         self::assertCount(1, $arrays, 'no product asked, nothing read');
     }
 
+    /** Sphinx sends OMR, Oradea's airport, for flights from Baia Mare too. */
+    public function testBaiaMareHasItsOwnAirport(): void
+    {
+        $set = PackageHotelRoutes::build([3713], [], [
+            self::route('flight', 'Baia Mare', 'OMR', 3713, 'Antalya', ['2027-05-08'], 7),
+            self::route('flight', 'Oradea', 'OMR', 3713, 'Antalya', ['2027-05-08'], 7),
+        ], [], '2026-11-08', '');
+
+        self::assertSame([['BAY', 'BAY'], ['OMR', 'OMR']], array_map(static fn (PackageRoute $route): array => [$route->fromCode, $route->fromAirport], $set->routes));
+    }
+
     /** Sphinx gives every package fact, its flights' airports included. */
     public function testTheProviderGivesEveryPackageFact(): void
     {

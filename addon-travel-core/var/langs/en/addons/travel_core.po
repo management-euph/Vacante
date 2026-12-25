@@ -2063,8 +2063,8 @@ msgid "Value sent"
 msgstr "Value sent"
 
 msgctxt "Languages::travel_core.fm_unmapped_col_hotels"
-msgid "Hotels"
-msgstr "Hotels"
+msgid "Times seen"
+msgstr "Times seen"
 
 msgctxt "Languages::travel_core.fm_unmapped_col_last_seen"
 msgid "Last seen"
@@ -5691,16 +5691,16 @@ msgid "The number of nights, in the feature's own style: the number for a Number
 msgstr "The number of nights, in the feature's own style: the number for a Number feature, the matching value of a list (e.g. \"7 nights\"; created when missing)."
 
 msgctxt "Languages::travel_core.fmc_rule_countries"
-msgid "Each destination is looked up in the static destinations and rolled up to its country. A missing value is created."
-msgstr "Each destination is looked up in the static destinations and rolled up to its country. A missing value is created."
+msgid "Each destination is looked up in the static destinations and rolled up to its country, one value per country (Greece). A missing value is created."
+msgstr "Each destination is looked up in the static destinations and rolled up to its country, one value per country (Greece). A missing value is created."
 
 msgctxt "Languages::travel_core.fmc_rule_month"
 msgid "The months with a departure still on sale, found by name. A missing value is created. Refreshed on each circuits sync."
 msgstr "The months with a departure still on sale, found by name. A missing value is created. Refreshed on each circuits sync."
 
 msgctxt "Languages::travel_core.fmc_rule_departure_city"
-msgid "The cities the circuit leaves from, as the provider prices them. A missing value is created."
-msgstr "The cities the circuit leaves from, as the provider prices them. A missing value is created."
+msgid "The cities the circuit leaves from, one value per city (Bucharest), however the provider writes it. A missing value is created."
+msgstr "The cities the circuit leaves from, one value per city (Bucharest), however the provider writes it. A missing value is created."
 
 msgctxt "Languages::travel_core.fmc_rule_tags"
 msgid "The provider's tags, by name. A missing value is created."
@@ -5821,22 +5821,6 @@ msgstr "December"
 msgctxt "Languages::travel_core.fmc_ungrouped"
 msgid "Ungrouped features"
 msgstr "Ungrouped features"
-
-msgctxt "Languages::travel_core.fmc_field_included"
-msgid "Included in the price"
-msgstr "Included in the price"
-
-msgctxt "Languages::travel_core.fmc_field_not_included"
-msgid "Not included in the price"
-msgstr "Not included in the price"
-
-msgctxt "Languages::travel_core.fmc_rule_included"
-msgid "Each \"included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
-msgstr "Each \"included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
-
-msgctxt "Languages::travel_core.fmc_rule_not_included"
-msgid "Each \"not included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
-msgstr "Each \"not included\" item of the circuit, by its title, as one value of the feature (use a checkbox feature). A missing value is created; a title is cut at 255 letters."
 
 msgctxt "Languages::travel_core.fmc_type_C"
 msgid "Single checkbox (yes/no)"
@@ -6364,8 +6348,8 @@ msgid "Each way the hotel is reached (bus, flight), found by name. A missing val
 msgstr "Each way the hotel is reached (bus, flight), found by name. A missing value is created."
 
 msgctxt "Languages::travel_core.fmp_rule_departure_city"
-msgid "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
-msgstr "Every city a package leaves from (București, Cluj-Napoca). A missing value is created."
+msgid "Every city a package leaves from (Bucharest, Cluj-Napoca), one value per city, however the provider writes it. A missing value is created."
+msgstr "Every city a package leaves from (Bucharest, Cluj-Napoca), one value per city, however the provider writes it. A missing value is created."
 
 msgctxt "Languages::travel_core.fmp_rule_nights"
 msgid "The stays on sale, in the feature's own style: a Number feature gets the shortest, a Text feature lists them, checkboxes get each one (“7 nights”, created when missing), a one-value list the shortest."
@@ -6380,12 +6364,12 @@ msgid "Ticked while the hotel has a departure ahead: a “with transport” filt
 msgstr "Ticked while the hotel has a departure ahead: a “with transport” filter."
 
 msgctxt "Languages::travel_core.fmp_rule_departure_airport"
-msgid "Flights only: the airport's code and city (OTP – București). A missing value is created."
-msgstr "Flights only: the airport's code and city (OTP – București). A missing value is created."
+msgid "Flights only: one value per airport, its code and city (OTP – Bucharest). A missing value is created."
+msgstr "Flights only: one value per airport, its code and city (OTP – Bucharest). A missing value is created."
 
 msgctxt "Languages::travel_core.fmp_rule_arrival_airport"
-msgid "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
-msgstr "Flights only: where the flight lands (AYT – Antalya). A missing value is created."
+msgid "Flights only: where the flight lands (AYT – Antalya), one value per airport for all the resorts it serves. A missing value is created."
+msgstr "Flights only: where the flight lands (AYT – Antalya), one value per airport for all the resorts it serves. A missing value is created."
 
 msgctxt "Languages::travel_core.fmp_needs_checkbox"
 msgid "Cannot hold this detail: choose a single checkbox feature."

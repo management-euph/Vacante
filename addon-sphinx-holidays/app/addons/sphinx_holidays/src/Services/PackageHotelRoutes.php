@@ -174,12 +174,12 @@ final class PackageHotelRoutes
             $list[] = new PackageRoute(
                 transport: $transport,
                 fromName: TypeCoerce::toString($route['departure_name'] ?? ''),
-                fromCode: TypeCoerce::toString($route['departure_iata'] ?? ''),
+                fromCode: self::departureCode($route),
                 toName: TypeCoerce::toString($route['arrival_name'] ?? ''),
                 toCode: TypeCoerce::toString($route['arrival_iata'] ?? ''),
                 nights: [$nights],
                 dates: self::datesAhead(TypeCoerce::toString($route['available_dates'] ?? ''), $today),
-                fromAirport: $transport === PackageRoute::FLIGHT ? TypeCoerce::toString($route['departure_iata'] ?? '') : '',
+                fromAirport: $transport === PackageRoute::FLIGHT ? self::departureCode($route) : '',
                 toAirport: $transport === PackageRoute::FLIGHT ? TypeCoerce::toString($route['arrival_iata'] ?? '') : '',
             );
         }
@@ -195,6 +195,19 @@ final class PackageHotelRoutes
         }
 
         return new PackageRouteSet($places, $list, $syncedAt);
+    }
+
+    /**
+     * The code of the place a route leaves from. Sphinx gives Baia Mare the
+     * code of Oradea's airport (OMR); its own is BAY.
+     *
+     * @param array<string, mixed> $route
+     */
+    private static function departureCode(array $route): string
+    {
+        $code = TypeCoerce::toString($route['departure_iata'] ?? '');
+
+        return $code === 'OMR' && TypeCoerce::toString($route['departure_name'] ?? '') === 'Baia Mare' ? 'BAY' : $code;
     }
 
     /**

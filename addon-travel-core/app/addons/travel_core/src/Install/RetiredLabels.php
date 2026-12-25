@@ -20,8 +20,9 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * (their tiles and columns, the "With selected" buttons and their notices),
  * then the delete dialog's lines about a fixed list, whose values can't be
  * deleted any more, the feature group each Feature Mappings tab chose, with
- * all that measured the chosen features against it, and the Packages tab's
- * own words for what every tab checks now.
+ * all that measured the chosen features against it, the Packages tab's own
+ * words for what every tab checks now, and the Circuits tab's two rows for
+ * what the price includes and does not include.
  *
  * A label removed later goes on the list too, and VERSION changes, so every
  * store deletes it once. Runs from init.php in the admin area, once per
@@ -30,7 +31,7 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 final class RetiredLabels
 {
     /** The self-heal stamp: change it whenever NAMES grows. */
-    public const string VERSION = '8';
+    public const string VERSION = '9';
 
     /** @var list<string> */
     public const array NAMES = [
@@ -184,6 +185,11 @@ final class RetiredLabels
         'travel_core.fmh_field_resort',
         'travel_core.fmh_note_by_name',
         'travel_core.fmd_by_name_providers',
+        // What a circuit's price includes and does not: on its page, no feature
+        'travel_core.fmc_field_included',
+        'travel_core.fmc_field_not_included',
+        'travel_core.fmc_rule_included',
+        'travel_core.fmc_rule_not_included',
     ];
 
     /** @param string $tablePrefix the store's table prefix (config.table_prefix) */

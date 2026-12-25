@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Install;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\SphinxHolidays\Api\SphinxNormalizer;
 use Tygh\Addons\SphinxHolidays\Install\SphinxAliasSeedData;
@@ -34,6 +35,32 @@ final class SphinxAliasSeedDataTest extends TestCase
         }
         // Beach group is a declared-but-empty extension point.
         self::assertSame([], SphinxAliasSeedData::beachAccessAliases());
+    }
+
+    /** @return array<string, array{0: string, 1: array<int|string, string>}> */
+    public static function aliasGroups(): array
+    {
+        return [
+            'meal plans' => ['board', SphinxAliasSeedData::boardAliases()],
+            'rooms' => ['room_type', SphinxAliasSeedData::roomAliases()],
+            'property types' => ['property_type', SphinxAliasSeedData::propertyTypeAliases()],
+            'hotel facilities' => ['hotel_facility', SphinxAliasSeedData::hotelFacilityAliases()],
+            'room facilities' => ['room_facility', SphinxAliasSeedData::roomFacilityAliases()],
+        ];
+    }
+
+    /**
+     * A code in the wrong list links nothing, and its hotels get no value.
+     *
+     * @param array<int|string, string> $aliases
+     */
+    #[DataProvider('aliasGroups')]
+    public function testEveryCodeIsAStandardValueOfItsOwnList(string $type, array $aliases): void
+    {
+        $func = (string) file_get_contents(dirname(__DIR__, 7) . '/addon-travel-core/app/addons/travel_core/func.php');
+        foreach (array_unique($aliases) as $code) {
+            self::assertMatchesRegularExpression("/\\['{$type}',\\s*'{$code}',/", $func, "{$type}: {$code}");
+        }
     }
 
     public function testLoadBearingBoardMappingsSurviveTheExtraction(): void

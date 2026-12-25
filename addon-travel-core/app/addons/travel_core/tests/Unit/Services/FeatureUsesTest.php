@@ -25,7 +25,7 @@ final class FeatureUsesTest extends TestCase
         return new FeatureUses(
             [
                 FeatureUses::HOTELS => ['stars' => 9, 'city' => 10, 'board' => 0, 'hotel_facility' => 6, 'room_facility' => 6, 'beach_access' => 5],
-                FeatureUses::CIRCUITS => ['transport' => 21, 'included' => 40, 'not_included' => 40],
+                FeatureUses::CIRCUITS => ['transport' => 21, 'countries' => 40, 'departure_city' => 40],
                 FeatureUses::PACKAGES => ['transport' => 21, 'departure_city' => 10],
             ],
             [
@@ -64,8 +64,8 @@ final class FeatureUsesTest extends TestCase
     {
         $uses = self::uses();
 
-        self::assertSame(['circuits.not_included'], self::named($uses->clashes(FeatureUses::CIRCUITS, 'included', 40)));
-        self::assertSame(['circuits.included', 'circuits.not_included'], self::named($uses->clashes(FeatureUses::CIRCUITS, 'tags', 40)));
+        self::assertSame(['circuits.departure_city'], self::named($uses->clashes(FeatureUses::CIRCUITS, 'countries', 40)));
+        self::assertSame(['circuits.countries', 'circuits.departure_city'], self::named($uses->clashes(FeatureUses::CIRCUITS, 'tags', 40)));
         self::assertSame([], $uses->clashes(FeatureUses::HOTELS, 'hotel_facility', 6), 'the hotel and the room facilities are written together');
         self::assertSame(['hotels.hotel_facility', 'hotels.room_facility'], self::named($uses->clashes(FeatureUses::HOTELS, 'stars', 6)));
 

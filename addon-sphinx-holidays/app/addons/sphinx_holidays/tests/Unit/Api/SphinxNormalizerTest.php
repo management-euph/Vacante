@@ -178,6 +178,7 @@ class SphinxNormalizerTest extends TestCase
 
     public function testNormalizePropertyTypeAliases(): void
     {
+        $this->assertSame('guest_house', $this->normalizer->normalizePropertyType('boarding-house'), 'as Sphinx writes it');
         $this->assertSame('guest_house', $this->normalizer->normalizePropertyType('guesthouse'));
         $this->assertSame('guest_house', $this->normalizer->normalizePropertyType('pension'));
         $this->assertSame('guest_house', $this->normalizer->normalizePropertyType('pensiune'));

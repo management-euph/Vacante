@@ -30,7 +30,7 @@ final class PackageFeatureFactsTest extends TestCase
         $facts = self::facts([
             new PackageRoute('flight', 'București', 'OTP', 'Antalya', 'AYT', [10, 7], ['2026-11-30', '2027-06-12', '2027-05-01'], 'OTP', 'AYT'),
             new PackageRoute('bus', 'Cluj-Napoca', 'CLJ', 'Antalya', '', [5], ['2026-12-20']),
-            new PackageRoute('flight', 'Iași', 'IAS', 'Antalya', 'AYT', [7], ['2027-12-01'], 'IAS', 'AYT'),
+            new PackageRoute('flight', 'Iași', 'IAS', 'Side', 'AYT', [7], ['2027-12-01'], 'IAS', 'AYT'),
         ]);
 
         self::assertSame(['bus', 'flight'], $facts->transports, 'in the hotel page\'s order');
@@ -38,8 +38,8 @@ final class PackageFeatureFactsTest extends TestCase
         self::assertSame([5, 7, 10], $facts->nights, 'each stay once, shortest first');
         self::assertSame([5, 6, 12], $facts->months, 'December 2027 is more than a year ahead');
         self::assertTrue($facts->available);
-        self::assertSame(['IAS – Iași', 'OTP – București'], $facts->departureAirports);
-        self::assertSame(['AYT – Antalya'], $facts->arrivalAirports, 'each airport once');
+        self::assertSame(['IAS', 'OTP'], $facts->departureAirports, 'by code: the place named beside it is the supplier\'s, not the airport\'s');
+        self::assertSame(['AYT'], $facts->arrivalAirports, 'each airport once');
     }
 
     public function testOnlyADepartureAheadCounts(): void
@@ -63,7 +63,7 @@ final class PackageFeatureFactsTest extends TestCase
         ]);
 
         self::assertSame(['ROBCH1', 'ROCLJ'], $facts->departureCities);
-        self::assertSame(['CLJ'], $facts->departureAirports, 'a flight\'s airport alone when no place is named; never a coach\'s');
+        self::assertSame(['CLJ'], $facts->departureAirports, 'a flight\'s airport, in capitals; never a coach\'s');
         self::assertSame(['KVA'], $facts->arrivalAirports);
         self::assertSame([6, 12], $facts->months, 'a departure today counts');
     }
