@@ -100,15 +100,10 @@ class NovotonNormalizer implements ProviderNormalizerInterface
         return $id > 0 && $id !== self::ALL_INCLUSIVE_FACILITY ? (string) $id : null;
     }
 
+    /** A name ("GUEST HOUSE ELA"), or the type the hotel sync stored for it ("guest_house"). */
     #[\Override]
     public function normalizePropertyType(mixed $rawValue): ?string
     {
-        $trimmed = trim(TypeCoerce::toString($rawValue));
-
-        if ($trimmed === '') {
-            return null;
-        }
-
-        return (new PropertyTypeDetector())->detectFromName($trimmed);
+        return (new PropertyTypeDetector())->detectFromName(strtr(TypeCoerce::toString($rawValue), '_-', '  '));
     }
 }
