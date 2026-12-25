@@ -83,9 +83,10 @@ interface HotelRepositoryInterface extends CoreHotelRepositoryInterface
     /**
      * @param list<string> $excludeResorts
      * @param list<string>|null $onlyResorts null = every resort; a list = only these (the destination whitelist)
+     * @param bool $withoutPrices also the hotels Novoton still lists but has no prices for
      * @return list<HotelRow>
      */
-    public function findUnlinkedWithPrices(string $country, array $excludeResorts = [], int $limit = 0, ?array $onlyResorts = null): array;
+    public function findUnlinkedWithPrices(string $country, array $excludeResorts = [], int $limit = 0, ?array $onlyResorts = null, bool $withoutPrices = false): array;
     /**
      * @param list<string> $hotel_ids
      * @return array<string, array<string, mixed>>

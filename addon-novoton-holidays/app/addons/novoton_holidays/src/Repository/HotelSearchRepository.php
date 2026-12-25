@@ -38,6 +38,9 @@ class HotelSearchRepository implements HotelSearchRepositoryInterface
         has_room_price, packages_count, hotelinfo_synced_at, hotel_list_synced_at,
         last_price_check, created_at, updated_at';
 
+    /** A hotel this many days behind its country's newest hotel_list date has left the list (synced every 3 days). */
+    private const int LISTED_WITHIN_DAYS = 14;
+
     /**
      * @param array<string, mixed> $filters
      * @return list<array<string, mixed>>
@@ -131,17 +134,19 @@ class HotelSearchRepository implements HotelSearchRepositoryInterface
     /**
      * @param list<string> $excludeResorts
      * @param list<string>|null $onlyResorts null = every resort; a list = only these (the destination whitelist)
+     * @param bool $withoutPrices also the hotels Novoton still lists but has no prices for
      * @return list<array<string, mixed>>
      */
     #[\Override]
-    public function findUnlinkedWithPrices(string $country, array $excludeResorts = [], int $limit = 0, ?array $onlyResorts = null): array
+    public function findUnlinkedWithPrices(string $country, array $excludeResorts = [], int $limit = 0, ?array $onlyResorts = null, bool $withoutPrices = false): array
     {
-        $where = self::unlinkedWithPricesWhere($country, $excludeResorts, $onlyResorts);
+        $where = self::unlinkedWithPricesWhere($country, $excludeResorts, $onlyResorts, $withoutPrices);
         if ($where === null) {
             return [];
         }
 
-        $query = 'SELECT ' . self::LISTING_COLUMNS . ' FROM ?:novoton_hotels WHERE ' . $where . ' ORDER BY hotel_name';
+        $query = 'SELECT ' . self::LISTING_COLUMNS . ' FROM ?:novoton_hotels WHERE ' . $where
+            . ' ORDER BY ' . ($withoutPrices ? "(has_room_price = 'Y') DESC, " : '') . 'hotel_name';
         if ($limit > 0) {
             $query .= db_quote(' LIMIT ?i', $limit);
         }
@@ -150,28 +155,41 @@ class HotelSearchRepository implements HotelSearchRepositoryInterface
     }
 
     #[\Override]
-    public function countUnlinkedWithPrices(string $country, array $excludeResorts = [], ?array $onlyResorts = null): int
+    public function countUnlinkedWithPrices(string $country, array $excludeResorts = [], ?array $onlyResorts = null, bool $withoutPrices = false): int
     {
-        $where = self::unlinkedWithPricesWhere($country, $excludeResorts, $onlyResorts);
+        $where = self::unlinkedWithPricesWhere($country, $excludeResorts, $onlyResorts, $withoutPrices);
 
         return $where === null ? 0 : TypeCoerce::toInt(db_get_field('SELECT COUNT(*) FROM ?:novoton_hotels WHERE ' . $where));
     }
 
     /**
-     * Priced hotels of $country with no product yet, in the resorts asked
+     * Priced hotels of $country (with $withoutPrices, also those still in
+     * Novoton's list without prices) with no product yet, in the resorts asked
      * for: the hotels a product run would add. Quoted; null when no resort
      * is asked for (an empty $onlyResorts), so nothing can match.
      *
      * @param list<string> $excludeResorts
      * @param list<string>|null $onlyResorts
      */
-    private static function unlinkedWithPricesWhere(string $country, array $excludeResorts, ?array $onlyResorts): ?string
+    private static function unlinkedWithPricesWhere(string $country, array $excludeResorts, ?array $onlyResorts, bool $withoutPrices): ?string
     {
         if ($onlyResorts === []) {
             return null;
         }
 
         $where = db_quote("has_room_price = 'Y' AND country = ?s AND (product_id IS NULL OR product_id = 0)", $country);
+        if ($withoutPrices) {
+            // Without prices to prove it, a hotel must still be in Novoton's
+            // list: the row of one they dropped keeps its old sync date.
+            $where = db_quote(
+                "(has_room_price = 'Y' OR hotel_list_synced_at >= (
+                    SELECT DATE_SUB(MAX(listed.hotel_list_synced_at), INTERVAL ?i DAY) FROM ?:novoton_hotels listed WHERE listed.country = ?s
+                )) AND country = ?s AND (product_id IS NULL OR product_id = 0)",
+                self::LISTED_WITHIN_DAYS,
+                $country,
+                $country,
+            );
+        }
         if ($excludeResorts !== []) {
             $where .= db_quote(' AND (city NOT IN (?a) OR city IS NULL)', $excludeResorts);
         }

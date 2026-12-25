@@ -1412,6 +1412,14 @@ msgctxt "Languages::novoton_holidays.dob_validation_error"
 msgid "Please check the dates of birth entered."
 msgstr "Please check the dates of birth entered."
 
+msgctxt "SettingsOptions::novoton_holidays::add_hotels_without_prices"
+msgid "Also add hotels without prices"
+msgstr "Also add hotels without prices"
+
+msgctxt "SettingsTooltips::novoton_holidays::add_hotels_without_prices"
+msgid "Hotels are added as products once Novoton has prices for them. With this on, hotels without prices are added too, in the destinations chosen on the Destinations page only (until those are saved, this setting does nothing). At most 100 hotels per country each night, hotels with prices first. New products are disabled until you enable them."
+msgstr "Hotels are added as products once Novoton has prices for them. With this on, hotels without prices are added too, in the destinations chosen on the Destinations page only (until those are saved, this setting does nothing). At most 100 hotels per country each night, hotels with prices first. New products are disabled until you enable them."
+
 msgctxt "SettingsOptions::novoton_holidays::delete_products_on_uninstall"
 msgid "Delete products on uninstall"
 msgstr "Delete products on uninstall"
@@ -2103,6 +2111,14 @@ msgstr "Add products"
 msgctxt "Languages::novoton_holidays.dash_job_add_hotels_as_products_desc"
 msgid "Creates CS-Cart products for priced hotels, except in excluded resorts"
 msgstr "Creates CS-Cart products for priced hotels, except in excluded resorts"
+
+msgctxt "Languages::novoton_holidays.dash_job_complete_products"
+msgid "Complete products"
+msgstr "Complete products"
+
+msgctxt "Languages::novoton_holidays.dash_job_complete_products_desc"
+msgid "Fills the empty name, texts, category, photos and features of products with a Novoton code, with or without prices; nothing written is changed"
+msgstr "Fills the empty name, texts, category, photos and features of products with a Novoton code, with or without prices; nothing written is changed"
 
 msgctxt "Languages::novoton_holidays.dash_job_reassign_features"
 msgid "Reassign features"

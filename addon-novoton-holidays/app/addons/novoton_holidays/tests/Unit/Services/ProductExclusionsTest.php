@@ -63,7 +63,7 @@ final class ProductExclusionsTest extends TestCase
     public static function creators(): iterable
     {
         yield 'add_hotels_as_products' => ['src/Cron/Commands/AddProductsCommand.php', '$scope->productQuery($country, $extra_excluded)'];
-        yield 'legacy admin run_cron' => ['src/Services/AdminCronService.php', 'DestinationScope::current()->productQuery($country)'];
+        yield 'legacy admin run_cron' => ['src/Services/AdminCronService.php', '$scope->productQuery($country)'];
         yield 'offers_update' => ['src/Cron/Commands/OffersUpdateCommand.php', '$scope->allowsProduct('];
     }
 

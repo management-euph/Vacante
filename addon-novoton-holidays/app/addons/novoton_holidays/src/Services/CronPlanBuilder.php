@@ -41,7 +41,7 @@ final class CronPlanBuilder extends CronJobPlan
      * Read from each command's prerequisites — hotel info and prices need the
      * hotel list; add_hotels_as_products needs room_price ("run mode=room_price
      * first — it sets has_room_price=Y"); offers_update needs the baseline that
-     * add_hotels_as_products records; reassign_features and backfill_images
+     * add_hotels_as_products records; complete_products, reassign_features and backfill_images
      * work on linked products.
      *
      * @var array<string, list<string>>
@@ -50,7 +50,7 @@ final class CronPlanBuilder extends CronJobPlan
         'reference' => ['resort_list', 'list_facilities'],
         'hotels' => ['hotel_list', 'hotel_info_batched', 'hotel_facilities_batched', 'refresh_images', 'geocode_addresses'],
         'prices' => ['sync_priceinfo_batched', 'compute_prices', 'recompute_calendar_prices', 'room_price'],
-        'products' => ['add_hotels_as_products', 'reassign_features', 'backfill_images', 'offers_update'],
+        'products' => ['add_hotels_as_products', 'complete_products', 'reassign_features', 'backfill_images', 'offers_update'],
         'upkeep' => ['resinfo', 'cleanup'],
     ];
 
@@ -86,7 +86,7 @@ final class CronPlanBuilder extends CronJobPlan
      *
      * @var list<string>
      */
-    public const array HAS_STATUS = ['geocode_addresses', 'backfill_images', 'backfill_descriptions'];
+    public const array HAS_STATUS = ['geocode_addresses', 'backfill_images', 'backfill_descriptions', 'complete_products'];
 
     /**
      * Backlog jobs that answer force=1: redo every hotel, also the ones already done.
@@ -144,6 +144,7 @@ final class CronPlanBuilder extends CronJobPlan
         'recompute_calendar_prices' => ['cron' => '30 3 * * *', 'late_after_hours' => 48],
         'room_price' => ['cron' => '0 4 * * *', 'late_after_hours' => 48],
         'add_hotels_as_products' => ['cron' => '30 4 * * *', 'late_after_hours' => 48],
+        'complete_products' => ['cron' => '45 4 * * *', 'late_after_hours' => 48],
         'reassign_features' => ['cron' => '0 5 * * *', 'late_after_hours' => 48],
         'backfill_images' => ['cron' => '50 * * * *', 'late_after_hours' => 6],
         'offers_update' => ['cron' => '0 5,17 * * *', 'late_after_hours' => 14],

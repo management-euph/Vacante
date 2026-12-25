@@ -76,6 +76,20 @@ namespace Tygh\Addons\TravelCore\Tests\Unit\Functions {
             self::assertSame('hotel-and-spa-mamaia-romania', fn_travel_core_apply_seo_fields('unitslug', $hotel, 0, '7', 'en')['seo_name'] ?? null);
         }
 
+        /** A city named per language in the texts leaves the address as it was ("_slug"). */
+        public function testTheAddressMayUseItsOwnValues(): void
+        {
+            DbStub::$getField = static fn (): ?int => null;
+            $hotel = [
+                'name' => 'Admiral',
+                'city' => static fn (string $lang): string => $lang === 'ro' ? 'Nisipurile de Aur' : 'Golden Sands',
+                'country' => 'Bulgaria',
+                '_slug' => ['city' => 'GOLDEN SANDS'],
+            ];
+
+            self::assertSame('admiral-golden-sands-bulgaria', fn_travel_core_apply_seo_fields('unitslug', $hotel, 0, '476', 'ro')['seo_name'] ?? null);
+        }
+
         public function testAFreeAddressIsKept(): void
         {
             DbStub::$getField = static fn (): ?int => null;

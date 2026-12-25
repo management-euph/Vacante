@@ -269,7 +269,7 @@
             };
             var titleText = title === null ? keep : render(title, data);
             var metaText = meta === null ? keep : render(meta, data);
-            set('[data-seo-preview-url]', (config.store_url || '') + ' › ' + (slug === null ? keep : slugify(render(slug, data)) + '.html'));
+            set('[data-seo-preview-url]', (config.store_url || '') + ' › ' + (slug === null ? keep : slugify(render(slug, Object.assign({}, data, data._slug))) + '.html'));
             set('[data-seo-preview-title]', titleText.length > 70 ? titleText.slice(0, 67) + '…' : titleText);
             set('[data-seo-preview-desc]', metaText.length > 200 ? metaText.slice(0, 197) + '…' : metaText);
             set('[data-seo-preview-name]', name === null ? keep : render(name, data));

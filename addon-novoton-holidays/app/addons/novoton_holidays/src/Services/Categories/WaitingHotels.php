@@ -8,7 +8,8 @@ use Tygh\Addons\NovotonHolidays\Repository\HotelSearchRepositoryInterface;
 use Tygh\Addons\NovotonHolidays\Services\DestinationScope;
 
 /**
- * How many priced hotels are waiting to become products in the destinations
+ * How many priced hotels (all of them with "Also add hotels without
+ * prices") are waiting to become products in the destinations
  * sold: what the product runs would add once a root category is chosen. The
  * number the "no root category" warning shows.
  */
@@ -23,7 +24,7 @@ final class WaitingHotels
         foreach (array_unique(array_map(strtoupper(...), $countries)) as $country) {
             $query = $scope->productQuery($country);
             if (!$query['skip']) {
-                $waiting += $hotels->countUnlinkedWithPrices($country, $query['exclude'], $query['only']);
+                $waiting += $hotels->countUnlinkedWithPrices($country, $query['exclude'], $query['only'], $scope->addsHotelsWithoutPrices());
             }
         }
 

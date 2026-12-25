@@ -234,6 +234,16 @@ final class DestinationScope
             . HotelAvailabilityRepository::gateHiddenProductsSql(NovotonAvailabilitySource::PROVIDER) . ')))';
     }
 
+    /**
+     * "Also add hotels without prices" (settings), only with a saved
+     * whitelist: without one it would mean every hotel Novoton lists in the
+     * selected countries.
+     */
+    public function addsHotelsWithoutPrices(): bool
+    {
+        return $this->isConfigured() && ConfigProvider::isAddHotelsWithoutPrices();
+    }
+
     /** One hotel (offers_update): may it become a product? */
     public function allowsProduct(string $country, ?string $resort): bool
     {

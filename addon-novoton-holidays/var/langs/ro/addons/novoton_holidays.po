@@ -1104,6 +1104,14 @@ msgctxt "Languages::novoton_holidays.dob_validation_error"
 msgid "Please check the dates of birth entered."
 msgstr "Verificați datele de naștere introduse."
 
+msgctxt "SettingsOptions::novoton_holidays::add_hotels_without_prices"
+msgid "Also add hotels without prices"
+msgstr "Adaugă și hotelurile fără prețuri"
+
+msgctxt "SettingsTooltips::novoton_holidays::add_hotels_without_prices"
+msgid "Hotels are added as products once Novoton has prices for them. With this on, hotels without prices are added too, in the destinations chosen on the Destinations page only (until those are saved, this setting does nothing). At most 100 hotels per country each night, hotels with prices first. New products are disabled until you enable them."
+msgstr "Hotelurile sunt adăugate ca produse când Novoton are prețuri pentru ele. Cu opțiunea activă sunt adăugate și hotelurile fără prețuri, doar în destinațiile alese în pagina Destinații (până când acestea sunt salvate, opțiunea nu are efect). Cel mult 100 de hoteluri pe țară în fiecare noapte, întâi cele cu prețuri. Produsele noi sunt dezactivate până când le activați."
+
 msgctxt "SettingsOptions::novoton_holidays::delete_products_on_uninstall"
 msgid "Delete products on uninstall"
 msgstr "Șterge produsele la dezinstalare"
@@ -2103,6 +2111,14 @@ msgstr "Adăugare produse"
 msgctxt "Languages::novoton_holidays.dash_job_add_hotels_as_products_desc"
 msgid "Creates CS-Cart products for priced hotels, except in excluded resorts"
 msgstr "Creează produse CS-Cart pentru hotelurile cu prețuri, în afara stațiunilor excluse"
+
+msgctxt "Languages::novoton_holidays.dash_job_complete_products"
+msgid "Complete products"
+msgstr "Completare produse"
+
+msgctxt "Languages::novoton_holidays.dash_job_complete_products_desc"
+msgid "Fills the empty name, texts, category, photos and features of products with a Novoton code, with or without prices; nothing written is changed"
+msgstr "Completează numele, textele, categoria, fotografiile și caracteristicile lipsă ale produselor cu cod Novoton, cu sau fără prețuri; ce este deja scris rămâne neschimbat"
 
 msgctxt "Languages::novoton_holidays.dash_job_reassign_features"
 msgid "Reassign features"

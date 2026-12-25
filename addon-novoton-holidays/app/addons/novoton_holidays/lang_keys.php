@@ -159,6 +159,14 @@ return [
         'en' => 'Creates CS-Cart products for priced hotels, except in excluded resorts',
         'ro' => 'Creează produse CS-Cart pentru hotelurile cu prețuri, în afara stațiunilor excluse',
     ],
+    'novoton_holidays.dash_job_complete_products' => [
+        'en' => 'Complete products',
+        'ro' => 'Completare produse',
+    ],
+    'novoton_holidays.dash_job_complete_products_desc' => [
+        'en' => 'Fills the empty name, texts, category, photos and features of products with a Novoton code, with or without prices; nothing written is changed',
+        'ro' => 'Completează numele, textele, categoria, fotografiile și caracteristicile lipsă ale produselor cu cod Novoton, cu sau fără prețuri; ce este deja scris rămâne neschimbat',
+    ],
     'novoton_holidays.dash_job_reassign_features' => [
         'en' => 'Reassign features',
         'ro' => 'Reatribuire caracteristici',
