@@ -3836,6 +3836,11 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Cancel',
         'ro' => 'Anulează',
     ],
+    // The link beside the address on the booking page and the checkout card (components/address_line.tpl).
+    'travel_core.map' => [
+        'en' => 'Map',
+        'ro' => 'Hartă',
+    ],
     // The address on the hotel page, the booking pages and the checkout card (components/copy_address.tpl).
     'travel_core.copy_address' => [
         'en' => 'Copy address',

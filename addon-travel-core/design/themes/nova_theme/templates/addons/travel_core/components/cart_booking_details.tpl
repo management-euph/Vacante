@@ -91,10 +91,7 @@
                     {/if}
                 </span>
                 {if $tcc.hotel.location}
-                    <span class="travel-ccard-hotel__location">
-                        {include file="addons/travel_core/components/copy_address.tpl" ca_shown=$tcc.hotel.location ca_text=$tcc.hotel.copy_text}
-                        {if $tcc.hotel.map_url}<a class="travel-ccard-hotel__map" href="{$tcc.hotel.map_url|escape:html}" target="_blank" rel="noopener">{__("travel_core.pdpa_show_map")}</a>{/if}
-                    </span>
+                    {include file="addons/travel_core/components/address_line.tpl" al_shown=$tcc.hotel.location al_text=$tcc.hotel.copy_text al_map=$tcc.hotel.map_url}
                 {/if}
             </div>
         </div>

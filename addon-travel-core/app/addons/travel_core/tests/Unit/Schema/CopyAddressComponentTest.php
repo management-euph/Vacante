@@ -79,8 +79,7 @@ final class CopyAddressComponentTest extends TestCase
         return [
             'the hotel page' => ['blocks/product_templates/travelcore_design_a.tpl', 'ca_shown=$travel_hotel_location_line ca_text=$travel_hotel_copy_text|default:""'],
             'a hotel page of the theme\'s own' => ['hooks/products/main_info_title.post.tpl', 'ca_shown=$travel_hotel_location_line ca_text=$travel_hotel_copy_text|default:""'],
-            'the booking pages' => ['components/booking_sidebar.tpl', 'ca_shown=$tbs.location_line ca_text=$tbs.copy_text|default:""'],
-            'the checkout card' => ['components/cart_booking_details.tpl', 'ca_shown=$tcc.hotel.location ca_text=$tcc.hotel.copy_text'],
+            'the booking pages and the checkout card' => ['components/address_line.tpl', 'ca_shown=$al_shown|default:"" ca_text=$al_text|default:""'],
         ];
     }
 
@@ -92,6 +91,40 @@ final class CopyAddressComponentTest extends TestCase
 
         self::assertSame(1, substr_count($source, 'copy_address.tpl'));
         self::assertStringContainsString('{include file="addons/travel_core/components/copy_address.tpl" ' . $values . '}', $source);
+    }
+
+    /**
+     * The booking pages and the checkout card draw the address and its map by
+     * one component: the copy icon with the address, then the map as a link
+     * of its own, a word and the hotel page's pin. Its name for screen
+     * readers holds the word shown and says that a new tab opens.
+     */
+    public function testTheMapIsALinkOfItsOwnBesideTheAddress(): void
+    {
+        self::assertStringContainsString(
+            '{include file="addons/travel_core/components/address_line.tpl" al_shown=$tbs.location_line al_text=$tbs.copy_text|default:"" al_map=$tbs.map_url}',
+            self::template('components/booking_sidebar.tpl'),
+        );
+        self::assertStringContainsString(
+            '{include file="addons/travel_core/components/address_line.tpl" al_shown=$tcc.hotel.location al_text=$tcc.hotel.copy_text al_map=$tcc.hotel.map_url}',
+            self::template('components/cart_booking_details.tpl'),
+        );
+
+        $line = self::template('components/address_line.tpl');
+        self::assertStringContainsString('{if $al_map|default:""}<a class="travel-place__map" href="{$al_map|escape:html}" target="_blank" rel="noopener"', $line);
+        self::assertStringContainsString('aria-label="{__("travel_core.pdpa_show_map_new_tab")|escape:html}">{__("travel_core.map")}</a>{/if}', $line);
+        self::assertLessThan(strpos($line, '<a class="travel-place__map"'), strpos($line, '{include file="addons/travel_core/components/copy_address.tpl"'));
+
+        $labels = require dirname(__DIR__, 3) . '/lang_keys.php';
+        self::assertIsArray($labels);
+        self::assertSame(['en' => 'Map', 'ro' => 'Hartă'], $labels['travel_core.map'] ?? null);
+        self::assertStringContainsString('hartă', $labels['travel_core.pdpa_show_map_new_tab']['ro'] ?? '');
+
+        $css = dirname(__DIR__, 7) . '/addon-travel-core/design/themes/responsive/css/addons/travel_core/';
+        $pin = '~%s::before \{[^}]*?width: 16px;[^}]*?\n    mask: (url\("[^"]+"\))~';
+        self::assertSame(1, preg_match(sprintf($pin, '\.travel-place__map'), (string) file_get_contents($css . 'booking-pages.css'), $here));
+        self::assertSame(1, preg_match(sprintf($pin, '\.travel-pdpa-location__map'), (string) file_get_contents($css . 'design-a.css'), $hotelPage));
+        self::assertSame($hotelPage[1], $here[1], 'the same pin at the same size');
     }
 
     /** The hotel page's text to copy has the name the page has, the supplier's only when the product has none. */

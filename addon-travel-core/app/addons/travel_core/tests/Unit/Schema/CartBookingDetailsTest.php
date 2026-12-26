@@ -126,6 +126,7 @@ final class CartBookingDetailsTest extends TestCase
     {
         self::assertStringContainsString('.travel-ccard-hotel__name { font-size: 20px; font-weight: 700;', self::css());
         self::assertStringContainsString('.travel-ccard-hotel__name a { font-size: inherit; font-weight: inherit;', self::css());
+        self::assertStringContainsString('.travel-booking-page .travel-bsidebar-name a { font-size: inherit; font-weight: inherit;', self::css(), 'on the booking page too');
     }
 
     /**
@@ -205,7 +206,7 @@ final class CartBookingDetailsTest extends TestCase
     /**
      * The address under the hotel's name copies by a click (the shared
      * component, the name in front of what is copied), and the map is a link
-     * beside it, no longer the address itself.
+     * beside it (components/address_line.tpl, CopyAddressComponentTest).
      */
     public function testTheCheckoutCardsAddressCopiesAndTheMapIsBesideIt(): void
     {
@@ -213,10 +214,8 @@ final class CartBookingDetailsTest extends TestCase
 
         $location = strpos($card, '{if $tcc.hotel.location}');
         self::assertIsInt($location);
-        $block = substr($card, $location, (int) strpos($card, '</span>', $location) - $location);
-        self::assertStringContainsString('{include file="addons/travel_core/components/copy_address.tpl" ca_shown=$tcc.hotel.location ca_text=$tcc.hotel.copy_text}', $block);
-        self::assertStringContainsString('{if $tcc.hotel.map_url}<a class="travel-ccard-hotel__map" href="{$tcc.hotel.map_url|escape:html}" target="_blank" rel="noopener">{__("travel_core.pdpa_show_map")}</a>{/if}', $block);
-        self::assertLessThan(strpos($block, 'travel-ccard-hotel__map'), strpos($block, 'copy_address.tpl'));
+        $block = substr($card, $location, (int) strpos($card, '{/if}', $location) - $location);
+        self::assertStringContainsString('components/address_line.tpl" al_shown=$tcc.hotel.location al_text=$tcc.hotel.copy_text al_map=$tcc.hotel.map_url}', $block);
         self::assertGreaterThan(strpos($card, '<span class="travel-ccard-hotel__name">'), $location, 'under the name');
     }
 
@@ -501,7 +500,7 @@ final class CartBookingDetailsTest extends TestCase
             'travel_core.cancel_now_costs',
             'travel_core.cancel_now_full',
             'travel_core.change_selection',
-            'travel_core.pdpa_show_map',
+            'travel_core.map',
         ] as $key) {
             self::assertArrayHasKey($key, $vars, $key);
         }

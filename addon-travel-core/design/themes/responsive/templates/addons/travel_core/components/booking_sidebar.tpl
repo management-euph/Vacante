@@ -96,9 +96,8 @@
                 {/if}
             </h2>
 
-            {* A click on the address copies it (components/copy_address.tpl) *}
             {if $tbs.location_line || $tbs.map_url}
-                <p class="travel-hotel-location travel-bsidebar-location">{include file="addons/travel_core/components/copy_address.tpl" ca_shown=$tbs.location_line ca_text=$tbs.copy_text|default:""}{if $tbs.map_url}{if $tbs.location_line} - {/if}<a href="{$tbs.map_url|escape:html}" target="_blank" rel="noopener" class="travel-hotel-map-link">{__("travel_core.location_show_map")}</a>{/if}</p>
+                <p class="travel-hotel-location travel-bsidebar-location">{include file="addons/travel_core/components/address_line.tpl" al_shown=$tbs.location_line al_text=$tbs.copy_text|default:"" al_map=$tbs.map_url}</p>
             {/if}
 
             {* First features_max chips, the rest behind "+N more" (admin

@@ -31,15 +31,6 @@ final class SearchResultsCssTest extends TestCase
         self::assertSame(self::css('responsive'), self::css('nova_theme'));
     }
 
-    public function testTheBookingPagesMapLinkHasAPin(): void
-    {
-        // Map-pin before the booking page's "show map" link: a masked inline
-        // SVG tinted with currentColor (no external request).
-        $rule = self::extractRule(self::css('responsive'), '.travel-booking-page .travel-hotel-map-link::before');
-        self::assertStringContainsString('background-color: currentColor', $rule);
-        self::assertStringContainsString('mask: url("data:image/svg+xml,', $rule);
-    }
-
     public function testALiveSearchAndNoRoomsAreStyled(): void
     {
         $css = self::css('responsive');

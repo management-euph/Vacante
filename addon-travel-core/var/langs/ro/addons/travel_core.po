@@ -4626,6 +4626,10 @@ msgctxt "Languages::travel_core.edit_cancel"
 msgid "Cancel"
 msgstr "Anulează"
 
+msgctxt "Languages::travel_core.map"
+msgid "Map"
+msgstr "Hartă"
+
 msgctxt "Languages::travel_core.copy_address"
 msgid "Copy address"
 msgstr "Copiază adresa"

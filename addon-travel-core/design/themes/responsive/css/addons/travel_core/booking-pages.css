@@ -346,6 +346,8 @@
     font-weight: 800;
     line-height: 1.25;
 }
+/* The theme may give its links a font of their own: the name keeps the card's. */
+.travel-booking-page .travel-bsidebar-name a { font-size: inherit; font-weight: inherit; line-height: inherit; }
 .travel-booking-page .travel-bsidebar-location {
     margin: 0 0 10px;
     font-size: 13px;
@@ -1269,6 +1271,55 @@
     .travel-copy-on .travel-copy__btn { min-height: 36px; }
 }
 
+/* ── The address and the map beside it (components/address_line.tpl) ──
+   The dot between them hangs in the gap before the map's link. On a line of
+   its own the link starts at the edge, and the dot, outside the box, is cut
+   (overflow-x: clip; the 5 px leave the focus ring whole). The pin is the
+   hotel page's (design-a.css .travel-pdpa-location__map). */
+.travel-place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 22px;
+    margin: 0 -5px;
+    padding: 0 5px;
+    overflow-x: clip;
+}
+.travel-place .travel-place__map {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    border-radius: 4px;
+    color: #005fa8;
+    font-size: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.travel-place .travel-place__map:hover { text-decoration: underline; }
+.travel-place .travel-place__map:focus-visible { outline: 2px solid var(--nvt-info, #0071c2); outline-offset: 2px; }
+.travel-place__map::before {
+    content: "";
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.travel-copy + .travel-place__map::after {
+    content: "·";
+    position: absolute;
+    left: -14px;
+    color: #64748b;
+    font-weight: 700;
+}
+@media (pointer: coarse) {
+    .travel-place .travel-place__map { min-height: 36px; }
+}
+
 /* ── A booking in the cart is being changed (booking_change_banner.tpl) ──
    Above the search bar, and on top of the rooms once they are found: the
    page scrolls to them, so there it is seen and the first one goes. */
@@ -1352,9 +1403,7 @@ body:has(.travel-change--results) .travel-change--page { display: none; }
 /* The theme may give its links a font of their own: the name keeps the card's. */
 .travel-ccard-hotel__name a { font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; text-decoration: none; }
 .travel-ccard-hotel__name a:hover { text-decoration: underline; }
-.travel-ccard-hotel__location { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font-size: 14px; color: #374151; }
-.travel-ccard-hotel__map { display: inline-flex; align-items: center; min-height: 28px; font-weight: 600; color: #005fa8; text-decoration: none; }
-.travel-ccard-hotel__map:hover { text-decoration: underline; }
+.travel-ccard-hotel__text .travel-place { font-size: 14px; color: #374151; }
 
 /* Check-in → nights → check-out */
 .travel-ccard-dates {
