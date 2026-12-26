@@ -233,7 +233,8 @@
         var label = labelOf(radio);
         var box = radio.parentElement;
         if (!label || !box || label.parentElement !== box || !isShown(label)) return null;
-        if (!(radio.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING)) return null;
+        var parts = Array.from(box.children);
+        if (parts.indexOf(label) < parts.indexOf(radio)) return null;
         if (!said(label) || said(box) !== said(label)) return null;
         return all('input[type="radio"]', box).length === 1 ? { radio: radio, label: label, box: box } : null;
     }
