@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Services;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\NovotonHolidays\Services\HotelImageSync;
@@ -15,8 +16,9 @@ use Tygh\Addons\NovotonHolidays\Tests\Support\PhotoTable;
  * refresh must never add a photo the product already has, and never leave
  * the product with less: nothing new, nothing added or removed; Novoton's
  * photos are replaced only by new ones that arrived. They follow Novoton's
- * order, its first photo the main one. Photos added by hand are kept where
- * they are while "Keep photos added by hand" is on (the default).
+ * order with conference and meeting rooms last, the first photo the main one.
+ * Photos added by hand are kept where they are while "Keep photos added by
+ * hand" is on (the default).
  */
 #[RequiresPhpExtension('gd')]
 final class HotelImageSyncTest extends TestCase
@@ -162,6 +164,112 @@ final class HotelImageSyncTest extends TestCase
         $this->refresh(['/h/new-cover.jpg', '/h/3.jpg', '/h/1.jpg', '/h/2.jpg']);
         self::assertSame([self::photo(8), self::photo(3), self::photo(1), self::photo(2)], $this->product->gallery());
         self::assertSame($this->product->pairOf(self::photo(8)), $this->product->main());
+    }
+
+    /** Admiral (hotel 476): Novoton lists two conference halls before the hotel itself. */
+    public function testConferenceRoomsComeAfterAllOtherPhotos(): void
+    {
+        $listed = ['/h/admiralconferencehall01.jpg', '/h/admiralconferencehall02.jpg', '/h/ADMIRALGS101.jpg', '/h/ADMIRALGS102.jpg', '/h/admiralpool.jpg'];
+        foreach ($listed as $i => $path) {
+            $this->serve($path . '=' . ($i + 1));
+        }
+
+        $result = $this->refresh($listed);
+
+        self::assertSame([5, 5, 0], [$result['listed'], $result['added'], $result['removed']], 'every photo is on the product');
+        self::assertSame(array_map(self::photo(...), [3, 4, 5, 1, 2]), $this->product->gallery(), 'each group in Novoton\'s order');
+        self::assertSame($this->product->pairOf(self::photo(3)), $this->product->main(), 'ADMIRALGS101.jpg');
+        self::assertSame('unchanged', $this->refresh($listed)['outcome'], 'the next refresh finds them in place');
+    }
+
+    /**
+     * A hotel imported while a conference room could be the main photo: its
+     * next refresh, with nothing new in Novoton's list, puts it right.
+     */
+    public function testAHotelImportedEarlierGetsTheBetterMainPhotoAtItsNextRefresh(): void
+    {
+        $listed = ['/h/conference_1.jpg', '/h/hotel.jpg', '/h/pool.jpg'];
+        $this->serve('/h/conference_1.jpg=1', '/h/hotel.jpg=2', '/h/pool.jpg=3');
+        $this->refresh($listed);
+        foreach ([1, 2, 3] as $position => $seed) {
+            $this->product->setPosition(self::PRODUCT, $this->product->pairOf(self::photo($seed)), $position);
+        }
+        $this->product->makeMain(self::PRODUCT, $this->product->pairOf(self::photo(1)));
+        self::assertSame(array_map(self::photo(...), [1, 2, 3]), $this->product->gallery(), 'as it was imported: in Novoton\'s own order');
+
+        $result = $this->refresh($listed);
+
+        self::assertSame(['updated', 0, 0], [$result['outcome'], $result['added'], $result['removed']]);
+        self::assertSame([], $this->downloads);
+        self::assertSame(array_map(self::photo(...), [2, 3, 1]), $this->product->gallery());
+        self::assertSame($this->product->pairOf(self::photo(2)), $this->product->main());
+    }
+
+    /** A product made before Novoton's photos were remembered at all: the same, by content. */
+    public function testAProductWithNoRememberedPhotosIsPutRightToo(): void
+    {
+        $this->product->has(self::photo(1), main: true);
+        $this->product->has(self::photo(2));
+        $this->serve('/h/Meeting Room.jpg=1', '/h/hotel.jpg=2');
+
+        $result = $this->refresh(['/h/Meeting Room.jpg', '/h/hotel.jpg']);
+
+        self::assertSame([0, 2, 0], [$result['added'], $result['same'], $result['removed']]);
+        self::assertSame([self::photo(2), self::photo(1)], $this->product->gallery());
+        self::assertSame($this->product->pairOf(self::photo(2)), $this->product->main());
+    }
+
+    /** @return iterable<string, array{string, bool}> a file name, and whether it says conference or meeting room */
+    public static function fileNames(): iterable
+    {
+        foreach ([
+            'admiralconferencehall01.jpg', 'Conference-Room.JPG', 'conf-hall.jpg', 'conf_hall 2.jpg', 'confhall.jpg', 'hotelconf1.jpg',
+            'konferentna zala.jpg', 'Konferenzraum.jpg', 'sala_conferinte.jpg', 'CONGRESS CENTER.jpg', 'kongresna_zala.jpg', 'convention.jpg',
+            'MEETING_ROOM_1.jpg', 'meetingroom.jpg', 'seminar-room.jpg', 'boardroom.jpg', 'board-room.jpg', 'Board Room.jpg',
+        ] as $name) {
+            yield $name => [$name, true];
+        }
+        foreach ([
+            'confort-double.jpg', 'comfort room.jpg', 'Konfort-Zimmer.jpg', 'half-board-dinner.jpg', 'surfboard.jpg', 'dining-room.jpg',
+            'lobby_hall.jpg', 'confetti.jpg',
+        ] as $name) {
+            yield $name => [$name, false];
+        }
+    }
+
+    #[DataProvider('fileNames')]
+    public function testAConferenceRoomIsToldByItsFileName(string $name, bool $isEventRoom): void
+    {
+        // The folder is not the photo's name
+        $path = '/Congress Hotel/' . $name;
+        $this->serve($path . '=1', '/Congress Hotel/pool.jpg=2');
+
+        $this->refresh([$path, '/Congress Hotel/pool.jpg']);
+
+        self::assertSame($this->product->pairOf(self::photo($isEventRoom ? 2 : 1)), $this->product->main());
+    }
+
+    /** A hotel called "Congress": the word is in most of its file names and says nothing about the room. */
+    public function testAWordOfTheHotelsOwnNameMovesNothing(): void
+    {
+        $listed = ['/h/congress-lobby.jpg', '/h/congress-conference1.jpg', '/h/congress-pool.jpg', '/h/map.jpg'];
+        $this->serve('/h/congress-lobby.jpg=1', '/h/congress-conference1.jpg=2', '/h/congress-pool.jpg=3', '/h/map.jpg=4');
+
+        $this->refresh($listed);
+
+        self::assertSame(array_map(self::photo(...), [1, 3, 4, 2]), $this->product->gallery(), 'the map stays after the hotel; its real conference room is still last');
+        self::assertSame($this->product->pairOf(self::photo(1)), $this->product->main());
+    }
+
+    /** Nothing but conference rooms listed: they stay in Novoton's order, and one is the main photo. */
+    public function testOnlyConferenceRoomsStayAsListed(): void
+    {
+        $this->serve('/h/conference.jpg=1', '/h/meeting.jpg=2');
+
+        $this->refresh(['/h/conference.jpg', '/h/meeting.jpg']);
+
+        self::assertSame([self::photo(1), self::photo(2)], $this->product->gallery());
+        self::assertSame($this->product->pairOf(self::photo(1)), $this->product->main());
     }
 
     /**

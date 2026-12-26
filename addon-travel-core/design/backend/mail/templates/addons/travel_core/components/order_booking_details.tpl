@@ -16,6 +16,8 @@
  *                                            when > 0 an admin "View Booking #N"
  *                                            link renders. Pass 0 on the storefront.
  *   booking_label_prefix (string, default 'travel_core') langvar namespace.
+ *   booking_hotel_name   (string, default '') the hotel's name as the store shows
+ *                          it, instead of the supplier's kept on the order.
  *
  * Optional sections (ALL default-off so existing sphinx output is unchanged):
  *   booking_location_style ('' | 'paren' | 'inline') hotel_city/hotel_region/
@@ -54,8 +56,9 @@
     {$_co = $_be.check_out_formatted|default:$_be.check_out_short|default:$_be.check_out|default:''}
 {/if}
 {if $_be}
-    {if $_be.hotel_name}
-        <strong>{__("`$_bp`.hotel")}:</strong> {$_be.hotel_name|escape:'html'}{if $_loc_style === 'paren' && $_be.hotel_city} ({$_be.hotel_city|escape:'html'}){elseif $_loc_style === 'inline'}{if $_be.hotel_city}, {$_be.hotel_city|escape:'html'}{/if}{if $_be.hotel_region}, {$_be.hotel_region|escape:'html'}{/if}{if $_be.hotel_country}, {$_be.hotel_country|escape:'html'}{/if}{/if}<br>
+    {$_hotel = $booking_hotel_name|default:$_be.hotel_name|default:''}
+    {if $_hotel}
+        <strong>{__("`$_bp`.hotel")}:</strong> {$_hotel|escape:'html'}{if $_loc_style === 'paren' && $_be.hotel_city} ({$_be.hotel_city|escape:'html'}){elseif $_loc_style === 'inline'}{if $_be.hotel_city}, {$_be.hotel_city|escape:'html'}{/if}{if $_be.hotel_region}, {$_be.hotel_region|escape:'html'}{/if}{if $_be.hotel_country}, {$_be.hotel_country|escape:'html'}{/if}{/if}<br>
     {/if}
 
     <strong>{__("`$_bp`.check_in")}:</strong> {$_ci} |

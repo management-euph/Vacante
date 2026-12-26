@@ -4,7 +4,8 @@
     themes = this file + its nova_theme mirror, synced by `composer mirror`).
 
     Data contract: $travel_booking_sidebar, assigned from
-    Tygh\Addons\TravelCore\ViewModels\BookingSidebarViewModel::toViewArray().
+    fn_travel_core_booking_sidebar_view() (functions/booking_sidebar.php): a
+    BookingSidebarViewModel with the hotel page's own name on it.
     Every value arrives pre-formatted and pre-localized by the provider
     controller, so there is not a single provider branch in this markup — a
     field a provider cannot supply (package, features, cancellation) simply
@@ -48,21 +49,14 @@
     {* ── 1. Hotel ─────────────────────────────────────────────────────── *}
     <section class="travel-bcard travel-bcard--hotel">
         {* Hero: at most 400 x 264 (3:2), never stretched. CS-Cart makes and
-           caches that exact thumbnail (common/image.tpl calls
-           fn_image_to_display($images, 400, 264)), so the page no longer
-           loads the full gallery photo, and the img's width="400"
-           height="264" reserve its place before it loads (no layout shift).
-           A fixed size, not the store's list-thumbnail width: a wider setting
-           used to make the browser download more than the card can show. The
-           CSS keeps the ratio and lets `object-fit: cover` crop. *}
+           caches a thumbnail twice that wide, for sharp screens, so the page
+           does not load the full gallery photo. A fixed width, not the
+           store's list-thumbnail width. The CSS holds the 400:264 box before
+           the photo loads (no layout shift) and lets `object-fit: cover`
+           crop. *}
         {if $tbs.image_pair}
             <div class="travel-bsidebar-hero">
-                {include file="common/image.tpl"
-                    images=$tbs.image_pair
-                    image_width=400
-                    image_height=264
-                    no_ids=true
-                }
+                {include file="addons/travel_core/components/hotel_photo.tpl" pair=$tbs.image_pair width=800}
             </div>
         {elseif $tbs.image_url}
             <div class="travel-bsidebar-hero">
@@ -103,7 +97,7 @@
             </h2>
 
             {if $tbs.location_line || $tbs.map_url}
-                <p class="travel-hotel-location travel-bsidebar-location">{$tbs.location_line|escape:html}{if $tbs.map_url}{if $tbs.location_line} - {/if}<a href="{$tbs.map_url|escape:html}" target="_blank" rel="noopener" class="travel-hotel-map-link">{__("travel_core.location_show_map")}</a>{/if}</p>
+                <p class="travel-hotel-location travel-bsidebar-location">{include file="addons/travel_core/components/address_line.tpl" al_shown=$tbs.location_line al_text=$tbs.copy_text|default:"" al_map=$tbs.map_url}</p>
             {/if}
 
             {* First features_max chips, the rest behind "+N more" (admin

@@ -331,6 +331,15 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
     $view->assign('novoton_show_guest_title', ConfigProvider::isGuestTitleShown());
     $view->assign('novoton_show_guest_dob', ConfigProvider::isGuestBirthDateShown());
 
+    // The guests of the booking being changed, so nobody types them again;
+    // [] on any other new booking. Still a new booking: only edit_booking.php
+    // sets is_edit_mode.
+    $view->assign('guest_prefill', fn_travel_core_booking_change_guests(
+        TypeCoerce::toRowList($booking['rooms_data']),
+        $booking['check_in'],
+        PriceInfoFormatter::toInt($product_id),
+    ));
+
     // ── Shared 2-column summary sidebar (travel_core component) ───────────
     // Same builder as edit_booking: one page, one summary, whichever mode
     // rendered it.
@@ -346,8 +355,10 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
         PriceInfoFormatter::toFloat($booking['total_price']),
         defined('CART_PRIMARY_CURRENCY') ? TypeCoerce::toString(CART_PRIMARY_CURRENCY) : 'EUR',
     );
+    // From the booking, not the request, where rooms_data is still text: each
+    // room's guests are counted, and "Change your selection" searches them.
     $sidebarVm = NovotonBookingSidebarBuilder::sidebar(
-        $bookingData,
+        $booking,
         $headerVm,
         PriceInfoFormatter::toInt($product_id),
         TypeCoerce::toString($package_name),
@@ -369,7 +380,7 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
             : 0.0,
         $nvtOffer['label'],
     );
-    $view->assign('travel_booking_sidebar', $sidebarVm->toViewArray());
+    $view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view($sidebarVm));
 
     // Page setup
     $page_title = __('novoton_holidays.complete_booking');

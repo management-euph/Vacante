@@ -196,7 +196,8 @@ $sidebar = BookingSidebarBuilder::build(
     [],
     $hotelPage,
 );
-$view->assign('travel_booking_sidebar', $sidebar->toViewArray());
+// The hotel by its product's name, as its page and the cart have it.
+$view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view($sidebar));
 
 // One guest card per room, numbered across rooms (Guest 1…N), as the hotel form.
 $guestRooms = [];
@@ -213,6 +214,8 @@ foreach ($occupancy as $i => $room) {
     $seq += $room['adults'] + count($room['children_ages']);
 }
 $view->assign('eurosite_rooms', $guestRooms);
+// While a booking is being changed: its guests, so nobody types them again.
+$view->assign('eurosite_guest_prefill', fn_travel_core_booking_change_guests($guestRooms, $offer->hotel->checkIn, $cartProductId));
 // The title select, as the hotel form (the add-on's switch): each adult's
 // TGender. Every date of birth is asked here: the passenger list needs it.
 $view->assign('eurosite_show_guest_title', ConfigProvider::isGuestTitleShown());

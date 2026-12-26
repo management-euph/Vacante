@@ -19,8 +19,9 @@
  *   gb_label_prefix        (string, default 'travel_core') langvar namespace.
  *   gb_prefill             (map, default []) name/DOB prefill keyed like the
  *                          input names ("room1_adult_1" => [last_name,
- *                          first_name, dob]) — edit mode only; absent, every
- *                          value attribute resolves to ''.
+ *                          first_name, dob]): the guests of the booking
+ *                          edited or changed; absent, every value
+ *                          attribute resolves to ''.
  *   gb_roomless            (bool, default false) participant mode: field
  *                          names guests[adult_{i}] with NO room prefix.
  *   gb_show_adult_dob      (bool, default true) render adult DOB fields.

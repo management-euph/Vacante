@@ -26,7 +26,7 @@
             <summary class="travel-stay-summary__bar">
                 <span class="travel-stay-summary__photo">
                     {if $tss.hotel.image_pair}
-                        {include file="common/image.tpl" images=$tss.hotel.image_pair image_width=96 image_height=96 no_ids=true}
+                        {include file="addons/travel_core/components/hotel_photo.tpl" pair=$tss.hotel.image_pair width=192}
                     {else}
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg>
                     {/if}

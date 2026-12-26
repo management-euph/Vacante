@@ -29,6 +29,11 @@ final class CartBookingDetailsTest extends TestCase
         return (string) preg_replace('/\{\*.*?\*\}/s', '', $tpl);
     }
 
+    private static function css(): string
+    {
+        return str_replace("\r\n", "\n", (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/responsive/css/addons/travel_core/booking-pages.css'));
+    }
+
     public function testCardRendersThePreparedViewArrayOnly(): void
     {
         $card = self::code(self::tpl('components/cart_booking_details.tpl'));
@@ -81,19 +86,32 @@ final class CartBookingDetailsTest extends TestCase
      * REGRESSION: hiding every element before the sidebar card also hid the
      * core's remove button, so a travel line could not be removed at
      * checkout; and on phones, where the stay-summary block hides the card,
-     * the line showed nothing at all.
+     * the line showed nothing at all. The card opens with the hotel's photo,
+     * so the button sits on a white disc: a cross drawn straight on a photo
+     * is lost on half of them.
      */
     public function testCheckoutSummaryKeepsTheRemoveButton(): void
     {
-        $css = (string) file_get_contents(dirname(__DIR__, 6) . '/design/themes/responsive/css/addons/travel_core/booking-pages.css');
+        $css = self::css();
         $hide = ':not(li, .travel-ccard, a[href*="checkout.delete"], :has(a[href*="checkout.delete"])):has(~ .travel-ccard--sidebar) { display: none; }';
 
         // Every rule hiding the line spares the remove link (and a wrapper of it).
         self::assertSame(2, substr_count($css, $hide));
         self::assertSame(2, substr_count($css, ':has(~ .travel-ccard--sidebar)'));
-        // ... and it is placed in the card's corner, beside the title.
-        self::assertSame(2, substr_count($css, ':where(li, div):has(> .travel-ccard--sidebar) > :is(a[href*="checkout.delete"], :has(a[href*="checkout.delete"])) {'));
-        self::assertStringContainsString('.travel-ccard--sidebar .travel-ccard-title { padding-right: 44px; }', $css);
+        // ... and it is placed in the photo's corner, on its white disc.
+        $place = ':where(li, div):has(> .travel-ccard--sidebar) > :is(a[href*="checkout.delete"], :has(a[href*="checkout.delete"])) {';
+        self::assertSame(2, substr_count($css, $place));
+        $at = 0;
+        foreach (['wide', 'phone'] as $screen) {
+            $at = (int) strpos($css, $place, $at);
+            $rule = substr($css, $at, (int) strpos($css, '}', $at) - $at);
+            $at += strlen($place);
+            foreach (['position: absolute;', 'z-index: 1;', 'min-width: 32px;', 'min-height: 32px;', 'border-radius: 999px;', 'background: rgba(255, 255, 255, 0.94);'] as $declaration) {
+                self::assertStringContainsString($declaration, $rule, "{$screen}: {$declaration}");
+            }
+        }
+        // A hotel without a photo opens with its name: that keeps clear of the button.
+        self::assertStringContainsString('.travel-ccard--sidebar .travel-ccard-hotel__text:first-child { padding-right: 56px; }', $css);
 
         // On phones the line is hidden only while the card shows, i.e. when
         // the stay-summary block (which hides the card there) is absent.
@@ -101,6 +119,140 @@ final class CartBookingDetailsTest extends TestCase
         self::assertStringStartsWith('@media (max-width: 767px)', $phones);
         self::assertStringContainsString('body:not(:has(.travel-stay-summary)) :where(li, div) > ' . $hide, $phones);
         self::assertStringContainsString('body:has(.travel-stay-summary) .travel-ccard--sidebar { display: none; }', $css);
+    }
+
+    /** Found on a real store: the theme's own font for links drew the hotel's name thin and small. */
+    public function testTheHotelsNameKeepsTheCardsFontInALink(): void
+    {
+        self::assertStringContainsString('.travel-ccard-hotel__name { font-size: 20px; font-weight: 700;', self::css());
+        self::assertStringContainsString('.travel-ccard-hotel__name a { font-size: inherit; font-weight: inherit;', self::css());
+        self::assertStringContainsString('.travel-booking-page .travel-bsidebar-name a { font-size: inherit; font-weight: inherit;', self::css(), 'on the booking page too');
+    }
+
+    /**
+     * Found on a real store: asked for 400 x 264 of a 4:3 photo, CS-Cart put
+     * white beside it, and the checkout card showed a narrower photo with
+     * square corners. A thumbnail is asked by width alone, at most the
+     * photo's own, and the box crops it.
+     */
+    public function testAPhotoIsNeverAskedInAnotherShapeOrWiderThanItIs(): void
+    {
+        $photo = self::code(self::tpl('components/hotel_photo.tpl'));
+
+        self::assertStringContainsString('{$travel_photo_x = $pair.detailed.image_x|default:$pair.icon.image_x|default:0}', $photo);
+        self::assertStringContainsString('{if $travel_photo_x > 0 && $travel_photo_x < $width}{$width = $travel_photo_x}{/if}', $photo);
+        self::assertStringContainsString('{include file="common/image.tpl" images=$pair image_width=$width no_ids=true}', $photo);
+        foreach (['components/cart_booking_details.tpl', 'components/booking_sidebar.tpl', 'blocks/stay_summary.tpl'] as $page) {
+            $code = self::code(self::tpl($page));
+            self::assertStringContainsString('components/hotel_photo.tpl" pair=', $code, $page);
+            self::assertStringNotContainsString('common/image.tpl', $code, $page);
+        }
+        $css = self::css();
+        foreach (['.travel-ccard-hotel__photo img {', '.travel-booking-page .travel-bsidebar-hero img {', '.travel-stay-summary__photo img {'] as $rule) {
+            $start = strpos($css, $rule);
+            self::assertIsInt($start, $rule);
+            self::assertStringContainsString('object-fit: cover', substr($css, $start, (int) strpos($css, '}', $start) - $start), $rule);
+        }
+    }
+
+    /**
+     * The checkout card opens with the hotel's photo, as wide as the card:
+     * the booking page's own thumbnail, so CS-Cart makes one file for both,
+     * cropped to its box and never stretched. A hotel without a photo gets no
+     * empty box.
+     */
+    public function testTheCheckoutCardOpensWithTheHotelsPhoto(): void
+    {
+        $card = self::code(self::tpl('components/cart_booking_details.tpl'));
+
+        self::assertMatchesRegularExpression(
+            '~\{if \$tcc\.hotel\.image_pair\}\s*<div class="travel-ccard-hotel__photo">\s*\{include file="addons/travel_core/components/hotel_photo\.tpl" pair=\$tcc\.hotel\.image_pair width=800\}\s*</div>\s*\{/if\}~',
+            $card,
+        );
+        self::assertSame(1, substr_count($card, 'components/hotel_photo.tpl'));
+        $photo = strpos($card, 'travel-ccard-hotel__photo');
+        $name = strpos($card, '<span class="travel-ccard-hotel__name">');
+        $dates = strpos($card, '<div class="travel-ccard-dates">');
+        self::assertIsInt($photo);
+        self::assertIsInt($name);
+        self::assertIsInt($dates);
+        self::assertLessThan($name, $photo, 'the photo opens the card');
+        self::assertLessThan($dates, $name);
+
+        $css = self::css();
+        self::assertMatchesRegularExpression('/\n\.travel-ccard-hotel__photo \{ height: 224px;/', $css);
+        self::assertMatchesRegularExpression('/\n\.travel-ccard-hotel__photo img \{ display: block; width: 100%;[^}]*height: 100%; object-fit: cover; \}/', $css);
+        self::assertDoesNotMatchRegularExpression('/\n\.travel-ccard-hotel__photo \{[^}]*width: \d+px/', $css, 'as wide as the card, no small square');
+    }
+
+    /**
+     * "Your booking details" over a photo would only push it down: at the
+     * checkout the title is heard, not seen (clipped, never display: none).
+     * The cart page's card has no photo and keeps it on screen.
+     */
+    public function testTheCheckoutCardsTitleIsForScreenReadersOnly(): void
+    {
+        $card = self::code(self::tpl('components/cart_booking_details.tpl'));
+
+        self::assertStringContainsString('<div class="travel-ccard-title{if $tcc_sidebar} travel-ccard-title--unseen{/if}">{__("travel_core.your_booking_details")}</div>', $card);
+        self::assertStringContainsString('{$tcc_sidebar = $tcc_context == "sidebar"}', $card);
+
+        self::assertSame(1, preg_match('/\n\.travel-ccard-title--unseen \{([^}]*)\}/', self::css(), $unseen));
+        self::assertStringContainsString('clip: rect(0, 0, 0, 0)', $unseen[1]);
+        self::assertStringNotContainsString('display: none', $unseen[1]);
+        self::assertStringNotContainsString('visibility', $unseen[1]);
+    }
+
+    /**
+     * The address under the hotel's name copies by a click (the shared
+     * component, the name in front of what is copied), and the map is a link
+     * beside it (components/address_line.tpl, CopyAddressComponentTest).
+     */
+    public function testTheCheckoutCardsAddressCopiesAndTheMapIsBesideIt(): void
+    {
+        $card = self::code(self::tpl('components/cart_booking_details.tpl'));
+
+        $location = strpos($card, '{if $tcc.hotel.location}');
+        self::assertIsInt($location);
+        $block = substr($card, $location, (int) strpos($card, '{/if}', $location) - $location);
+        self::assertStringContainsString('components/address_line.tpl" al_shown=$tcc.hotel.location al_text=$tcc.hotel.copy_text al_map=$tcc.hotel.map_url}', $block);
+        self::assertGreaterThan(strpos($card, '<span class="travel-ccard-hotel__name">'), $location, 'under the name');
+    }
+
+    /**
+     * "Change your selection" is the checkout's: on the summary card and in
+     * the phone's stay-summary block, under what was chosen. The cart page
+     * and the order page get no such link, nor does a line whose booking is
+     * not in this visitor's cart (change_url empty).
+     */
+    public function testTheChangeLinkShowsAtTheCheckoutOnly(): void
+    {
+        $card = self::code(self::tpl('components/cart_booking_details.tpl'));
+
+        self::assertSame(1, substr_count($card, '$tcc.change_url|fn_url'));
+        self::assertMatchesRegularExpression(
+            '~\{if \(\$tcc_sidebar \|\| \$tcc_context == "summary"\) && \$tcc\.change_url\|default:""\}\s*<a class="travel-ccard-edit travel-ccard-change" href="\{\$tcc\.change_url\|fn_url\}" rel="nofollow">.*?\{__\("travel_core\.change_selection"\)\}\s*</a>\s*\{/if\}~s',
+            $card,
+        );
+        $link = (int) strpos($card, 'travel-ccard-change');
+        self::assertGreaterThan(strpos($card, '<ul class="travel-ccard-facts">'), $link, 'under the room, the meals and the guests');
+        self::assertLessThan(strpos($card, 'travel-ccard-guests'), $link);
+        // The stay-summary block draws the card in its "summary" form.
+        self::assertStringContainsString('tcc_context="summary"', self::tpl('blocks/stay_summary.tpl'));
+    }
+
+    /**
+     * The balance of a deposit booking is a line of its own, on the booked
+     * product: it says the product's name, as the hotel page does, and the
+     * supplier's only when the product has none.
+     */
+    public function testTheBalanceLineIsCalledByTheProductsName(): void
+    {
+        $card = self::code(self::tpl('components/cart_booking_details.tpl'));
+
+        self::assertStringContainsString('{$tcc_balance_name = fn_travel_core_product_display_name($product.product_id|default:0)|default:$product.extra.hotel_name|default:""}', $card);
+        self::assertStringContainsString('{$tcc_balance_name|escape:html}', $card);
+        self::assertStringNotContainsString('{$product.extra.hotel_name|escape:html}', $card);
     }
 
     public function testTravelCoreOwnsTheCheckoutHooksAndNovotonCopiesAreGone(): void
@@ -347,6 +499,8 @@ final class CartBookingDetailsTest extends TestCase
             'travel_core.cancel_then_pay',
             'travel_core.cancel_now_costs',
             'travel_core.cancel_now_full',
+            'travel_core.change_selection',
+            'travel_core.map',
         ] as $key) {
             self::assertArrayHasKey($key, $vars, $key);
         }

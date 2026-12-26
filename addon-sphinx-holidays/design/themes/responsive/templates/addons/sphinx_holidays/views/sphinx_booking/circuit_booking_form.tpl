@@ -81,7 +81,8 @@
                      show_adult_dob=$sphinx_show_guest_dob|default:true
                      adult_dob_required=$sphinx_show_guest_dob|default:true
                      child_dob_required=true
-                     guard_expected_ages=true}
+                     guard_expected_ages=true
+                     guest_prefill=$guest_prefill|default:[]}
         </div>
 
         {* Optional excursions and services, as whole-row cards: the ticked

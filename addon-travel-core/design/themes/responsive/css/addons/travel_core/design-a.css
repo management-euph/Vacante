@@ -1950,6 +1950,27 @@
     font-size: 16px;
     font-weight: 700;
 }
+/* "Aleasă acum": the option a booking being changed holds, in the button's
+   place (Results\CurrentChoice) */
+.travel-pdpa .travel-pdpa-now {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    box-sizing: border-box;
+    margin: 12px 0 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #eef2f6;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.travel-pdpa .travel-pdpa-now > .travel-pdpa-ico {
+    color: #1b7a3a;
+}
 .travel-pdpa .travel-pdpa-cta__note {
     display: inline-flex;
     align-items: center;
@@ -2139,6 +2160,15 @@
         min-width: 200px;
         margin-top: 0;
     }
+    /* "Aleasă acum" as wide as the button it stands for, or stands above */
+    .travel-pdpa .travel-pdpa-now {
+        justify-self: stretch;
+        min-width: 200px;
+        margin-top: 0;
+    }
+    .travel-pdpa .travel-pdpa-now + .travel-pdpa-till__btn {
+        margin-top: 4px;
+    }
     /* The till is a row here: "Fără anulare gratuită de azi" is a line of
        its own above the price and the button (board 14.8). */
     .travel-pdpa .travel-pdpa-tillwarn {
@@ -2205,7 +2235,8 @@
     .travel-pdpa .travel-pdpa-till:has(> .travel-pdpa-tillwarn) {
         flex-wrap: wrap;
     }
-    .travel-pdpa .travel-pdpa-till__btn {
+    .travel-pdpa .travel-pdpa-till__btn,
+    .travel-pdpa .travel-pdpa-now {
         min-width: 150px;
     }
     .travel-pdpa .travel-pdpa-tip__pop {

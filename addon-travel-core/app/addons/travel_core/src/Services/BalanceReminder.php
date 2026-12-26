@@ -6,6 +6,7 @@ namespace Tygh\Addons\TravelCore\Services;
 
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Repository\BalanceRepository;
+use Tygh\Addons\TravelCore\ViewModels\CartBookingCardFactory;
 
 /**
  * Cron "balances" (travel_core cron.php mode=balances, daily):
@@ -26,10 +27,14 @@ final class BalanceReminder
     /** @var callable(array<string, string>, string, string): bool */
     private $mailer;
 
+    /** @var \Closure(int, string): string */
+    private readonly \Closure $productName;
+
     /**
      * @param callable(array<string, string>, string, string): bool|null $mailer
      *                                                                           (mail, area, lang) — test seam; defaults to fn_send_mail
      * @param (\Closure(string): string)|null $url absolute storefront URL of a dispatch query
+     * @param (\Closure(int, string): string)|null $productName product id, language => its name on the store ('' when none)
      */
     public function __construct(
         private readonly BalanceRepository $repo = new BalanceRepository(),
@@ -37,8 +42,10 @@ final class BalanceReminder
         ?callable $mailer = null,
         private readonly ?\Closure $url = null,
         private readonly ?MoneyFormatter $money = null,
+        ?\Closure $productName = null,
     ) {
         $this->mailer = $mailer ?? static fn (array $mail, string $area, string $lang): bool => (bool) fn_send_mail($mail, $area, $lang);
+        $this->productName = $productName ?? static fn (int $productId, string $lang): string => CartBookingCardFactory::plainName(fn_get_product_name($productId, $lang));
     }
 
     /** @return array{reminded: int, overdue: int} */
@@ -93,7 +100,7 @@ final class BalanceReminder
         $link = $this->link($this->balances->payQuery(TypeCoerce::toInt($row['balance_id'] ?? 0), $orderId));
         $params = [
             '[name]' => trim(TypeCoerce::toString($row['firstname'] ?? '')),
-            '[hotel]' => TypeCoerce::toString($row['hotel_name'] ?? ''),
+            '[hotel]' => $this->bookingName($row, $lang),
             '[amount]' => $this->amount($row['amount'] ?? 0),
             '[total]' => $this->amount($row['full_amount'] ?? 0),
             '[deposit]' => $this->amount($row['deposit_amount'] ?? 0),
@@ -108,6 +115,21 @@ final class BalanceReminder
             'subject' => TypeCoerce::toString(__('travel_core.balance_reminder_subject', $params, $lang)),
             'body' => TypeCoerce::toString(__('travel_core.balance_reminder_body', $params, $lang)),
         ], 'C', $lang);
+    }
+
+    /**
+     * What the guest booked, by the name the store and their order have
+     * ("Admiral Hotel"); the record's own, the supplier's ("ADMIRAL"), only
+     * when the product is gone.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function bookingName(array $row, string $lang): string
+    {
+        $productId = TypeCoerce::toInt($row['product_id'] ?? 0);
+        $name = $productId > 0 ? ($this->productName)($productId, $lang) : '';
+
+        return $name !== '' ? $name : TypeCoerce::toString($row['hotel_name'] ?? '');
     }
 
     /** @param array<string, mixed> $row */

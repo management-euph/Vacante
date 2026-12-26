@@ -150,6 +150,33 @@ final class PackageHotelOffersTest extends TestCase
         self::assertNull(PackageHotelOffers::flight(['outbound' => [], 'inbound' => []]), 'a bus: no flight');
     }
 
+    /**
+     * The way back to the hotel's page asks for the day the package was
+     * searched for. A link without one gives the flight's or the coach's own
+     * day, not the check-in (after a night on the way, the day after).
+     */
+    public function testThePackageLeavesOnTheDaySearched(): void
+    {
+        $flight = self::offer('o1', 3612, 'STANDARD', 'AI', 1756);
+        $flight['hotel']['check_in'] = '2027-04-04';
+        // As packages/results gives a coach (Grand Platon, live): one ride each way.
+        $coach = ['flight' => null, 'bus' => [
+            'outbound' => ['departure' => ['name' => 'Bucuresti', 'datetime' => '2027-04-03T00:00:00+00:00'], 'arrival' => ['name' => 'Paralia Katerini', 'datetime' => '2027-04-04T00:00:00+00:00'], 'label' => 'Bucuresti - Riviera (Iesire Giurgiu)', 'bus_type' => 'Setra 52'],
+            'inbound' => ['departure' => ['name' => 'Paralia Katerini', 'datetime' => '2027-04-12T00:00:00+00:00'], 'arrival' => ['name' => 'Bucuresti', 'datetime' => '2027-04-12T00:00:00+00:00'], 'label' => 'Bucuresti - Riviera (Iesire Giurgiu)', 'bus_type' => 'Setra 52'],
+        ]] + $flight;
+        $stay = ['flight' => null, 'bus' => null] + $flight;
+
+        foreach ([$flight, $coach, $stay] as $offer) {
+            self::assertSame('2027-04-02', PackageHotelOffers::departureDate('2027-04-02', $offer));
+        }
+        foreach (['', 'tomorrow', '2027-4-3', '2027-02-30', '2027-04-02T10:00'] as $none) {
+            self::assertSame('2027-04-03', PackageHotelOffers::departureDate($none, $flight), "\"{$none}\", by plane");
+            self::assertSame('2027-04-03', PackageHotelOffers::departureDate($none, $coach), "\"{$none}\", by coach");
+            self::assertSame('2027-04-04', PackageHotelOffers::departureDate($none, $stay), "\"{$none}\", the stay alone");
+        }
+        self::assertSame('', PackageHotelOffers::departureDate('', []));
+    }
+
     public function testNoAnswerIsAnError(): void
     {
         $asked = [];

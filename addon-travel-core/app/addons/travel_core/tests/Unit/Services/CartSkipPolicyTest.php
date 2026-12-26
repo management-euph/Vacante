@@ -156,17 +156,23 @@ final class CartSkipPolicyTest extends TestCase
 
     /**
      * The shared actions row asks the policy too: the new booking's button
-     * label, and where an edit's "Back to booking details" and "Cancel"
-     * return, the very place a saved edit lands.
+     * label, and where an edit's "Cancel" returns, the very place a saved
+     * edit lands. It is the edit's one way back.
      */
     public function testTheSharedActionsRowAsksThePolicy(): void
     {
         $tpl = self::src('addon-travel-core/design/themes/responsive/templates/addons/travel_core/components/booking_form_actions.tpl');
 
         self::assertSame(1, substr_count($tpl, '{fn_travel_core_booking_cta_label($fa_addon)}'));
-        self::assertStringContainsString('{$fa_return = fn_travel_core_after_add_to_cart_url($fa_addon)}', $tpl);
-        self::assertSame(2, substr_count($tpl, 'href="{$fa_return|fn_url}"'), 'back link and Cancel');
         self::assertStringContainsString('{__("travel_core.save_changes")}', $tpl);
+
+        $start = strpos($tpl, '{if $fa_edit_mode|default:false}');
+        self::assertIsInt($start);
+        $edit = substr($tpl, $start, (int) strpos($tpl, '{else}', $start) - $start);
+        self::assertSame(1, substr_count($tpl, 'fn_travel_core_after_add_to_cart_url('));
+        self::assertSame(1, substr_count($edit, '<a '), 'one way back');
+        self::assertStringContainsString('<a href="{fn_travel_core_after_add_to_cart_url($fa_addon)|fn_url}" class="travel-btn--quiet">{__("travel_core.edit_cancel")}</a>', $edit);
+        self::assertStringNotContainsString('edit_back_to_booking', $tpl);
     }
 
     /** Error redirects stay on the cart: that is where the customer sees what went wrong. */

@@ -18,8 +18,11 @@ use Tygh\Tygh;
 use Tygh\Addons\SphinxHolidays\Services\CartService;
 use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\SphinxHolidays\Services\ConfigProvider;
+use Tygh\Addons\SphinxHolidays\Services\PackageHotelOffers;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
+use Tygh\Addons\TravelCore\Services\BookingChange;
+use Tygh\Addons\TravelCore\ViewModels\BookingSidebarFactory;
 use Tygh\Addons\SphinxHolidays\ViewModels\SphinxBookingSidebarBuilder;
 
 /** @var \Smarty $view */
@@ -37,6 +40,8 @@ $adults = max(1, RequestCoerce::int($_REQUEST, 'adults', 2));
 $children = max(0, RequestCoerce::int($_REQUEST, 'children'));
 $children_ages_str = RequestCoerce::string($_REQUEST, 'children_ages');
 $rooms = max(1, RequestCoerce::int($_REQUEST, 'rooms', 1));
+// The city it leaves from: the offer names only an airport or a stop.
+$departure_id = max(0, RequestCoerce::int($_REQUEST, 'departure_id'));
 
 try {
     $api = Container::getApi();
@@ -113,6 +118,7 @@ try {
     $pkgRoomsData = CartService::normalizeRoomsForDisplay(
         TypeCoerce::toRowList($hotelRooms), $adults, $children_ages_str
     );
+    $pkgDeparture = PackageHotelOffers::departureDate(RequestCoerce::string($_REQUEST, 'departure_date'), $offer);
 
     $view->assign('sphinx_package_booking', [
         'offer_id' => TypeCoerce::toString($offer['offer_id'] ?? $offer_id),
@@ -127,6 +133,8 @@ try {
         'rooms_data' => $pkgRoomsData,
         'meal_type' => TypeCoerce::toString($hotel['meal_type_name'] ?? ''),
         'transport_type' => $transportType,
+        'departure_id' => $departure_id,
+        'departure_date' => $pkgDeparture,
         'flight' => $flight,
         'bus' => $bus,
         'transfers' => $transfers,
@@ -168,7 +176,7 @@ try {
     // the hotel page builds it, with the trip's own parts: its kind, its
     // journeys and what the price includes. "Ofertă" and "Schimbați-vă
     // opțiunea" lead back to the hotel's page in this package's mode, on the
-    // same departure date and nights.
+    // same departure (city and date), nights and rooms.
     $pkgHotelId = TypeCoerce::toString($hotel['id'] ?? '');
     $pkgHotelName = TypeCoerce::toString($hotel['name'] ?? '');
     $pkgProductId = $cartService->resolveProductId(CartService::packageHotelId($verifyResult));
@@ -236,23 +244,33 @@ try {
             TypeCoerce::toRowList($transfers),
         ),
         TypeCoerce::toStringList($offer['not_included_services'] ?? null),
-        \Tygh\Addons\TravelCore\ViewModels\BookingSidebarFactory::changeSelectionUrl($pkgProductId, [
+        BookingSidebarFactory::changeSelectionUrl($pkgProductId, [
             'transport' => $transportType === 'hotel-only' ? '' : $transportType,
-            'departure_date' => $pkgCheckIn,
+            'departure_id' => $departure_id,
+            'departure_date' => $pkgDeparture,
             'nights' => $pkgNights,
-            'adults' => $adults,
-            'children' => $children,
-            'children_ages' => $children_ages_str,
-            'rooms' => $rooms,
+            // The bar reads its guests room by room: the offer says them.
+            ...BookingChange::guestParams([
+                'adults' => $adults,
+                'children' => $children,
+                'children_ages' => $children_ages_str,
+                'num_rooms' => $rooms,
+                'rooms_data' => $hotelRooms,
+            ]),
         ]),
     );
-    $view->assign('travel_booking_sidebar', $pkgSidebar->toViewArray());
+    // The hotel by its product's name, as its page and the cart have it: a
+    // package has no name of its own, the summary says its kind above it.
+    $view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view($pkgSidebar));
 
     $view->assign('sphinx_provider', 'sphinx');
     // packages/book wants every traveller's gender (m or f), children too: the
     // form always asks the title, which says it. An adult's date of birth
     // follows the add-on's switch (GuestFields).
     $view->assign('sphinx_show_guest_dob', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsAdultDob());
+    // The guests of the booking being changed, so nobody types them again: a
+    // child where one of their age was searched.
+    $view->assign('guest_prefill', fn_travel_core_booking_change_guests($pkgRoomsData, $pkgCheckIn, $pkgProductId));
 
 } catch (\Throwable $e) {
     fn_log_event('general', 'runtime', [

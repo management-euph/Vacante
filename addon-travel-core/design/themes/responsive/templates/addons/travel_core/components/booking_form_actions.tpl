@@ -10,10 +10,11 @@
     a phone the bottom bar's button is the one shown (booking-pages.css);
     this one stays in the page, because the bar clicks it.
 
-    Editing a cart line's guests: "Back to booking details" and "Cancel"
-    return, unsaved, to where the booking is shown: the cart, or the
-    checkout when the add-on skips the cart (CartSkipPolicy, the very place
-    a saved edit lands). The main button saves the changes.
+    Editing a cart line's guests: "Cancel", a quiet button of the main
+    one's height, returns unsaved to where the booking is shown: the cart,
+    or the checkout when the add-on skips the cart (CartSkipPolicy, the very
+    place a saved edit lands). One way back, so no "Back to…" link beside
+    it. The main button saves the changes.
 
     Parameters:
       fa_addon         (string, required) the provider add-on: novoton_holidays,
@@ -29,13 +30,9 @@
                        "Continue to payment".
 *}
 {if $fa_edit_mode|default:false}
-    {$fa_return = fn_travel_core_after_add_to_cart_url($fa_addon)}
     <div class="travel-form-actions travel-form-actions--cta travel-form-actions--edit">
-        <a href="{$fa_return|fn_url}" class="travel-btn-back">&larr; {__("travel_core.edit_back_to_booking")}</a>
-        <span class="travel-form-actions__buttons">
-            <a href="{$fa_return|fn_url}" class="travel-btn--secondary">{__("travel_core.edit_cancel")}</a>
-            <button type="submit" class="travel-btn--primary{if $fa_button_class|default:""} {$fa_button_class|escape:html}{/if}"{if $fa_button_id|default:""} id="{$fa_button_id|escape:html}"{/if}>{__("travel_core.save_changes")}</button>
-        </span>
+        <a href="{fn_travel_core_after_add_to_cart_url($fa_addon)|fn_url}" class="travel-btn--quiet">{__("travel_core.edit_cancel")}</a>
+        <button type="submit" class="travel-btn--primary{if $fa_button_class|default:""} {$fa_button_class|escape:html}{/if}"{if $fa_button_id|default:""} id="{$fa_button_id|escape:html}"{/if}>{__("travel_core.save_changes")}</button>
     </div>
 {else}
     {$fa_total = $travel_booking_sidebar.total|default:""}

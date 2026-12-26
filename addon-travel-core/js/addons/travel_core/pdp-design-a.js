@@ -1104,7 +1104,7 @@
     /**
      * Which rooms show: while filtering, every room with a matching option;
      * else the first ROOMS_SHOWN in the list's order, all once "see all" was
-     * pressed.
+     * pressed, and always the room "Chosen now" (Results\CurrentChoice).
      */
     function showRooms(section) {
         var filters = filtersOf(section);
@@ -1113,7 +1113,7 @@
         var shown = 0;
         var rest = [];
         each(section, '[data-travel-room]', function (room) {
-            var show = filtering ? bestOption(room, filters) !== null : open || shown < ROOMS_SHOWN;
+            var show = filtering ? bestOption(room, filters) !== null : open || shown < ROOMS_SHOWN || room.hasAttribute('data-travel-current');
             if (!show && !filtering) {
                 rest.push(room);
             }
@@ -1129,13 +1129,24 @@
         });
     }
 
-    /** A filter changed: every room with a match gets its cheapest match chosen. */
+    /**
+     * A filter changed: every room with a match gets its cheapest match
+     * chosen. With no filter left the room "Chosen now" goes back to the
+     * option the guest has.
+     */
     function filterRooms(section) {
         var filters = filtersOf(section);
+        var filtering = filters.meal !== '' || filters.chips.length > 0;
         each(section, '[data-travel-room]', function (room) {
             var best = bestOption(room, filters);
-            if (best !== null && best.index !== chosenIndex(room)) {
-                choose(room, best.index, true);
+            if (best === null) {
+                return;
+            }
+            var index = !filtering && room.hasAttribute('data-travel-current')
+                ? toInt(room.getAttribute('data-travel-current'))
+                : best.index;
+            if (index !== chosenIndex(room)) {
+                choose(room, index, true);
             }
         });
         showRooms(section);
@@ -1446,6 +1457,7 @@
             sort: select ? select.value : 'low',
             open: section.hasAttribute('data-travel-open'),
             chosen: {},
+            picked: {},
             focus: null,
         };
         each(section, '[data-travel-room]', function (room) {
@@ -1453,6 +1465,7 @@
             var option = radio ? radio.closest('[data-travel-option]') : null;
             if (option) {
                 state.chosen[room.getAttribute('data-room-key') || ''] = option.getAttribute('data-key') || '';
+                state.picked[room.getAttribute('data-room-key') || ''] = room.hasAttribute('data-travel-picked') || room.hasAttribute('data-travel-kept');
             }
         });
         var active = document.activeElement;
@@ -1490,11 +1503,23 @@
             });
         }
         var filters = filtersOf(section);
+        var filtering = filters.meal !== '' || filters.chips.length > 0;
         each(section, '[data-travel-room]', function (room) {
-            var key = state.chosen[room.getAttribute('data-room-key') || ''];
+            var roomKey = room.getAttribute('data-room-key') || '';
+            var key = state.chosen[roomKey];
+            var picked = state.picked[roomKey] === true;
+            // The room "Chosen now" opens on what the guest has, which may
+            // have come with this answer; only their own click changes that.
+            if (room.hasAttribute('data-travel-current') && !picked && !filtering) {
+                return;
+            }
             var option = key ? room.querySelector('[data-travel-option][data-key="' + key + '"]') : null;
             if (option) {
                 choose(room, toInt(option.getAttribute('data-index')), false);
+                if (picked) {
+                    // Not data-travel-picked: the price would play its change again.
+                    room.setAttribute('data-travel-kept', '');
+                }
                 return;
             }
             var best = bestOption(room, filters);

@@ -10,9 +10,13 @@
             {* show_terms: the customer's confirmation email is where they look
                up the cancellation policy later, so it carries the same payment
                and cancellation terms the booking form showed them (stored on
-               the cart line at add-to-cart from the verified offer). *}
+               the cart line at add-to-cart from the verified offer).
+               booking_hotel_name: the order row's product, as the store and
+               the order call the hotel, never the supplier's own name; plain
+               text, the partial escapes it. *}
             {include file="addons/travel_core/components/order_booking_details.tpl"
                      booking_extra=$oi.extra
+                     booking_hotel_name=$oi.product|default:""|strip_tags:false|unescape:"htmlall"|trim
                      booking_view_id=0
                      booking_label_prefix="travel_core"
                      show_terms=true

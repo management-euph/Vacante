@@ -130,7 +130,8 @@ $sidebar = BookingSidebarBuilder::build(
     $features,
     TravelCoreConfig::getBookingSidebarMaxFeatures(),
 );
-$view->assign('travel_booking_sidebar', $sidebar->toViewArray());
+// The hotel by its product's name, as its page and the cart have it.
+$view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view($sidebar));
 
 // One guest card per room, in the shape the shared cards iterate; seq_offset
 // numbers the guests across rooms (Guest 1…N), as on the other providers.
@@ -148,6 +149,12 @@ foreach ($occupancy as $i => $room) {
     $seq += $room['adults'] + count($room['children_ages']);
 }
 $view->assign('eurosite_rooms', $guestRooms);
+// While a booking is being changed: its guests, so nobody types them again.
+$view->assign('eurosite_guest_prefill', fn_travel_core_booking_change_guests(
+    $guestRooms,
+    TypeCoerce::toString($snapshot['check_in']),
+    $cartProductId,
+));
 // The guest rows' fields (Add-ons → Eurosite → Booking form: guest details):
 // the title select gives AddBookingRequest its TGender (BookingGuests); a
 // child's date of birth is always asked.

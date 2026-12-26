@@ -259,7 +259,7 @@ use Tygh\Addons\NovotonHolidays\ViewModels\NovotonBookingSidebarBuilder;
         \Tygh\Addons\TravelCore\Services\TravelCoreConfig::getDateFormat(),
         \Tygh\Addons\TravelCore\Services\TravelCoreConfig::getBookingSidebarMaxFeatures(),
     );
-    $view->assign('travel_booking_sidebar', $editSidebarVm->toViewArray());
+    $view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view($editSidebarVm, $cart_id));
 
     // Age categories, occupancy limits and the rooms JSON the form's inline
     // script reads. All three are `|default:`-guarded in the template, so

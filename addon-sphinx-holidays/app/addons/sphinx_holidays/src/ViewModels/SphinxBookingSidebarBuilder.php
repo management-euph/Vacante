@@ -74,6 +74,10 @@ final class SphinxBookingSidebarBuilder
     ): BookingSidebarViewModel {
         $productId = TypeCoerce::toInt($bookingData['product_id'] ?? 0);
         $roomsData = TypeCoerce::toRowList($bookingData['rooms_data'] ?? []);
+        // A hotel offer for several rooms is one row with their totals: the
+        // way back takes the rooms as they were searched.
+        $searchRooms = TypeCoerce::toRowList($bookingData['search_rooms'] ?? []);
+        $searchRooms = count($searchRooms) > 1 ? $searchRooms : $roomsData;
         $roomName = TypeCoerce::toString($bookingData['room_name'] ?? '');
         $checkIn = TypeCoerce::toString($bookingData['check_in'] ?? '');
         $checkOut = TypeCoerce::toString($bookingData['check_out'] ?? '');
@@ -134,8 +138,8 @@ final class SphinxBookingSidebarBuilder
                 'adults' => TypeCoerce::toInt($bookingData['adults'] ?? 0),
                 'children' => TypeCoerce::toInt($bookingData['children'] ?? 0),
                 'children_ages' => TypeCoerce::toString($bookingData['children_ages'] ?? ''),
-                'rooms' => max(1, TypeCoerce::toInt($bookingData['num_rooms'] ?? 1)),
-                'rooms_data' => BookingSidebarFactory::engineRoomsData($roomsData),
+                'rooms' => max(count($searchRooms), 1, TypeCoerce::toInt($bookingData['num_rooms'] ?? 1)),
+                'rooms_data' => BookingSidebarFactory::engineRoomsData($searchRooms),
             ]),
             productId: $productId,
             total: $total,

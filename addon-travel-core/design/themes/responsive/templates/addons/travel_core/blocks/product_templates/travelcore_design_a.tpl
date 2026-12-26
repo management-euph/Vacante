@@ -122,13 +122,14 @@
                         {* Location line + map link, from the same
                            server-built values as the current page's line
                            (HotelLocationLine / HotelMapUrl), which the hook
-                           above leaves out on this page; between them the
-                           hotel's code, the product code ("COD: NVT476"),
-                           in the location's own colour and font. *}
+                           above leaves out on this page; a click on the
+                           address copies it. Between them the hotel's code,
+                           the product code ("COD: NVT476"), in the
+                           location's own colour and font. *}
                         {if $travel_hotel_location_line || $product.product_code || $travel_hotel_map_url || $travel_circuit_facts.route_line}
                             <p class="travel-pdpa-location">
                                 {if $travel_hotel_location_line}
-                                    <span class="travel-pdpa-location__line">{$travel_hotel_location_line|escape:html}</span>
+                                    <span class="travel-pdpa-location__line">{include file="addons/travel_core/components/copy_address.tpl" ca_shown=$travel_hotel_location_line ca_text=$travel_hotel_copy_text|default:""}</span>
                                 {elseif $travel_circuit_facts.route_line}
                                     {* A circuit's route, where a hotel has its place (board 16.3) *}
                                     <span class="travel-pdpa-location__line travel-pdpa-location__route">{include file="addons/travel_core/components/design_a_icon.tpl" icon="route"}<span class="travel-pdpa-sr">{__("travel_core.circuit_route")}: </span>{$travel_circuit_facts.route_line|escape:html}</span>

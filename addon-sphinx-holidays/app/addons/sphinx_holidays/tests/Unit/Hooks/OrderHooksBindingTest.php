@@ -32,6 +32,7 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Hooks {
     use Tygh\Addons\SphinxHolidays\Services\Container;
     use Tygh\Addons\SphinxHolidays\Services\PreOrderPriceVerifier;
     use Tygh\Addons\SphinxHolidays\SphinxApi;
+    use Tygh\Addons\SphinxHolidays\Tests\Support\ProductFnStub;
     use Tygh\Addons\TravelCore\Services\DepositCartLine;
     use Tygh\Registry;
 
@@ -65,6 +66,7 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Hooks {
             self::$notifications = [];
             self::$log = [];
             self::$payloads = [];
+            ProductFnStub::reset();
             PlaceOrderPostArityTest::$orderInfoAnswer = [];
             self::$rows = [
                 10 => [
@@ -130,6 +132,7 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Hooks {
         protected function tearDown(): void
         {
             $_SESSION = [];
+            ProductFnStub::reset();
             PlaceOrderPostArityTest::$orderInfoAnswer = [];
             Container::reset();
             Registry::set('addons.sphinx_holidays', null);
@@ -218,6 +221,24 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Hooks {
             self::assertSame(['delete:10'], self::actions());
             self::assertIsArray($cart['products']);
             self::assertSame([9], array_keys($cart['products']));
+        }
+
+        /**
+         * What a notice calls a hotel that left the cart: its product's name,
+         * as the cart just showed it, never the supplier's ("ADMIRAL") while
+         * there is a product.
+         */
+        public function testANoticeNamesTheHotelAsTheCartDid(): void
+        {
+            ProductFnStub::$getName = static fn (int $productId): string|false => $productId === 110 ? 'Admiral <b>Hotel</b> &amp; Spa' : false;
+            $line = self::line(10, 'offer-luxury', 1500.0);
+
+            self::assertSame('Admiral Hotel & Spa', OrderHooks::shownName($line, 'ADMIRAL'));
+            self::assertSame('ADMIRAL', OrderHooks::shownName(['product_id' => 3] + $line, 'ADMIRAL'), 'a product the store no longer has');
+            self::assertSame('ADMIRAL', OrderHooks::shownName(null, 'ADMIRAL'));
+
+            $hooks = (string) file_get_contents(dirname(__DIR__, 3) . '/src/Hooks/OrderHooks.php');
+            self::assertSame(2, substr_count($hooks, "'[hotel]' => \$shownName,"), 'an offer gone, and a line not bound to its booking');
         }
 
         public function testABoundLineAtItsBookingPriceGoesThrough(): void

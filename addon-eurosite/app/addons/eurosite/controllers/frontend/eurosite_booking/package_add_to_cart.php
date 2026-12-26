@@ -73,11 +73,12 @@ if ($cartProductId <= 0) {
 
 // The way back: the hotel's page on this departure.
 $transport = TypeCoerce::toString($snapshot['transport']) === 'bus' ? 'bus' : 'flight';
+$departureId = PackageDepartures::departureId(TypeCoerce::toString($snapshot['dep_city_code']));
 $occupancy = RoomOccupancy::fromSnapshot($snapshot);
 ['adults' => $adults, 'children_ages' => $childrenAges] = RoomOccupancy::totals($occupancy);
 $hotelPage = BookingSidebarFactory::changeSelectionUrl($cartProductId, [
     'transport' => $transport,
-    'departure_id' => (string) PackageDepartures::departureId(TypeCoerce::toString($snapshot['dep_city_code'])),
+    'departure_id' => (string) $departureId,
     'departure_date' => TypeCoerce::toString($snapshot['departure_date']),
     'nights' => (string) TypeCoerce::toInt($snapshot['nights'] ?? 0),
     'adults' => (string) $adults,
@@ -205,9 +206,10 @@ $coefficient = TypeCoerce::toFloat(db_get_field(
 $price = round(TypeCoerce::toFloat($snapshot['price']) + $extrasTotal, 2);
 $cartPrice = $coefficient > 0 ? round($price * $coefficient, 2) : $price;
 
-/** @var array<string, mixed> $session_ref */
-$session_ref = &Tygh::$app['session'];
-$cart = &$session_ref['cart'];
+// The live session cart, by reference: fn_travel_core_booking_added() below
+// takes a booking being changed out of this very cart ($_SESSION is the store
+// it works on, travel_core SessionAccessor).
+$cart = &$_SESSION['cart'];
 if (!is_array($cart)) {
     $cart = [];
 }
@@ -227,11 +229,16 @@ $cart['products'][$cartId] = [
         // A package, not a stay: the shared cards say so (OrderBookingCardFactory).
         'booking_type' => 'package',
         'transport' => $transport,
+        // Where and when it leaves, as the hotel page's bar names them: with
+        // these and search_nights "Change your selection" opens the page on
+        // the same search.
+        'departure_id' => $departureId,
         'departure_date' => TypeCoerce::toString($snapshot['departure_date']),
         'hotel_name' => TypeCoerce::toString($snapshot['product_name']),
         'check_in' => $checkIn,
         'check_out' => $checkOut,
         'nights' => $nights,
+        'search_nights' => TypeCoerce::toInt($snapshot['nights'] ?? 0) ?: $nights,
         'rooms_data' => (string) json_encode($roomsData, JSON_UNESCAPED_UNICODE),
         'num_rooms' => count($roomsData),
         'room_name' => $rooms !== [] ? TypeCoerce::toString($rooms[0]['name'] ?? '') : '',
@@ -274,8 +281,10 @@ if (!isset($cart['products'][$cartId])) {
 }
 fn_save_cart_content($cart, $userId);
 
-fn_set_notification('N', __('notice'), __('eurosite.added_to_cart', [
+// The notice; and when the guest was changing a booking, this one takes its
+// place: the old line leaves the cart, which is saved again without it.
+fn_travel_core_booking_added((string) $cartId, TypeCoerce::toString(__('eurosite.added_to_cart', [
     '[default]' => 'Your stay was added to the cart — complete checkout to confirm the reservation.',
-]));
+])));
 
 return [CONTROLLER_STATUS_REDIRECT, fn_travel_core_after_add_to_cart_url('eurosite')];

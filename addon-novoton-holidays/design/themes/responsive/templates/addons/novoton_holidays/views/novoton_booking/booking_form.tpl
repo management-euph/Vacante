@@ -111,8 +111,12 @@
                        passes its provider machinery: fixed adult age for the
                        pricing API, the DOB age-recheck that re-prices,
                        booking-wide sequential labels and the bed-type
-                       sublabel. Name/DOB prefill comes from the guest_prefill
-                       map built by edit_booking.php. The title select and the
+                       sublabel. The guest_prefill map fills in the names,
+                       titles and dates of birth: the edited booking's guests
+                       (edit_booking.php), or on a new booking those of the one
+                       being changed (booking_form.php). A child's date filled
+                       in is judged when the page opens, as if just typed
+                       (booking-form.js). The title select and the
                        dates of birth follow the add-on's two switches (Booking
                        form: guest details); a date of birth shown is required,
                        and the server ages each guest at check-in from it. *}

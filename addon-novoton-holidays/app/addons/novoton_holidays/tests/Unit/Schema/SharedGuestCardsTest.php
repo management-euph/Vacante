@@ -119,6 +119,19 @@ final class SharedGuestCardsTest extends TestCase
         self::assertStringContainsString('GuestPrefillBuilder::build(', $src);
     }
 
+    /**
+     * A new booking's cards take the guests of the booking being changed.
+     * That fills the fields and nothing more: the page is an edit only where
+     * edit_booking.php says so.
+     */
+    public function testANewBookingIsPrefilledWithoutBecomingAnEdit(): void
+    {
+        $src = (string) file_get_contents(dirname(__DIR__, 3) . '/controllers/frontend/novoton_booking/booking_form.php');
+        self::assertStringContainsString("assign('guest_prefill', fn_travel_core_booking_change_guests(", $src);
+        self::assertStringNotContainsString("assign('is_edit_mode'", $src);
+        self::assertSame(1, substr_count(self::bookingFormTpl(), '$guest_prefill|'), 'read by the guest cards only');
+    }
+
     public function testBookingFormJsUsesTheSharedDobIdScheme(): void
     {
         $js = (string) file_get_contents(

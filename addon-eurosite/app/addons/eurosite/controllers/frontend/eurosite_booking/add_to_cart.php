@@ -189,9 +189,10 @@ $coefficient = TypeCoerce::toFloat(db_get_field(
 ));
 $cartPrice = $coefficient > 0 ? round($eurPrice * $coefficient, 2) : $eurPrice;
 
-/** @var array<string, mixed> $session_ref */
-$session_ref = &Tygh::$app['session'];
-$cart = &$session_ref['cart'];
+// The live session cart, by reference: fn_travel_core_booking_added() below
+// takes a booking being changed out of this very cart ($_SESSION is the store
+// it works on, travel_core SessionAccessor).
+$cart = &$_SESSION['cart'];
 if (!is_array($cart)) {
     $cart = [];
 }
@@ -251,9 +252,11 @@ if (!isset($cart['products'][$cartId])) {
 }
 fn_save_cart_content($cart, $userId);
 
-fn_set_notification('N', __('notice'), __('eurosite.added_to_cart', [
+// The notice; and when the guest was changing a booking, this one takes its
+// place: the old line leaves the cart, which is saved again without it.
+fn_travel_core_booking_added((string) $cartId, TypeCoerce::toString(__('eurosite.added_to_cart', [
     '[default]' => 'Your stay was added to the cart — complete checkout to confirm the reservation.',
-]));
+])));
 
 // Straight to checkout when Settings -> Travel Core -> "Skip the cart page
 // for" ticks Eurosite; else the cart, as before.
