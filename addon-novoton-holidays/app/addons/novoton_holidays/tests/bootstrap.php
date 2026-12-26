@@ -45,10 +45,17 @@ if (!defined('DIR_ROOT')) {
 // or in the specific methods under test. Tests that need different behaviour
 // should use function mocking or override via Closure.
 
+// A label is its own key, except where a test's store has the labels
+// ($GLOBALS['novoton_labels'], key => text): then its text, placeholders filled.
 if (!function_exists('__')) {
-    function __(string $key): string
+    /** @param array<string, mixed> $params */
+    function __(string $key, array $params = []): string
     {
-        return $key;
+        $text = $GLOBALS['novoton_labels'][$key] ?? null;
+
+        return is_string($text)
+            ? strtr($text, array_map(static fn ($v): string => is_scalar($v) ? (string) $v : '', $params))
+            : $key;
     }
 }
 

@@ -200,7 +200,9 @@ try {
             // its TTL. Skipped entirely when they are already present.
             \Tygh\Addons\SphinxHolidays\Services\OfferSnapshotStore::rememberIfMissing($cachedResults, $cacheTtl);
             $view->assign('sphinx_search_status', 'completed');
-            $view->assign('travel_design_a_results', DesignARates::view($cachedResults, $templateParams));
+            // The room of a booking this guest is changing is marked on the
+            // view only: the cache holds the offers, the same for everybody.
+            $view->assign('travel_design_a_results', fn_travel_core_mark_current_choice(DesignARates::view($cachedResults, $templateParams), $templateParams));
             SearchMetrics::record(SearchMetrics::EVENT_CACHE_HIT, [
                 'hotel_id' => $hotel_id,
                 'offers' => count($cachedResults),
@@ -316,7 +318,8 @@ try {
         }
 
         $view->assign('sphinx_search_status', 'completed');
-        $view->assign('travel_design_a_results', DesignARates::view($initialResults, $templateParams));
+        // Marked after the cache is written, as above.
+        $view->assign('travel_design_a_results', fn_travel_core_mark_current_choice(DesignARates::view($initialResults, $templateParams), $templateParams));
         SearchMetrics::record(SearchMetrics::EVENT_SYNC_COMPLETE, [
             'hotel_id' => $hotel_id,
             'offers' => count($initialResults),

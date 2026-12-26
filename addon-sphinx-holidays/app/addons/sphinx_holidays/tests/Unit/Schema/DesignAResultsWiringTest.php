@@ -103,7 +103,10 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Schema {
         {
             $search = self::source('controllers/frontend/sphinx_booking/search.php');
 
-            self::assertSame(2, substr_count($search, "\$view->assign('travel_design_a_results', DesignARates::view("), 'the cache hit and the finished search');
+            // The room of a booking being changed is marked on what this guest
+            // sees, never in the rows kept for everybody.
+            self::assertSame(1, substr_count($search, "\$view->assign('travel_design_a_results', fn_travel_core_mark_current_choice(DesignARates::view(\$cachedResults, \$templateParams), \$templateParams));"), 'the cache hit');
+            self::assertSame(1, substr_count($search, "\$view->assign('travel_design_a_results', fn_travel_core_mark_current_choice(DesignARates::view(\$initialResults, \$templateParams), \$templateParams));"), 'the finished search');
             self::assertStringContainsString("'design_a' => \$templateParams,", $search, 'the poll builds the cards for the same search');
             self::assertStringContainsString("\$view->assign('sphinx_design_a_live', [", $search);
             self::assertStringContainsString('DesignA::PARAM => DesignA::VALUE,', $search);
@@ -127,7 +130,7 @@ namespace Tygh\Addons\SphinxHolidays\Tests\Unit\Schema {
             self::assertLessThan($api, $expired, 'an expired search stops the page before the API is polled');
             self::assertStringContainsString("\$designASearch = TypeCoerce::toStringMap(\$searchMeta['design_a'] ?? null);", $poll);
             self::assertSame(4, substr_count($poll, "echo json_encode(['status' => 'error', 'done' => true, 'html' => '']);"), 'no design=a, expired, no answer, an error');
-            self::assertStringContainsString('$cards = DesignARates::view($accumulated, $designASearch);', $poll);
+            self::assertStringContainsString('$cards = fn_travel_core_mark_current_choice(DesignARates::view($accumulated, $designASearch), $designASearch);', $poll);
             self::assertStringContainsString("\$html = \$view->fetch('addons/travel_core/components/design_a_results.tpl');", $poll);
             self::assertStringContainsString("'done' => \$terminal,", $poll);
             // The old list's answer is gone.

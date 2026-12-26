@@ -115,7 +115,8 @@ namespace Tygh\Addons\NovotonHolidays\Tests\Unit\Schema {
             $controller = self::controller();
 
             self::assertStringContainsString("if (\$results !== [] && !\$searchResult['is_multi_room']) {", $controller);
-            self::assertStringContainsString("\$view->assign('travel_design_a_results', DesignARates::view(\$results, \$novotonParams));", $controller);
+            // While a booking is being changed, the option it has is marked (Unit\Booking\ChosenNowTest).
+            self::assertStringContainsString("\$view->assign('travel_design_a_results', fn_travel_core_mark_current_choice(DesignARates::view(\$results, \$novotonParams), [", $controller);
             self::assertLessThan(
                 strpos($controller, 'DesignARates::view('),
                 (int) strpos($controller, '$formatter->assignToView('),

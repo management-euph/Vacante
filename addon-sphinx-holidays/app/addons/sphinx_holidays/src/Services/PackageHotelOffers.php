@@ -238,6 +238,31 @@ final class PackageHotelOffers
     }
 
     /**
+     * The day a package leaves, as its hotel's page asks for it: the one the
+     * offer was searched for, else its flight's or its coach's own, else the
+     * check-in (a stay alone).
+     *
+     * @param string $searched the search's departure date, from the request
+     * @param array<string, mixed> $offer packages/verify
+     *
+     * @return string Y-m-d; '' when nothing says it
+     */
+    public static function departureDate(string $searched, array $offer): string
+    {
+        $date = strtotime($searched);
+        if ($date !== false && date('Y-m-d', $date) === $searched) {
+            return $searched;
+        }
+        // The way out: a list of flights, one per leg, or the coach's one ride.
+        $flights = TypeCoerce::toRowList(TypeCoerce::toStringMap($offer['flight'] ?? null)['outbound'] ?? null);
+        $coach = TypeCoerce::toStringMap(TypeCoerce::toStringMap($offer['bus'] ?? null)['outbound'] ?? null);
+        $departure = TypeCoerce::toStringMap(($flights[0] ?? $coach)['departure'] ?? null);
+        [$day] = self::localDateTime(TypeCoerce::toString($departure['datetime'] ?? ''));
+
+        return $day !== '' ? $day : TypeCoerce::toString(TypeCoerce::toStringMap($offer['hotel'] ?? null)['check_in'] ?? '');
+    }
+
+    /**
      * @param mixed $segments one way: a list of flights (one per leg)
      *
      * @return array<string, string|int>|null

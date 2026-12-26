@@ -157,7 +157,6 @@ if (document.readyState === 'loading') {
 function validateAndCheckAge(id, originalAge) {
     // Shared guest cards (booking_guest_room_body.tpl) id scheme: dob_r{N}_c{i}
     var dobInput = document.getElementById('dob_' + id);
-    var calcAgeInput = document.getElementById('child_age_' + id);
 
     // Extract room number from id (format: rX_cY where X=room, Y=child)
     var roomMatch = id.match(/r(\d+)_c\d+/);
@@ -167,9 +166,6 @@ function validateAndCheckAge(id, originalAge) {
 
     if (!dobInput) { novotonLog('DOB input not found: dob_' + id); return; }
 
-    var dobValue = dobInput.value;
-    novotonLog('DOB value', dobValue);
-
     // What the guest reads is the shared code's (booking-form-validation.js):
     // the messages on a bad date (validateDobBasics) and, for another age at
     // check-in, the card's label and amber notice (updateChildAgeNotice).
@@ -177,74 +173,63 @@ function validateAndCheckAge(id, originalAge) {
     // Clear previous price error when user re-enters DOB
     hidePriceError();
 
-    // No full date (cleared or half typed): the child is the age searched again
-    if (!dobValue || dobValue.length < 10) {
-        novotonLog('DOB incomplete: back to the age searched');
+    // No date to go by (cleared, half typed or impossible): the child is the
+    // age searched again
+    var age = childAgeAtCheckIn(dobInput.value);
+    if (age === null) {
         restoreSearchedChildAge(id, originalAge, roomNum);
-        return;
-    }
-
-    // Parse DOB - requires booking-form-validation.js
-    if (typeof parseDobMasked !== 'function') {
-        novotonLog('parseDobMasked not loaded yet');
-        return;
-    }
-    var parsed = parseDobMasked(dobValue);
-    if (!parsed) {
-        novotonLog('DOB parse failed');
-        restoreSearchedChildAge(id, originalAge, roomNum);
-        return;
-    }
-    novotonLog('DOB parsed', parsed);
-
-    // Validate ranges: a date that cannot be a birth date gives no age either
-    var currentYear = new Date().getFullYear();
-    if (parsed.day < 1 || parsed.day > 31
-        || parsed.month < 1 || parsed.month > 12
-        || parsed.year < 1925 || parsed.year > currentYear) {
-        restoreSearchedChildAge(id, originalAge, roomNum);
-        return;
-    }
-
-    // Check if DOB is in the future
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    var birthDate = new Date(parsed.year, parsed.month - 1, parsed.day);
-    if (birthDate > today) {
-        restoreSearchedChildAge(id, originalAge, roomNum);
-        return;
-    }
-
-    // Calculate age at check-in - requires booking-form-validation.js
-    if (typeof calculateAgeAtDate !== 'function') {
-        novotonLog('calculateAgeAtDate not loaded yet');
-        return;
-    }
-    var checkInDate = new Date(window.bookingData.checkIn);
-    var calculatedAge = calculateAgeAtDate(birthDate, checkInDate);
-
-    novotonLog('Age calculation', {
-        dob: dobValue,
-        checkIn: window.bookingData.checkIn,
-        calculatedAge: calculatedAge
-    });
-
-    // Update hidden field
-    if (calcAgeInput) calcAgeInput.value = calculatedAge;
-
-    if (calculatedAge >= 18) {
-        // The field message comes from the shared validator; here only the
-        // price is held back (no child price exists for an adult).
-        var t = window.NovotonTranslations || {};
-        showPriceError(t.childAgeNotAllowed || 'Vârsta copilului depășește limita');
         return;
     }
 
     // Valid child age — let the API determine the price.
+    if (takeChildAge(id, age)) {
+        novotonLog('Triggering price recalculation for room ' + roomNum);
+        collectAndRecalculate(roomNum);
+    }
+}
 
-    // Trigger price recalculation for this specific room
-    novotonLog('Triggering price recalculation for room ' + roomNum);
-    collectAndRecalculate(roomNum);
+// The age a date of birth (DD/MM/YYYY) gives on the check-in day; null when
+// it gives none: empty, half typed, or no day somebody can be born on. Reads
+// the date with the shared booking-form-validation.js.
+function childAgeAtCheckIn(dobValue) {
+    if (!dobValue || dobValue.length < 10) return null;
+    if (typeof parseDobMasked !== 'function' || typeof calculateAgeAtDate !== 'function') {
+        novotonLog('booking-form-validation.js not loaded yet');
+        return null;
+    }
+
+    var parsed = parseDobMasked(dobValue);
+    if (!parsed
+        || parsed.day < 1 || parsed.day > 31
+        || parsed.month < 1 || parsed.month > 12
+        || parsed.year < 1925 || parsed.year > new Date().getFullYear()) {
+        return null;
+    }
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var birthDate = new Date(parsed.year, parsed.month - 1, parsed.day);
+    if (birthDate > today) return null;
+
+    var age = calculateAgeAtDate(birthDate, new Date(window.bookingData.checkIn));
+    novotonLog('Age calculation', { dob: dobValue, checkIn: window.bookingData.checkIn, age: age });
+
+    return age;
+}
+
+// The hidden [age] takes the age a date of birth gave: the price and the
+// server read it there. False when the child is 18 or older by check-in: no
+// child price exists, so the price is held back (the field's own message is
+// the shared validator's).
+function takeChildAge(id, age) {
+    var ageInput = document.getElementById('child_age_' + id);
+    if (ageInput) ageInput.value = age;
+    if (age < 18) return true;
+
+    var t = window.NovotonTranslations || {};
+    showPriceError(t.childAgeNotAllowed || 'Vârsta copilului depășește limita');
+
+    return false;
 }
 
 // A child with no birth date to go by (cleared, half typed or impossible) is
@@ -969,16 +954,42 @@ function acceptRoomChangeInline() {
     setTimeout(function() { if (notif.parentNode) notif.remove(); }, 10000);
 }
 
+// A new booking can open with its children's dates of birth filled in: they
+// are the guests of the booking being changed (booking_form.php), and on
+// another stay a child may be a year older than the age searched. Each date
+// counts as just typed, before the first price is asked for: that price is for
+// the age the date gives, and the child's card says so. Returns the rooms not
+// to price yet, by number: a child there is 18 or older by check-in.
+function applyPrefilledChildAges() {
+    var shared = window.TravelBooking || {};
+    var heldBack = {};
+    document.querySelectorAll('.guest-entry-child input.js-dob-basics').forEach(function(input) {
+        var at = /^dob_(r(\d+)_c\d+)$/.exec(input.id || '');
+        var ageInput = at ? document.getElementById('child_age_' + at[1]) : null;
+        var age = ageInput ? childAgeAtCheckIn(input.value) : null;
+        if (age === null || age === parseInt(ageInput.value, 10)) return;
+
+        if (typeof shared.updateChildAgeNotice === 'function') shared.updateChildAgeNotice(input);
+        if (!takeChildAge(at[1], age)) {
+            if (typeof shared.validateDobBasics === 'function') shared.validateDobBasics(input);
+            heldBack[at[2]] = true;
+        }
+    });
+
+    return heldBack;
+}
+
 // Verify price on initial booking-form load using the actual room/board IDs.
 // The search page uses blank room_id/board_id (one API call for all rooms); the Novoton
 // API can return a different price for that query than for a room-specific query.
 // Calling ajax_recalculate_price here populates the cache with the binding price and
 // updates the hidden total_price field so add_to_cart sees no change.
-// MUST send the real searched children ages (pre-seeded in the hidden
-// child_age_* inputs): an empty list re-quotes for adults-only occupancy, so
-// the operator omits the child-capacity room and the endpoint substitutes an
-// arbitrary 2-adult room — popping a bogus "room changed" modal before any
-// DOB is typed (QUAD 3+1 SEA -> DBL 2+0 regression).
+// MUST send the real children ages, from the hidden child_age_* inputs (the
+// ages searched, or those the filled-in dates of birth give): an empty list
+// re-quotes for adults-only occupancy, so the operator omits the
+// child-capacity room and the endpoint substitutes an arbitrary 2-adult room
+// — popping a bogus "room changed" modal before any DOB is typed (QUAD 3+1
+// SEA -> DBL 2+0 regression).
 document.addEventListener('DOMContentLoaded', function() {
     if (typeof triggerPriceRecalculationInline !== 'function') return;
     if (!window.bookingData || !window.bookingData.hotelId) return;
@@ -987,15 +998,18 @@ document.addEventListener('DOMContentLoaded', function() {
                       window.bookingData.roomsData &&
                       window.bookingData.roomsData.length > 1;
 
+    var heldBack = applyPrefilledChildAges();
+
     if (isMultiRoom) {
         for (var r = 1; r <= window.bookingData.numRooms; r++) {
+            if (heldBack[r]) continue;
             (function(roomNum) {
                 setTimeout(function() {
                     triggerPriceRecalculationInline(collectChildrenAges(roomNum), roomNum, true);
                 }, (roomNum - 1) * 400);
             })(r);
         }
-    } else {
+    } else if (!heldBack[1]) {
         triggerPriceRecalculationInline(collectChildrenAges(1), 1, true);
     }
 });

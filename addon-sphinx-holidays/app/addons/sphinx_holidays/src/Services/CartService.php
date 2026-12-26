@@ -351,7 +351,9 @@ final class CartService implements CartServiceInterface
         ];
         fn_sphinx_holidays_write_cart_row($cartId, $deposit !== null ? DepositCartLine::apply($row, $deposit) : $row);
 
-        fn_set_notification('N', __('notice'), $successMessage);
+        // The cart is saved: the notice, and a booking the guest was changing
+        // leaves the cart for this one.
+        fn_travel_core_booking_added($cartId, $successMessage);
 
         return [CONTROLLER_STATUS_REDIRECT, $redirectUrl ?? self::afterCartUrl()];
     }

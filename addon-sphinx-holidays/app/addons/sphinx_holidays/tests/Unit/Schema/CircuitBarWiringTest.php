@@ -90,7 +90,7 @@ final class CircuitBarWiringTest extends TestCase
             $source = $kind === 'package' ? 'offer' : 'quote';
             self::assertStringContainsString("        \${$source}['cancellation_fees'] ?? null,\n        true,", $controller, $kind);
             self::assertStringContainsString("        \${$source}['payment_terms'] ?? null,\n        date('Y-m-d'),", $controller, $kind);
-            self::assertStringContainsString("\$view->assign('travel_booking_sidebar', \$" . ($kind === 'package' ? 'pkg' : 'cir') . 'Sidebar->toViewArray());', $controller, $kind);
+            self::assertStringContainsString("\$view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view(\$" . ($kind === 'package' ? 'pkg' : 'cir') . 'Sidebar));', $controller, $kind);
 
             $cart = self::read("controllers/frontend/sphinx_booking/{$kind}_add_to_cart.php");
             self::assertStringContainsString("\$payment_terms_raw = TypeCoerce::toStringMap(\$customizedMap['payment_terms'] ?? null);", $cart, $kind);

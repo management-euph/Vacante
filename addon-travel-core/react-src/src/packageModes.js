@@ -173,16 +173,23 @@ export function packageDatesUrl(base, dispatch, hotelId, transport, departureId)
 
 /**
  * The provider's package booking form on one offer (it verifies the offer
- * with the supplier), with the rooms it was quoted for.
+ * with the supplier), with the rooms it was quoted for and the departure:
+ * an offer names an airport, not the city the page's bar has.
  *
  * @param {string} base the store's index URL (…/index.php)
  * @param {string} dispatch e.g. "sphinx_booking.package_booking_form"
- * @param {{rooms: Array}} choice the choice the offer was quoted for
+ * @param {{departureId?: number, date?: string, rooms: Array}} choice the choice the offer was quoted for
  * @param {{offer_id: string}} offer
  * @returns {string}
  */
 export function packageBookUrl(base, dispatch, choice, offer) {
-    const params = new URLSearchParams({ dispatch, offer_id: offer.offer_id || '', ...partyParams(choice.rooms) });
+    const params = new URLSearchParams({
+        dispatch,
+        offer_id: offer.offer_id || '',
+        departure_id: String(choice.departureId || ''),
+        departure_date: choice.date || '',
+        ...partyParams(choice.rooms),
+    });
     return `${base}?${params.toString()}`;
 }
 

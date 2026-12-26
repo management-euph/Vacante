@@ -4626,6 +4626,50 @@ msgctxt "Languages::travel_core.edit_cancel"
 msgid "Cancel"
 msgstr "Anulează"
 
+msgctxt "Languages::travel_core.copy_address"
+msgid "Copy address"
+msgstr "Copiază adresa"
+
+msgctxt "Languages::travel_core.address_copied"
+msgid "Address copied"
+msgstr "Adresă copiată"
+
+msgctxt "Languages::travel_core.change_open_lead"
+msgid "You are changing your booking."
+msgstr "Vă schimbați rezervarea."
+
+msgctxt "Languages::travel_core.change_open_text"
+msgid "The current one stays until you choose another."
+msgstr "Cea actuală rămâne până alegeți alta."
+
+msgctxt "Languages::travel_core.change_keep"
+msgid "Back to payment"
+msgstr "Înapoi la plată"
+
+msgctxt "Languages::travel_core.pdpa_r_chosen_now"
+msgid "Chosen now"
+msgstr "Aleasă acum"
+
+msgctxt "Languages::travel_core.booking_changed"
+msgid "Your booking has been changed."
+msgstr "Rezervarea a fost schimbată."
+
+msgctxt "Languages::travel_core.contact_from_guest"
+msgid "Taken from the first tourist. You can change it."
+msgstr "Preluat de la primul turist. Îl puteți schimba."
+
+msgctxt "Languages::travel_core.checkout_sum_hotel"
+msgid "Stay, [nights]"
+msgstr "Cazare, [nights]"
+
+msgctxt "Languages::travel_core.checkout_sum_package"
+msgid "Package, [nights]"
+msgstr "Pachet, [nights]"
+
+msgctxt "Languages::travel_core.checkout_sum_circuit"
+msgid "Circuit, [nights]"
+msgstr "Circuit, [nights]"
+
 msgctxt "Languages::travel_core.list_view_list"
 msgid "Travel Core: hotel cards, list"
 msgstr "Travel Core: carduri de hotel, listă"

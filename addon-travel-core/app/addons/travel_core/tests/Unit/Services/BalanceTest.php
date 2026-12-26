@@ -9,6 +9,8 @@ use Tygh\Addons\TravelCore\Repository\BalanceRepository;
 use Tygh\Addons\TravelCore\Services\BalanceReminder;
 use Tygh\Addons\TravelCore\Services\BalanceService;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
+use Tygh\Addons\TravelCore\Tests\Support\DbStub;
+use Tygh\Addons\TravelCore\Tests\Support\LabelStub;
 
 /** In-memory travel_balances. */
 final class FakeBalanceRepository extends BalanceRepository
@@ -92,6 +94,12 @@ final class FakeBalanceRepository extends BalanceRepository
 final class BalanceTest extends TestCase
 {
     private const DEPOSIT = ['ratio' => 0.3, 'balance_due' => '2026-10-14', 'full' => 299.0, 'deposit' => 89.7, 'balance' => 209.3];
+
+    protected function tearDown(): void
+    {
+        DbStub::reset();
+        LabelStub::reset();
+    }
 
     /** @return array<string, mixed> */
     private static function depositOrder(): array
@@ -317,7 +325,7 @@ final class BalanceTest extends TestCase
     }
 
     /** @return array{0: BalanceReminder, 1: FakeBalanceRepository, 2: \ArrayObject<int, array{0: array<string, string>, 1: string}>} */
-    private static function reminder(array $due): array
+    private static function reminder(array $due, ?\Closure $productName = null): array
     {
         $repo = new FakeBalanceRepository();
         $repo->due = $due;
@@ -333,6 +341,7 @@ final class BalanceTest extends TestCase
             },
             static fn (string $q): string => 'https://shop.test/' . $q,
             new MoneyFormatter(['symbol' => '€', 'after' => 'Y', 'decimals' => 2, 'decimals_separator' => ',', 'thousands_separator' => '.']),
+            $productName,
         );
 
         return [$reminder, $repo, $sent];
@@ -347,6 +356,49 @@ final class BalanceTest extends TestCase
         self::assertSame('maria@example.com', $sent[0][0]['to']);
         self::assertSame('C', $sent[0][1]);
         self::assertSame('7', $repo->rows[1]['reminders_sent']);
+    }
+
+    /**
+     * The guest reads the name they booked under, in the order's language;
+     * the supplier's own ("ADMIRAL") only when the product is gone, or when
+     * the balance was saved without one.
+     */
+    public function testTheReminderCallsTheHotelByItsProductsName(): void
+    {
+        LabelStub::use('en');
+        $asked = [];
+        $store = static function (int $productId, string $lang) use (&$asked): string {
+            $asked[] = [$productId, $lang];
+
+            return $productId === 1201 ? 'Admiral Hotel' : '';
+        };
+        $body = static function (int $productId) use ($store): string {
+            [$reminder, , $sent] = self::reminder([['product_id' => $productId, 'lang_code' => 'ro'] + self::dueRow('2026-10-14')], $store);
+            $reminder->run('2026-10-07');
+
+            return $sent[0][0]['subject'] . ' ' . $sent[0][0]['body'];
+        };
+
+        self::assertStringContainsString('Admiral Hotel', $body(1201));
+        self::assertStringNotContainsString('ADMIRAL', $body(1201));
+        self::assertStringContainsString('ADMIRAL', $body(999), 'a product that was deleted');
+        self::assertStringContainsString('ADMIRAL', $body(0));
+        self::assertSame([[1201, 'ro'], [1201, 'ro'], [999, 'ro']], $asked);
+    }
+
+    /** The agency writes to the supplier about it: its own alert keeps the supplier's name. */
+    public function testTheAgencysAlertKeepsTheSuppliersName(): void
+    {
+        DbStub::$getField = static fn (string $query): string => 'bookings@example.com';
+        [$reminder, , $sent] = self::reminder(
+            [['product_id' => 1201] + self::dueRow('2026-10-14')],
+            static fn (int $productId, string $lang): string => 'Admiral Hotel',
+        );
+
+        self::assertSame(['reminded' => 0, 'overdue' => 1], $reminder->run('2026-10-16'));
+        self::assertSame(['bookings@example.com', 'A'], [$sent[0][0]['to'], $sent[0][1]]);
+        self::assertStringContainsString('Booking: ADMIRAL (from 2026-10-05)', $sent[0][0]['body']);
+        self::assertStringNotContainsString('Admiral Hotel', $sent[0][0]['body']);
     }
 
     public function testASentReminderIsNotRepeatedUntilTwoDaysBefore(): void

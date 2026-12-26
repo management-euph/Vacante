@@ -45,6 +45,22 @@ final class OrderEmailTermsTest extends TestCase
     }
 
     /**
+     * The email calls the hotel as its page, the cart and the order do: by
+     * the product's name, as plain text, with the supplier's ("ADMIRAL")
+     * only when the order row has none.
+     */
+    public function testSphinxOrderEmailNamesTheHotelAsTheStoreDoes(): void
+    {
+        $hook = self::read(
+            'addon-sphinx-holidays/design/backend/mail/templates/addons/sphinx_holidays/hooks/orders/product_info.post.tpl',
+        );
+        self::assertStringContainsString('booking_hotel_name=$oi.product|default:""|strip_tags:false|unescape:"htmlall"|trim', $hook);
+
+        $component = self::read('addon-travel-core/design/backend/mail/templates/addons/travel_core/components/order_booking_details.tpl');
+        self::assertStringContainsString('booking_hotel_name', $component, 'the shared component takes the name');
+    }
+
+    /**
      * The shared component must understand BOTH providers' storage shapes:
      * novoton's newline-joined strings and sphinx's line arrays.
      */

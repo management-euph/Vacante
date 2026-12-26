@@ -150,7 +150,16 @@ if ($country !== '' && $city !== '' && $checkIn !== '' && $checkOut !== '') {
             // there are no offers.
             $designA = DesignARates::view($designOffers, $cartProductId, $checkIn, $checkOut, $occupancy);
             if (($designA['rooms'] ?? []) !== []) {
-                $designAResults = $designA;
+                // While the guest changes a booking from the cart: the room
+                // they have now says "Chosen now".
+                $designAResults = fn_travel_core_mark_current_choice($designA, [
+                    'product_id'    => $cartProductId,
+                    'check_in'      => $checkIn,
+                    'check_out'     => $checkOut,
+                    'adults'        => $adults,
+                    'children_ages' => $childrenAges,
+                    'rooms'         => $roomCount,
+                ]);
             }
         }
     }

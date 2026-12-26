@@ -168,4 +168,35 @@ final class HotelLocationLineTest extends TestCase
 
         self::assertSame('Antalya Caddesi 12, Antalya, Turkey', HotelLocationLine::build($hotel));
     }
+
+    /**
+     * What a click on the address copies: the hotel's name in front, so a map
+     * finds the hotel and not only its resort.
+     */
+    public function testTheCopiedAddressHasTheHotelsNameInFront(): void
+    {
+        self::assertSame(
+            'Admiral Hotel, Golden Sands, Varna, Bulgaria',
+            HotelLocationLine::withName('Admiral Hotel', 'Golden Sands, Varna, Bulgaria'),
+        );
+        self::assertSame(
+            'Porto Bello Resort & Spa, Liman Mah. No: 4A/4B Konyaaltı, Antalya, Turkey',
+            HotelLocationLine::withName(' Porto Bello Resort & Spa ', ' Liman Mah. No: 4A/4B Konyaaltı, Antalya, Turkey '),
+            'as read: nothing encoded, no stray spaces',
+        );
+    }
+
+    public function testWithoutANameTheAddressIsCopiedAlone(): void
+    {
+        self::assertSame('Golden Sands, Varna, Bulgaria', HotelLocationLine::withName('', 'Golden Sands, Varna, Bulgaria'));
+        self::assertSame('Golden Sands, Varna, Bulgaria', HotelLocationLine::withName('  ', 'Golden Sands, Varna, Bulgaria'));
+    }
+
+    /** No address, no copy button: the name alone is no address. */
+    public function testWithoutAnAddressThereIsNothingToCopy(): void
+    {
+        self::assertSame('', HotelLocationLine::withName('Admiral Hotel', ''));
+        self::assertSame('', HotelLocationLine::withName('Admiral Hotel', "  \n"));
+        self::assertSame('', HotelLocationLine::withName('', ''));
+    }
 }

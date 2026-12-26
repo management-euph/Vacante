@@ -6,9 +6,14 @@
 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top: 5px; font-size: 12px; color: #666;">
     <tr>
         <td>
-            {* 1. Hotel name with location - bold *}
-            {if $oi.extra.hotel_name}
+            {* 1. Hotel name with location - bold. The hotel as the store and
+               the order call it: the row's product, as plain text; the
+               supplier's own name only when the row has none. *}
+            {$hotel_display = $oi.product|default:""|strip_tags:false|unescape:"htmlall"|trim}
+            {if !$hotel_display && $oi.extra.hotel_name}
                 {$hotel_display = $oi.extra.hotel_name|mb_convert_case:constant('MB_CASE_TITLE'):'UTF-8'}
+            {/if}
+            {if $hotel_display}
                 {$location_parts = []}
                 {if $oi.extra.hotel_city}
                     {$location_parts[] = $oi.extra.hotel_city|mb_convert_case:constant('MB_CASE_TITLE'):'UTF-8'}

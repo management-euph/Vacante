@@ -91,7 +91,7 @@
                                 </span>
                             {/if}
                         </div>
-                        <a href="{"sphinx_booking.package_booking_form?offer_id=`$result.offer_id`&adults=`$sphinx_package_params.adults`&children=`$sphinx_package_params.children`&children_ages=`$sphinx_package_params.children_ages`&rooms=`$sphinx_package_params.rooms`"|fn_url}"
+                        <a href="{"sphinx_booking.package_booking_form?offer_id=`$result.offer_id`&adults=`$sphinx_package_params.adults`&children=`$sphinx_package_params.children`&children_ages=`$sphinx_package_params.children_ages`&rooms=`$sphinx_package_params.rooms`&departure_id=`$sphinx_package_params.departure_id`&departure_date=`$sphinx_package_params.departure_date`"|fn_url}"
                            class="sphinx-offer-book-btn">
                             {if $result.must_verify}
                                 {__("sphinx_holidays.check_availability")|default:"Check Availability"}

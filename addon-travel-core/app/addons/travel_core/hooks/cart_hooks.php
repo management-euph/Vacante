@@ -380,6 +380,9 @@ function _travel_core_prepare_hotel_seo_data(int $productId): void
         // "name, address" (hotels whose coordinates the API can't establish).
         $locationLine = \Tygh\Addons\TravelCore\Services\HotelLocationLine::build($hotel);
         $view->assign('travel_hotel_location_line', $locationLine);
+        // A click on the line copies it, the page's own name in front.
+        $pageName = fn_travel_core_product_display_name($productId);
+        $view->assign('travel_hotel_copy_text', \Tygh\Addons\TravelCore\Services\HotelLocationLine::withName($pageName !== '' ? $pageName : $hotel->name, $locationLine));
         $view->assign('travel_hotel_map_url', \Tygh\Addons\TravelCore\Services\HotelMapUrl::build($hotel, $locationLine) ?? '');
         // Stars next to the hotel name on the Design A page
         // (travelcore_design_a.tpl); 0 when the supplier gives none.

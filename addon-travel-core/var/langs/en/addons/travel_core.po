@@ -4626,6 +4626,50 @@ msgctxt "Languages::travel_core.edit_cancel"
 msgid "Cancel"
 msgstr "Cancel"
 
+msgctxt "Languages::travel_core.copy_address"
+msgid "Copy address"
+msgstr "Copy address"
+
+msgctxt "Languages::travel_core.address_copied"
+msgid "Address copied"
+msgstr "Address copied"
+
+msgctxt "Languages::travel_core.change_open_lead"
+msgid "You are changing your booking."
+msgstr "You are changing your booking."
+
+msgctxt "Languages::travel_core.change_open_text"
+msgid "The current one stays until you choose another."
+msgstr "The current one stays until you choose another."
+
+msgctxt "Languages::travel_core.change_keep"
+msgid "Back to payment"
+msgstr "Back to payment"
+
+msgctxt "Languages::travel_core.pdpa_r_chosen_now"
+msgid "Chosen now"
+msgstr "Chosen now"
+
+msgctxt "Languages::travel_core.booking_changed"
+msgid "Your booking has been changed."
+msgstr "Your booking has been changed."
+
+msgctxt "Languages::travel_core.contact_from_guest"
+msgid "Taken from the first tourist. You can change it."
+msgstr "Taken from the first tourist. You can change it."
+
+msgctxt "Languages::travel_core.checkout_sum_hotel"
+msgid "Stay, [nights]"
+msgstr "Stay, [nights]"
+
+msgctxt "Languages::travel_core.checkout_sum_package"
+msgid "Package, [nights]"
+msgstr "Package, [nights]"
+
+msgctxt "Languages::travel_core.checkout_sum_circuit"
+msgid "Circuit, [nights]"
+msgstr "Circuit, [nights]"
+
 msgctxt "Languages::travel_core.list_view_list"
 msgid "Travel Core: hotel cards, list"
 msgstr "Travel Core: hotel cards, list"

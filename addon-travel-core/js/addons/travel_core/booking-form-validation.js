@@ -739,6 +739,19 @@
         if (_isChildDob(e.target)) updateChildAgeNotice(e.target);
     });
 
+    // And when the form opens with the dates filled in (a booking edited or
+    // changed): a birthday since then is another age than the one searched.
+    function noticeFilledInAges() {
+        document.querySelectorAll('.guest-entry-child input.js-dob-basics').forEach(function (input) {
+            if (input.value) updateChildAgeNotice(input);
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', noticeFilledInAges);
+    } else {
+        noticeFilledInAges();
+    }
+
     document.addEventListener('submit', function (e) {
         var form = e.target;
         if (!form || !form.querySelectorAll) return;

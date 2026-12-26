@@ -206,7 +206,7 @@ try {
     // product's, else the quote's), the departure and return dates, the rooms
     // and meal plan, the flights, what the price includes, the price and the
     // terms. "Ofertă" and "Schimbați-vă opțiunea" lead back to the circuit's
-    // page, where its bar picks the departure.
+    // page, its bar on this departure and these rooms.
     $cirProductId = Container::getCartService()->resolveCircuitProductId($circuit_id, 0);
     $cirNights = TypeCoerce::toInt($quoteDuration['nights'] ?? 0);
     $cirDepartTs = (int) strtotime($departure_date);
@@ -260,18 +260,30 @@ try {
             [],
         ),
         TypeCoerce::toStringList($quote['not_included_services'] ?? null),
-        \Tygh\Addons\TravelCore\ViewModels\BookingSidebarFactory::changeSelectionUrl($cirProductId, []),
+        \Tygh\Addons\TravelCore\ViewModels\BookingSidebarFactory::changeSelectionUrl($cirProductId, [
+            'departure_id' => $departure_id,
+            'departure_date' => $departure_date,
+            'adults' => $adults,
+            'children' => $children,
+            'children_ages' => $children_ages_str,
+            'rooms' => count($occupancy),
+            'rooms_data' => \Tygh\Addons\TravelCore\ViewModels\BookingSidebarFactory::engineRoomsData($occupancy),
+        ]),
         TypeCoerce::toString(__('sphinx_holidays.departure')),
         TypeCoerce::toString(__('sphinx_holidays.trip_return')),
         TypeCoerce::toString($quote['image'] ?? ''),
     );
-    $view->assign('travel_booking_sidebar', $cirSidebar->toViewArray());
+    // The circuit by its product's name, as its page and the cart have it.
+    $view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view($cirSidebar));
 
     $view->assign('sphinx_provider', 'sphinx');
     // circuits/book wants every traveller's gender (m or f), children too: the
     // form always asks the title, which says it. An adult's date of birth
     // follows the add-on's switch (GuestFields).
     $view->assign('sphinx_show_guest_dob', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsAdultDob());
+    // The guests of the booking being changed, so nobody types them again: a
+    // child where one of their age was searched.
+    $view->assign('guest_prefill', fn_travel_core_booking_change_guests($cirRoomsData, $departure_date, $cirProductId));
 
 } catch (\Throwable $e) {
     fn_log_event('general', 'runtime', [

@@ -10,6 +10,7 @@ use Tygh\Addons\TravelCore\Services\DateHelper;
 use Tygh\Addons\TravelCore\Services\DepositCartLine;
 use Tygh\Addons\TravelCore\Services\GuestTitle;
 use Tygh\Addons\TravelCore\Services\HotelLocationLine;
+use Tygh\Addons\TravelCore\Services\HotelMapUrl;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
 
 /**
@@ -23,8 +24,10 @@ use Tygh\Addons\TravelCore\Services\MoneyFormatter;
  * US-format date with no weekday. Here every value is prepared once, so the
  * markup carries no provider branch and no arithmetic:
  *
- *  - hotel identity: the booked name, stars and "city, region, country" from
- *    the provider that owns the product (HotelSeoData), the product image;
+ *  - hotel identity: the product's name, as on the hotel page (a supplier's
+ *    own, "ADMIRAL", only when the line has no product name), stars and
+ *    "city, region, country" from the provider that owns the product
+ *    (HotelSeoData), the address to copy, the map, the product image;
  *  - dates in the store's format with the weekday as its own label (the
  *    booking sidebar's rule), nights and the per-night share;
  *  - room and board names split from their supplier code, so the code can
@@ -383,49 +386,76 @@ final class CartBookingCardFactory
      * @param array<string, mixed> $line
      * @param array<string, mixed> $extra
      * @param array<string, mixed> $imagePair
-     * @return array{name: string, stars: int, location: string, image_pair: array<string, mixed>, product_id: int}
+     * @return array{name: string, stars: int, location: string, copy_text: string, map_url: string, image_pair: array<string, mixed>, product_id: int}
      */
     private function hotel(array $line, array $extra, ?HotelSeoData $hotel, array $imagePair): array
     {
-        $name = trim(TypeCoerce::toString($extra['hotel_name'] ?? ''));
+        // The name the guest chose it by: the product's, as on the hotel page.
+        // The booked name is the supplier's own ("ADMIRAL") and goes to the
+        // supplier only.
+        $name = self::plainName($line['product'] ?? null);
         if ($name === '' && $hotel !== null) {
             $name = trim($hotel->name);
         }
         if ($name === '') {
-            $name = trim(strip_tags(TypeCoerce::toString($line['product'] ?? '')));
+            $name = trim(TypeCoerce::toString($extra['hotel_name'] ?? ''));
         }
 
-        // Destination style only ("city, region, country"): a street
-        // address is too long for a sidebar card.
-        $location = $hotel !== null
-            ? HotelLocationLine::build(new HotelSeoData(
-                hotelId: $hotel->hotelId,
-                providerName: $hotel->providerName,
-                name: $hotel->name,
-                city: $hotel->city,
-                region: $hotel->region,
-                country: $hotel->country,
-            ))
-            : '';
+        // Shown in destination style ("city, region, country"): a street
+        // address is too long for a sidebar card. Copied with the street.
+        $place = $this->place($name, $hotel, $hotel?->city, $hotel?->region, $hotel?->country);
+        $location = HotelLocationLine::build($place);
         if ($location === '') {
             // novoton's cart lines carry the destination themselves.
-            $location = HotelLocationLine::build(new HotelSeoData(
-                hotelId: '',
-                providerName: '',
-                name: $name,
-                city: TypeCoerce::toString($extra['hotel_city'] ?? ''),
-                region: TypeCoerce::toString($extra['hotel_region'] ?? ''),
-                country: TypeCoerce::toString($extra['hotel_country'] ?? ''),
-            ));
+            $place = $this->place(
+                $name,
+                $hotel,
+                TypeCoerce::toString($extra['hotel_city'] ?? ''),
+                TypeCoerce::toString($extra['hotel_region'] ?? ''),
+                TypeCoerce::toString($extra['hotel_country'] ?? ''),
+            );
+            $location = HotelLocationLine::build($place);
+        }
+        $address = $hotel !== null ? HotelLocationLine::build($hotel) : '';
+        if ($address === '') {
+            $address = $location;
         }
 
         return [
             'name' => $name,
             'stars' => $hotel !== null ? min(5, max(0, $hotel->classification ?? 0)) : 0,
             'location' => $location,
+            // What a click on the address copies: a map finds the hotel by its
+            // name in front of the address, not only the resort.
+            'copy_text' => $location !== '' ? HotelLocationLine::withName($name, $address) : '',
+            'map_url' => $location !== '' ? (string) HotelMapUrl::build($place, $address) : '',
             'image_pair' => $imagePair,
             'product_id' => max(0, TypeCoerce::toInt($line['product_id'] ?? 0)),
         ];
+    }
+
+    /** The hotel under the name shown, at a destination and without its street. */
+    private function place(string $name, ?HotelSeoData $hotel, ?string $city, ?string $region, ?string $country): HotelSeoData
+    {
+        return new HotelSeoData(
+            hotelId: $hotel->hotelId ?? '',
+            providerName: $hotel->providerName ?? '',
+            name: $name,
+            city: $city,
+            region: $region,
+            country: $country,
+            latitude: $hotel?->latitude,
+            longitude: $hotel?->longitude,
+        );
+    }
+
+    /**
+     * A product's name as plain text: names are kept with their entities
+     * ("Hotel &amp; Spa") and may hold markup.
+     */
+    public static function plainName(mixed $product): string
+    {
+        return trim(html_entity_decode(strip_tags(TypeCoerce::toString($product)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
     /** @return array{date: string, weekday: string} */

@@ -161,6 +161,17 @@ describe('a child\'s age from its date of birth (shared guest cards)', () => {
         expect($('#dob_hint_r1_c1').hidden).toBe(false);
     });
 
+    it('says it when the form opens with the dates filled in, before anybody types', async () => {
+        renderForm([card({ child: 1, age: 13, mode: 'search' }), card({ child: 2, age: 13, mode: 'search' }), card({ child: 3, age: 5, mode: 'search' })]);
+        document.getElementById('dob_r1_c1').value = '10/03/2012'; // 14 by check-in
+        document.getElementById('dob_r1_c2').value = '24/07/2013'; // 13, as searched
+        await import('../../addon-travel-core/js/addons/travel_core/booking-form-validation.js?opened-filled-in');
+
+        expect($('#child_age_notice_r1_c1').textContent).toContain('copilul va avea 14 ani la check-in');
+        expect($('#child_age_notice_r1_c2').textContent).toBe('');
+        expect($('#child_age_notice_r1_c3').textContent).toBe('');
+    });
+
     it('stays white and quiet while the date gives the age searched', () => {
         renderForm([card({ age: 13, mode: 'reprice' })]);
 

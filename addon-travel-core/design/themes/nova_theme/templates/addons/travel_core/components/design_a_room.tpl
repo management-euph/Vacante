@@ -15,7 +15,7 @@
 *}
 {$travel_pdpa_room_id = "travel-pdpa-`$travel_pdpa_room.key`"}
 <li class="travel-pdpa-rcard" id="{$travel_pdpa_room_id}"
-    data-travel-room
+    data-travel-room{if $travel_pdpa_room.current|default:false} data-travel-current="{$travel_pdpa_room.chosen|escape:html}"{/if}
     data-room-key="{$travel_pdpa_room.key}"
     data-from="{$travel_pdpa_room.from}"
     data-from-text="{$travel_pdpa_room.from_text|escape:html}"

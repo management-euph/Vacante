@@ -40,6 +40,7 @@
     {/if}
     {$travel_pdpa_nights = __("travel_core.pdpa_r_nights_`$travel_pdpa_results.nights_form`", ["[n]" => $travel_pdpa_results.nights])}
 
+    {if !$travel_pdpa_group}{include file="addons/travel_core/components/booking_change_banner.tpl" bcb_place="results"}{/if}
     <section class="travel-pdpa-results{if $travel_pdpa_group} travel-pdpa-results--group{/if}" id="travel-pdpa-rooms{$travel_pdpa_scope}" aria-labelledby="{if $travel_pdpa_group}travel-pdpa-ghead{$travel_pdpa_scope}{else}travel-pdpa-rooms-title{/if}" data-travel-results data-cheapest="{$travel_pdpa_results.cheapest|escape:html}">
         <div class="travel-pdpa-rhead">
             {if !$travel_pdpa_group}<h2 class="travel-pdpa-rhead__title" id="travel-pdpa-rooms-title">{__("travel_core.pdpa_r_title")}</h2>{/if}

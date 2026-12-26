@@ -55,10 +55,13 @@ if (!function_exists('fn_log_event')) {
 
 // Label lookup: the "[default]" text with its placeholders filled, which is
 // what a store without the label shows. Enough for code that builds messages.
+// A test whose store has the labels puts them in $GLOBALS['eurosite_labels']
+// (key => text).
 if (!function_exists('__')) {
     function __(string $key, array $params = []): string
     {
-        $text = isset($params['[default]']) && is_string($params['[default]']) ? $params['[default]'] : $key;
+        $text = $GLOBALS['eurosite_labels'][$key] ?? $params['[default]'] ?? $key;
+        $text = is_string($text) ? $text : $key;
         unset($params['[default]']);
 
         return strtr($text, array_map(static fn ($v): string => is_scalar($v) ? (string) $v : '', $params));

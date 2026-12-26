@@ -29,7 +29,10 @@ use Tygh\Addons\TravelCore\Services\ProductImageStore;
  *  - only when photos were added are the photos Novoton no longer lists
  *    removed;
  *  - at every refresh that gets a list, the photos are put in Novoton's
- *    order and Novoton's first photo becomes the main one.
+ *    order, conference and meeting rooms after all others
+ *    (eventRoomsLast()), and the first of them becomes the main one. So a
+ *    hotel imported with a conference room as its main photo changes it at
+ *    its next refresh, with nothing downloaded or removed.
  *
  * A product image is Novoton's when a row of ?:novoton_hotel_images points
  * at it: one this sync attached or, on a product's first refresh, one its
@@ -38,8 +41,9 @@ use Tygh\Addons\TravelCore\Services\ProductImageStore;
  * default) those are never removed, moved or replaced as the main photo;
  * off, they are treated like photos Novoton no longer lists.
  *
- * Creating a product goes through here too, so its photos are known from
- * the start.
+ * Creating a product goes through here too, and so does filling in the
+ * photos of one without any (ProductCompleter, the backfill), so its photos
+ * are known, and in this order, from the start.
  *
  * @phpstan-import-type PhotoRow from HotelImageRepositoryInterface
  *
@@ -63,6 +67,21 @@ final class HotelImageSync
 
     /** An image of the product could not be read, so a new photo could be a copy of it: none added. */
     public const string UNREADABLE = 'unreadable';
+
+    /**
+     * How a file name says "conference or meeting room", one pattern a word,
+     * with the spellings of the countries the hotels are in ("konferentna
+     * zala", "conferinte"). "conf" counts on its own or before a hall, not
+     * at the start of another word ("confort").
+     */
+    private const array EVENT_ROOM_WORDS = [
+        '/[ck]onf(?:er[ei]n|hall|room|zala|sala|(?![a-z]))/i',
+        '/[ck]ongres/i',
+        '/convention/i',
+        '/meeting/i',
+        '/seminar/i',
+        '/board[\W_]*room/i',
+    ];
 
     /** @var \Closure(string): ?string */
     private readonly \Closure $download;
@@ -136,7 +155,7 @@ final class HotelImageSync
         }
 
         $keys = [];
-        foreach ($listed as $path) {
+        foreach (self::eventRoomsLast($listed) as $path) {
             $keys[sha1($path)] ??= $path;
         }
         $rows = array_filter($this->photos->forHotel($hotelId), static fn (array $row): bool => $row['product_id'] === $productId);
@@ -169,6 +188,31 @@ final class HotelImageSync
         }
 
         return $result;
+    }
+
+    /**
+     * Novoton's order with the photos of conference and meeting rooms after
+     * all others: Admiral's list (hotel 476) opens with
+     * admiralconferencehall01.jpg, which would be the product's main photo.
+     * Told by the file's name. A word in more than half of the names is the
+     * hotel's own ("Congress Hotel"), not the room's, so it says nothing.
+     *
+     * @param list<string> $paths
+     *
+     * @return list<string>
+     */
+    private static function eventRoomsLast(array $paths): array
+    {
+        $names = array_map(static fn (string $path): string => basename($path), $paths);
+        $rooms = [];
+        foreach (self::EVENT_ROOM_WORDS as $word) {
+            $found = preg_grep($word, $names) ?: [];
+            if (2 * count($found) <= count($names)) {
+                $rooms += $found;
+            }
+        }
+
+        return [...array_values(array_diff_key($paths, $rooms)), ...array_values(array_intersect_key($paths, $rooms))];
     }
 
     /**
@@ -325,12 +369,13 @@ final class HotelImageSync
     }
 
     /**
-     * Puts the photos in Novoton's order and makes Novoton's first photo the
-     * main one. Photos Novoton no longer lists follow in their order. Images
-     * added by hand stay where they are while they are kept, and so does a
-     * main image added by hand; otherwise they go after Novoton's.
+     * Puts the photos in the list's order (Novoton's, eventRoomsLast()) and
+     * makes its first photo the main one. Photos Novoton no longer lists
+     * follow in their order. Images added by hand stay where they are while
+     * they are kept, and so does a main image added by hand; otherwise they
+     * go after Novoton's.
      *
-     * @param array<string, string> $keys path_key => path, as listed now
+     * @param array<string, string> $keys path_key => path, as listed now, in the order to show
      * @param array<string, PhotoRow> $rows the product's rows, this refresh's included
      * @param array<int, Image> $images the product's images by pair id, main first, then in gallery order
      *
