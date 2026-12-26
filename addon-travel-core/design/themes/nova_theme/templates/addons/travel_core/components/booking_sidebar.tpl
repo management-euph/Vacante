@@ -49,21 +49,14 @@
     {* ── 1. Hotel ─────────────────────────────────────────────────────── *}
     <section class="travel-bcard travel-bcard--hotel">
         {* Hero: at most 400 x 264 (3:2), never stretched. CS-Cart makes and
-           caches that exact thumbnail (common/image.tpl calls
-           fn_image_to_display($images, 400, 264)), so the page no longer
-           loads the full gallery photo, and the img's width="400"
-           height="264" reserve its place before it loads (no layout shift).
-           A fixed size, not the store's list-thumbnail width: a wider setting
-           used to make the browser download more than the card can show. The
-           CSS keeps the ratio and lets `object-fit: cover` crop. *}
+           caches a thumbnail twice that wide, for sharp screens, so the page
+           does not load the full gallery photo. A fixed width, not the
+           store's list-thumbnail width. The CSS holds the 400:264 box before
+           the photo loads (no layout shift) and lets `object-fit: cover`
+           crop. *}
         {if $tbs.image_pair}
             <div class="travel-bsidebar-hero">
-                {include file="common/image.tpl"
-                    images=$tbs.image_pair
-                    image_width=400
-                    image_height=264
-                    no_ids=true
-                }
+                {include file="addons/travel_core/components/hotel_photo.tpl" pair=$tbs.image_pair width=800}
             </div>
         {elseif $tbs.image_url}
             <div class="travel-bsidebar-hero">

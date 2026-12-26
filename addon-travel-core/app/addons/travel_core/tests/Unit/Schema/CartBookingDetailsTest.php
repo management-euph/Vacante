@@ -121,21 +121,54 @@ final class CartBookingDetailsTest extends TestCase
         self::assertStringContainsString('body:has(.travel-stay-summary) .travel-ccard--sidebar { display: none; }', $css);
     }
 
+    /** Found on a real store: the theme's own font for links drew the hotel's name thin and small. */
+    public function testTheHotelsNameKeepsTheCardsFontInALink(): void
+    {
+        self::assertStringContainsString('.travel-ccard-hotel__name { font-size: 20px; font-weight: 700;', self::css());
+        self::assertStringContainsString('.travel-ccard-hotel__name a { font-size: inherit; font-weight: inherit;', self::css());
+    }
+
+    /**
+     * Found on a real store: asked for 400 x 264 of a 4:3 photo, CS-Cart put
+     * white beside it, and the checkout card showed a narrower photo with
+     * square corners. A thumbnail is asked by width alone, at most the
+     * photo's own, and the box crops it.
+     */
+    public function testAPhotoIsNeverAskedInAnotherShapeOrWiderThanItIs(): void
+    {
+        $photo = self::code(self::tpl('components/hotel_photo.tpl'));
+
+        self::assertStringContainsString('{$travel_photo_x = $pair.detailed.image_x|default:$pair.icon.image_x|default:0}', $photo);
+        self::assertStringContainsString('{if $travel_photo_x > 0 && $travel_photo_x < $width}{$width = $travel_photo_x}{/if}', $photo);
+        self::assertStringContainsString('{include file="common/image.tpl" images=$pair image_width=$width no_ids=true}', $photo);
+        foreach (['components/cart_booking_details.tpl', 'components/booking_sidebar.tpl', 'blocks/stay_summary.tpl'] as $page) {
+            $code = self::code(self::tpl($page));
+            self::assertStringContainsString('components/hotel_photo.tpl" pair=', $code, $page);
+            self::assertStringNotContainsString('common/image.tpl', $code, $page);
+        }
+        $css = self::css();
+        foreach (['.travel-ccard-hotel__photo img {', '.travel-booking-page .travel-bsidebar-hero img {', '.travel-stay-summary__photo img {'] as $rule) {
+            $start = strpos($css, $rule);
+            self::assertIsInt($start, $rule);
+            self::assertStringContainsString('object-fit: cover', substr($css, $start, (int) strpos($css, '}', $start) - $start), $rule);
+        }
+    }
+
     /**
      * The checkout card opens with the hotel's photo, as wide as the card:
-     * the booking page's own thumbnail (400 x 264), so CS-Cart makes one file
-     * for both, cropped to its box and never stretched. A hotel without a
-     * photo gets no empty box.
+     * the booking page's own thumbnail, so CS-Cart makes one file for both,
+     * cropped to its box and never stretched. A hotel without a photo gets no
+     * empty box.
      */
     public function testTheCheckoutCardOpensWithTheHotelsPhoto(): void
     {
         $card = self::code(self::tpl('components/cart_booking_details.tpl'));
 
         self::assertMatchesRegularExpression(
-            '~\{if \$tcc\.hotel\.image_pair\}\s*<div class="travel-ccard-hotel__photo">\s*\{include file="common/image\.tpl" images=\$tcc\.hotel\.image_pair image_width=400 image_height=264 no_ids=true\}\s*</div>\s*\{/if\}~',
+            '~\{if \$tcc\.hotel\.image_pair\}\s*<div class="travel-ccard-hotel__photo">\s*\{include file="addons/travel_core/components/hotel_photo\.tpl" pair=\$tcc\.hotel\.image_pair width=800\}\s*</div>\s*\{/if\}~',
             $card,
         );
-        self::assertSame(1, substr_count($card, 'common/image.tpl'));
+        self::assertSame(1, substr_count($card, 'components/hotel_photo.tpl'));
         $photo = strpos($card, 'travel-ccard-hotel__photo');
         $name = strpos($card, '<span class="travel-ccard-hotel__name">');
         $dates = strpos($card, '<div class="travel-ccard-dates">');

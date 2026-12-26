@@ -72,11 +72,11 @@
 
     {if $tcc_sidebar}
         <div class="travel-ccard-hotel">
-            {* 400 x 264, the booking page's own photo size: CS-Cart makes that
-               thumbnail once for both. Shown as wide as the card. *}
+            {* The booking page's own photo: CS-Cart makes that thumbnail once
+               for both. Shown as wide as the card. *}
             {if $tcc.hotel.image_pair}
                 <div class="travel-ccard-hotel__photo">
-                    {include file="common/image.tpl" images=$tcc.hotel.image_pair image_width=400 image_height=264 no_ids=true}
+                    {include file="addons/travel_core/components/hotel_photo.tpl" pair=$tcc.hotel.image_pair width=800}
                 </div>
             {/if}
             <div class="travel-ccard-hotel__text">
