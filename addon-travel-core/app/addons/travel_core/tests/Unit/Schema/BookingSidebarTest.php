@@ -84,19 +84,17 @@ final class BookingSidebarTest extends TestCase
 
     /**
      * The hero is at most 400 x 264 (3:2), never stretched: CS-Cart makes and
-     * caches that exact thumbnail (common/image.tpl -> fn_image_to_display),
-     * so the page does not load the full gallery photo, and the img's
-     * width/height reserve its place (no layout shift). The store's list
-     * thumbnail width no longer sizes it. The container keeps the 400:264
-     * shape and the image fills it, cropped rather than squeezed: never
+     * caches a thumbnail (components/hotel_photo.tpl), so the page does not
+     * load the full gallery photo. The store's list thumbnail width no longer
+     * sizes it. The container keeps the 400:264 shape before the photo loads
+     * and the image fills it, cropped rather than squeezed: never
      * `height: auto`, which once let a portrait thumbnail through.
      */
-    public function testHeroIsA400By264ThumbnailCroppedToItsBox(): void
+    public function testHeroIsAPhotoCroppedToItsBox(): void
     {
         $tpl = self::tpl();
 
-        self::assertStringContainsString('{include file="common/image.tpl"', $tpl);
-        self::assertMatchesRegularExpression('/images=\$tbs\.image_pair\s+image_width=400\s+image_height=264/', $tpl);
+        self::assertStringContainsString('{include file="addons/travel_core/components/hotel_photo.tpl" pair=$tbs.image_pair width=800}', $tpl);
         self::assertStringContainsString('width="400" height="264"', $tpl, 'the image URL fallback has the same box');
         self::assertStringNotContainsString('product_lists_thumbnail', $tpl);
 

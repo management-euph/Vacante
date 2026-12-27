@@ -11,10 +11,11 @@
     Parameters:
       product      the cart line
       key          its cart id (edit link)
-      tcc_context  "sidebar" — checkout summary: the title, then the hotel (photo,
-                   stars, destination), and booking-pages.css hides the core
-                   product name / "1 x price" line above the card, which would
-                   repeat both;
+      tcc_context  "sidebar" — checkout summary: the hotel's photo across the
+                   card, then stars, name, the address (a click copies it)
+                   and the map; its title is for screen readers only. With
+                   it booking-pages.css hides the core product name /
+                   "1 x price" line above the card, which would repeat both;
                    "summary" — inside the stay-summary block at the top of the
                    checkout (blocks/stay_summary.tpl), whose bar already shows
                    the hotel: no title, no header, no frame;
@@ -28,6 +29,10 @@
                    carries nothing about the provider: no name, supplier
                    reference or price.
       tcc_card     optional: the prepared card, when the caller already has it.
+
+    "Change your selection" (sidebar and summary) goes to the hotel's page
+    with the same dates and guests; the next choice takes this booking's place
+    (functions/booking_change.php).
 
     The collapsibles (guests, rooms, full terms) are native <details>: no JS.
     Styling: booking-pages.css .travel-ccard*.
@@ -46,7 +51,9 @@
 {if $tcc}
 <div class="travel-ccard travel-ccard--{$tcc_context}">
 
-    {* The card's title. The stay-summary block's bar already names the stay. *}
+    {* The card's title. The stay-summary block's bar already names the stay;
+       on the checkout card the photo opens the card, and the title is heard,
+       not seen. *}
     {if $tcc_context == "order"}
         <div class="travel-ccard-title travel-ccard-title--order">
             <span>{__("travel_core.your_booking_details")}</span>
@@ -60,29 +67,18 @@
             {/if}
         </div>
     {elseif $tcc_context != "summary"}
-        <div class="travel-ccard-title">{__("travel_core.your_booking_details")}</div>
-    {/if}
-
-    {* The pre-order verifier corrected this line's price. *}
-    {if $tcc.price_change}
-        <div class="travel-ccard-pricechange{if $tcc.price_change.up} travel-ccard-pricechange--up{/if}" role="status">
-            <svg class="travel-ccard-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
-            <span class="travel-ccard-pricechange__text">
-                <strong>{if $tcc.price_change.up}{__("travel_core.price_updated_badge")}{else}{__("travel_core.price_dropped_badge")}{/if}</strong>
-                <span><s class="travel-ccard-pricechange__old">{$tcc.price_change.old|escape:html}</s> &rarr; <strong>{$tcc.price_change.new|escape:html}</strong></span>
-            </span>
-        </div>
+        <div class="travel-ccard-title{if $tcc_sidebar} travel-ccard-title--unseen{/if}">{__("travel_core.your_booking_details")}</div>
     {/if}
 
     {if $tcc_sidebar}
         <div class="travel-ccard-hotel">
-            <div class="travel-ccard-hotel__photo">
-                {if $tcc.hotel.image_pair}
-                    {include file="common/image.tpl" images=$tcc.hotel.image_pair image_width=152 image_height=152 no_ids=true}
-                {else}
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg>
-                {/if}
-            </div>
+            {* The booking page's own photo: CS-Cart makes that thumbnail once
+               for both. Shown as wide as the card. *}
+            {if $tcc.hotel.image_pair}
+                <div class="travel-ccard-hotel__photo">
+                    {include file="addons/travel_core/components/hotel_photo.tpl" pair=$tcc.hotel.image_pair width=800}
+                </div>
+            {/if}
             <div class="travel-ccard-hotel__text">
                 {if $tcc.hotel.stars > 0}
                     <span class="travel-ccard-stars" role="img" aria-label="{__("travel_core.stars_rating", ["[rating]" => $tcc.hotel.stars])|escape:html}">{"★"|str_repeat:$tcc.hotel.stars}</span>
@@ -95,12 +91,20 @@
                     {/if}
                 </span>
                 {if $tcc.hotel.location}
-                    <span class="travel-ccard-hotel__location">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
-                        {$tcc.hotel.location|escape:html}
-                    </span>
+                    {include file="addons/travel_core/components/address_line.tpl" al_shown=$tcc.hotel.location al_text=$tcc.hotel.copy_text al_map=$tcc.hotel.map_url}
                 {/if}
             </div>
+        </div>
+    {/if}
+
+    {* The pre-order verifier corrected this line's price. *}
+    {if $tcc.price_change}
+        <div class="travel-ccard-pricechange{if $tcc.price_change.up} travel-ccard-pricechange--up{/if}" role="status">
+            <svg class="travel-ccard-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
+            <span class="travel-ccard-pricechange__text">
+                <strong>{if $tcc.price_change.up}{__("travel_core.price_updated_badge")}{else}{__("travel_core.price_dropped_badge")}{/if}</strong>
+                <span><s class="travel-ccard-pricechange__old">{$tcc.price_change.old|escape:html}</s> &rarr; <strong>{$tcc.price_change.new|escape:html}</strong></span>
+            </span>
         </div>
     {/if}
 
@@ -189,6 +193,13 @@
             </li>
         {/if}
     </ul>
+
+    {if ($tcc_sidebar || $tcc_context == "summary") && $tcc.change_url|default:""}
+        <a class="travel-ccard-edit travel-ccard-change" href="{$tcc.change_url|fn_url}" rel="nofollow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"></path></svg>
+            {__("travel_core.change_selection")}
+        </a>
+    {/if}
 
     {if $tcc.room_list}
         {* Multi-room: one collapsible row per room, the first one open. *}
@@ -336,10 +347,11 @@
 
 {* The balance of an earlier deposit booking (travel_balance.pay) *}
 {if !empty($product.extra.travel_balance_id)}
+{$tcc_balance_name = fn_travel_core_product_display_name($product.product_id|default:0)|default:$product.extra.hotel_name|default:""}
 <div class="travel-ccard travel-ccard--balance">
     <div class="travel-ccard-split">
         <span class="travel-ccard-split__title">{__("travel_core.balance_payment_for", ["[order_id]" => $product.extra.parent_order_id])}</span>
-        {if $product.extra.hotel_name}<span class="travel-ccard-split__note">{$product.extra.hotel_name|escape:html}{if $product.extra.check_in} &middot; {fn_travel_core_store_date($product.extra.check_in)}{/if}</span>{/if}
+        {if $tcc_balance_name}<span class="travel-ccard-split__note">{$tcc_balance_name|escape:html}{if $product.extra.check_in} &middot; {fn_travel_core_store_date($product.extra.check_in)}{/if}</span>{/if}
     </div>
 </div>
 {/if}

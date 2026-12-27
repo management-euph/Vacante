@@ -85,6 +85,16 @@ final class TripBookingPagesTest extends TestCase
         }
     }
 
+    /** Nobody types again the guests of the booking they are changing; the rows and the prefill count the same rooms. */
+    #[DataProvider('trips')]
+    public function testTheGuestsOfTheBookingBeingChangedFillTheForm(string $mode, string $airline, string $var): void
+    {
+        self::assertStringContainsString('guest_prefill=$guest_prefill|default:[]}', self::template($mode));
+        [$rooms, $day, $product] = $mode === 'package_booking_form' ? ['$pkgRoomsData', '$pkgCheckIn', '$pkgProductId'] : ['$cirRoomsData', '$departure_date', '$cirProductId'];
+        self::assertStringContainsString("\$view->assign('guest_prefill', fn_travel_core_booking_change_guests({$rooms}, {$day}, {$product}));", self::controller($mode));
+        self::assertStringContainsString("'rooms_data' => {$rooms},", self::controller($mode));
+    }
+
     #[DataProvider('trips')]
     public function testServicesAreWholeRowCardsAndTheButtonKeepsItsLabel(string $mode, string $airline, string $var): void
     {
@@ -126,7 +136,7 @@ final class TripBookingPagesTest extends TestCase
         self::assertStringContainsString(")->withTrip(\n", $php);
         self::assertStringContainsString('SphinxBookingSidebarBuilder::tripLegs(', $php);
         self::assertStringContainsString('SphinxBookingSidebarBuilder::tripIncludes(', $php);
-        self::assertStringContainsString("\$view->assign('travel_booking_sidebar', \${$var}Sidebar->toViewArray());", $php);
+        self::assertStringContainsString("\$view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view(\${$var}Sidebar));", $php);
     }
 
     public function testAPackageNamesItsKindAndLeadsBackToItsDeparture(): void
@@ -136,7 +146,30 @@ final class TripBookingPagesTest extends TestCase
         foreach (['flight', 'bus', 'hotel'] as $kind) {
             self::assertStringContainsString("__('sphinx_holidays.trip_kind_{$kind}')", $php);
         }
-        self::assertStringContainsString("'departure_date' => \$pkgCheckIn,", $php, 'back to the hotel page on this departure');
+        // Back to the hotel page on this departure: its city and its own day,
+        // the flight's and not the check-in, with each room's guests.
+        self::assertStringContainsString("            'departure_id' => \$departure_id,\n            'departure_date' => \$pkgDeparture,\n", $php);
+        self::assertStringContainsString("\$pkgDeparture = PackageHotelOffers::departureDate(RequestCoerce::string(\$_REQUEST, 'departure_date'), \$offer);", $php);
+        self::assertStringContainsString('...BookingChange::guestParams([', $php);
+    }
+
+    /**
+     * The city and the day a package leaves from: the offer names neither
+     * well enough for the page's bar, so they ride the results' link, the
+     * form and a refused form's way back, to the cart line.
+     */
+    public function testAPackagesDepartureReachesTheCartLine(): void
+    {
+        $form = self::template('package_booking_form');
+        self::assertStringContainsString('<input type="hidden" name="departure_id" value="{$sphinx_package_booking.departure_id}">', $form);
+        self::assertStringContainsString('<input type="hidden" name="departure_date" value="{$sphinx_package_booking.departure_date|escape:html}">', $form);
+        self::assertStringContainsString(
+            '&departure_id=`$sphinx_package_params.departure_id`&departure_date=`$sphinx_package_params.departure_date`',
+            self::template('package_search'),
+        );
+
+        $cart = self::controller('package_add_to_cart');
+        self::assertStringContainsString("            'departure_id' => RequestCoerce::int(\$_REQUEST, 'departure_id'),\n            'departure_date' => RequestCoerce::string(\$_REQUEST, 'departure_date'),\n        ])];", $cart, 'a refused form keeps them');
     }
 
     /** A circuit: "Plecare" and "Întoarcere" over its dates, its own picture when its product has none. */

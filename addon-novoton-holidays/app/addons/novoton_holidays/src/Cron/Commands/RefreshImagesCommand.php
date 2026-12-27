@@ -19,8 +19,9 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * Each night at 02:15 it takes a seventh of the hotels with a product, least
  * recently checked first: one hotel_images call each, and a download only
  * for a photo not seen before. HotelImageSync decides what changes: new
- * photos are added, in Novoton's order, and replace the ones Novoton
- * dropped; when nothing is new, nothing is added or removed.
+ * photos are added and replace the ones Novoton dropped; when nothing is
+ * new, nothing is added or removed. Every time, the photos are put in
+ * Novoton's order, conference and meeting rooms last.
  *
  * No hotel is started after MAX_MINUTES, so the run ends before 03:00,
  * Novoton's busiest hour. A hotel Novoton does not answer for goes first
@@ -208,7 +209,7 @@ class RefreshImagesCommand extends AbstractCronCommand
                 $result['added'],
                 $result['removed'],
                 $result['known'] + $result['same'],
-                $result['moved'] > 0 ? "; put in Novoton's order" : '',
+                $result['moved'] > 0 ? "; put in Novoton's order, conference rooms last" : '',
                 $failed,
             ),
             default => sprintf('%d listed, nothing new%s.', $result['listed'], $failed),

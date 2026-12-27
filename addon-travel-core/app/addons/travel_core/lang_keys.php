@@ -3836,6 +3836,60 @@ Acesta este singurul e-mail pe acest subiect: am șters adresa dvs. de e-mail di
         'en' => 'Cancel',
         'ro' => 'Anulează',
     ],
+    // The link beside the address on the booking page and the checkout card (components/address_line.tpl).
+    'travel_core.map' => [
+        'en' => 'Map',
+        'ro' => 'Hartă',
+    ],
+    // The address on the hotel page, the booking pages and the checkout card (components/copy_address.tpl).
+    'travel_core.copy_address' => [
+        'en' => 'Copy address',
+        'ro' => 'Copiază adresa',
+    ],
+    'travel_core.address_copied' => [
+        'en' => 'Address copied',
+        'ro' => 'Adresă copiată',
+    ],
+    // Changing a booking that is in the cart (functions/booking_change.php,
+    // components/booking_change_banner.tpl, Results\CurrentChoice).
+    'travel_core.change_open_lead' => [
+        'en' => 'You are changing your booking.',
+        'ro' => 'Vă schimbați rezervarea.',
+    ],
+    'travel_core.change_open_text' => [
+        'en' => 'The current one stays until you choose another.',
+        'ro' => 'Cea actuală rămâne până alegeți alta.',
+    ],
+    'travel_core.change_keep' => [
+        'en' => 'Back to payment',
+        'ro' => 'Înapoi la plată',
+    ],
+    'travel_core.pdpa_r_chosen_now' => [
+        'en' => 'Chosen now',
+        'ro' => 'Aleasă acum',
+    ],
+    'travel_core.booking_changed' => [
+        'en' => 'Your booking has been changed.',
+        'ro' => 'Rezervarea a fost schimbată.',
+    ],
+    // The checkout page of a travel booking (components/checkout_page.tpl). The
+    // three "sum" lines replace the order summary's "1 Product(s)"; [nights] = n_nights.
+    'travel_core.contact_from_guest' => [
+        'en' => 'Taken from the first tourist. You can change it.',
+        'ro' => 'Preluat de la primul turist. Îl puteți schimba.',
+    ],
+    'travel_core.checkout_sum_hotel' => [
+        'en' => 'Stay, [nights]',
+        'ro' => 'Cazare, [nights]',
+    ],
+    'travel_core.checkout_sum_package' => [
+        'en' => 'Package, [nights]',
+        'ro' => 'Pachet, [nights]',
+    ],
+    'travel_core.checkout_sum_circuit' => [
+        'en' => 'Circuit, [nights]',
+        'ro' => 'Circuit, [nights]',
+    ],
     // Hotel list card (board 15): ViewModels\ListCardFactory, components/list_card.tpl,
     // components/list_view.tpl and the two list views in blocks/product_list_templates/.
     'travel_core.list_view_list' => [

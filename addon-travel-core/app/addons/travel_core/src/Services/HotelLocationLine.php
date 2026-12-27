@@ -59,6 +59,21 @@ final class HotelLocationLine
     }
 
     /**
+     * The address as it is copied (components/copy_address.tpl): the hotel's
+     * name in front, "Admiral Hotel, Golden Sands, Varna, Bulgaria". A map
+     * then finds the hotel, not only the resort. '' without an address.
+     */
+    public static function withName(string $name, string $line): string
+    {
+        $line = trim($line);
+        if ($line === '') {
+            return '';
+        }
+
+        return ltrim(trim($name) . ', ' . $line, ', ');
+    }
+
+    /**
      * The destination style without the street, split for the hotel list
      * card ("Mamaia, Constanța · România"): the places under the country
      * (city, region) and the country, cased and de-duplicated as build()

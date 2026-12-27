@@ -29,6 +29,7 @@
 {if $travel_pdpa_groups && $travel_pdpa_groups.groups}
     {$travel_pdpa_all_rooms = __("travel_core.pdpa_m_rooms_`$travel_pdpa_groups.room_form`", ["[n]" => $travel_pdpa_groups.room_count])}
     {$travel_pdpa_all_nights = __("travel_core.pdpa_r_nights_`$travel_pdpa_groups.nights_form`", ["[n]" => $travel_pdpa_groups.nights])}
+    {include file="addons/travel_core/components/booking_change_banner.tpl" bcb_place="results"}
     <section class="travel-pdpa-multi" id="travel-pdpa-rooms" aria-labelledby="travel-pdpa-rooms-title" data-travel-multi
         data-rooms="{$travel_pdpa_groups.room_count}"
         data-nights="{$travel_pdpa_all_nights|escape:html}"

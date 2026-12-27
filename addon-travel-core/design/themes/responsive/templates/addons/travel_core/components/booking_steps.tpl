@@ -1,5 +1,6 @@
 {*
-    Booking page header: the progress bar, full width, above both columns.
+    Booking page header: the progress bar (components/booking_steps_nav.tpl,
+    which the checkout shows too), full width, above both columns.
     Three steps, as tour operators show them:
       Offer (done) → Booking details (current) → Payment.
     There is no Confirmation step: CS-Cart's own page after payment is the
@@ -15,8 +16,8 @@
     because clicking ahead to payment before the guest details are in would
     only produce validation errors. The bar is not shown when editing a cart
     line (not a step of a new booking): the header says what is being
-    changed instead, "Edit booking details #22" over "ADMIRAL, Golden Sands,
-    Varna · 09 Nov 2026 – 15 Nov 2026" (the sidebar's own hotel, place and
+    changed instead, "Edit booking details #22" over "Admiral Hotel, Golden
+    Sands, Varna · 09 Nov 2026 – 15 Nov 2026" (the sidebar's own hotel, place and
     dates).
 
     Parameters:
@@ -42,32 +43,6 @@
         <p class="travel-booking-head__context">{$bs_tbs.name|escape:html}{if $bs_tbs.location_line|default:""}, {$bs_tbs.location_line|escape:html}{/if}{if $bs_tbs.check_in|default:""} &middot; {$bs_tbs.check_in|escape:html} &ndash; {$bs_tbs.check_out|default:""|escape:html}{/if}</p>
     {/if}
     {if !$bs_edit_mode|default:false}
-    <nav class="travel-steps-nav" aria-label="{__("travel_core.booking_progress")|escape:html}">
-    <p class="travel-steps-count" aria-hidden="true">{__("travel_core.step_counter", ["[current]" => 2, "[total]" => 3])}</p>
-    <ol class="travel-steps">
-        <li class="travel-steps__item travel-steps__item--done">
-            {if $bs_back}
-                <a class="travel-steps__link" href="{$bs_back|fn_url}" title="{__("travel_core.step_offer_back")|escape:html}">
-                    <span class="travel-steps__badge" aria-hidden="true">&#10003;</span>
-                    <span class="travel-steps__label">{__("travel_core.step_offer")}</span>
-                    <span class="travel-sr-only"> — {__("travel_core.step_offer_back")}</span>
-                </a>
-            {else}
-                <span class="travel-steps__badge" aria-hidden="true">&#10003;</span>
-                <span class="travel-steps__label">{__("travel_core.step_offer")}</span>
-            {/if}
-        </li>
-        <li class="travel-steps__item travel-steps__item--active" aria-current="step">
-            <span class="travel-steps__badge" aria-hidden="true">2</span>
-            <span class="travel-steps__label">{__("travel_core.step_details")}</span>
-            <span class="travel-sr-only"> — {__("travel_core.step_current")}</span>
-        </li>
-        <li class="travel-steps__item travel-steps__item--upcoming" title="{__("travel_core.step_locked_hint")|escape:html}">
-            <span class="travel-steps__badge" aria-hidden="true">3</span>
-            <span class="travel-steps__label">{__("travel_core.step_payment")}</span>
-            <span class="travel-sr-only"> — {__("travel_core.step_locked_hint")}</span>
-        </li>
-    </ol>
-    </nav>
+    {include file="addons/travel_core/components/booking_steps_nav.tpl" bsn_current=2 bsn_offer_url=$bs_back}
     {/if}
 </div>

@@ -41,6 +41,38 @@ final class BookingFormActionsTest extends TestCase
         self::assertStringNotContainsString('price-total', $edit);
     }
 
+    /**
+     * Editing a cart line: "Cancel" and "Save changes" side by side at the
+     * right, of one height. Cancel is quiet (no box, no border), so the eye
+     * goes to the button that keeps the work done.
+     */
+    public function testCancelIsAQuietButtonBesideSaveChanges(): void
+    {
+        $tpl = self::actions();
+        $start = (int) strpos($tpl, '{if $fa_edit_mode|default:false}');
+        $edit = substr($tpl, $start, (int) strpos($tpl, '{else}', $start) - $start);
+
+        self::assertStringContainsString('<div class="travel-form-actions travel-form-actions--cta travel-form-actions--edit">', $edit);
+        $cancel = strpos($edit, 'class="travel-btn--quiet">{__("travel_core.edit_cancel")}</a>');
+        $save = strpos($edit, '<button type="submit" class="travel-btn--primary');
+        self::assertIsInt($cancel);
+        self::assertIsInt($save);
+        self::assertLessThan($save, $cancel);
+        self::assertStringNotContainsString('travel-btn--secondary', $tpl);
+
+        $css = self::read('addon-travel-core/design/themes/responsive/css/addons/travel_core/booking-pages.css');
+        self::assertStringNotContainsString('.travel-btn--secondary', $css, 'the old boxed Cancel');
+        self::assertStringContainsString('.travel-booking-page .travel-form-actions.travel-form-actions--edit { justify-content: flex-end; gap: 8px; }', $css);
+        self::assertSame(1, preg_match('/\.travel-booking-page \.travel-form-actions--edit \.travel-btn--primary \{([^}]*)\}/', $css, $primary));
+        self::assertSame(1, preg_match('/\.travel-booking-page \.travel-btn--quiet \{([^}]*)\}/', $css, $quiet));
+        foreach ([$primary[1], $quiet[1]] as $rule) {
+            self::assertStringContainsString('min-height: 48px;', $rule, 'one height');
+            self::assertStringContainsString('font-size: 16px;', $rule);
+        }
+        self::assertStringNotContainsString('border:', $quiet[1]);
+        self::assertStringContainsString('.travel-booking-page .travel-btn--quiet:focus-visible { outline:', $css, 'the keyboard still sees it');
+    }
+
     /** Every re-pricing script rewrites every .price-total, the button's included. */
     public function testTheRepriceScriptsRewriteEveryTotal(): void
     {

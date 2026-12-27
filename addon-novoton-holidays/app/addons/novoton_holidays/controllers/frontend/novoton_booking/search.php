@@ -118,7 +118,16 @@ try {
         // Several rooms (boards 13c): grouped by their guests, when every
         // room has rates (else the page says which room has none). ──────
         if ($results !== [] && !$searchResult['is_multi_room']) {
-            $view->assign('travel_design_a_results', DesignARates::view($results, $novotonParams));
+            // A guest changing the booking in their cart sees the room and
+            // meals they have now marked among the results of the same search.
+            $view->assign('travel_design_a_results', fn_travel_core_mark_current_choice(DesignARates::view($results, $novotonParams), [
+                'product_id' => $query->productId,
+                'check_in' => $query->checkIn,
+                'check_out' => $query->checkOut,
+                'adults' => $query->totalAdults,
+                'children_ages' => $query->childrenAges,
+                'rooms' => $query->numRooms(),
+            ]));
         } elseif ($searchResult['is_multi_room']
             && DesignARates::everyRoomPriced($searchResult['all_room_results'], $novotonParams)) {
             $view->assign('travel_design_a_groups', DesignARates::groupsView($searchResult['all_room_results'], $novotonParams));

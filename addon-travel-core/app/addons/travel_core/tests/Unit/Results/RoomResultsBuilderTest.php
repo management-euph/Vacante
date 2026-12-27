@@ -144,6 +144,57 @@ final class RoomResultsBuilderTest extends TestCase
     }
 
     /**
+     * "See all" speaks of the rooms hidden now, not of those from the fifth
+     * on: the room of a booking being changed is taken out from behind it
+     * (Results\CurrentChoice), and the hint is worked out again.
+     */
+    public function testTheHintSpeaksOfTheRoomsHiddenNow(): void
+    {
+        $view = self::builder()->build(self::admiral(), 7);
+        $rooms = $view['rooms'];
+        self::assertSame($view['more'], RoomResultsBuilder::moreHint($rooms), 'the view\'s own');
+
+        $rooms[4]['more'] = false; // the junior suite, the cheapest of the hidden ones
+        self::assertSame(
+            ['count' => 3, 'names' => 'Apartament cu un dormitor, Cameră de familie', 'from' => '2.526 €'],
+            RoomResultsBuilder::moreHint($rooms),
+            'without it, from the next one\'s price; two family rooms are one name',
+        );
+
+        $rooms[6]['more'] = false; // one of the two family rooms
+        self::assertSame(
+            ['count' => 2, 'names' => 'Apartament cu un dormitor, Cameră de familie', 'from' => '2.526 €'],
+            RoomResultsBuilder::moreHint($rooms),
+            'the other family room still waits there',
+        );
+
+        $rooms[5]['more'] = false;
+        $rooms[7]['more'] = false;
+        self::assertNull(RoomResultsBuilder::moreHint($rooms), 'nothing hidden, nothing to say');
+        self::assertNull(RoomResultsBuilder::moreHint([]));
+    }
+
+    /** Three names at most, then "…"; a room that says nothing of it is shown. */
+    public function testTheHintNamesThreeRoomTypes(): void
+    {
+        $hidden = static fn (string ...$names): array => array_map(
+            static fn (string $name, int $i): array => ['name' => $name, 'from_text' => (900 + $i) . ' €', 'more' => true],
+            $names,
+            array_keys($names),
+        );
+
+        self::assertSame(
+            ['count' => 3, 'names' => 'Twin Room, Triple Room, Family Room', 'from' => '900 €'],
+            RoomResultsBuilder::moreHint($hidden('Twin Room', 'Triple Room', 'Family Room')),
+        );
+        self::assertSame(
+            ['count' => 5, 'names' => 'Twin Room, Triple Room, Family Room…', 'from' => '900 €'],
+            RoomResultsBuilder::moreHint($hidden('Twin Room', 'Triple Room', 'Twin Room', 'Family Room', 'Suite')),
+        );
+        self::assertNull(RoomResultsBuilder::moreHint([['name' => 'Twin Room', 'from_text' => '900 €']]));
+    }
+
+    /**
      * Board 13b.1, as Novoton sends Admiral for 7–13 Nov 2026: each meal plan
      * from its own package (BB/HB, and Ultra All Inclusive with Early
      * Booking −12% until 31 Oct), the same cancellation and payment for both;

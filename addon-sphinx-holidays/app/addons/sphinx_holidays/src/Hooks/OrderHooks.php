@@ -70,13 +70,14 @@ final class OrderHooks
         if ($unavailable !== []) {
             foreach ($unavailable as $cartId => $info) {
                 $hotelName = TypeCoerce::toString(!empty($info['hotel_name']) ? $info['hotel_name'] : ($info['offer_id'] ?? ''));
+                $shownName = self::shownName($products[$cartId] ?? null, $hotelName);
 
                 fn_set_notification(
                     'W',
                     __('warning'),
                     __('sphinx_holidays.offer_removed_from_order', [
-                        '[hotel]' => $hotelName,
-                        '[default]' => 'The Sphinx offer for "' . $hotelName . '" is no longer available and has been removed from your order.',
+                        '[hotel]' => $shownName,
+                        '[default]' => 'The Sphinx offer for "' . $shownName . '" is no longer available and has been removed from your order.',
                     ]),
                 );
 
@@ -125,13 +126,16 @@ final class OrderHooks
         // booking that could not be confirmed, and the customer books it again.
         $rejected = $result['rejected'];
         foreach ($rejected as $cartId => $info) {
-            $hotelName = TypeCoerce::toString(!empty($info['hotel_name']) ? $info['hotel_name'] : ($info['offer_id'] ?? ''));
+            $shownName = self::shownName(
+                $products[$cartId] ?? null,
+                TypeCoerce::toString(!empty($info['hotel_name']) ? $info['hotel_name'] : ($info['offer_id'] ?? '')),
+            );
             fn_set_notification(
                 'W',
                 __('warning'),
                 __('sphinx_holidays.booking_not_bound', [
-                    '[hotel]' => $hotelName,
-                    '[default]' => 'Your booking for "' . $hotelName . '" could not be confirmed and was removed from the cart. Please book it again.',
+                    '[hotel]' => $shownName,
+                    '[default]' => 'Your booking for "' . $shownName . '" could not be confirmed and was removed from the cart. Please book it again.',
                 ]),
             );
             fn_log_event('general', 'runtime', [
@@ -463,6 +467,20 @@ final class OrderHooks
         $name = trim(TypeCoerce::toString($row['hotel_name'] ?? ''));
 
         return $name !== '' ? $name : $type;
+    }
+
+    /**
+     * What a notice to the customer calls a cart line's hotel: its product's
+     * name, as the cart and the hotel page show it, else the given one.
+     *
+     * @param mixed $line the cart line
+     * @param string $fallback the supplier's name, or the offer id
+     */
+    public static function shownName(mixed $line, string $fallback): string
+    {
+        $name = fn_travel_core_product_display_name(TypeCoerce::toStringMap($line)['product_id'] ?? 0);
+
+        return $name !== '' ? $name : $fallback;
     }
 
     /**

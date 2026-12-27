@@ -1377,7 +1377,8 @@ through it too:
 - Only when new photos were added are the Novoton photos it no longer lists
   removed; new ones go in first, so a product never has fewer.
 - The photos follow Novoton's order at every refresh, and Novoton's first
-  photo is the main one (chosen 29 Oct 2026).
+  photo is the main one (chosen 29 Oct 2026). Photos of conference and
+  meeting rooms come after all others (Dec 2026).
 - Photos added by hand: a product image is Novoton's when a row points at
   it (attached by the sync, or, on an older product's first refresh, the
   same picture as a listed photo); every other image counts as added by

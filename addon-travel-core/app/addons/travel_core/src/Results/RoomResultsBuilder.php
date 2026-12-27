@@ -173,16 +173,6 @@ final class RoomResultsBuilder
             $rooms[] = $this->room($index, $options, $mealKeys, $nights, $used);
         }
 
-        $more = null;
-        $hidden = array_slice($rooms, self::ROOMS_SHOWN);
-        if ($hidden !== []) {
-            $names = array_values(array_unique(array_column($hidden, 'name')));
-            $more = [
-                'count' => count($hidden),
-                'names' => implode(', ', array_slice($names, 0, self::HINT_NAMES)) . (count($names) > self::HINT_NAMES ? '…' : ''),
-                'from' => $hidden[0]['from_text'],
-            ];
-        }
         $cheapest = $roomOptions === [] ? null : self::cheapestOf($roomOptions[0]);
 
         return [
@@ -207,7 +197,32 @@ final class RoomResultsBuilder
             'struck' => $struckLabels !== [],
             'struck_deal' => $struckDeal,
             'rooms' => $rooms,
-            'more' => $more,
+            'more' => self::moreHint($rooms),
+        ];
+    }
+
+    /**
+     * What "see all" says of the rooms it hides: how many, the first names
+     * and the lowest price; null when none is hidden.
+     *
+     * @param list<array<string, mixed>> $rooms RoomViews, in the order shown
+     * @return array{count: int, names: string, from: string}|null
+     */
+    public static function moreHint(array $rooms): ?array
+    {
+        $hidden = array_values(array_filter($rooms, static fn (array $room): bool => ($room['more'] ?? false) === true));
+        if ($hidden === []) {
+            return null;
+        }
+        $names = array_values(array_unique(array_map(
+            static fn (array $room): string => TypeCoerce::toString($room['name'] ?? ''),
+            $hidden,
+        )));
+
+        return [
+            'count' => count($hidden),
+            'names' => implode(', ', array_slice($names, 0, self::HINT_NAMES)) . (count($names) > self::HINT_NAMES ? '…' : ''),
+            'from' => TypeCoerce::toString($hidden[0]['from_text'] ?? ''),
         ];
     }
 

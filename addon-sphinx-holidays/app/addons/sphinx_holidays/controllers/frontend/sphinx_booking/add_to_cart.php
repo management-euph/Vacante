@@ -17,6 +17,7 @@ use Tygh\Addons\SphinxHolidays\Services\Container;
 use Tygh\Addons\SphinxHolidays\Services\OfferSnapshotStore;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
+use Tygh\Addons\TravelCore\ViewModels\BookingSidebarFactory;
 
     $cartService = new CartService();
 
@@ -148,6 +149,14 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
     // search again on the hotel page with the DOB-corrected ages instead
     // (the booking form's own check stops this before it is sent).
     $guestsMap = TypeCoerce::toStringMap($parsed_guests['guests_data'] ?? []);
+    // The children's ages at check-in, as a search asks them: never the age
+    // of today ('age'), which a birthday before the stay makes another one.
+    $childAges = [];
+    foreach (TypeCoerce::toRowList($guestsMap) as $guest) {
+        if (TypeCoerce::toString($guest['type'] ?? '') === 'child') {
+            $childAges[] = TypeCoerce::toInt($guest['age_at_checkin'] ?? $guest['declared_age'] ?? $guest['age'] ?? 0);
+        }
+    }
     $ageMismatch = \Tygh\Addons\TravelCore\Services\GuestDataService::findChildAgeMismatch($guestsMap);
     if ($ageMismatch !== null) {
         fn_set_notification('E', __('error'), __('travel_core.child_age_mismatch', [
@@ -157,21 +166,12 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
             '[default]' => 'The child [guest] will be [actual] years old at check-in, but the offer was priced for age [declared]. The search was re-run with the correct ages — please choose an offer again.',
         ]));
 
-        $correctedAges = [];
-        foreach ($guestsMap as $mismatchGuest) {
-            if (is_array($mismatchGuest) && TypeCoerce::toString($mismatchGuest['type'] ?? '') === 'child') {
-                $correctedAges[] = TypeCoerce::toInt(
-                    $mismatchGuest['age_at_checkin'] ?? $mismatchGuest['declared_age'] ?? $mismatchGuest['age'] ?? 0
-                );
-            }
-        }
-
         return [CONTROLLER_STATUS_REDIRECT, \Tygh\Addons\SphinxHolidays\Services\HotelPageUrl::forProduct(TypeCoerce::toInt($product_id), [
             'check_in' => $check_in,
             'check_out' => TypeCoerce::toString($verifyResult['check_out'] ?? $bookingData['check_out'] ?? ''),
             'adults' => TypeCoerce::toInt($verifyResult['adults'] ?? $bookingData['adults'] ?? 2),
-            'children' => count($correctedAges),
-            'children_ages' => implode(',', $correctedAges),
+            'children' => count($childAges),
+            'children_ages' => implode(',', $childAges),
             'rooms' => max(1, RequestCoerce::int($_REQUEST, 'num_rooms', 1)),
             'refresh' => '1',
         ])];
@@ -209,18 +209,12 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
         }
     }
 
-    $all_child_ages = [];
-    foreach (TypeCoerce::toRowList($parsed_guests['guests_data']) as $guest) {
-        if (TypeCoerce::toString($guest['type'] ?? '') === 'child' && isset($guest['age'])) {
-            $all_child_ages[] = TypeCoerce::toInt($guest['age']);
-        }
-    }
-    $children_ages = !empty($all_child_ages) ? implode(',', $all_child_ages) : TypeCoerce::toString($bookingData['children_ages'] ?? '');
+    $children_ages = $childAges !== [] ? implode(',', $childAges) : TypeCoerce::toString($bookingData['children_ages'] ?? '');
 
     $rooms_data = [[
         'room_id' => $roomId, 'room_name' => $roomName, 'room_type_display' => $roomName,
         'board_id' => $boardId, 'board_name' => $boardName,
-        'adults' => $adults, 'children' => $children, 'childrenAges' => $all_child_ages,
+        'adults' => $adults, 'children' => $children, 'childrenAges' => $childAges,
         'price' => $total_price,
     ]];
 
@@ -292,6 +286,12 @@ use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
         'terms_raw' => (string) json_encode(['payment' => $payment_terms_raw, 'cancellation' => $cancellation_fees_raw], JSON_UNESCAPED_UNICODE),
         'confirmation' => TypeCoerce::toString($verifyResult['confirmation'] ?? ''),
     ];
+    // One offer may book several rooms: rooms_data is one row with their
+    // totals, while the hotel page searches each room's own guests.
+    $offerRooms = TypeCoerce::toRowList($verifyResult['rooms'] ?? null);
+    if (count($offerRooms) > 1) {
+        $product_extra['travel_search_rooms'] = BookingSidebarFactory::engineRoomsData($offerRooms);
+    }
 
     // Pay a deposit (travel_core DepositPolicy): the form posts only the
     // choice; the deposit comes from the offer's live payment terms.

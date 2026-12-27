@@ -2,8 +2,8 @@
  * Travel Core — what the hotel page shows under its search bar besides the
  * room cards (Travel Core · Design A, design-a.css): a supplier's live
  * search still running (the searching line, its spinner and "from" price),
- * no rooms (the no-results panel, the nearby dates, the request to hear
- * about alternatives), and the booking page's map-pin link.
+ * and no rooms (the no-results panel, the nearby dates, the request to hear
+ * about alternatives).
  *
  * Colors come from the design-token bridge (travel_core styles.less →
  * :root --nvt-* custom properties, loaded before this file). Every var()
@@ -16,21 +16,6 @@
  * results emit) so these rules out-specify theme defaults without
  * !important wars.
  */
-
-/* Small map-pin before the booking page's "Location - show map" link
-   (masked inline SVG, currentColor so it follows the link color; no
-   external request). */
-.travel-booking-page .travel-hotel-map-link::before {
-    content: "";
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    margin-right: 4px;
-    vertical-align: -1px;
-    background-color: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
 
 /* ── Buttons (the request form's, a supplier's way back to the search) ── */
 /* Box model only — the brand-blue color, hover, and focus-visible ring come

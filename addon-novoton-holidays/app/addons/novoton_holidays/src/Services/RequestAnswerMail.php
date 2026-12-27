@@ -7,6 +7,7 @@ namespace Tygh\Addons\NovotonHolidays\Services;
 use Tygh\Addons\NovotonHolidays\Constants;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
+use Tygh\Addons\TravelCore\ViewModels\CartBookingCardFactory;
 
 /**
  * The two emails of the hotel's answer to a booking on request.
@@ -135,7 +136,7 @@ final class RequestAnswerMail
      */
     public function confirmedMail(array $booking, array $order, string $lang): array
     {
-        $hotel = TypeCoerce::toString($booking['hotel_name'] ?? '');
+        $hotel = self::guestHotelName($booking, $order);
         $orderId = self::orderId($booking, $order);
         $name = trim(TypeCoerce::toString($order['firstname'] ?? '')) ?: TypeCoerce::toString($booking['holder_name'] ?? '');
 
@@ -210,6 +211,26 @@ final class RequestAnswerMail
                 . ($cancelled ? '' : '<p>Novoton looks for alternatives (alternative_RS); the guest is emailed when it finds some.</p>')
                 . '<p style="color: #666; font-size: 12px;">Sent when Novoton answered the booking on request.</p>',
         ];
+    }
+
+    /**
+     * The hotel as the guest knows it: its product on the order. The
+     * supplier's own name only when the order has no line of that hotel.
+     *
+     * @param array<string, mixed> $booking
+     * @param array<string, mixed> $order
+     */
+    private static function guestHotelName(array $booking, array $order): string
+    {
+        $hotelId = TypeCoerce::toString($booking['hotel_id'] ?? '');
+        foreach (TypeCoerce::toRowList($order['products'] ?? null) as $line) {
+            $name = CartBookingCardFactory::plainName($line['product'] ?? '');
+            if ($name !== '' && $hotelId !== '' && TypeCoerce::toString(TypeCoerce::toStringMap($line['extra'] ?? null)['hotel_id'] ?? '') === $hotelId) {
+                return $name;
+            }
+        }
+
+        return TypeCoerce::toString($booking['hotel_name'] ?? '');
     }
 
     /**

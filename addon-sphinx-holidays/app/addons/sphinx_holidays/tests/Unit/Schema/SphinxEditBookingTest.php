@@ -33,6 +33,18 @@ final class SphinxEditBookingTest extends TestCase
         // Prefill comes from the SHARED builder (keys match the guest-card
         // input names; the shape handling is travel_core's, not a local fork).
         self::assertStringContainsString('GuestPrefillBuilder::build(', $src);
+        // The summary knows which cart line it edits: its "Change your
+        // selection" opens a change of that line.
+        self::assertStringContainsString("\$view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view(\$editSidebar, \$cart_id));", $src);
+    }
+
+    /** A circuit's line keeps the circuit's number as hotel_id: it must not be read as a hotel's. */
+    public function testOnlyAHotelsLineLooksItsHotelUp(): void
+    {
+        self::assertStringContainsString(
+            "\$hotelRow = \$hotel_id !== '' && in_array(\$editBookingType, ['hotel', 'package'], true)",
+            self::src('controllers/frontend/sphinx_booking/edit_booking.php'),
+        );
     }
 
     public function testOwnershipQueryIsScopedToCartStageBookings(): void

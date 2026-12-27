@@ -95,6 +95,13 @@ describe('the provider\'s links', () => {
         expect(url.searchParams.get('rooms')).toBe('1');
     });
 
+    it('books with the city and the day it leaves, for the way back to this page', () => {
+        const url = new URL(packageBookUrl(base, 'sphinx_booking.package_booking_form', { ...choice, departureId: 20 }, { offer_id: 'o-1' }));
+        expect(url.searchParams.get('departure_id')).toBe('20');
+        expect(url.searchParams.get('departure_date')).toBe('2027-04-03');
+        expect(JSON.parse(url.searchParams.get('rooms_data'))).toEqual([{ adults: 2, children: 1, childrenAges: [7] }]);
+    });
+
     it('keeps the choice in the page\'s address, and drops it for accommodation only', () => {
         const href = 'https://shop.test/hotel-rixos.html?adults=2&transport=bus&nights=3';
         expect(packageUrl(href, { transport: 'flight', departureId: 10, date: '2027-04-03', nights: 7 }))

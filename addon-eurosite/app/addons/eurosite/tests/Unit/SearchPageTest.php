@@ -44,6 +44,8 @@ final class SearchPageTest extends TestCase
         foreach (['BOOTSTRAP', 'CONTROLLER_STATUS_NO_PAGE'] as $constant) {
             defined($constant) || define($constant, $constant);
         }
+        // The page marks the room a guest is changing: fn_travel_core_mark_current_choice().
+        require_once dirname(__DIR__, 6) . '/addon-travel-core/app/addons/travel_core/functions/booking_change.php';
         \Tygh\Tygh::$app['session'] = new \ArrayObject();
         ConfigProvider::resetSettingsCache();
 

@@ -94,8 +94,13 @@ $guest_prefill = \Tygh\Addons\TravelCore\Services\GuestPrefillBuilder::build(
 );
 
 // Header identity (same derivation as booking_form — repository row + the
-// shared factory; bare header when the hotel row is missing).
-$hotelRow = $hotel_id !== '' ? Container::getHotelRepository()->findById($hotel_id) : null;
+// shared factory; bare header when the hotel row is missing). A circuit's
+// line keeps the circuit's own id as hotel_id: looked up as a hotel, it
+// would give the page another hotel's stars and address.
+$editBookingType = \Tygh\Addons\SphinxHolidays\Services\CheckoutBookingBinder::bookingTypeOf($booking_record);
+$hotelRow = $hotel_id !== '' && in_array($editBookingType, ['hotel', 'package'], true)
+    ? Container::getHotelRepository()->findById($hotel_id)
+    : null;
 $headerVm = null;
 if ($hotelRow !== null) {
     $addressCity = trim(TypeCoerce::toString($hotelRow['address_city'] ?? ''));
@@ -187,7 +192,9 @@ $editSidebar = SphinxBookingSidebarBuilder::build(
     \Tygh\Addons\TravelCore\Services\TravelCoreConfig::getDateFormat(),
     \Tygh\Addons\TravelCore\Services\TravelCoreConfig::getBookingSidebarMaxFeatures(),
 );
-$view->assign('travel_booking_sidebar', $editSidebar->toViewArray());
+// The product's name, as on its page and in the cart; and "Change your
+// selection" lets the new choice take this line's place.
+$view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view($editSidebar, $cart_id));
 
 $view->assign('is_edit_mode', true);
 $view->assign('edit_booking_id', $booking_id);
@@ -195,7 +202,6 @@ $view->assign('edit_cart_id', $cart_id);
 $view->assign('guest_prefill', $guest_prefill);
 // The fields the booking's own form asked for: this page renders the hotel
 // form for every Sphinx line, and a package or circuit keeps its title select.
-$editBookingType = \Tygh\Addons\SphinxHolidays\Services\CheckoutBookingBinder::bookingTypeOf($booking_record);
 $view->assign('sphinx_show_guest_title', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsTitle($editBookingType));
 $view->assign('sphinx_show_guest_dob', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsAdultDob());
 

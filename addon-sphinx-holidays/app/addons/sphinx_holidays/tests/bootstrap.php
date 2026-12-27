@@ -35,6 +35,17 @@ spl_autoload_register(function (string $class): void {
     }
 });
 
+// ── Travel Core's functions the booking pages call ──────────────────────────
+// Changing a booking that is in the cart, and the summary's names. The store
+// loads them with Travel Core, before this add-on.
+if (!defined('BOOTSTRAP')) {
+    define('BOOTSTRAP', true);
+}
+foreach (['booking_change', 'booking_sidebar'] as $_travel_core_functions) {
+    require_once dirname(__DIR__, 5) . "/addon-travel-core/app/addons/travel_core/functions/{$_travel_core_functions}.php";
+}
+unset($_travel_core_functions);
+
 // ── CS-Cart path constants ──────────────────────────────────────────────────
 if (!defined('DIR_ROOT')) {
     define('DIR_ROOT', sys_get_temp_dir() . '/sphinx_test_root');

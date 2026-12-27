@@ -178,7 +178,7 @@ final class RefreshImagesCommandTest extends TestCase
 
         self::assertSame('10 listed, nothing new.', RefreshImagesCommand::describe(['outcome' => 'unchanged'] + $base));
         self::assertSame('10 listed: 2 added, 1 removed, 9 already there.', RefreshImagesCommand::describe(['outcome' => 'updated', 'added' => 2, 'removed' => 1, 'same' => 1] + $base));
-        self::assertSame("10 listed: 0 added, 0 removed, 8 already there; put in Novoton's order.", RefreshImagesCommand::describe(['outcome' => 'updated', 'moved' => 3] + $base));
+        self::assertSame("10 listed: 0 added, 0 removed, 8 already there; put in Novoton's order, conference rooms last.", RefreshImagesCommand::describe(['outcome' => 'updated', 'moved' => 3] + $base));
         self::assertSame('an image of the product cannot be read here, so no photo was added.', RefreshImagesCommand::describe(['outcome' => 'unreadable'] + $base));
     }
 }

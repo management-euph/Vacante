@@ -203,7 +203,7 @@ final class NovotonBookingSidebarBuilder
             adults: $occupancy['adults'] > 0 ? $occupancy['adults'] : TypeCoerce::toInt($booking['adults'] ?? 0),
             children: $occupancy['children'] > 0 ? $occupancy['children'] : TypeCoerce::toInt($booking['children'] ?? 0),
             roomLines: BookingSidebarFactory::roomLines($roomsData),
-            boardName: TypeCoerce::toString($roomsData[0]['board_name'] ?? ''),
+            boardName: self::meals($roomsData),
             changeUrl: BookingSidebarFactory::changeSelectionUrl($productId, [
                 'check_in' => $checkIn,
                 'check_out' => $checkOut,
@@ -224,6 +224,18 @@ final class NovotonBookingSidebarBuilder
             featuresMax: $featuresMax,
             showWeekday: $dateFormat === '' || !DateHelper::formatHasWeekday($dateFormat),
         );
+    }
+
+    /**
+     * The meals of the rooms, each once: two rooms can have two.
+     *
+     * @param list<array<string, mixed>> $roomsData
+     */
+    private static function meals(array $roomsData): string
+    {
+        $meals = array_map(static fn (array $room): string => TypeCoerce::toString($room['board_name'] ?? ''), $roomsData);
+
+        return implode(', ', array_unique(array_filter($meals, static fn (string $meal): bool => $meal !== '')));
     }
 
     /**

@@ -24,6 +24,7 @@ final class CartBookingCardFactoryTest extends TestCase
 
     /**
      * The line from the checkout screenshot: novoton, one room, two adults.
+     * The store's product is "Admiral Hotel"; the supplier calls it "ADMIRAL".
      *
      * @param array<string, mixed> $extra
      * @return array<string, mixed>
@@ -32,13 +33,13 @@ final class CartBookingCardFactoryTest extends TestCase
     {
         return [
             'product_id' => 42,
-            'product' => 'Admiral Hotel subtitle',
+            'product' => 'Admiral Hotel',
             'price' => $price,
             'extra' => $extra + [
                 'travel_booking' => true,
                 'novoton_booking' => true,
                 'novoton_booking_id' => 17,
-                'hotel_name' => 'Admiral Hotel',
+                'hotel_name' => 'ADMIRAL',
                 'room_type_display' => 'Double Room (DBL 2+0 DELUXE NO BALCONY)',
                 'board_name' => 'Ultra All Inclusive (ULTRA ALL INCL)',
                 'check_in' => '2026-10-05',
@@ -56,7 +57,7 @@ final class CartBookingCardFactoryTest extends TestCase
         ];
     }
 
-    private static function hotel(): HotelSeoData
+    private static function hotel(?string $address = 'Golden Sands Resort, 9007 Varna', ?float $latitude = null, ?float $longitude = null): HotelSeoData
     {
         return new HotelSeoData(
             hotelId: '123',
@@ -65,8 +66,15 @@ final class CartBookingCardFactoryTest extends TestCase
             classification: 5,
             city: 'GOLDEN SANDS',
             country: 'Bulgaria',
-            address: 'Golden Sands Resort, 9007 Varna',
+            address: $address,
+            latitude: $latitude,
+            longitude: $longitude,
         );
+    }
+
+    private static function mapSearch(string $place): string
+    {
+        return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($place);
     }
 
     public function testNonTravelLinesGetNoCard(): void
@@ -78,7 +86,7 @@ final class CartBookingCardFactoryTest extends TestCase
     {
         $card = self::factory()->build(self::line(), '991', self::hotel(), ['icon' => ['image_path' => 'x.jpg']]);
 
-        // Hotel identity: the booked name, the owner's stars and destination
+        // Hotel identity: the product's name, the owner's stars and destination
         // (never the street address — too long for the sidebar).
         self::assertSame('Admiral Hotel', $card['hotel']['name']);
         self::assertSame(5, $card['hotel']['stars']);
@@ -130,9 +138,112 @@ final class CartBookingCardFactoryTest extends TestCase
             'hotel_country' => 'Bulgaria',
         ]));
 
-        self::assertSame('Admiral Hotel subtitle', $card['hotel']['name']);
+        self::assertSame('Admiral Hotel', $card['hotel']['name']);
         self::assertSame(0, $card['hotel']['stars']);
         self::assertSame('Nisipurile De Aur, Bulgaria', $card['hotel']['location']);
+    }
+
+    /**
+     * One name for the hotel everywhere the customer looks: the product's, as
+     * on the hotel page. The supplier's ("ADMIRAL") shows only for a line
+     * that has no other: a product deleted since, a row without its name.
+     */
+    public function testTheProductsNameComesFirstTheSuppliersLast(): void
+    {
+        $line = self::line();
+        self::assertSame('Admiral Hotel', self::factory()->build($line, '', self::hotel())['hotel']['name'], "the product's");
+
+        $line['product'] = '';
+        self::assertSame('ADMIRAL HOTEL', self::factory()->build($line, '', self::hotel())['hotel']['name'], "no product name: the hotel record's");
+        self::assertSame('ADMIRAL', self::factory()->build($line)['hotel']['name'], 'neither: the booked one');
+
+        unset($line['product']);
+        self::assertSame('ADMIRAL', self::factory()->build($line)['hotel']['name']);
+    }
+
+    /** CS-Cart keeps product names with their entities; the template escapes them itself. */
+    public function testAProductsNameIsPlainText(): void
+    {
+        self::assertSame('Porto Bello Resort & Spa', CartBookingCardFactory::plainName('Porto Bello Resort &amp; Spa'));
+        self::assertSame("L'Azur", CartBookingCardFactory::plainName('L&#039;Azur'));
+        self::assertSame('Hotel Nisipurile de Aur – «Riviera»', CartBookingCardFactory::plainName('Hotel Nisipurile de Aur &ndash; &laquo;Riviera&raquo;'));
+        self::assertSame('Admiral Hotel', CartBookingCardFactory::plainName(" <b>Admiral</b> Hotel\n"));
+        self::assertSame('', CartBookingCardFactory::plainName('  '));
+        self::assertSame('', CartBookingCardFactory::plainName('<br>'));
+        self::assertSame('', CartBookingCardFactory::plainName(null));
+        self::assertSame('', CartBookingCardFactory::plainName(['Admiral Hotel']), 'not a name');
+
+        $line = self::line();
+        $line['product'] = 'Porto Bello Resort &amp; Spa';
+        $card = self::factory()->build($line, '', self::hotel(null));
+        self::assertSame('Porto Bello Resort & Spa', $card['hotel']['name']);
+        self::assertSame('Porto Bello Resort & Spa, Golden Sands, Bulgaria', $card['hotel']['copy_text'], 'copied as read, no entity');
+    }
+
+    /**
+     * A click on the address copies the hotel's name and the whole address,
+     * the street too, although the card shows the destination alone.
+     */
+    public function testTheAddressIsCopiedWithTheNameAndTheStreet(): void
+    {
+        $hotel = self::factory()->build(self::line(), '', self::hotel())['hotel'];
+
+        self::assertSame('Golden Sands, Bulgaria', $hotel['location'], 'shown');
+        self::assertSame('Admiral Hotel, Golden Sands Resort, 9007 Varna, Golden Sands, Bulgaria', $hotel['copy_text'], 'copied');
+        self::assertSame(self::mapSearch('Admiral Hotel, Golden Sands Resort, 9007 Varna, Golden Sands, Bulgaria'), $hotel['map_url'], 'the map looks for the same words');
+    }
+
+    public function testWithoutAStreetTheDestinationIsCopied(): void
+    {
+        foreach ([null, '', ' , '] as $street) {
+            $hotel = self::factory()->build(self::line(), '', self::hotel($street))['hotel'];
+
+            self::assertSame('Golden Sands, Bulgaria', $hotel['location']);
+            self::assertSame('Admiral Hotel, Golden Sands, Bulgaria', $hotel['copy_text']);
+            self::assertSame(self::mapSearch('Admiral Hotel, Golden Sands, Bulgaria'), $hotel['map_url']);
+        }
+    }
+
+    /** The map opens on the hotel's own point when the provider knows it, else on a search. */
+    public function testTheMapUsesTheHotelsCoordinates(): void
+    {
+        $pin = self::factory()->build(self::line(), '', self::hotel(latitude: 43.28512, longitude: 28.04213))['hotel'];
+        self::assertSame('https://www.google.com/maps?q=43.28512,28.04213', $pin['map_url']);
+        self::assertSame('Admiral Hotel, Golden Sands Resort, 9007 Varna, Golden Sands, Bulgaria', $pin['copy_text'], 'the words are copied, not the point');
+
+        $zero = self::factory()->build(self::line(), '', self::hotel(null, 0.0, 0.0))['hotel'];
+        self::assertSame(self::mapSearch('Admiral Hotel, Golden Sands, Bulgaria'), $zero['map_url'], '0, 0 is no place');
+    }
+
+    /** Novoton writes the destination on the line itself; it serves when the hotel record has none. */
+    public function testTheLinesOwnDestinationIsShownCopiedAndMapped(): void
+    {
+        $line = self::line(['hotel_city' => 'GOLDEN SANDS', 'hotel_region' => 'VARNA', 'hotel_country' => 'BULGARIA']);
+
+        $alone = self::factory()->build($line)['hotel'];
+        self::assertSame('Golden Sands, Varna, Bulgaria', $alone['location']);
+        self::assertSame('Admiral Hotel, Golden Sands, Varna, Bulgaria', $alone['copy_text']);
+        self::assertSame(self::mapSearch('Admiral Hotel, Golden Sands, Varna, Bulgaria'), $alone['map_url']);
+
+        // A record that knows only the hotel's point still gives the map its pin.
+        $bare = new HotelSeoData(hotelId: '123', providerName: 'novoton', name: 'ADMIRAL', latitude: 43.28512, longitude: 28.04213);
+        $placed = self::factory()->build($line, '', $bare)['hotel'];
+        self::assertSame('Golden Sands, Varna, Bulgaria', $placed['location']);
+        self::assertSame('Admiral Hotel, Golden Sands, Varna, Bulgaria', $placed['copy_text']);
+        self::assertSame('https://www.google.com/maps?q=43.28512,28.04213', $placed['map_url']);
+    }
+
+    /** No place known: no address line, so nothing to copy and no map beside it. */
+    public function testWithoutADestinationThereIsNothingToCopy(): void
+    {
+        $street = new HotelSeoData(hotelId: '123', providerName: 'novoton', name: 'ADMIRAL', address: 'Str. Plajei 1');
+        self::assertSame('', self::factory()->build(self::line(), '', $street)['hotel']['copy_text'], 'a street in no town');
+
+        $hotel = self::factory()->build(self::line())['hotel'];
+
+        self::assertSame('', $hotel['location']);
+        self::assertSame('', $hotel['copy_text']);
+        self::assertSame('', $hotel['map_url']);
     }
 
     public function testChildrenAreCountedFromTheirAgesWhenTheLineHasNoCount(): void
@@ -332,12 +443,12 @@ final class CartBookingCardFactoryTest extends TestCase
     public function testACheckoutRowTakesItsBookingFromTheCartLine(): void
     {
         $cartLine = self::line();
-        $row = ['product_id' => 42, 'product' => 'Admiral Hotel subtitle', 'price' => 468.75, 'amount' => 1];
+        $row = ['product_id' => 42, 'product' => 'Admiral Hotel - Golden Sands', 'price' => 468.75, 'amount' => 1];
 
         $line = CartBookingCardFactory::withCartExtra($row, '519910614', [519910614 => $cartLine]);
 
         self::assertSame($cartLine['extra'], $line['extra']);
-        self::assertSame('Admiral Hotel subtitle', $line['product'], 'the row keeps its own display fields');
+        self::assertSame('Admiral Hotel - Golden Sands', $line['product'], 'the row keeps its own display fields');
         self::assertSame([], self::factory()->build($row, '519910614'), 'the bare row alone is no booking');
         self::assertNotSame([], self::factory()->build($line, '519910614'));
     }

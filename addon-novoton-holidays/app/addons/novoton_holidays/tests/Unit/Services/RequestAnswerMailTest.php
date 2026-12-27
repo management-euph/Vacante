@@ -103,6 +103,24 @@ final class RequestAnswerMailTest extends TestCase
         self::assertStringNotContainsStringIgnoringCase('novoton', $body, 'the guest\'s email names no supplier');
     }
 
+    /** The guest reads the hotel's name as in the store and the order; the store, Novoton's. */
+    public function testTheGuestReadsTheProductsNameAndTheStoreTheSuppliers(): void
+    {
+        // Order lines are keyed by their cart id, not listed.
+        $order = ['products' => [
+            99 => ['product' => 'Transfer', 'extra' => []],
+            2101 => ['product' => 'Meliá Grand', 'extra' => ['hotel_id' => '1032']],
+            2102 => ['product' => 'Admiral <b>Hotel</b> &amp; Spa', 'extra' => ['hotel_id' => 476]],
+        ]] + self::order('O');
+
+        $this->mail($order)->answered(self::booking(), 'Good');
+        self::assertSame('Hotelul a confirmat camerele: Admiral Hotel & Spa', $this->sent[0][0]['subj']);
+        self::assertStringContainsString('#55, Admiral Hotel &amp; Spa a confirmat', (string) $this->sent[0][0]['body']);
+
+        $this->mail($order)->answered(self::booking(), 'RQ');
+        self::assertStringEndsWith('order #55 - Admiral', $this->sent[1][0]['subj']);
+    }
+
     public function testAPaidOrderNeedsNothingMore(): void
     {
         $this->mail(self::order('P'))->answered(self::booking(), 'Good');

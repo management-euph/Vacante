@@ -226,6 +226,9 @@ try {
         'offer_id' => $offer_id,
         'num_rooms' => 1,
         'rooms_data' => $roomsData,
+        // The rooms as searched (the results' "Rezervă" link carries them),
+        // for the way back: one offer may book several of them.
+        'search_rooms' => TypeCoerce::toRowList(json_decode(RequestCoerce::string($_REQUEST, 'rooms_data'), true)),
         'hotel_id' => $hotel_id,
         'product_id' => $product_id,
         'hotel_name' => $hotelName,
@@ -259,6 +262,10 @@ try {
     // The guest rows' fields (Add-ons → Sphinx → Booking form: guest details)
     $view->assign('sphinx_show_guest_title', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsTitle('hotel'));
     $view->assign('sphinx_show_guest_dob', \Tygh\Addons\SphinxHolidays\Services\GuestFields::showsAdultDob());
+    // The guests of the booking being changed, so nobody types them again (a
+    // child where one of their age was searched); [] on any other new
+    // booking. Only edit_booking sets is_edit_mode.
+    $view->assign('guest_prefill', fn_travel_core_booking_change_guests($roomsData, $checkIn, TypeCoerce::toInt($product_id)));
 
     // ── Shared 2-column summary sidebar (travel_core component) ───────────
     // Same builder as edit_booking: one page, one summary, whichever mode
@@ -303,7 +310,8 @@ try {
         \Tygh\Addons\TravelCore\Services\TravelCoreConfig::getDateFormat(),
         \Tygh\Addons\TravelCore\Services\TravelCoreConfig::getBookingSidebarMaxFeatures(),
     );
-    $view->assign('travel_booking_sidebar', $bfSidebar->toViewArray());
+    // The hotel by its product's name, as its page and the cart have it.
+    $view->assign('travel_booking_sidebar', fn_travel_core_booking_sidebar_view($bfSidebar));
 
     // Same page title + breadcrumb as the other providers' booking pages.
     $bfTitle = TypeCoerce::toString(__('sphinx_holidays.complete_booking', ['[default]' => 'Complete Your Booking']));

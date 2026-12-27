@@ -312,8 +312,7 @@
 .travel-booking-page .travel-bcard__body {
     padding: 16px;
 }
-/* Landscape hero, at most 400 x 264 (the thumbnail CS-Cart makes for it,
-   booking_sidebar.tpl), inside the card's rounded top (.travel-bcard is
+/* Landscape hero, at most 400 x 264 (components/hotel_photo.tpl), inside the card's rounded top (.travel-bcard is
    border-radius + overflow:hidden, and the hero is its first child). It fills
    the card's width up to 400px; the container keeps the 400:264 shape
    whatever the source photo is, and the image fills it (height: 100%, never
@@ -347,6 +346,8 @@
     font-weight: 800;
     line-height: 1.25;
 }
+/* The theme may give its links a font of their own: the name keeps the card's. */
+.travel-booking-page .travel-bsidebar-name a { font-size: inherit; font-weight: inherit; line-height: inherit; }
 .travel-booking-page .travel-bsidebar-location {
     margin: 0 0 10px;
     font-size: 13px;
@@ -1194,10 +1195,153 @@
     }
 }
 
+/* ── A hotel's address, copied by a click (components/copy_address.tpl) ──
+   On the hotel page, the booking pages and the checkout card, so it is
+   scoped to none of them. Plain text until js/addons/travel_core/
+   copy-address.js is there (it puts .travel-copy-on on the page, which
+   covers what arrives later too). With a mouse the words "Copiază adresa"
+   show under it on hover; a phone has the icon alone. The click's answer,
+   "Adresă copiată" and a green tick, stays two seconds (--done). The words
+   sit under the address, never over the hotel's name. */
+.travel-copy { position: relative; display: inline-block; max-width: 100%; }
+.travel-copy__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    cursor: text;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.travel-copy__icon { display: none; flex: 0 0 16px; color: #005fa8; }
+.travel-copy__tip { display: none; }
+.travel-copy__said {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.travel-copy-on .travel-copy__btn { min-height: 28px; cursor: pointer; }
+.travel-copy-on .travel-copy__text {
+    text-decoration: underline dotted #94a3b8;
+    text-underline-offset: 4px;
+}
+.travel-copy-on .travel-copy__icon--copy { display: block; }
+.travel-copy-on .travel-copy__btn:focus-visible { outline: 2px solid var(--nvt-info, #0071c2); outline-offset: 2px; }
+.travel-copy-on .travel-copy__tip {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 2;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.travel-copy--done .travel-copy__icon--copy { display: none; }
+.travel-copy--done .travel-copy__icon--done { display: block; color: #1b7a3a; }
+.travel-copy--done .travel-copy__tip { display: block; }
+.travel-copy--done .travel-copy__tip::before { content: "\2713"; margin-right: 7px; font-weight: 700; color: #7ee2a0; }
+.travel-copy--done .travel-copy__btn,
+.travel-copy-on .travel-copy__btn:focus-visible { color: #005fa8; }
+@media (hover: hover) {
+    .travel-copy-on .travel-copy__btn:hover { color: #005fa8; }
+    .travel-copy-on .travel-copy__btn:hover .travel-copy__text { text-decoration-style: solid; text-decoration-color: currentColor; }
+    .travel-copy-on .travel-copy__btn:is(:hover, :focus-visible) ~ .travel-copy__tip { display: block; }
+}
+@media (pointer: coarse) {
+    .travel-copy-on .travel-copy__btn { min-height: 36px; }
+}
+
+/* ── The address and the map beside it (components/address_line.tpl) ──
+   The dot between them hangs in the gap before the map's link. On a line of
+   its own the link starts at the edge, and the dot, outside the box, is cut
+   (overflow-x: clip; the 5 px leave the focus ring whole). The pin is the
+   hotel page's (design-a.css .travel-pdpa-location__map). */
+.travel-place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 22px;
+    margin: 0 -5px;
+    padding: 0 5px;
+    overflow-x: clip;
+}
+.travel-place .travel-place__map {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    border-radius: 4px;
+    color: #005fa8;
+    font-size: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.travel-place .travel-place__map:hover { text-decoration: underline; }
+.travel-place .travel-place__map:focus-visible { outline: 2px solid var(--nvt-info, #0071c2); outline-offset: 2px; }
+.travel-place__map::before {
+    content: "";
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.travel-copy + .travel-place__map::after {
+    content: "·";
+    position: absolute;
+    left: -14px;
+    color: #64748b;
+    font-weight: 700;
+}
+@media (pointer: coarse) {
+    .travel-place .travel-place__map { min-height: 36px; }
+}
+
+/* ── A booking in the cart is being changed (booking_change_banner.tpl) ──
+   Above the search bar, and on top of the rooms once they are found: the
+   page scrolls to them, so there it is seen and the first one goes. */
+.travel-change {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #fff7e6;
+    color: #5c3b00;
+    font-size: 15px;
+    line-height: 1.4;
+}
+.travel-change__text { margin: 0; color: inherit; }
+.travel-change__keep { font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.travel-change__keep:hover { color: #3d2700; text-decoration-thickness: 2px; }
+body:has(.travel-change--results) .travel-change--page { display: none; }
+
 /* ── Cart / checkout booking card (components/cart_booking_details.tpl) ── */
 /* Shared by every provider's cart page, mini cart and checkout summary
    lines; not scoped to .travel-booking-page. The --sidebar form (checkout
-   summary) opens with the hotel; the cart form with a small title. */
+   summary) opens with the hotel's photo, as wide as the card, its title
+   heard but not seen; the cart form with a small title. */
 .travel-ccard {
     margin-top: 12px;
     border: 1px solid var(--nvt-field-border, #e0e7ef);
@@ -1220,9 +1364,10 @@
     color: #0f172a;
 }
 
-/* Hotel: photo, stars, name, destination */
-.travel-ccard-hotel { display: flex; gap: 14px; align-items: center; padding: 16px; }
-.travel-ccard-title + .travel-ccard-hotel { padding-top: 2px; }
+.travel-ccard-title--unseen {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 /* Customer order page ("order" form): the title carries the booking's
    status and, for a circuit or package, what kind of trip it is. */
 .travel-ccard-title--order { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -1249,26 +1394,16 @@
 .travel-ccard-status--bad { background: #fbe4e1; color: #a3271b; }
 .travel-ccard-status--muted { background: #eceff3; color: #4b5563; }
 .travel-ccard-split__pay { align-self: flex-start; margin-top: 4px; }
-.travel-ccard-hotel__photo {
-    flex: 0 0 76px;
-    width: 76px;
-    height: 76px;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #dfe6ee;
-    color: #5b6b7e;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.travel-ccard-hotel__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.travel-ccard-hotel__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.travel-ccard-stars { font-size: 13px; letter-spacing: 1px; color: var(--nvt-stars, #f5a623); line-height: 1; }
-.travel-ccard-hotel__name { font-size: 17px; font-weight: 700; line-height: 1.25; color: #0f172a; }
-.travel-ccard-hotel__name a { color: inherit; text-decoration: none; }
+/* Hotel (checkout): the photo, then stars, name, address and map */
+.travel-ccard-hotel__photo { height: 224px; background: #dfe6ee; }
+.travel-ccard-hotel__photo img { display: block; width: 100%; max-width: none; height: 100%; object-fit: cover; }
+.travel-ccard-hotel__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px 18px 10px; }
+.travel-ccard-stars { font-size: 15px; letter-spacing: 1px; color: #d98200; line-height: 1; }
+.travel-ccard-hotel__name { font-size: 20px; font-weight: 700; line-height: 1.25; color: #0f172a; }
+/* The theme may give its links a font of their own: the name keeps the card's. */
+.travel-ccard-hotel__name a { font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; text-decoration: none; }
 .travel-ccard-hotel__name a:hover { text-decoration: underline; }
-.travel-ccard-hotel__location { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #4b5563; }
-.travel-ccard-hotel__location svg { flex: 0 0 14px; }
+.travel-ccard-hotel__text .travel-place { font-size: 14px; color: #374151; }
 
 /* Check-in → nights → check-out */
 .travel-ccard-dates {
@@ -1284,7 +1419,7 @@
 .travel-ccard-date { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .travel-ccard-date--end { align-items: flex-end; text-align: right; }
 .travel-ccard-date__label { font-size: 12px; color: #4b5563; }
-.travel-ccard-date__value { font-size: 15px; font-weight: 700; color: var(--nvt-primary, #003580); }
+.travel-ccard-date__value { font-size: 15px; font-weight: 700; color: var(--nvt-primary, #003580); white-space: nowrap; }
 .travel-ccard-date__weekday { font-size: 12px; color: #6b7280; }
 .travel-ccard-dates__stay { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #9aa8b8; }
 .travel-ccard-nights {
@@ -1359,6 +1494,8 @@
     text-decoration: none;
 }
 .travel-ccard-edit:hover { text-decoration: underline; }
+/* "Change your selection", under the room, the meals and the guests */
+.travel-ccard-change { gap: 7px; min-height: 40px; margin: 0 16px 6px; font-size: 14px; }
 .travel-ccard-rooms__footer {
     display: flex;
     justify-content: flex-end;
@@ -1477,21 +1614,28 @@
    product line above it ("Admiral Hotel", "1 x $468.75") would repeat both.
    Only the card's own preceding siblings in its line are hidden, so no
    theme class names are assumed — except the core's remove button, a link to
-   checkout.delete whatever the theme's markup: it stays, in the card's top
-   corner beside the title. Hiding it too left travel lines with no way to be
+   checkout.delete whatever the theme's markup: it stays, on a white disc in
+   the photo's top corner. Hiding it too left travel lines with no way to be
    removed at checkout.
    Phones that show the stay-summary block hide this card instead (below), so
    there the line stays as the theme draws it. Hence the two media blocks. */
-.travel-ccard--sidebar .travel-ccard-title { padding-right: 44px; }
+.travel-ccard--sidebar .travel-ccard-hotel__text:first-child { padding-right: 56px; }
 @media (min-width: 768px) {
     :where(li, div) > :not(li, .travel-ccard, a[href*="checkout.delete"], :has(a[href*="checkout.delete"])):has(~ .travel-ccard--sidebar) { display: none; }
     :where(li, div):has(> .travel-ccard--sidebar) { position: relative; }
     :where(li, div):has(> .travel-ccard--sidebar) > :is(a[href*="checkout.delete"], :has(a[href*="checkout.delete"])) {
         position: absolute;
-        top: 25px;
-        right: 14px;
+        top: 24px;
+        right: 12px;
         z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        min-height: 32px;
         margin: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.94);
     }
 }
 @media (max-width: 767px) {
@@ -1499,10 +1643,17 @@
     body:not(:has(.travel-stay-summary)) :where(li, div):has(> .travel-ccard--sidebar) { position: relative; }
     body:not(:has(.travel-stay-summary)) :where(li, div):has(> .travel-ccard--sidebar) > :is(a[href*="checkout.delete"], :has(a[href*="checkout.delete"])) {
         position: absolute;
-        top: 25px;
-        right: 14px;
+        top: 24px;
+        right: 12px;
         z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        min-height: 32px;
         margin: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.94);
     }
 }
 
@@ -1568,10 +1719,16 @@
 }
 
 @container (max-width: 360px) {
-    .travel-ccard-hotel__photo { flex-basis: 60px; width: 60px; height: 60px; }
+    .travel-ccard-hotel__photo { height: 190px; }
     .travel-ccard-dates { padding: 10px; gap: 6px; }
     .travel-ccard-guests .travel-ccard-disclosure__text { padding-right: 0; }
     .travel-ccard-guests__edit { position: static; height: auto; padding: 0 16px 12px; }
+}
+/* No room for the two dates side by side: one under the other */
+@container (max-width: 320px) {
+    .travel-ccard-dates { grid-template-columns: minmax(0, 1fr); }
+    .travel-ccard-date--end { align-items: flex-start; text-align: left; }
+    .travel-ccard-dates__stay { align-items: flex-start; }
 }
 
 /* The hotel page's search bar (components/booking_form_mount.tpl): its links
@@ -1693,66 +1850,171 @@ body.travel-conditions-open {
 /* Progress bar, as tour operators draw it: three equal segments, each
    underlined: green for the step done, blue for the current one, light grey
    for the one ahead. Only the past step (Offer) is a link; the current one
-   is bold; the future one is muted and not clickable. */
-.travel-booking-page .travel-steps {
+   is bold; the future one is muted and not clickable. Above the checkout
+   (components/checkout_page.tpl) it is the same bar, at step 3. */
+:is(.travel-booking-page, .travel-checkout) .travel-steps {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     list-style: none; margin: 0; padding: 0;
 }
-.travel-booking-page .travel-steps__item {
+:is(.travel-booking-page, .travel-checkout) .travel-steps__item {
     display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 0 8px;
     border-bottom: 4px solid #e3e8ef; font-size: 15px; white-space: nowrap;
 }
-.travel-booking-page .travel-steps__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.travel-booking-page .travel-steps__badge {
+:is(.travel-booking-page, .travel-checkout) .travel-steps__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__badge {
     display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
     width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 700; box-sizing: border-box;
 }
 /* Done: green line and a green circle with a check */
-.travel-booking-page .travel-steps__item--done { border-bottom-color: #1b7a3a; color: #1a1a1a; font-weight: 600; }
-.travel-booking-page .travel-steps__item--done .travel-steps__badge { background: #1b7a3a; color: #fff; font-size: 14px; }
-.travel-booking-page .travel-steps__link {
+:is(.travel-booking-page, .travel-checkout) .travel-steps__item--done { border-bottom-color: #1b7a3a; color: #1a1a1a; font-weight: 600; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__item--done .travel-steps__badge { background: #1b7a3a; color: #fff; font-size: 14px; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__link {
     display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px;
     color: inherit; text-decoration: none; border-radius: 6px; cursor: pointer;
 }
 /* A quiet underline at rest (touch has no hover), full link blue on hover */
-.travel-booking-page .travel-steps__link .travel-steps__label {
+:is(.travel-booking-page, .travel-checkout) .travel-steps__link .travel-steps__label {
     text-decoration: underline; text-decoration-color: #9ca3af; text-decoration-thickness: 1px; text-underline-offset: 3px;
 }
-.travel-booking-page .travel-steps__link:hover,
-.travel-booking-page .travel-steps__link:focus { color: inherit; text-decoration: none; }
-.travel-booking-page .travel-steps__link:hover .travel-steps__label,
-.travel-booking-page .travel-steps__link:focus-visible .travel-steps__label {
+:is(.travel-booking-page, .travel-checkout) .travel-steps__link:hover,
+:is(.travel-booking-page, .travel-checkout) .travel-steps__link:focus { color: inherit; text-decoration: none; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__link:hover .travel-steps__label,
+:is(.travel-booking-page, .travel-checkout) .travel-steps__link:focus-visible .travel-steps__label {
     color: #1565c0; text-decoration-color: currentColor;
 }
-.travel-booking-page .travel-steps__link:focus-visible { outline: 2px solid #1565c0; outline-offset: 2px; }
-.travel-booking-page .travel-steps__link:focus:not(:focus-visible) { outline: none; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__link:focus-visible { outline: 2px solid #1565c0; outline-offset: 2px; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__link:focus:not(:focus-visible) { outline: none; }
 /* Current: blue line, a navy circle, bold navy text */
-.travel-booking-page .travel-steps__item--active { border-bottom-color: #1557c0; color: #0b2e59; font-weight: 700; }
-.travel-booking-page .travel-steps__item--active .travel-steps__badge { background: #0b2e59; color: #fff; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__item--active { border-bottom-color: #1557c0; color: #0b2e59; font-weight: 700; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__item--active .travel-steps__badge { background: #0b2e59; color: #fff; }
 /* Upcoming: gray line, an outlined circle, muted text, not clickable */
-.travel-booking-page .travel-steps__item--upcoming { color: #6b7280; font-weight: 500; cursor: not-allowed; }
-.travel-booking-page .travel-steps__item--upcoming .travel-steps__badge { background: #fff; border: 2px solid #c4cbd6; color: #6b7280; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__item--upcoming { color: #6b7280; font-weight: 500; cursor: not-allowed; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps__item--upcoming .travel-steps__badge { background: #fff; border: 2px solid #c4cbd6; color: #6b7280; }
 /* "Step 2 of 3": a phone's line above the bar, where the other steps' words
    do not fit. Hidden from screen readers, which hear the steps themselves. */
-.travel-booking-page .travel-steps-count { display: none; margin: 0 0 6px; font-size: 13px; color: #4a5565; }
+:is(.travel-booking-page, .travel-checkout) .travel-steps-count { display: none; margin: 0 0 6px; font-size: 13px; color: #4a5565; }
 /* Phones: "Step 2 of 3" above the bar; the current step keeps its words; the
-   others keep their circle, their words left for screen readers only. */
+   others keep their circle, their words left for screen readers only. At
+   step 3 the current one is the last, so the room is there. */
 @media (max-width: 640px) {
-    .travel-booking-page .travel-steps-count { display: block; }
+    :is(.travel-booking-page, .travel-checkout) .travel-steps-count { display: block; }
     .travel-booking-page .travel-booking-head { margin: 8px 0 16px; }
     .travel-booking-page .travel-booking-head__title { font-size: 21px; }
-    .travel-booking-page .travel-steps { grid-template-columns: auto minmax(0, 1fr) auto; }
-    .travel-booking-page .travel-steps__item { font-size: 14px; }
-    .travel-booking-page .travel-steps__item--done .travel-steps__label,
-    .travel-booking-page .travel-steps__item--upcoming .travel-steps__label {
+    :is(.travel-booking-page, .travel-checkout) .travel-steps { grid-template-columns: auto minmax(0, 1fr) auto; }
+    :is(.travel-booking-page, .travel-checkout) .travel-steps--at-3 { grid-template-columns: auto auto minmax(0, 1fr); }
+    :is(.travel-booking-page, .travel-checkout) .travel-steps__item { font-size: 14px; }
+    :is(.travel-booking-page, .travel-checkout) .travel-steps__item--done .travel-steps__label,
+    :is(.travel-booking-page, .travel-checkout) .travel-steps__item--upcoming .travel-steps__label {
         position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
         clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
 }
 /* Screen-reader-only text (step state) */
-.travel-booking-page .travel-sr-only {
+:is(.travel-booking-page, .travel-checkout) .travel-sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ── The checkout page of a travel booking (components/checkout_page.tpl) ──
+   js/addons/travel_core/checkout-page.js puts these around the store's own
+   form: the step bar above it, the note under the contact name, and the
+   payment choices as rows. Our own class names, so the look does not depend
+   on the theme's. */
+.travel-checkout { clear: both; margin: 8px 0 24px; }
+.travel-contact-note { display: block; flex: 0 0 100%; margin: 5px 0 0; font-size: 13px; font-weight: 400; line-height: 1.4; text-align: left; color: #4b5563; }
+
+/* A payment choice: one short row, the circle, its name and a line under it,
+   the logo at the right. A margin or padding the theme puts at a choice's
+   sides stays, so the rows line up with the button below them. */
+.travel-pay-list { display: flex; flex-flow: column nowrap; align-items: stretch; gap: 10px; }
+.travel-pay-list > .travel-pay-row.travel-pay-row {
+    position: relative;
+    flex: 0 0 auto;
+    align-self: stretch;
+    float: none;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.travel-pay-list > .travel-pay-row > .travel-pay-row__face {
+    position: relative;
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 68px;
+    margin: 0;
+    padding: 12px 16px 12px 50px;
+    border: 1px solid #aeb8c4;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: none;
+    color: #0f172a;
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+}
+.travel-pay-row--logo > .travel-pay-row__face.travel-pay-row__face { padding-right: 126px; }
+.travel-pay-list > .travel-pay-row > .travel-pay-row__face::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0;
+    border: 2px solid #6b7785;
+    border-radius: 50%;
+    background: #fff;
+}
+.travel-pay-list > .travel-pay-row > .travel-pay-row__face::after { content: none; }
+.travel-pay-row__pass { display: contents; }
+.travel-pay-row__face .travel-pay-row__name.travel-pay-row__name,
+.travel-pay-row__face .travel-pay-row__line.travel-pay-row__line {
+    display: block; float: none; width: auto; max-width: 100%; height: auto; margin: 0; padding: 0;
+    overflow: visible; text-align: left; white-space: normal;
+}
+.travel-pay-row__face .travel-pay-row__name.travel-pay-row__name { font-size: 16px; font-weight: 700; line-height: 1.35; color: #0f172a; }
+.travel-pay-row__face .travel-pay-row__line.travel-pay-row__line { font-size: 14px; font-weight: 400; line-height: 1.4; color: #4b5563; }
+.travel-pay-row__face .travel-pay-row__logo.travel-pay-row__logo {
+    position: absolute; top: 50%; right: 16px; display: flex; align-items: center; justify-content: flex-end;
+    width: auto; max-width: 96px; height: auto; max-height: 40px; margin: 0; transform: translateY(-50%);
+}
+.travel-pay-row__face .travel-pay-row__logo img { display: block; width: auto; max-width: 96px; height: auto; max-height: 40px; margin: 0; object-fit: contain; }
+.travel-pay-list > .travel-pay-row > .travel-pay-row__face:hover { border-color: #003580; }
+.travel-pay-list > .travel-pay-row > .travel-pay-row__radio:checked ~ .travel-pay-row__face { border-color: #003580; box-shadow: inset 0 0 0 1px #003580; background: #f1f5fb; }
+.travel-pay-list > .travel-pay-row > .travel-pay-row__radio:checked ~ .travel-pay-row__face::before { border: 6px solid #003580; }
+/* The store's own radio, which the theme hides, is drawn above; here it is
+   back for the keyboard. */
+.travel-pay-list > .travel-pay-row > .travel-pay-row__radio.travel-pay-row__radio {
+    display: block !important;
+    visibility: visible !important;
+    position: absolute;
+    top: 50%;
+    left: 24px;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+.travel-pay-list > .travel-pay-row > .travel-pay-row__radio:focus-visible ~ .travel-pay-row__face { outline: 2px solid var(--nvt-info, #0071c2); outline-offset: 2px; }
+@media (max-width: 640px) {
+    .travel-pay-list > .travel-pay-row > .travel-pay-row__face { min-height: 64px; }
 }
 
 /* Availability badge states (item 4) */
@@ -1881,16 +2143,17 @@ body.travel-conditions-open {
 .travel-booking-page .travel-cta-note { text-align: right; font-size: 12px; color: #6b7280; margin: 8px 16px 0 0; }
 /* The lock on a new booking's payment button (and the mobile bar's). */
 .travel-booking-page .travel-btn__lock { flex: 0 0 auto; margin-right: 8px; vertical-align: -3px; }
-/* Editing a cart line: "Back to booking details" left; Cancel and Save
-   changes right (components/booking_form_actions.tpl). */
-.travel-booking-page .travel-form-actions__buttons { display: flex; align-items: center; gap: 12px; }
-.travel-booking-page .travel-btn--secondary {
-    display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 14px 28px;
-    border: 1px solid #c3cbd6; border-radius: 6px; background: #fff; color: #1f2937; font-size: 16px; font-weight: 600;
-    text-decoration: none;
+/* Editing a cart line: a quiet "Cancel", then "Save changes", at the right
+   and of one height (components/booking_form_actions.tpl). */
+.travel-booking-page .travel-form-actions.travel-form-actions--edit { justify-content: flex-end; gap: 8px; }
+.travel-booking-page .travel-form-actions--edit .travel-btn--primary { min-height: 48px; padding: 10px 32px; font-size: 16px; }
+.travel-booking-page .travel-btn--quiet {
+    display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; padding: 10px 22px;
+    border-radius: 6px; color: #005fa8; font-size: 16px; font-weight: 600; text-decoration: none;
 }
-.travel-booking-page .travel-btn--secondary:hover,
-.travel-booking-page .travel-btn--secondary:focus { border-color: #8a94a3; background: #f8fafc; color: #111827; text-decoration: none; }
+.travel-booking-page .travel-btn--quiet:hover,
+.travel-booking-page .travel-btn--quiet:focus { background: #eef4fa; color: #004a85; text-decoration: none; }
+.travel-booking-page .travel-btn--quiet:focus-visible { outline: 2px solid var(--nvt-info, #0071c2); outline-offset: 2px; }
 /* Edit mode's header: what is being changed, under the title. */
 .travel-booking-page .travel-booking-head__context { margin: 0; font-size: 15px; color: #4b5563; }
 
@@ -1917,8 +2180,6 @@ body.travel-conditions-open {
     .travel-booking-page .travel-form-actions.travel-form-actions--cta { flex-direction: column-reverse; padding: 0; }
     .travel-booking-page .travel-form-actions--cta .travel-btn--primary { width: 100%; }
     .travel-booking-page .travel-cta-note { text-align: center; margin-right: 0; }
-    .travel-booking-page .travel-form-actions__buttons { width: 100%; }
-    .travel-booking-page .travel-form-actions__buttons > * { flex: 1 1 0; }
 }
 
 /* ── Deposit bookings: order summary ────────────────────────────────────── */

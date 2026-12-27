@@ -25,16 +25,19 @@ if (!defined('TRAVEL_CORE_VERSION')) {
 
 // React bundle cache version — bump when JS bundles are rebuilt
 if (!defined('TRAVEL_CACHE_VER')) {
-    define('TRAVEL_CACHE_VER', '16');
+    define('TRAVEL_CACHE_VER', '17');
 }
 
 // PSR-4 autoloader for the travel_core namespace (shared with func.php).
 require_once __DIR__ . '/autoload.php';
 
 // Load shared function libraries
+require_once __DIR__ . '/functions/booking_change.php';
+require_once __DIR__ . '/functions/booking_sidebar.php';
 require_once __DIR__ . '/functions/cart_card.php';
 require_once __DIR__ . '/functions/cart_guests.php';
 require_once __DIR__ . '/functions/cart_skip.php';
+require_once __DIR__ . '/functions/checkout_page.php';
 require_once __DIR__ . '/functions/destinations.php';
 require_once __DIR__ . '/functions/exchange_rates.php';
 require_once __DIR__ . '/functions/geocoding.php';

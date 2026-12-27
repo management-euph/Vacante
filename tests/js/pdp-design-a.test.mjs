@@ -1050,6 +1050,34 @@ describe('room-first results (board 13b)', () => {
         expect(section.querySelector('[data-travel-hint]').textContent).toBe('Încă 2: Suită Junior, Cameră de familie, de la 1305 €');
     });
 
+    it('the room "Chosen now" shows wherever the list puts it', () => {
+        const junior = document.getElementById('r-junior');
+        const select = section.querySelector('[data-travel-sort]');
+        junior.setAttribute('data-travel-current', '0');
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(shown()).toEqual(['dbl', 'deluxe', 'sea', 'superior', 'junior']);
+        expect(section.querySelector('[data-travel-hint]').textContent).toBe('Încă 1: Cameră de familie, de la 1390 €');
+
+        // A filter still means what it says.
+        click(section.querySelector('[data-travel-chip="free"]'));
+        expect(shown()).toEqual(['dbl', 'sea']);
+        click(section.querySelector('[data-travel-chip="free"]'));
+        expect(shown()).toEqual(['dbl', 'deluxe', 'sea', 'superior', 'junior']);
+
+        // Another meal looked at and let go: back on the one the guest has.
+        junior.setAttribute('data-travel-current', '1');
+        click(section.querySelector('[data-travel-meal="bb"]'));
+        expect(total('r-junior')).toBe('1305 €');
+        click(section.querySelector('[data-travel-meal=""]'));
+        expect(total('r-junior')).toBe('1505 €');
+        expect(total('r-deluxe')).toBe('675 €');
+
+        junior.removeAttribute('data-travel-current');
+        window.TravelPdpDesignA.choose(junior, 0, false);
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(shown()).toEqual(['dbl', 'deluxe', 'sea', 'superior']);
+    });
+
     it('"see all" shows the other rooms and hands the focus to the first one\'s chosen option', () => {
         const button = section.querySelector('[data-travel-see-all]');
         click(button);
@@ -1189,6 +1217,47 @@ describe('results that keep arriving (Sphinx polls)', () => {
         expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/poll?design=a', '/poll?design=a&cursor=c1']);
         expect(ended).toHaveBeenCalledTimes(1);
         expect(ended.mock.calls[0][0].shown).toBe(true);
+        vi.unstubAllGlobals();
+    });
+
+    it('the room "Chosen now" opens on the guest\'s own meal once it comes, and on what they click after', async () => {
+        const options = (chosen) => ['bb', 'ai'].map((meal, i) => `
+            <label data-travel-option data-index="${i}" data-key="${meal}" data-meal="${meal}" data-amount="${600 + i}">
+                <input type="radio" name="c" value="${i}" data-travel-pick${i === chosen ? ' checked' : ''}></label>`);
+        const answer = (html) => `<section data-travel-results><ul data-travel-room-list>
+            <li id="c-dbl" data-travel-room data-room-key="dbl"${html}</li></ul></section>`;
+        const waiting = [];
+        vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { waiting.push(resolve); })));
+        const send = async (html, done) => {
+            await vi.waitFor(() => expect(waiting).toHaveLength(1));
+            waiting.shift()({ ok: true, json: async () => ({ html, done, cursor: 'c' }) });
+        };
+        page().insertAdjacentHTML('beforeend', `
+            <div data-travel-live id="current-live" data-travel-live-url="/poll" data-travel-live-interval="1" data-travel-live-max="9">
+                <div data-travel-live-results></div>
+            </div>`);
+        const live = document.getElementById('current-live');
+        const chosen = () => live.querySelector('[data-travel-pick]:checked')?.value;
+        document.dispatchEvent(new CustomEvent('travel:results-swapped'));
+
+        // First the cheaper meal alone; then the booked one, which the server marks and opens on.
+        await send(answer(`>${options(0)[0]}`), false);
+        await vi.waitFor(() => expect(chosen()).toBe('0'));
+        const current = answer(` data-travel-current>${options(1).join('')}`);
+        await send(current, false);
+        await vi.waitFor(() => expect(chosen()).toBe('1'));
+
+        // The guest looks at the other meal: it stays, answer after answer, and its price does not play its change again.
+        const other = live.querySelector('[data-travel-pick][value="0"]');
+        other.checked = true;
+        other.dispatchEvent(new Event('change', { bubbles: true }));
+        for (const done of [false, true]) {
+            const before = document.getElementById('c-dbl');
+            await send(current, done);
+            await vi.waitFor(() => expect(document.getElementById('c-dbl')).not.toBe(before));
+            expect(chosen()).toBe('0');
+            expect(document.getElementById('c-dbl').hasAttribute('data-travel-picked')).toBe(false);
+        }
         vi.unstubAllGlobals();
     });
 

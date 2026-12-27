@@ -360,7 +360,9 @@ try {
     // offers came; the page swaps them in keeping what the guest chose.
     $html = '';
     if ($slimResults !== [] || $terminal) {
-        $cards = DesignARates::view($accumulated, $designASearch);
+        // The room of a booking this guest is changing is marked on this
+        // answer only: the cache and the session keep the offers without it.
+        $cards = fn_travel_core_mark_current_choice(DesignARates::view($accumulated, $designASearch), $designASearch);
         if ($cards !== []) {
             /** @var \Smarty $view */
             $view = Tygh::$app['view'];

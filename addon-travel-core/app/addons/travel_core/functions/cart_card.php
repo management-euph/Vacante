@@ -12,7 +12,8 @@ declare(strict_types=1);
  * It gathers what the pure factory is handed: the storefront money format,
  * today, the store date format, the hotel record of the provider that owns
  * the product (stars, destination), the product image, and the provider's
- * cancellation / payment terms. Terms stay provider business: each provider
+ * cancellation / payment terms; and adds the link that changes a booking in
+ * the cart (functions/booking_change.php). Terms stay provider business: each provider
  * registers a resolver for its own cart extras from its init.php
  * (TravelProviderRegistry::setCartTermsResolver), returning cancel_windows /
  * payment_rows (TermsTimelineFactory input) and, where it has no structured
@@ -50,6 +51,10 @@ function fn_travel_core_cart_booking_card(mixed $product, mixed $cart_id = ''): 
     }
 
     $productId = TypeCoerce::toInt($line['product_id'] ?? 0);
+    // The hotel page's name; a row without it (a cart just read back) asks the product.
+    if (CartBookingCardFactory::plainName($line['product'] ?? null) === '') {
+        $line['product'] = fn_travel_core_product_display_name($productId);
+    }
     $hotel = $productId > 0
         ? TravelProviderRegistry::resolveProductOwner($productId, TypeCoerce::toString($line['product_code'] ?? ''))
         : null;
@@ -67,11 +72,14 @@ function fn_travel_core_cart_booking_card(mixed $product, mixed $cart_id = ''): 
         TravelCoreConfig::getDateFormat(),
     );
 
-    return $factory->build(
+    $card = $factory->build(
         $line,
         TypeCoerce::toString($cart_id),
         $hotel,
         $imagePair,
         TravelProviderRegistry::cartTerms($extra),
     );
+
+    // "Change your selection": only for a booking that is in this visitor's cart.
+    return $card === [] ? [] : $card + ['change_url' => fn_travel_core_booking_change_url(TypeCoerce::toString($cart_id))];
 }

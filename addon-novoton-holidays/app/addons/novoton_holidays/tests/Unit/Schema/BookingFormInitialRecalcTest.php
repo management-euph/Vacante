@@ -66,6 +66,15 @@ final class BookingFormInitialRecalcTest extends TestCase
         // Both DOMContentLoaded branches (multi-room + single-room) pass real ages.
         self::assertStringContainsString('triggerPriceRecalculationInline(collectChildrenAges(roomNum), roomNum, true)', $js);
         self::assertStringContainsString('triggerPriceRecalculationInline(collectChildrenAges(1), 1, true)', $js);
+
+        // While a booking is being changed the dates of birth come filled in:
+        // they give the ages before the first price is asked for, read by the
+        // same rule as a date just typed.
+        $load = substr($js, (int) strrpos($js, "document.addEventListener('DOMContentLoaded'"));
+        $ages = strpos($load, 'var heldBack = applyPrefilledChildAges();');
+        self::assertNotFalse($ages);
+        self::assertLessThan(strpos($load, 'triggerPriceRecalculationInline(collectChildrenAges('), $ages);
+        self::assertSame(3, substr_count($js, 'childAgeAtCheckIn('), 'the rule, the typed date and the filled-in one');
     }
 
     public function testPriceCommitIsGatedOnRoomChangeDecision(): void
@@ -155,7 +164,7 @@ final class BookingFormInitialRecalcTest extends TestCase
             dirname(__DIR__, 3) . '/controllers/frontend/novoton_booking/booking_form.php',
         );
         self::assertStringContainsString('NovotonBookingSidebarBuilder::header(', $controller);
-        self::assertMatchesRegularExpression('/NovotonBookingSidebarBuilder::sidebar\(\s*\$bookingData,\s*\$headerVm,/', $controller);
+        self::assertMatchesRegularExpression('/NovotonBookingSidebarBuilder::sidebar\(\s*\$booking,\s*\$headerVm,/', $controller);
         self::assertStringNotContainsString("assign('travel_hotel_header'", $controller, 'nothing renders that variable');
 
         $builder = (string) file_get_contents(

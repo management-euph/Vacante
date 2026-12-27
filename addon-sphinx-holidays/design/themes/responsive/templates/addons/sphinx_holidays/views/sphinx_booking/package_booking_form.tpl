@@ -37,6 +37,9 @@
         <input type="hidden" name="check_in" value="{$sphinx_package_booking.check_in}">
         <input type="hidden" name="check_out" value="{$sphinx_package_booking.check_out}">
         <input type="hidden" name="transport_type" value="{$sphinx_package_booking.transport_type}">
+        {* The departure as searched: "Change your selection" leads back to it. *}
+        <input type="hidden" name="departure_id" value="{$sphinx_package_booking.departure_id}">
+        <input type="hidden" name="departure_date" value="{$sphinx_package_booking.departure_date|escape:html}">
         <input type="hidden" name="adults" value="{$sphinx_package_booking.adults}">
         <input type="hidden" name="children" value="{$sphinx_package_booking.children}">
         <input type="hidden" name="children_ages" value="{$sphinx_package_booking.children_ages}">
@@ -79,7 +82,8 @@
                      show_adult_dob=$sphinx_show_guest_dob|default:true
                      adult_dob_required=$sphinx_show_guest_dob|default:true
                      child_dob_required=true
-                     guard_expected_ages=true}
+                     guard_expected_ages=true
+                     guest_prefill=$guest_prefill|default:[]}
         </div>
 
         {* Optional services, as whole-row cards: the picked ones turn green

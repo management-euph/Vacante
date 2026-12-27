@@ -2,6 +2,10 @@
 
 ## 4.1.0 — Destination whitelist
 
+- **NEW:** "Change your selection" on a booking in the cart: the hotel's page marks the room and meals the guest has now, the booking form has their guests filled in, and the new booking takes the old one's place.
+- **CHANGED:** the booking and edit pages, the order email and the email of a confirmed request name the hotel by its product ("Admiral Hotel"), not by Novoton's own name ("ADMIRAL"). Reservations, records and the emails to the store keep Novoton's.
+- **CHANGED:** photos of conference and meeting rooms come after all others, so none becomes a product's main photo. Products imported earlier follow at their next `refresh_images` (`&hotel_id=X` for one hotel at once).
+- **FIXED:** the booking form of several rooms showed no guests in its summary, and its way back to the hotel's page lost each room's guests.
 - **NEW:** job `complete_products` (daily 04:45): products that already exist under a Novoton code (`NVT476`), with or without prices, get what they are missing: name, page title, meta fields and description in every language, category, photos, facilities and features. For products imported with only a code and a SEO name, which add_hotels_as_products only linked. Nothing already written is changed, whatever the SEO overwrite mode, and the SEO name is never written.
 - **NEW:** setting "Also add hotels without prices" (off by default): hotels in the destinations saved on the Destinations page become products before Novoton has prices for them, at most 100 per country and night, hotels with prices first. Hotels no longer in Novoton's list are left out.
 - **CHANGED:** `{{city}}`, `{{region}}` and `{{country}}` in the SEO templates read as each language writes them: "Nisipurile de Aur, Bulgaria" in Romanian, "Golden Sands, Bulgaria" in English, instead of "GOLDEN SANDS, BULGARIA". Addresses are made from Novoton's names as before. Existing products change when the templates are applied again.

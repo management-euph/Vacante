@@ -19,6 +19,10 @@
     room by room (board 13c.9) it hides the count and the price per room and
     chooses for the room open ("Alege pentru Camera 3").
 
+    While a booking in the cart is being changed (Results\CurrentChoice), the
+    option it holds says "Aleasă acum" in place of its button: booking it
+    again would change nothing. With another price than booked, both show.
+
     Past the free cancellation (Cancel "penalty") or non-refundable, a
     short word over the button says so before booking ("Fără anulare
     gratuită de azi.", "Nerambursabil: …"); the card's line has the amount.
@@ -111,6 +115,8 @@
         <p class="travel-pdpa-tillwarn travel-pdpa-tillwarn--full">{include file="addons/travel_core/components/design_a_icon.tpl" icon="alert" size=14}<span><b>{__("travel_core.pdpa_r_nrf_lead")}</b> {__("travel_core.pdpa_r_nrf_warn")}</span></p>
     {/if}
     <div class="travel-pdpa-cta">
+        {if $travel_pdpa_option.current|default:false}<p class="travel-pdpa-now">{include file="addons/travel_core/components/design_a_icon.tpl" icon="check" size=16}{__("travel_core.pdpa_r_chosen_now")}</p>{/if}
+        {if !$travel_pdpa_option.current_same|default:false}
         <a href="{$travel_pdpa_option.book_url|escape:html}" class="travel-pdpa-btn travel-pdpa-till__btn"
            aria-label="{$travel_pdpa_action|escape:html}: {$travel_pdpa_room.title|escape:html}, {$travel_pdpa_option.meal|escape:html}, {$travel_pdpa_option.price|escape:html}">{$travel_pdpa_action}</a>
         {if $travel_pdpa_option.on_request}
@@ -126,6 +132,7 @@
             </div>
         {else}
             <p class="travel-pdpa-cta__note">{__("travel_core.pdpa_r_no_pay_yet")}</p>
+        {/if}
         {/if}
     </div>
 </div>

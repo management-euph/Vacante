@@ -33,7 +33,8 @@
  *                                        the wire contract must not change.
  *                                        Room headers never render.
  *   guest_prefill     (map,    default []) name/DOB prefill keyed like the
- *                                        input names (edit mode only).
+ *                                        input names: the guests of the
+ *                                        booking edited or changed.
  *   show_title        (bool,   default false) open each guest row with the
  *                                        REQUIRED title select (Apelativ / Sex
  *                                        copil): guests[...][title] posts a
@@ -48,9 +49,9 @@
 {$_num_rooms = $guest_num_rooms|default:1}
 {$_extra_class = $guest_extra_class|default:''}
 {$_roomless = $guest_roomless|default:false}
-{* Optional name prefill (edit mode): map keyed like the input names —
+{* Optional name prefill: map keyed like the input names —
    "{npfx}adult_1" / "{npfx}child_2" => [last_name, first_name, dob]. Empty
-   by default, so non-edit renders are byte-identical. *}
+   by default: the fields open empty. *}
 {$_prefill = $guest_prefill|default:[]}
 
 {foreach $guest_rooms as $room_idx => $room}

@@ -18,6 +18,8 @@
 
 {* Before the swap shell, so the inline search never replaces it *}
 {include file="addons/travel_core/components/availability_panel.tpl"}
+{* A booking in the cart is being changed: said here, with the way back *}
+{include file="addons/travel_core/components/booking_change_banner.tpl" bcb_place="page"}
 
 {if $travel_booking_product_id}
 <!-- [travel_core] BOOKING FORM RENDERING for product_id={$travel_booking_product_id} -->

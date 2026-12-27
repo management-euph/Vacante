@@ -49,14 +49,13 @@ final class SphinxBookingFormLocationTest extends TestCase
         self::assertStringNotContainsString('travel-booking-summary--hero', $tpl, 'the blue-gradient hero is gone');
         self::assertStringNotContainsString('<h2>', $tpl, 'the header heading is an h1 (single-hotel page semantics)');
 
-        // The location line + map link the sidebar renders keep the classes
-        // the existing pin-icon CSS targets, so the icon still appears.
+        // The sidebar draws the location line and its map link by the shared line.
         $sidebar = (string) file_get_contents(
             dirname(__DIR__, 7)
             . '/addon-travel-core/design/themes/responsive/templates/addons/travel_core/components/booking_sidebar.tpl',
         );
         self::assertStringContainsString('travel-hotel-location', $sidebar);
-        self::assertStringContainsString('travel-hotel-map-link', $sidebar);
+        self::assertStringContainsString('components/address_line.tpl" al_shown=$tbs.location_line', $sidebar);
     }
 
     public function testControllerBuildsTheLineAndUrlViaSharedServices(): void

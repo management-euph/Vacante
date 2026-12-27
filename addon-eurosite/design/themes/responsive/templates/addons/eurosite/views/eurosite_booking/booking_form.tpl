@@ -52,6 +52,7 @@
                     gb_room=$es_room
                     gb_room_num=$es_room.num
                     gb_room_idx=$es_room.idx
+                    gb_prefill=$eurosite_guest_prefill|default:[]
                     gb_label_prefix="travel_core"
                     gb_show_title=$eurosite_show_guest_title|default:true
                     gb_show_adult_dob=$eurosite_show_guest_dob|default:true
