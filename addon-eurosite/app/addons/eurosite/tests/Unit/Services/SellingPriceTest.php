@@ -162,7 +162,7 @@ final class SellingPriceTest extends TestCase
         $read = static fn (string $file): string => (string) file_get_contents(self::ADDON . '/controllers/frontend/eurosite_booking/' . $file);
 
         $search = $read('search.php');
-        self::assertStringContainsString('$offers = SellingPrice::forStore()->offers($offers);', $search);
+        self::assertStringContainsString('foreach (SellingPrice::forStore()->offers($hotelOffers) as $offer) {', $search);
         self::assertGreaterThan(
             strpos($search, 'searchFound('),
             strpos($search, 'SellingPrice::forStore()'),

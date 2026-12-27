@@ -15,6 +15,7 @@ declare(strict_types=1);
  * design=a, or a hotel that is a store product, the page does not exist.
  */
 
+use Tygh\Addons\Eurosite\Dto\HotelOffer;
 use Tygh\Addons\Eurosite\Exception\EurositeApiException;
 use Tygh\Addons\Eurosite\Services\BookingCartProduct;
 use Tygh\Addons\Eurosite\Services\ConfigProvider;
@@ -135,21 +136,15 @@ if ($country !== '' && $city !== '' && $checkIn !== '' && $checkOut !== '') {
             // The whole city's offers, for Travel Core's availability records.
             (new EurositeAvailabilityRecorder())->searchFound($offers, $checkIn, date('Y-m-d H:i:s'));
 
-            // From here on at the price they sell for (the add-on's
-            // commission): the cards, the booking page, the cart and the
-            // order all take it from these offers.
-            $offers = SellingPrice::forStore()->offers($offers);
-
-            $offerKeys = OfferContextStore::remember($offers, [
-                'adults'          => $adults,
-                'children_ages'   => $childrenAges,
-                'rooms_occupancy' => $occupancy,
-            ], $cartProductIds);
-
-            foreach ($offers as $i => $offer) {
-                if (strtoupper($offer->productCode) === $onlyHotel) {
-                    $designOffers[] = ['offer' => $offer, 'key' => $offerKeys[$i] ?? ''];
-                }
+            // From here on this hotel's only, at the price they sell for (the
+            // add-on's commission): the cards, the booking page, the cart and
+            // the order all take it from these offers.
+            $hotelOffers = array_values(array_filter(
+                $offers,
+                static fn (HotelOffer $offer): bool => strtoupper($offer->productCode) === $onlyHotel,
+            ));
+            foreach (SellingPrice::forStore()->offers($hotelOffers) as $offer) {
+                $designOffers[] = ['offer' => $offer, 'key' => OfferContextStore::keyFor($offer)];
             }
 
             // None bookable (all stop sale): no room card, the page says
@@ -158,6 +153,13 @@ if ($country !== '' && $city !== '' && $checkIn !== '' && $checkOut !== '') {
             if (($designA['rooms'] ?? []) !== []) {
                 $designAResults = $designA;
             }
+
+            // Every offer the cards sell can be booked from them.
+            OfferContextStore::remember(DesignARates::shown($designA, $designOffers), [
+                'adults'          => $adults,
+                'children_ages'   => $childrenAges,
+                'rooms_occupancy' => $occupancy,
+            ], $cartProductIds);
         }
     }
 }

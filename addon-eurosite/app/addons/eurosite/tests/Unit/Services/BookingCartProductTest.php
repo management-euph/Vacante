@@ -71,14 +71,11 @@ final class BookingCartProductTest extends TestCase
         }
         \Tygh\Tygh::$app['session'] = new \ArrayObject();
 
-        $keys = OfferContextStore::remember(
-            [self::offer('RO0009', 'a'), self::offer('RO0363', 'b')],
-            ['adults' => 2, 'children_ages' => []],
-            ['RO0009' => 41],
-        );
+        $offers = [self::offer('RO0009', 'a'), self::offer('RO0363', 'b')];
+        OfferContextStore::remember($offers, ['adults' => 2, 'children_ages' => []], ['RO0009' => 41]);
 
-        self::assertSame(41, OfferContextStore::get($keys[0])['cart_product_id'] ?? null);
-        self::assertSame(0, OfferContextStore::get($keys[1])['cart_product_id'] ?? null);
+        self::assertSame(41, OfferContextStore::get(OfferContextStore::keyFor($offers[0]))['cart_product_id'] ?? null);
+        self::assertSame(0, OfferContextStore::get(OfferContextStore::keyFor($offers[1]))['cart_product_id'] ?? null);
     }
 
     /** The booking page and the cart name the hotel as the shop does, without Eurosite's channel manager mark. */
@@ -89,9 +86,10 @@ final class BookingCartProductTest extends TestCase
         }
         \Tygh\Tygh::$app['session'] = new \ArrayObject();
 
-        [$key] = OfferContextStore::remember([self::offer('RO0513', 'a', 'CONDOR CM')], ['adults' => 2, 'children_ages' => []]);
+        $offer = self::offer('RO0513', 'a', 'CONDOR CM');
+        OfferContextStore::remember([$offer], ['adults' => 2, 'children_ages' => []]);
 
-        self::assertSame('CONDOR', OfferContextStore::get($key)['product_name'] ?? null);
+        self::assertSame('CONDOR', OfferContextStore::get(OfferContextStore::keyFor($offer))['product_name'] ?? null);
     }
 
     /** Every meal of the offer, on the booking row and on the cart line: "Mic dejun + Cina". */

@@ -73,7 +73,7 @@ namespace Tygh\Addons\Eurosite\Tests\Unit {
         {
             $search = self::source('controllers/frontend/eurosite_booking/search.php');
 
-            self::assertStringContainsString("\$designOffers[] = ['offer' => \$offer, 'key' => \$offerKeys[\$i] ?? ''];", $search);
+            self::assertStringContainsString("\$designOffers[] = ['offer' => \$offer, 'key' => OfferContextStore::keyFor(\$offer)];", $search);
             self::assertStringContainsString('$designA = DesignARates::view($designOffers, $cartProductId, $checkIn, $checkOut, $occupancy);', $search);
             self::assertStringContainsString("if ((\$designA['rooms'] ?? []) !== []) {", $search, 'nothing bookable (all stop sale): no offers');
             self::assertStringContainsString("\$view->assign('travel_design_a_results', \$designAResults);", $search);

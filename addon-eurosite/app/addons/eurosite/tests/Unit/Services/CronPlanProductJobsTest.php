@@ -99,7 +99,7 @@ final class CronPlanProductJobsTest extends TestCase
         $src = (string) file_get_contents(dirname(__DIR__, 3) . '/controllers/frontend/eurosite_booking/search.php');
 
         self::assertStringContainsString("RequestCoerce::string(\$_REQUEST, 'hotel_id')", $src);
-        self::assertStringContainsString('if (strtoupper($offer->productCode) === $onlyHotel) {', $src);
+        self::assertStringContainsString('static fn (HotelOffer $offer): bool => strtoupper($offer->productCode) === $onlyHotel,', $src);
         self::assertLessThan(strpos($src, '$whitelist->isCityAllowed($country, $city)'), strpos($src, '$onlyHotel = '), 'the hotel still has to be in a whitelisted city');
     }
 }

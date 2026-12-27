@@ -13,9 +13,8 @@ use Tygh\Addons\Eurosite\Helpers\SessionAccessor;
  * add-to-cart reads every price, id and guest count from here, as the hotel
  * flow reads OfferContextStore.
  *
- * Its own session key, keeping the last few: a hotel search (which replaces
- * OfferContextStore's set) or a second package opened in another tab does not
- * take away the one on the form.
+ * Its own session key, keeping the last few: a hotel search or a second
+ * package opened in another tab does not take away the one on the form.
  *
  * A snapshot has the hotel snapshot's keys (so the shared booking summary,
  * RoomOccupancy and the booking row read it as they read a hotel's), with

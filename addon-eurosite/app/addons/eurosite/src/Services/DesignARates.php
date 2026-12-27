@@ -103,6 +103,37 @@ final class DesignARates
     }
 
     /**
+     * The offers a view's cards sell. Of a room's offers with the same meal
+     * and terms its card has one, the cheapest (RoomResultsBuilder): for two
+     * rooms, Phoenicia Blue View has 1539 offers and its cards 324.
+     *
+     * @param array<string, mixed> $view view()'s
+     * @param list<array{offer: HotelOffer, key: string}> $offers what it was made from
+     * @return list<HotelOffer>
+     */
+    public static function shown(array $view, array $offers): array
+    {
+        $keys = [];
+        foreach (TypeCoerce::toRowList($view['rooms'] ?? null) as $room) {
+            foreach (TypeCoerce::toRowList($room['options'] ?? null) as $option) {
+                // The key rides in the option's "Rezervă" link (rate()).
+                if (preg_match('/\boffer_key=([a-f0-9]+)/', TypeCoerce::toString($option['book_url'] ?? ''), $m) === 1) {
+                    $keys[$m[1]] = true;
+                }
+            }
+        }
+
+        $shown = [];
+        foreach ($offers as ['offer' => $offer, 'key' => $key]) {
+            if (isset($keys[$key])) {
+                $shown[] = $offer;
+            }
+        }
+
+        return $shown;
+    }
+
+    /**
      * @param list<array{offer: HotelOffer, key: string}> $offers
      * @return list<RateOffer>
      */
