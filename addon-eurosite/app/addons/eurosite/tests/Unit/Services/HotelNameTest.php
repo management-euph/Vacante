@@ -37,6 +37,7 @@ final class HotelNameTest extends TestCase
         yield 'after another short word' => ['IMPACT G PENTRU TINERET CM', 'IMPACT G PENTRU TINERET'];
         yield 'spaces around it' => ['  Vila  Ana   CM  ', 'Vila Ana'];
         yield 'in brackets' => ['Condor (CM)', 'Condor'];
+        yield 'in square brackets' => ['Condor [CM]', 'Condor'];
         yield 'after a dash' => ['Condor - CM', 'Condor'];
         yield 'after a long dash' => ['Condor – CM', 'Condor'];
         yield 'saved HTML-escaped' => ['EAGLE&#039;S NEST CM', "EAGLE'S NEST"];

@@ -35,7 +35,7 @@ final class HotelName
             return $shown;
         }
         $clean = (string) preg_replace(
-            [self::MARK, '/\(\s*\)|\[\s*\]/u', '/\s+/u', '/^[\s\-–,\/]+|[\s\-–,\/]+$/u'],
+            [self::MARK, '/\(\s*\)|\[\s*]/u', '/\s+/u', '/^[\s\-–,\/]+|[\s\-–,\/]+$/u'],
             [' ', ' ', ' ', ''],
             $shown,
         );
@@ -52,7 +52,7 @@ final class HotelName
     public static function key(string $name): string
     {
         $clean = self::clean($name);
-        $key = self::plain((string) preg_replace('/\([^()]*\)|\[[^\[\]]*\]/u', ' ', $clean));
+        $key = self::plain((string) preg_replace('/\([^()]*\)|\[[^\[\]]*]/u', ' ', $clean));
 
         return $key !== '' ? $key : self::plain($clean);
     }
