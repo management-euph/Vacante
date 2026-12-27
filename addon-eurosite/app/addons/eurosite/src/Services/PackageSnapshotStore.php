@@ -79,7 +79,7 @@ final class PackageSnapshotStore
             'kind' => 'package',
             'product_code' => $stay->productCode,
             'cart_product_id' => max(0, $cartProductId),
-            'product_name' => $stay->productName,
+            'product_name' => HotelName::clean($stay->productName),
             'country_code' => $stay->countryCode !== '' ? $stay->countryCode : ($token['country_code'] ?? ''),
             'city_code' => $stay->cityCode !== '' ? $stay->cityCode : ($token['city_code'] ?? ''),
             'city_name' => $stay->cityName,
@@ -87,7 +87,9 @@ final class PackageSnapshotStore
             'check_out' => $stay->checkOut,
             'variant_id' => $stay->variantId,
             'series_id' => '',
+            // What the guest pays, and what Eurosite charges us for it.
             'price' => $stay->price,
+            'supplier_price' => $stay->supplierPrice,
             'old_price' => $stay->oldPrice(),
             'offer_description' => $stay->offerDescription,
             'category' => $stay->category,

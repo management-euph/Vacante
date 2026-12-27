@@ -23,6 +23,7 @@ use Tygh\Addons\Eurosite\Services\DesignARates;
 use Tygh\Addons\Eurosite\Services\EurositeAvailabilityRecorder;
 use Tygh\Addons\Eurosite\Services\OfferContextStore;
 use Tygh\Addons\Eurosite\Services\RoomOccupancy;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Results\DesignA;
@@ -133,6 +134,11 @@ if ($country !== '' && $city !== '' && $checkIn !== '' && $checkOut !== '') {
         if ($searchError === '' && $offers !== []) {
             // The whole city's offers, for Travel Core's availability records.
             (new EurositeAvailabilityRecorder())->searchFound($offers, $checkIn, date('Y-m-d H:i:s'));
+
+            // From here on at the price they sell for (the add-on's
+            // commission): the cards, the booking page, the cart and the
+            // order all take it from these offers.
+            $offers = SellingPrice::forStore()->offers($offers);
 
             $offerKeys = OfferContextStore::remember($offers, [
                 'adults'          => $adults,

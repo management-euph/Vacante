@@ -19,7 +19,8 @@ use Tygh\Addons\TravelCore\Services\PackageSeo;
  * "RO0363" would read as a Sphinx Romanian hotel) or Novoton (NVT<id>), and
  * the tour operator is part of it because a Eurosite hotel code is unique
  * only per operator. One product per hotel, even when the price search lists
- * the hotel under two destinations.
+ * the hotel under two destinations, or Eurosite has it twice, with and
+ * without CM (HotelEntries).
  *
  * Category: [root category setting] › country › destination, created on
  * demand. Name, description and pictures come from the hotel details cache
@@ -45,7 +46,7 @@ final class EurositeProductFactory
     /** Skip reasons, as stored in eurosite_hotels.product_skip_reason and shown in the list. */
     public const SKIP_REASONS = [
         'already_product', 'not_whitelisted', 'not_checked', 'on_request', 'stop_sale', 'no_offer',
-        'no_images', 'no_root_category', 'category_failed', 'creation_failed',
+        'other_entry_product', 'other_entry', 'no_images', 'no_root_category', 'category_failed', 'creation_failed',
     ];
 
     /** @var array<string, int> "root/country/city" => category_id */
@@ -138,11 +139,13 @@ final class EurositeProductFactory
      *
      * Order matters: the first reason is the one the list shows. "No images"
      * is decided only once the details were fetched — before that, the
-     * product step fetches them first.
+     * product step fetches them first — and last, so a hotel sold from its
+     * other entry never has them fetched.
      *
      * @param array<string, mixed> $hotel
+     * @param HotelEntries $entries the entries of its destination (HotelRepository::entriesFor())
      */
-    public static function skipReason(array $hotel, bool $allowWithoutImages): string
+    public static function skipReason(array $hotel, bool $allowWithoutImages, HotelEntries $entries): string
     {
         if (TypeCoerce::toInt($hotel['product_id'] ?? 0) > 0) {
             return 'already_product';
@@ -157,6 +160,9 @@ final class EurositeProductFactory
             'NONE' => 'no_offer',
             default => 'not_checked',
         };
+        if ($reason === '') {
+            $reason = $entries->skipReason($hotel);
+        }
         if ($reason !== '') {
             return $reason;
         }
@@ -177,22 +183,24 @@ final class EurositeProductFactory
      * SEO template placeholders ({{name}}, {{city}}, …); the SEO Templates
      * page lists the same keys (fn_eurosite_seo_placeholders()).
      * {{country}} is Eurosite's name, the one the category is made from;
-     * {{country_translated}} the store's name in the page's language.
+     * {{country_translated}} the store's name in the page's language;
+     * {{min_price}} what the shop sells the hotel from, not Eurosite's price.
      *
      * @param array<string, mixed> $hotel a HotelRepository details row
+     * @param SellingPrice $prices what Eurosite's prices sell for
      *
      * @return array<string, string|list<string>|(\Closure(string): string)> a closure is called with the page's language
      */
-    public static function placeholders(array $hotel): array
+    public static function placeholders(array $hotel, SellingPrice $prices): array
     {
         $stars = TypeCoerce::toInt($hotel['category'] ?? 0);
         $rooms = json_decode(TypeCoerce::toString($hotel['rooms_json'] ?? ''), true);
         $payload = json_decode(TypeCoerce::toString($hotel['payload_json'] ?? ''), true);
         $payload = is_array($payload) ? $payload : [];
-        $minPrice = TypeCoerce::toFloat($hotel['min_price'] ?? 0);
+        $minPrice = $prices->of(TypeCoerce::toFloat($hotel['min_price'] ?? 0));
 
         return [
-            'name' => self::displayName(TypeCoerce::toString($hotel['name'] ?? '')),
+            'name' => HotelName::clean(TypeCoerce::toString($hotel['name'] ?? '')),
             'classification' => $stars > 0 ? (string) $stars : '',
             'stars_emoji' => $stars > 0 ? str_repeat('★', min(5, $stars)) : '',
             'property_type' => 'hotel',
@@ -246,7 +254,7 @@ final class EurositeProductFactory
 
             return ['status' => 'skipped', 'product_id' => 0, 'reason' => 'no_root_category'];
         }
-        $placeholders = self::placeholders($hotel);
+        $placeholders = self::placeholders($hotel, SellingPrice::forStore());
         $categoryId = $this->categoryFor($hotel);
         if ($categoryId <= 0) {
             $this->hotels->setSkipReason($tourop, $code, 'category_failed');

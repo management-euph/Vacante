@@ -48,6 +48,7 @@ final class SchemaMigrator
         'guest_name' => "ADD COLUMN `guest_name` VARCHAR(500) NOT NULL DEFAULT '' AFTER `series_id`",
         'guest_email' => "ADD COLUMN `guest_email` VARCHAR(255) NOT NULL DEFAULT '' AFTER `guest_name`",
         'guest_phone' => "ADD COLUMN `guest_phone` VARCHAR(100) NOT NULL DEFAULT '' AFTER `guest_email`",
+        'base_price' => "ADD COLUMN `base_price` DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'what Eurosite charges, before the commission' AFTER `currency`",
         'extras_json' => "ADD COLUMN `extras_json` JSON DEFAULT NULL COMMENT 'the extras chosen (AddBooking SuppServices)' AFTER `guests_json`",
         'cancellation_fees_json' => "ADD COLUMN `cancellation_fees_json` JSON DEFAULT NULL COMMENT 'getBookingFees snapshot' AFTER `status`",
         'updated_at' => 'ADD COLUMN `updated_at` DATETIME DEFAULT NULL AFTER `created_at`',

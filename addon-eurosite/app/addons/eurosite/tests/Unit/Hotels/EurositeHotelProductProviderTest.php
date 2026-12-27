@@ -45,6 +45,15 @@ final class EurositeHotelProductProviderTest extends TestCase
         self::assertSame('http://img/1.jpg', $hotel->imageUrl);
     }
 
+    /** The hotel page and Travel Core's cards never show the channel manager mark. */
+    public function testTheHotelIsNamedWithoutCm(): void
+    {
+        $repo = $this->createStub(HotelRepository::class);
+        $repo->method('findByProductId')->willReturn(['product_code' => 'RO0513', 'name' => 'CONDOR CM']);
+
+        self::assertSame('CONDOR', (new EurositeHotelProductProvider($repo))->resolveProduct(11, 'EUS-LA-RO0513')?->name);
+    }
+
     public function testAProductWithOurCodeButNoHotelIsNotOurs(): void
     {
         $repo = $this->createStub(HotelRepository::class);

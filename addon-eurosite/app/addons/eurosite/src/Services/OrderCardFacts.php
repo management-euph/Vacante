@@ -70,7 +70,7 @@ final class OrderCardFacts
         $facts['our_reference'] = trim(TypeCoerce::toString($row['client_ref'] ?? ''));
         $facts['status'] = $status;
         // What Eurosite charges for the booking, in its currency.
-        $supplier = TypeCoerce::toFloat($row['total_price'] ?? 0);
+        $supplier = self::supplierPrice($row);
         if ($supplier > 0) {
             $facts['supplier_price'] = ['amount' => $supplier, 'currency' => strtoupper(TypeCoerce::toString($row['currency'] ?? 'EUR'))];
         }
@@ -86,6 +86,20 @@ final class OrderCardFacts
         }
 
         return $facts;
+    }
+
+    /**
+     * What Eurosite charges for a booking, in its currency: base_price; on a
+     * row from before the add-on had a commission, the price it was sold at,
+     * which was Eurosite's.
+     *
+     * @param array<string, mixed> $row ?:eurosite_bookings row
+     */
+    private static function supplierPrice(array $row): float
+    {
+        $base = TypeCoerce::toFloat($row['base_price'] ?? 0);
+
+        return $base > 0 ? $base : TypeCoerce::toFloat($row['total_price'] ?? 0);
     }
 
     /** The human part of a stored failure, at most 300 characters. */
@@ -137,7 +151,7 @@ final class OrderCardFacts
         $rates = [];
         $windows = self::windows(
             TypeCoerce::toString($row['cancellation_fees_json'] ?? ''),
-            TypeCoerce::toFloat($row['total_price'] ?? 0),
+            self::supplierPrice($row ?? []),
             strtoupper(TypeCoerce::toString($row['currency'] ?? '')),
             static function (string $currency) use (&$rates): float {
                 return $rates[$currency] ??= self::coefficient($currency);
@@ -159,7 +173,7 @@ final class OrderCardFacts
      * today. Fees in another currency (or no total) stay amounts, converted
      * into the store's primary currency at today's rate.
      *
-     * @param float $total the booking's total_price, in $currency
+     * @param float $total what Eurosite charges for the booking, in $currency: its fees are parts of that
      * @param \Closure(string): float $coefficient currency → primary coefficient (0 = unknown)
      * @return list<array{from: string, to: string, percent: float}>|list<array{from: string, to: string, amount: float}>
      */

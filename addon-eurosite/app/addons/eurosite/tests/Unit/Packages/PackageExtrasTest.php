@@ -9,6 +9,7 @@ use Tygh\Addons\Eurosite\Api\EurositeApiClient;
 use Tygh\Addons\Eurosite\EurositeXmlBuilder;
 use Tygh\Addons\Eurosite\EurositeXmlParser;
 use Tygh\Addons\Eurosite\Services\PackageExtras;
+use Tygh\Addons\Eurosite\Tests\Support\Prices;
 use Tygh\Addons\Eurosite\Tests\Support\ScriptedTransport;
 
 /**
@@ -71,12 +72,26 @@ final class PackageExtrasTest extends TestCase
             ['type' => '6', 'code' => '9', 'name' => 'WI-FI GRATUIT', 'has_price' => 'false'],
             // Answers a price of 0: nothing to charge, so not shown.
             ['type' => '6', 'code' => '7', 'name' => 'NIMIC', 'has_price' => 'true'],
-        ], ['12' => '196', '548' => '66', '7' => '0'])))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
+        ], ['12' => '196', '548' => '66', '7' => '0']), Prices::net()))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
 
         self::assertSame([
-            ['code' => '548', 'type' => '6', 'charter_id' => '', 'title' => 'Transfer privat aeroport - hotel', 'note' => 'Alte servicii', 'price' => 66.0, 'currency' => 'EUR'],
-            ['code' => '12', 'type' => '2', 'charter_id' => '', 'title' => 'Demipensiune', 'note' => 'Masa', 'price' => 196.0, 'currency' => 'EUR'],
+            ['code' => '548', 'type' => '6', 'charter_id' => '', 'title' => 'Transfer privat aeroport - hotel', 'note' => 'Alte servicii', 'price' => 66.0, 'supplier_price' => 66.0, 'currency' => 'EUR'],
+            ['code' => '12', 'type' => '2', 'charter_id' => '', 'title' => 'Demipensiune', 'note' => 'Masa', 'price' => 196.0, 'supplier_price' => 196.0, 'currency' => 'EUR'],
         ], $extras);
+    }
+
+    /** An extra sells with the commission, as the package itself; Eurosite's price stays beside it. */
+    public function testAnExtraIsSoldWithTheCommission(): void
+    {
+        $extras = (new PackageExtras($this->api([
+            ['type' => '2', 'code' => '12', 'name' => 'Demipensiune', 'has_price' => 'true'],
+        ], ['12' => '196']), Prices::with(10.0)))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
+
+        self::assertSame([215.6], array_column($extras, 'price'));
+        self::assertSame([196.0], array_column($extras, 'supplier_price'));
+        $chosen = PackageExtras::chosen($extras, ['12']);
+        self::assertSame(215.6, PackageExtras::total($chosen), 'what the guest pays for them');
+        self::assertSame(196.0, PackageExtras::supplierTotal($chosen), 'what Eurosite charges');
     }
 
     public function testTheVariantAndEveryTravellerAreAsked(): void
@@ -84,7 +99,7 @@ final class PackageExtrasTest extends TestCase
         (new PackageExtras($this->api(
             [['type' => '7', 'code' => '3', 'name' => 'Transfer CONSTANTA - BUCURESTI', 'has_price' => 'true', 'charter_id' => '90', 'type_name' => 'Supliment charter']],
             ['3' => '40'],
-        )))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
+        ), Prices::net()))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
 
         self::assertCount(2, $this->sent, 'the list, then the one price');
         self::assertStringContainsString('<VariantId>1|1068741_669_1</VariantId>', $this->sent[0]);
@@ -106,7 +121,7 @@ final class PackageExtrasTest extends TestCase
         $extras = (new PackageExtras($this->api([
             ['type' => '2', 'code' => '12', 'name' => 'Demipensiune', 'has_price' => 'true'],
             ['type' => '6', 'code' => '99', 'name' => 'Ceva', 'has_price' => 'true'],
-        ], ['12' => '196'])))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
+        ], ['12' => '196']), Prices::net()))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
 
         self::assertSame(['12'], array_column($extras, 'code'));
     }
@@ -117,7 +132,7 @@ final class PackageExtrasTest extends TestCase
         $transport = new ScriptedTransport(static fn (string $xml): string => self::error());
         $api = new EurositeApiClient($transport, new EurositeXmlBuilder('u', 'p', 'RO'), new EurositeXmlParser(), 'LA');
 
-        self::assertSame([], (new PackageExtras($api))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO'));
+        self::assertSame([], (new PackageExtras($api, Prices::net()))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO'));
     }
 
     /** A long list does not keep the page waiting. */
@@ -129,7 +144,7 @@ final class PackageExtrasTest extends TestCase
             $offered[] = ['type' => '6', 'code' => (string) $i, 'name' => 'Serviciu ' . $i, 'has_price' => 'true'];
             $prices[(string) $i] = (string) (10 * $i);
         }
-        $extras = (new PackageExtras($this->api($offered, $prices)))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
+        $extras = (new PackageExtras($this->api($offered, $prices), Prices::net()))->forPackage(self::SNAPSHOT, self::OCCUPANCY, 'EUR', 'RO');
 
         self::assertSame(PackageExtras::MAX_PRICED, count($extras));
         self::assertSame(1 + PackageExtras::MAX_PRICED, count($this->sent));
@@ -155,6 +170,8 @@ final class PackageExtrasTest extends TestCase
 
         self::assertSame(262.0, PackageExtras::total($offered));
         self::assertSame(0.0, PackageExtras::total([]));
+        // A page opened before the shop had a commission: sold at Eurosite's price.
+        self::assertSame([196.0], array_column(PackageExtras::chosen($offered, ['12']), 'supplier_price'));
     }
 
     public function testTheChosenExtrasReachEurositeWithTheBooking(): void
@@ -210,7 +227,8 @@ final class PackageExtrasTest extends TestCase
         $submit = (string) file_get_contents(self::ADDON . '/src/Services/BookingSubmissionService.php');
 
         // The page prices them and keeps them with the snapshot.
-        self::assertStringContainsString('(new PackageExtras(Container::getApi()))->forPackage(', $controller);
+        self::assertStringContainsString('$prices = SellingPrice::forStore();', $controller);
+        self::assertStringContainsString('(new PackageExtras(Container::getApi(), $prices))->forPackage(', $controller);
         self::assertStringContainsString('PackageSnapshotStore::remember($offer, $token, $occupancy, $cartProductId, $extras)', $controller);
         // The shared script moves every total when one is ticked.
         self::assertStringContainsString('data-travel-extras data-base="{$es_money.base}"', $template);
@@ -221,6 +239,7 @@ final class PackageExtrasTest extends TestCase
         // The cart charges the snapshot's price for the ticked ones, never the POST's.
         self::assertStringContainsString("PackageExtras::chosen(TypeCoerce::toRowList(\$snapshot['extras'] ?? null), \$_POST['services'] ?? null)", $cart);
         self::assertStringContainsString("round(TypeCoerce::toFloat(\$snapshot['price']) + \$extrasTotal, 2)", $cart);
+        self::assertStringContainsString("round(TypeCoerce::toFloat(\$snapshot['supplier_price'] ?? \$snapshot['price']) + PackageExtras::supplierTotal(\$extras), 2)", $cart, 'what Eurosite charges, its extras too');
         self::assertStringContainsString("'extras_json' => (string) json_encode(\$extras, JSON_UNESCAPED_UNICODE),", $cart);
         // And they go to Eurosite with the booking.
         self::assertStringContainsString("'supp_services' => PackageExtras::suppServices(", $submit);

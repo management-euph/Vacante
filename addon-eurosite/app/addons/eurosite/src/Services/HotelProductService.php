@@ -12,7 +12,8 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 /**
  * Turns a set of hotels into products: the `add_products` job and the hotel
  * list's "Create products" both come through here, so they skip the same
- * hotels for the same reasons.
+ * hotels for the same reasons. One product per hotel: of the two entries
+ * Eurosite may have for one, with and without CM, HotelEntries says which.
  *
  * A hotel whose details (pictures, description) were never fetched gets
  * them fetched first — only for the hotels about to become products, which
@@ -39,6 +40,7 @@ final class HotelProductService
     public function createFor(array $hotels, bool $dryRun = false, int $limit = 0, ?callable $output = null): array
     {
         $allowWithoutImages = ConfigProvider::allowProductsWithoutImages();
+        $entries = $this->hotels->entriesFor($hotels);
         $result = ['added' => 0, 'linked' => 0, 'would_create' => 0, 'failed' => 0, 'skipped' => [], 'details_fetched' => 0, 'errors' => []];
 
         foreach ($hotels as $hotel) {
@@ -50,7 +52,7 @@ final class HotelProductService
 
             // Everything but the pictures first: no point fetching details
             // for a hotel that cannot become a product anyway.
-            $reason = EurositeProductFactory::skipReason($hotel, true);
+            $reason = EurositeProductFactory::skipReason($hotel, true, $entries);
             if ($reason === '' && !$dryRun && TypeCoerce::toString($hotel['info_fetched_at'] ?? '') === '') {
                 try {
                     $info = $this->api->getProductInfo(
@@ -69,7 +71,7 @@ final class HotelProductService
                 }
             }
             if ($reason === '') {
-                $reason = EurositeProductFactory::skipReason($hotel, $allowWithoutImages);
+                $reason = EurositeProductFactory::skipReason($hotel, $allowWithoutImages, $entries);
                 if ($reason === 'no_images' && !$dryRun) {
                     $this->hotels->setSkipReason($tourop, $code, 'no_images');
                 }
@@ -82,7 +84,7 @@ final class HotelProductService
             if ($dryRun) {
                 $result['would_create']++;
                 if ($output !== null) {
-                    $output('  would create ' . EurositeProductFactory::productCode($tourop, $code) . ' ' . EurositeProductFactory::displayName(TypeCoerce::toString($hotel['name'] ?? '')));
+                    $output('  would create ' . EurositeProductFactory::productCode($tourop, $code) . ' ' . HotelName::clean(TypeCoerce::toString($hotel['name'] ?? '')));
                 }
                 continue;
             }

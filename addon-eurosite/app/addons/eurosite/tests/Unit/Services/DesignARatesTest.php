@@ -96,13 +96,17 @@ final class DesignARatesTest extends TestCase
         $bb = [['type' => '2', 'code' => '2036', 'name' => 'BB', 'label' => 'Mic dejun (BB)', 'price' => '0']];
         $ai = [['type' => '2', 'code' => '25', 'name' => 'All Inclusive', 'label' => 'All inclusive', 'price' => '0']];
 
-        [$breakfast, $allInclusive] = self::mapper()->rates([
+        $two = [['type' => '2', 'code' => '11', 'name' => 'Mic dejun', 'label' => 'Mic dejun'], ['type' => '2', 'code' => '14', 'name' => 'Cina', 'label' => 'Cina']];
+
+        [$breakfast, $allInclusive, $both] = self::mapper()->rates([
             ['offer' => self::offer('5879', 'Camera verde', $bb, 334.0), 'key' => 'cg01'],
             ['offer' => self::offer('5879', 'Camera verde', $ai, 520.0), 'key' => 'cg02'],
+            ['offer' => self::offer('5879', 'Camera verde', $two, 440.0), 'key' => 'cg03'],
         ]);
 
         self::assertSame(['Mic dejun (BB)', RateOffer::MEAL_BREAKFAST], [$breakfast->mealPlan, $breakfast->mealRank]);
         self::assertSame(['All inclusive', RateOffer::MEAL_ALL_INCLUSIVE], [$allInclusive->mealPlan, $allInclusive->mealRank]);
+        self::assertSame(['Mic dejun + Cina', RateOffer::MEAL_BREAKFAST], [$both->mealPlan, $both->mealRank]);
     }
 
     /**

@@ -26,7 +26,7 @@ final class OfferContextStore
     private const MAX_OFFERS = 200;
 
     /**
-     * @param list<HotelOffer> $offers
+     * @param list<HotelOffer> $offers at their selling price (SellingPrice)
      * @param array{adults: int, children_ages: list<int>, rooms_occupancy?: list<array{adults: int, children_ages: list<int>}>} $occupancy
      * @param array<string, int> $cartProductIds hotel code => the product_id of the product page the
      *                                           guest searched from (BookingCartProduct: the cart line goes on it)
@@ -47,7 +47,7 @@ final class OfferContextStore
             $snapshots[$key] = [
                 'product_code' => $offer->productCode,
                 'cart_product_id' => max(0, $cartProductIds[strtoupper($offer->productCode)] ?? 0),
-                'product_name' => $offer->productName,
+                'product_name' => HotelName::clean($offer->productName),
                 'country_code' => $offer->countryCode,
                 'city_code' => $offer->cityCode,
                 'city_name' => $offer->cityName,
@@ -55,7 +55,9 @@ final class OfferContextStore
                 'check_out' => $offer->checkOut,
                 'variant_id' => $offer->variantId,
                 'series_id' => $offer->seriesId,
+                // What the guest pays, and what Eurosite charges us for it.
                 'price' => $offer->price,
+                'supplier_price' => $offer->supplierPrice,
                 'old_price' => $offer->oldPrice(),
                 'offer_description' => $offer->offerDescription,
                 'category' => $offer->category,

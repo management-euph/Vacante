@@ -211,7 +211,7 @@ if ($hn_product_id > 0) {
 // What the product step would name it today: the SEO "product name" template
 // rendered for this hotel (empty template → the synced name as is).
 $hn_details = Container::hotels()->findWithDetails($hn_tourop, $hn_code) ?? $hn_hotel;
-$hn_placeholders = \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders($hn_details);
+$hn_placeholders = \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders($hn_details, \Tygh\Addons\Eurosite\Services\SellingPrice::forStore());
 $hn_lang = defined('CART_LANGUAGE') ? (string) CART_LANGUAGE : 'ro';
 $hn_seo = fn_travel_core_apply_seo_fields('eurosite', $hn_placeholders, 0, \Tygh\Addons\Eurosite\Services\EurositeProductFactory::productCode($hn_tourop, $hn_code), $hn_lang);
 $hn_new = trim((string) ($hn_seo['product'] ?? ''));

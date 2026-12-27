@@ -160,6 +160,18 @@ msgctxt "SettingsTooltips::eurosite::guest_birth_date"
 msgid "Children's dates of birth stay required, and so do a package's adults': Eurosite needs them."
 msgstr "Children's dates of birth stay required, and so do a package's adults': Eurosite needs them."
 
+msgctxt "SettingsOptions::eurosite::pricing_header"
+msgid "Prices"
+msgstr "Prices"
+
+msgctxt "SettingsOptions::eurosite::commission"
+msgid "Commission (%)"
+msgstr "Commission (%)"
+
+msgctxt "SettingsTooltips::eurosite::commission"
+msgid "Percentage added to Eurosite's net prices wherever customers see or pay them, packages included. Empty or 0 sells at Eurosite's own price."
+msgstr "Percentage added to Eurosite's net prices wherever customers see or pay them, packages included. Empty or 0 sells at Eurosite's own price."
+
 msgctxt "SettingsOptions::eurosite::products_header"
 msgid "Hotels and products"
 msgstr "Hotels and products"
@@ -585,8 +597,8 @@ msgid "Add products"
 msgstr "Add products"
 
 msgctxt "Languages::eurosite.jobs_job_add_products_desc"
-msgid "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations."
-msgstr "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations."
+msgid "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations. A hotel listed twice, with and without CM, gets one."
+msgstr "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations. A hotel listed twice, with and without CM, gets one."
 
 msgctxt "Languages::eurosite.jobs_job_complete_products"
 msgid "Complete products"
@@ -993,8 +1005,8 @@ msgid "Eurosite — Hotels"
 msgstr "Eurosite — Hotels"
 
 msgctxt "Languages::eurosite.hotels_intro"
-msgid "Hotels from your whitelisted destinations, with what the live price search says about them. Only hotels with an Immediate offer can become products."
-msgstr "Hotels from your whitelisted destinations, with what the live price search says about them. Only hotels with an Immediate offer can become products."
+msgid "Hotels from your whitelisted destinations, with what the live price search says about them. Only hotels with an Immediate offer can become products. A hotel Eurosite lists twice, with and without CM, becomes one product: from the entry without CM, or from the CM one when the other has no Immediate offer."
+msgstr "Hotels from your whitelisted destinations, with what the live price search says about them. Only hotels with an Immediate offer can become products. A hotel Eurosite lists twice, with and without CM, becomes one product: from the entry without CM, or from the CM one when the other has no Immediate offer."
 
 msgctxt "Languages::eurosite.hotels_tile_listed"
 msgid "In the whitelist"
@@ -1283,6 +1295,14 @@ msgstr "Stop sale: not bookable at all"
 msgctxt "Languages::eurosite.skip_no_offer"
 msgid "no offer on the checked dates"
 msgstr "no offer on the checked dates"
+
+msgctxt "Languages::eurosite.skip_other_entry_product"
+msgid "the hotel's other entry is already a product"
+msgstr "the hotel's other entry is already a product"
+
+msgctxt "Languages::eurosite.skip_other_entry"
+msgid "the hotel's entry without CM comes first"
+msgstr "the hotel's entry without CM comes first"
 
 msgctxt "Languages::eurosite.skip_no_images"
 msgid "no images"

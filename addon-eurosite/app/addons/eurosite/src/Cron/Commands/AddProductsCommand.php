@@ -9,7 +9,8 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 
 /**
  * mode `add_products` — a product for every listed (whitelisted) hotel with
- * an Immediate offer that is not a product yet. Hotels without images are
+ * an Immediate offer that is not a product yet; one for a hotel Eurosite
+ * lists twice, with and without CM (HotelEntries). Hotels without images are
  * skipped unless "Create products for hotels without images" is on; they are
  * picked up by a later run once their pictures arrive.
  *
@@ -29,7 +30,7 @@ final class AddProductsCommand extends AbstractSyncCommand
     #[\Override]
     public static function getDescription(): string
     {
-        return 'Create products for Immediate, whitelisted hotels with images (&city=CODE, &limit=N, &dry_run=1)';
+        return 'Create products for Immediate, whitelisted hotels with images, one per hotel (&city=CODE, &limit=N, &dry_run=1)';
     }
 
     #[\Override]

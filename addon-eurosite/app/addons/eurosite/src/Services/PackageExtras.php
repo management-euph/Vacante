@@ -11,7 +11,8 @@ use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
  * "Servicii adiționale" on a Eurosite package's booking page: the extras
  * Eurosite offers for the chosen variant (a board upgrade, a charter
  * supplement from another city, a private transfer), each with its price for
- * the whole party.
+ * the whole party: what the shop sells it for (SellingPrice), with what
+ * Eurosite charges beside it (supplier_price), for the booking row.
  *
  * Eurosite answers them in two calls: getHotelServiceTypes lists what the
  * variant offers, and getHotelServicePrice prices one of them for the
@@ -28,6 +29,7 @@ final class PackageExtras
 
     public function __construct(
         private readonly EurositeApiClient $api,
+        private readonly SellingPrice $prices,
     ) {
     }
 
@@ -39,7 +41,7 @@ final class PackageExtras
      * @param array<string, mixed> $snapshot PackageSnapshotStore's
      * @param list<array{adults: int, children_ages: list<int>}> $occupancy
      *
-     * @return list<array{code: string, type: string, charter_id: string, title: string, note: string, price: float, currency: string}>
+     * @return list<array{code: string, type: string, charter_id: string, title: string, note: string, price: float, supplier_price: float, currency: string}>
      */
     public function forPackage(array $snapshot, array $occupancy, string $currency, string $language): array
     {
@@ -100,7 +102,8 @@ final class PackageExtras
                 'charter_id' => $service['charter_id'],
                 'title' => PackageTripSummary::sentence($service['name']),
                 'note' => PackageTripSummary::sentence($service['type_name']),
-                'price' => round($price, 2),
+                'price' => $this->prices->of(round($price, 2)),
+                'supplier_price' => round($price, 2),
                 'currency' => $answered !== '' ? $answered : $currency,
             ];
         }
@@ -119,7 +122,7 @@ final class PackageExtras
      * @param list<array<string, mixed>> $offered forPackage()'s, kept in the snapshot
      * @param mixed $chosen the posted service codes
      *
-     * @return list<array{code: string, type: string, charter_id: string, title: string, note: string, price: float, currency: string}>
+     * @return list<array{code: string, type: string, charter_id: string, title: string, note: string, price: float, supplier_price: float, currency: string}>
      */
     public static function chosen(array $offered, mixed $chosen): array
     {
@@ -144,6 +147,7 @@ final class PackageExtras
                 'title' => TypeCoerce::toString($extra['title'] ?? ''),
                 'note' => TypeCoerce::toString($extra['note'] ?? ''),
                 'price' => TypeCoerce::toFloat($extra['price'] ?? 0),
+                'supplier_price' => TypeCoerce::toFloat($extra['supplier_price'] ?? $extra['price'] ?? 0),
                 'currency' => TypeCoerce::toString($extra['currency'] ?? ''),
             ];
         }
@@ -159,6 +163,16 @@ final class PackageExtras
     public static function total(array $extras): float
     {
         return round(array_sum(array_column($extras, 'price')), 2);
+    }
+
+    /**
+     * What Eurosite charges us for them.
+     *
+     * @param list<array{supplier_price: float}> $extras
+     */
+    public static function supplierTotal(array $extras): float
+    {
+        return round(array_sum(array_column($extras, 'supplier_price')), 2);
     }
 
     /**

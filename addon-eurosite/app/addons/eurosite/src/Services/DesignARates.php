@@ -127,21 +127,16 @@ final class DesignARates
             return null;
         }
 
-        $meals = [];
+        $mealPlan = MealPlanNames::ofOffer($offer->meals);
         $ranks = [];
         foreach ($offer->meals as $meal) {
-            $name = self::mealLabel($meal);
-            if ($name === '' || in_array($name, $meals, true)) {
-                continue;
-            }
-            $meals[] = $name;
             $rank = MealRank::of(TypeCoerce::toString($meal['name'] ?? ''));
             if ($rank !== RateOffer::MEAL_OTHER) {
                 $ranks[] = $rank;
             }
         }
-        if ($meals === []) {
-            $meals = [$this->roomOnly];
+        if ($mealPlan === '') {
+            $mealPlan = $this->roomOnly;
             $ranks = [RateOffer::MEAL_ROOM_ONLY];
         }
 
@@ -154,7 +149,7 @@ final class DesignARates
         return new RateOffer(
             roomKey: $lines !== [] ? RoomSet::key($lines) : TypeCoerce::toString($room['code'] ?? '') . '|' . mb_strtolower($roomName),
             roomName: $lines !== [] ? RoomSet::name($lines) : $roomName,
-            mealPlan: implode(' + ', $meals),
+            mealPlan: $mealPlan,
             price: $price,
             bookUrl: ($this->url)('eurosite_booking.booking_form?' . http_build_query([
                 'offer_key' => $key,
@@ -218,19 +213,6 @@ final class DesignARates
     public static function nonRefundable(string $grila): bool
     {
         return preg_match('/nerambursabil|non[\s-]*refundable|f[aă]r[aă]\s+rambursare/iu', $grila) === 1;
-    }
-
-    /**
-     * A meal as a page shows it: its label ("Mic dejun (BB)",
-     * MealPlanNames), else the hotel's own text (an offer stored before).
-     *
-     * @param array<string, mixed> $meal an offer's meal row
-     */
-    public static function mealLabel(array $meal): string
-    {
-        $label = trim(TypeCoerce::toString($meal['label'] ?? ''));
-
-        return $label !== '' ? $label : trim(TypeCoerce::toString($meal['name'] ?? ''));
     }
 
     /**

@@ -99,7 +99,7 @@ class ProductCompleter
         $languages = EurositeProductFactory::languages();
         $rows = $this->gaps->texts($productId, $code, $languages);
 
-        $placeholders = EurositeProductFactory::placeholders($hotel);
+        $placeholders = EurositeProductFactory::placeholders($hotel, SellingPrice::forStore());
         $names = array_filter(array_column($rows, 'product'), static fn (string $name): bool => $name !== '');
         // A language without a name takes the one the product has in another,
         // the store's own language first.
