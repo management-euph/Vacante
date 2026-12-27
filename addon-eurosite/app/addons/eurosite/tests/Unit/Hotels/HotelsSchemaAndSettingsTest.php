@@ -75,6 +75,31 @@ final class HotelsSchemaAndSettingsTest extends TestCase
     }
 
     /**
+     * The settings heal appends a new row at the end of its section: the
+     * newest one is last here too, or a healed store and a fresh install
+     * would list them in a different place. A plain input, as Novoton's.
+     */
+    public function testTheCommissionIsLastUnderItsOwnHeader(): void
+    {
+        $xml = simplexml_load_file(self::ADDON . '/addon.xml');
+        self::assertNotFalse($xml);
+        $items = [];
+        foreach ($xml->xpath('//settings/sections/section[@id="general"]//item[type]') ?: [] as $item) {
+            $items[(string) $item['id']] = $item;
+        }
+
+        self::assertSame(['pricing_header', 'commission'], array_slice(array_keys($items), -2));
+        self::assertSame('header', (string) $items['pricing_header']->type);
+        self::assertSame('input', (string) $items['commission']->type);
+        self::assertSame('0', (string) $items['commission']->default_value, 'Eurosite\'s own prices until it is set');
+        foreach (['en' => 'Commission (%)', 'ro' => 'Comision (%)'] as $lang => $label) {
+            $po = (string) file_get_contents(self::ADDON . "/../../../var/langs/{$lang}/addons/eurosite.po");
+            self::assertMatchesRegularExpression('/msgctxt "SettingsOptions::eurosite::commission"\nmsgid "[^"]+"\nmsgstr "' . preg_quote($label, '/') . '"/', $po, $lang);
+            self::assertStringContainsString('msgctxt "SettingsTooltips::eurosite::commission"', $po, $lang);
+        }
+    }
+
+    /**
      * Travel Core's settings heal creates stored selectbox variants without
      * their labels, so on an existing store such options would show blank:
      * the numeric settings are plain inputs, and the category dropdown gets

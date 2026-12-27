@@ -25,8 +25,15 @@ namespace Tygh\Addons\Eurosite\Dto;
 final class HotelOffer
 {
     /**
+     * What Eurosite charges the shop for this offer: its ProductPrice, also
+     * once $price has become what the offer sells for (soldAt()).
+     */
+    public readonly float $supplierPrice;
+
+    /**
      * @param list<array<string, string>> $rooms Room rows: code/gcode/name/quantity/price
      * @param list<array<string, string>> $meals Meal rows: type/code/name/label/price (type: Eurosite's service type, 2 = meals; label: what a page shows, MealPlanNames)
+     * @param float|null $supplierPrice Eurosite's price, when $price is no longer it
      */
     public function __construct(
         public readonly string $productCode,
@@ -56,16 +63,56 @@ final class HotelOffer
         public readonly string $availabilityCode = '',
         public readonly float $priceNoRedd = 0.0,
         public readonly string $offerDescription = '',
+        ?float $supplierPrice = null,
     ) {
+        $this->supplierPrice = $supplierPrice ?? $price;
     }
 
     /**
-     * The price before the offer's reduction, on the ProductPrice scale the
-     * shop charges — or 0 when the offer is not reduced.
+     * The same offer at the price the shop sells it for (SellingPrice), with
+     * Eurosite's kept in $supplierPrice.
+     */
+    public function soldAt(float $price): self
+    {
+        return new self(
+            productCode: $this->productCode,
+            productName: $this->productName,
+            countryCode: $this->countryCode,
+            cityCode: $this->cityCode,
+            cityName: $this->cityName,
+            category: $this->category,
+            class: $this->class,
+            firstImage: $this->firstImage,
+            latitude: $this->latitude,
+            longitude: $this->longitude,
+            currency: $this->currency,
+            offerType: $this->offerType,
+            availability: $this->availability,
+            checkIn: $this->checkIn,
+            checkOut: $this->checkOut,
+            price: $price,
+            gross: $this->gross,
+            net: $this->net,
+            commission: $this->commission,
+            variantId: $this->variantId,
+            grila: $this->grila,
+            rooms: $this->rooms,
+            meals: $this->meals,
+            seriesId: $this->seriesId,
+            availabilityCode: $this->availabilityCode,
+            priceNoRedd: $this->priceNoRedd,
+            offerDescription: $this->offerDescription,
+            supplierPrice: $this->supplierPrice,
+        );
+    }
+
+    /**
+     * The price before the offer's reduction, on the scale of $price — or 0
+     * when the offer is not reduced.
      *
      * The spec sends <PriceNoRedd> ("shown struck through") on the GROSS
-     * (recommended selling price) scale, so it is scaled by
-     * ProductPrice / Gross to stay comparable with what the guest pays.
+     * (recommended selling price) scale, so it is scaled by $price / Gross
+     * to stay comparable with what the guest pays.
      */
     public function oldPrice(): float
     {

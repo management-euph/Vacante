@@ -71,14 +71,37 @@ final class BookingCartProductTest extends TestCase
         }
         \Tygh\Tygh::$app['session'] = new \ArrayObject();
 
-        $keys = OfferContextStore::remember(
-            [self::offer('RO0009', 'a'), self::offer('RO0363', 'b')],
-            ['adults' => 2, 'children_ages' => []],
-            ['RO0009' => 41],
-        );
+        $offers = [self::offer('RO0009', 'a'), self::offer('RO0363', 'b')];
+        OfferContextStore::remember($offers, ['adults' => 2, 'children_ages' => []], ['RO0009' => 41]);
 
-        self::assertSame(41, OfferContextStore::get($keys[0])['cart_product_id'] ?? null);
-        self::assertSame(0, OfferContextStore::get($keys[1])['cart_product_id'] ?? null);
+        self::assertSame(41, OfferContextStore::get(OfferContextStore::keyFor($offers[0]))['cart_product_id'] ?? null);
+        self::assertSame(0, OfferContextStore::get(OfferContextStore::keyFor($offers[1]))['cart_product_id'] ?? null);
+    }
+
+    /** The booking page and the cart name the hotel as the shop does, without Eurosite's channel manager mark. */
+    public function testTheSnapshotNamesTheHotelWithoutCm(): void
+    {
+        if (!class_exists(\Tygh\Tygh::class)) {
+            eval('namespace Tygh; final class Tygh { /** @var array<string, mixed> */ public static $app = []; }');
+        }
+        \Tygh\Tygh::$app['session'] = new \ArrayObject();
+
+        $offer = self::offer('RO0513', 'a', 'CONDOR CM');
+        OfferContextStore::remember([$offer], ['adults' => 2, 'children_ages' => []]);
+
+        self::assertSame('CONDOR', OfferContextStore::get(OfferContextStore::keyFor($offer))['product_name'] ?? null);
+    }
+
+    /** Every meal of the offer, on the booking row and on the cart line: "Mic dejun + Cina". */
+    public function testTheCartLineNamesEveryMeal(): void
+    {
+        foreach (['add_to_cart.php', 'package_add_to_cart.php'] as $file) {
+            $cart = (string) file_get_contents(self::ROOT . '/controllers/frontend/eurosite_booking/' . $file);
+
+            self::assertStringContainsString('$mealPlan = MealPlanNames::ofOffer($meals);', $cart, $file);
+            self::assertMatchesRegularExpression("/'meal_name'\s+=> \\\$mealPlan,/", $cart, $file);
+            self::assertMatchesRegularExpression("/'board_name'\s+=> \\\$mealPlan,/", $cart, $file);
+        }
     }
 
     public function testTheCheckoutPathIsWiredByProductIdWithNoStandInProduct(): void
@@ -173,10 +196,10 @@ final class BookingCartProductTest extends TestCase
         self::assertStringContainsString('fn_eurosite_remove_seeded_menu_once();', (string) file_get_contents(self::ROOT . '/func.php'));
     }
 
-    private static function offer(string $code, string $variant): HotelOffer
+    private static function offer(string $code, string $variant, string $name = 'IAKI'): HotelOffer
     {
         return new HotelOffer(
-            productCode: $code, productName: 'IAKI', countryCode: 'RO', cityCode: 'ROMM', cityName: 'Mamaia',
+            productCode: $code, productName: $name, countryCode: 'RO', cityCode: 'ROMM', cityName: 'Mamaia',
             category: 4, class: 'Hotel', firstImage: '', latitude: '0', longitude: '0', currency: 'EUR',
             offerType: 'Normal', availability: 'Immediate', checkIn: '2026-10-05', checkOut: '2026-10-11',
             price: 548.0, gross: 548.0, net: 500.0, commission: 48.0, variantId: $variant, grila: 'Standard',

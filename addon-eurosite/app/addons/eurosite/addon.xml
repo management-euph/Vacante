@@ -132,7 +132,8 @@ Diferența de 70% cu 21 de zile înainte de check-in.</default_value>
                          value across. -->
 
                     <!-- ── Hotels and products (Eurosite → Hotels, and the
-                         availability / add_products / update_products jobs) ── -->
+                         availability / add_products / complete_products /
+                         update_products jobs) ── -->
                     <item id="products_header">
                         <type>header</type>
                         <variants/>
@@ -248,10 +249,13 @@ Diferența de 70% cu 21 de zile înainte de check-in.</default_value>
                         <variants/>
                     </item>
 
+                    <!-- From here on, settings added after the first
+                         release, in the order they came: the settings heal
+                         appends new rows at the end of the section on
+                         existing stores, so a fresh install and a healed one
+                         list them in the same place. A new setting goes last. -->
+
                     <!-- Booking form: the guest fields each guest row asks for.
-                         Last in the section on purpose: the settings heal
-                         appends new rows there on existing stores, so a fresh
-                         install and a healed one list them in the same place.
                          What Eurosite itself needs stays asked either way
                          (every child's date of birth; a package's adults'). -->
                     <item id="guest_form_header">
@@ -266,6 +270,19 @@ Diferența de 70% cu 21 de zile înainte de check-in.</default_value>
                     <item id="guest_birth_date">
                         <type>checkbox</type>
                         <default_value>Y</default_value>
+                        <variants/>
+                    </item>
+
+                    <!-- Prices: what the shop adds to Eurosite's net prices
+                         (Services\SellingPrice), as Novoton's Commission (%).
+                         0 sells at Eurosite's own price. -->
+                    <item id="pricing_header">
+                        <type>header</type>
+                        <variants/>
+                    </item>
+                    <item id="commission">
+                        <type>input</type>
+                        <default_value>0</default_value>
                         <variants/>
                     </item>
                 </items>
@@ -307,7 +324,8 @@ Diferența de 70% cu 21 de zile înainte de check-in.</default_value>
                 `guest_email`     VARCHAR(255) NOT NULL DEFAULT '',
                 `guest_phone`     VARCHAR(100) NOT NULL DEFAULT '',
                 `currency`        VARCHAR(4)   NOT NULL DEFAULT 'EUR',
-                `total_price`     DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+                `base_price`      DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'what Eurosite charges, before the commission',
+                `total_price`     DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'what the customer pays',
                 `guests_json`     JSON         DEFAULT NULL,
                 `extras_json`     JSON         DEFAULT NULL COMMENT 'the extras chosen (AddBooking SuppServices)',
                 `status`          VARCHAR(24)  NOT NULL DEFAULT 'pending',

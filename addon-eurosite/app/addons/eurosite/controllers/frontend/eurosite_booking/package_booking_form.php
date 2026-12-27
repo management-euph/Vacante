@@ -28,6 +28,7 @@ use Tygh\Addons\Eurosite\Services\PackageQuote;
 use Tygh\Addons\Eurosite\Services\PackageSnapshotStore;
 use Tygh\Addons\Eurosite\Services\PackageTripSummary;
 use Tygh\Addons\Eurosite\Services\RoomOccupancy;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\DateHelper;
@@ -91,10 +92,12 @@ $hotelPage = BookingSidebarFactory::changeSelectionUrl($cartProductId, [
     'rooms' => (string) count($occupancy),
 ]);
 
+// What Eurosite's prices sell for: the package, its extras, its fees.
+$prices = SellingPrice::forStore();
 $offer = null;
 if (PackageQuote::validOccupancy($occupancy, ProviderRoomLimit::maxRooms('eurosite'))) {
     try {
-        $offer = (new PackageQuote(Container::getApi(), Container::packageOfferTokens()))
+        $offer = (new PackageQuote(Container::getApi(), Container::packageOfferTokens(), $prices))
             ->find($token, $occupancy, ConfigProvider::getDefaultLanguage());
     } catch (\Throwable $e) {
         fn_log_event('general', 'runtime', ['message' => 'Eurosite package booking form: ' . $e->getMessage()]);
@@ -111,7 +114,7 @@ $snapshot = PackageSnapshotStore::snapshot($offer, $token, $occupancy, $cartProd
 // "Servicii adiționale": what Eurosite offers for this variant, priced for
 // these travellers. Kept with the snapshot, so add-to-cart only charges an
 // extra this page showed.
-$extras = (new PackageExtras(Container::getApi()))->forPackage(
+$extras = (new PackageExtras(Container::getApi(), $prices))->forPackage(
     $snapshot,
     $occupancy,
     $offer->hotel->currency,
@@ -137,7 +140,7 @@ if (abs($offer->hotel->price - TypeCoerce::toFloat($token['price'])) >= 0.01) {
 // card stays hidden when Eurosite has none for us).
 $fees = [];
 try {
-    $fees = Container::getApi()->getItemFees([
+    $fees = $prices->fees(Container::getApi()->getItemFees([
         'currency' => $offer->hotel->currency,
         'country_code' => TypeCoerce::toString($snapshot['country_code']),
         'city_code' => TypeCoerce::toString($snapshot['city_code']),
@@ -148,7 +151,7 @@ try {
         'check_out' => $offer->hotel->checkOut,
         'tourop_code' => TypeCoerce::toString($snapshot['tourop_code']),
         'rooms' => RoomOccupancy::itemRooms($snapshot),
-    ]);
+    ]));
 } catch (\Throwable $e) {
     fn_log_event('general', 'runtime', ['message' => 'Eurosite package booking form fees unavailable: ' . $e->getMessage()]);
 }

@@ -81,7 +81,7 @@ final class DesignARatesTest extends TestCase
             ['offer' => self::offer('41', 'Family Room Sea View', $bb, 790.0, ['availabilityCode' => 'OR', 'availability' => 'OnRequest']), 'key' => 'aa03'],
             // Stop sale: shown for information only, never bookable.
             ['offer' => self::offer('42', 'Suite', $bb, 990.0, ['availabilityCode' => 'ST']), 'key' => 'aa04'],
-            // Past the snapshot's 200 offers: no key, no booking.
+            // Without a snapshot key there is nothing to book.
             ['offer' => self::offer('43', 'Studio', $bb, 450.0), 'key' => ''],
         ];
     }
@@ -96,13 +96,17 @@ final class DesignARatesTest extends TestCase
         $bb = [['type' => '2', 'code' => '2036', 'name' => 'BB', 'label' => 'Mic dejun (BB)', 'price' => '0']];
         $ai = [['type' => '2', 'code' => '25', 'name' => 'All Inclusive', 'label' => 'All inclusive', 'price' => '0']];
 
-        [$breakfast, $allInclusive] = self::mapper()->rates([
+        $two = [['type' => '2', 'code' => '11', 'name' => 'Mic dejun', 'label' => 'Mic dejun'], ['type' => '2', 'code' => '14', 'name' => 'Cina', 'label' => 'Cina']];
+
+        [$breakfast, $allInclusive, $both] = self::mapper()->rates([
             ['offer' => self::offer('5879', 'Camera verde', $bb, 334.0), 'key' => 'cg01'],
             ['offer' => self::offer('5879', 'Camera verde', $ai, 520.0), 'key' => 'cg02'],
+            ['offer' => self::offer('5879', 'Camera verde', $two, 440.0), 'key' => 'cg03'],
         ]);
 
         self::assertSame(['Mic dejun (BB)', RateOffer::MEAL_BREAKFAST], [$breakfast->mealPlan, $breakfast->mealRank]);
         self::assertSame(['All inclusive', RateOffer::MEAL_ALL_INCLUSIVE], [$allInclusive->mealPlan, $allInclusive->mealRank]);
+        self::assertSame(['Mic dejun + Cina', RateOffer::MEAL_BREAKFAST], [$both->mealPlan, $both->mealRank]);
     }
 
     /**
@@ -229,6 +233,22 @@ final class DesignARatesTest extends TestCase
         self::assertSame(['on_request' => false, 'deposit_percent' => 0, 'balance_due' => '', 'text' => 'Avans 30% la rezervare'], $double['payment']);
         self::assertSame([0, 1], array_column($double['terms'], 'for'), 'each option loads its own terms');
         self::assertTrue($view['rooms'][1]['on_request']);
+    }
+
+    /** Of the offers alike (one room, one meal, the same terms) a card has the cheapest: only that one can be booked. */
+    public function testTheShownOffersAreTheOnesTheCardsSell(): void
+    {
+        $bb = [['type' => '2', 'code' => '11', 'name' => 'Mic dejun', 'price' => '0']];
+        $offers = [
+            ['offer' => self::offer('40', 'Double Room', $bb, 560.0), 'key' => 'aa01'],
+            ['offer' => self::offer('40', 'Double Room', $bb, 520.0), 'key' => 'aa02'],
+            ['offer' => self::offer('41', 'Suite', $bb, 790.0), 'key' => 'aa03'],
+            ['offer' => self::offer('42', 'Studio', $bb, 450.0, ['availabilityCode' => 'ST']), 'key' => 'aa04'],
+        ];
+        $view = (new RoomResultsBuilder(new MoneyFormatter([]), static fn (string $iso): string => $iso))->build(self::mapper()->rates($offers), 7);
+
+        self::assertSame([$offers[1]['offer'], $offers[2]['offer']], DesignARates::shown($view, $offers));
+        self::assertSame([], DesignARates::shown([], $offers), 'no cards, nothing to book');
     }
 
     public function testTheTermsTheCardLoadsAreWordedAsTheSidebar(): void

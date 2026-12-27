@@ -6,6 +6,7 @@ namespace Tygh\Addons\Eurosite\Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\Eurosite\Services\MealPlanNames;
+use Tygh\Addons\TravelCore\ViewModels\CartBookingCardFactory;
 
 /**
  * A Eurosite meal reads as the plan its text names, in the store's language,
@@ -57,6 +58,47 @@ final class MealPlanNamesTest extends TestCase
         self::assertSame('Fără masă (RO)', self::ro('RO'));
         self::assertSame('Self catering (selfcatering)', self::ro('selfcatering'));
         self::assertSame('Bonuri valorice', self::ro('bonuri valorice'));
+    }
+
+    /**
+     * Real texts of the 2027 season. The cart leaves out what is in brackets,
+     * so "All inclusive (All Inclusive Light)" would be sold there as "All
+     * inclusive": text with the plan's own words in it is shown alone.
+     */
+    public function testTextThatSaysMoreThanThePlanIsShownAlone(): void
+    {
+        foreach ([
+            'All Inclusive Light', 'Pensiune completa Plus', 'Ultra All Inclusive Platinum', 'Mic dejun 6 nopti',
+            'Supliment All Inclusive', 'Mic dejun = All inclusive Light',
+        ] as $text) {
+            self::assertSame($text, self::ro($text));
+            self::assertSame($text, CartBookingCardFactory::splitCode(self::ro($text))['name'], 'and so in the cart');
+        }
+        self::assertSame('Ultra all inclusive', self::ro('Ultra  All Inclusive'), 'two spaces are not more');
+        self::assertSame('Half board (Supliment Demipensiune)', MealPlanNames::label('Supliment Demipensiune', 'en', self::seeded()), 'in another language it says less');
+    }
+
+    /** Legacy and Fortuna send breakfast and dinner as one meal: "Mic dejun + Cina". */
+    public function testEachMealOfATextHasItsOwnLabel(): void
+    {
+        self::assertSame('Mic dejun + Cina', self::ro('Mic dejun + Cina'));
+        self::assertSame('Mic dejun (BB) + Cina', self::ro('BB + Cina'));
+        $english = MealPlanNames::label('Mic dejun + Cina', 'en', self::seeded());
+        self::assertSame('Breakfast (Mic dejun) + Cina', $english);
+        self::assertSame($english, CartBookingCardFactory::splitCode($english)['name'], 'the cart keeps the dinner');
+        self::assertSame('Ultra all inclusive (UAI+)', self::ro('UAI+'), 'a "plus" plan is one plan');
+    }
+
+    /** Condor and Apollo send them as two: every page, the cart and the order name both. */
+    public function testAnOfferNamesAllItsMeals(): void
+    {
+        $meal = static fn (string $name): array => ['type' => '2', 'code' => '1', 'name' => $name, 'label' => self::ro($name), 'price' => '0'];
+
+        self::assertSame('Mic dejun + Cina', MealPlanNames::ofOffer([$meal('Mic dejun'), $meal('Cina')]));
+        self::assertSame('Mic dejun + Cina + Pranz', MealPlanNames::ofOffer([$meal('Mic dejun'), $meal('Cina'), $meal('Pranz')]), 'in the hotel\'s order');
+        self::assertSame('Mic dejun (BB)', MealPlanNames::ofOffer([$meal('BB'), $meal(' BB '), $meal('')]), 'each once');
+        self::assertSame('BB + Cina', MealPlanNames::ofOffer([['name' => 'BB'], ['name' => 'Cina', 'label' => '']]), 'an offer stored before labels');
+        self::assertSame('', MealPlanNames::ofOffer([]));
     }
 
     public function testEveryPlanIsSeededInEnglishAndRomanian(): void

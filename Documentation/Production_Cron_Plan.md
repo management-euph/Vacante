@@ -2,7 +2,7 @@
 
 Updated 4 November 2026.
 
-Production needs 40 cron lines: 1 for Travel Core, 15 for Novoton, 12 for Eurosite and 12 for Sphinx, plus up to 11 more depending on what you sell. The times follow the suppliers' answers of 28 October 2026 and are ordered so no job starts before the one it depends on. Their answers, what changed and the questions still open are at the end.
+Production needs 40 cron lines: 1 for Travel Core, 15 for Novoton, 12 for Eurosite and 12 for Sphinx, plus up to 12 more depending on what you sell. The times follow the suppliers' answers of 28 October 2026 and are ordered so no job starts before the one it depends on. Their answers, what changed and the questions still open are at the end.
 
 This plan replaces the schedule in `CRON_JOBS.txt` (March 2026). `Production_Cron_Plan.pdf` is a print copy of `Production_Cron_Plan.md`; when they differ, the .md is right. When a job is added, moved or dropped, change its row in the .md in the same pull request.
 
@@ -30,7 +30,7 @@ A line looks like this (the path and key are placeholders):
 | 02:00–03:00 | Photos 02:15, done before 03:00 | On the 1st: cities 02:00 | Hotels and the availability check 02:00 (the whole list on Sundays) | |
 | 03:00–04:00 | No call to Novoton, their busiest hour; the calendar rebuild at 03:30 calls nobody | Sundays: hotels 03:00. On the 1st: room types 03:30, tags 03:45 | If sold: circuits 03:15, experiences 03:30, circuit products 03:45 | Sundays: expire requests 03:20 (optional) |
 | 04:00–05:00 | Weekly availability check 04:00–04:20, then new products 04:30 | Hotel details 04:00, availability check 04:15 | New products 04:00, product updates 04:30, locations 04:45 (optional). Mondays: package routes 04:00 (if sold) | |
-| 05:00–06:00 | Features and `offers_update` 05:00; the full passes of hotel details and season prices start | New products 05:30. Sundays: cleanup 05:00 | Images 05:00, calendar prices 05:15, meal plans 05:30 | |
+| 05:00–06:00 | Features and `offers_update` 05:00; the full passes of hotel details and season prices start | New products 05:30, imported products completed 05:45 (optional). Sundays: cleanup 05:00 | Images 05:00, calendar prices 05:15, meal plans 05:30 | |
 | 06:00–07:00 | Cleanup 06:00 | Product updates 06:00 | Sundays: meal-plan discovery 06:00. Cleanup 07:00 | |
 | Daytime | `offers_update` again 17:00 | | | Balance reminders 09:10 (if you take deposits); exchange rates and the hotel availability work 14:05 |
 | All day | Every 5 minutes: hotel details, season prices, computed prices. Every 15 minutes: bookings on request. Hourly (optional): addresses at :45, missing images at :50 | Every 15 minutes: booking status | Every 10 minutes: the image queue. Every 15 minutes: order status, and geocoding (optional) | |
@@ -80,7 +80,7 @@ One line is needed; the other two depend on how you sell. None of them calls a s
 
 ## Eurosite
 
-All 12 lines are needed. Eurosite set no limits but closes a connection that looks like abuse, so scheduled runs keep to Sphinx's: one request at a time, at most 10 price searches a minute, other requests at most once a second; both are settings (Scheduled runs: pace and limits). The heaviest load is the nightly availability check: one search per city you sell and date, about 6 seconds each.
+12 lines are needed and 1 is optional. Eurosite set no limits but closes a connection that looks like abuse, so scheduled runs keep to Sphinx's: one request at a time, at most 10 price searches a minute, other requests at most once a second; both are settings (Scheduled runs: pace and limits). The heaviest load is the nightly availability check: one search per city you sell and date, about 6 seconds each.
 
 | Job | Needed | When | What it does | API calls per run |
 | --- | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ All 12 lines are needed. Eurosite set no limits but closes a connection that loo
 | `availability` | Yes | `15 4 * * *` daily 04:15 | Which hotels have an Immediate offer; hides and shows products | `getHotelPriceRequest`: 1 per city × 5 dates (14, 30 and 60 days ahead, 15 Jul, 15 Aug; 7 nights, 2 adults), at most 10 a minute |
 | `cleanup` | Yes | `0 5 * * 0` Sundays 05:00 | Trims the sync log, prunes the details cache | None |
 | `add_products` | Yes | `30 5 * * *` daily 05:30 | Creates products for hotels with an Immediate offer | None |
+| `complete_products` | Optional | `45 5 * * *` daily 05:45 | Fills what products with a Eurosite code are missing (name, texts, category, pictures, features), with or without offers; needed after importing products from another store, usually nothing to do. Starts no hotel after 30 minutes; details without text or pictures are asked for again after 7 days | `getProductInfoRequest`: at most 1 per product it fills, only when its details are missing or old, then the image downloads |
 | `update_products` | Yes | `0 6 * * *` daily 06:00 | Price, description, pictures and features of existing products | `getProductInfoRequest`: up to 200 products (a setting), only when their details are older than 30 days |
 | `booking_status` | Yes | `*/15 * * * *` every 15 minutes | Bookings Eurosite has not confirmed yet, on its schedule: 30 minutes after booking, then every 30 minutes for 2 hours; if still open, again 8 hours later. A new booking stays pending until then | `getBookingRequest`: 1 per booking due |
 

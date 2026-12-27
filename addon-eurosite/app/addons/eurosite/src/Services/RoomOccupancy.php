@@ -155,7 +155,7 @@ final class RoomOccupancy
      * (rooms_data: room_name, board_name, adults, children, childrenAges) —
      * plus the offer's room code, which the booking submission sends back.
      * An offer has one meal plan, the same for each of its rooms
-     * ("Mic dejun (BB)").
+     * ("Mic dejun + Cina").
      *
      * @param array<string, mixed> $snapshot
      * @return list<array{room_name: string, board_name: string, code: string, adults: int, children: int, childrenAges: list<int>}>
@@ -163,10 +163,7 @@ final class RoomOccupancy
     public static function displayRooms(array $snapshot): array
     {
         $offerRooms = TypeCoerce::toRowList($snapshot['rooms'] ?? null);
-        $board = implode(', ', array_values(array_unique(array_filter(array_map(
-            DesignARates::mealLabel(...),
-            TypeCoerce::toRowList($snapshot['meals'] ?? null),
-        )))));
+        $board = MealPlanNames::ofOffer(TypeCoerce::toRowList($snapshot['meals'] ?? null));
         $rows = [];
         foreach (self::itemRooms($snapshot) as $i => $room) {
             $offerRoom = $offerRooms[$i] ?? $offerRooms[0] ?? [];

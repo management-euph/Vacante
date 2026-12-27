@@ -23,6 +23,7 @@ use Tygh\Addons\Eurosite\Services\Container;
 use Tygh\Addons\Eurosite\Services\DesignARates;
 use Tygh\Addons\Eurosite\Services\OfferContextStore;
 use Tygh\Addons\Eurosite\Services\RoomOccupancy;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Results\DesignA;
@@ -60,7 +61,7 @@ try {
     $hotelRow = Container::hotels()->findByProductCode(TypeCoerce::toString($snapshot['product_code']));
     $tourop = $hotelRow !== null ? TypeCoerce::toString($hotelRow['tourop_code'] ?? '') : '';
 
-    $fees = Container::getApi()->getItemFees([
+    $fees = SellingPrice::forStore()->fees(Container::getApi()->getItemFees([
         'currency'     => $currency,
         'country_code' => TypeCoerce::toString($snapshot['country_code']),
         'city_code'    => TypeCoerce::toString($snapshot['city_code']),
@@ -70,7 +71,7 @@ try {
         'check_out'    => TypeCoerce::toString($snapshot['check_out']),
         'tourop_code'  => $tourop,
         'rooms'        => RoomOccupancy::itemRooms($snapshot),
-    ]);
+    ]));
 } catch (\Throwable $e) {
     fn_log_event('general', 'runtime', ['message' => 'Eurosite offer_terms failed: ' . $e->getMessage()]);
     // The fees are confirmed at booking; the payment terms still show.

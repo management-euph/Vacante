@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Tygh\Addons\Eurosite\Tests\Unit\Packages;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Tygh\Addons\Eurosite\Providers\EurositePackageModesProvider;
 use Tygh\Addons\Eurosite\Repository\HotelRepository;
+use Tygh\Addons\Eurosite\Services\ConfigProvider;
 use Tygh\Addons\Eurosite\Services\Container;
 use Tygh\Addons\Eurosite\Tests\Support\DbStub;
 use Tygh\Addons\TravelCore\Contracts\PackageSeoSourceInterface;
@@ -19,10 +22,16 @@ use Tygh\Addons\TravelCore\Contracts\PackageSeoSourceInterface;
  */
 #[CoversClass(EurositePackageModesProvider::class)]
 #[CoversClass(HotelRepository::class)]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class PackageSeoSourceTest extends TestCase
 {
     protected function setUp(): void
     {
+        eval('namespace Tygh; class Registry {
+            public static function get($k) { return ["addons.eurosite" => ["commission" => "10"], "addons.travel_core.round_prices" => "Y"][$k] ?? null; }
+        }');
+        ConfigProvider::resetSettingsCache();
         DbStub::reset();
         Container::reset();
     }
@@ -48,7 +57,7 @@ final class PackageSeoSourceTest extends TestCase
             $queries[] = [$query, $params];
 
             return [
-                ['product_id' => '601', 'tourop_code' => 'EUS', 'product_code' => 'MAMAIA1', 'name' => 'Hotel Rex', 'category' => '5', 'city_code' => 'MAM', 'city_name' => 'Mamaia', 'country_code' => 'RO', 'country_name' => 'România', 'sync_status' => 'active'],
+                ['product_id' => '601', 'tourop_code' => 'EUS', 'product_code' => 'MAMAIA1', 'name' => 'Hotel Rex', 'category' => '5', 'city_code' => 'MAM', 'city_name' => 'Mamaia', 'country_code' => 'RO', 'country_name' => 'România', 'sync_status' => 'active', 'min_price' => '460.00', 'price_currency' => 'EUR'],
                 ['product_id' => '601', 'tourop_code' => 'EUS', 'product_code' => 'MAMAIA2', 'name' => 'Hotel Rex (old)', 'category' => '5', 'city_code' => 'MAM', 'city_name' => 'Mamaia', 'country_code' => 'RO', 'country_name' => 'România', 'sync_status' => 'inactive'],
                 ['product_id' => '602', 'tourop_code' => 'EUS', 'product_code' => 'GOLDEN', 'name' => 'Golden Tulip', 'category' => '4', 'city_code' => 'SUN', 'city_name' => '', 'country_code' => 'BG', 'country_name' => 'Bulgaria', 'sync_status' => 'inactive'],
             ];
@@ -62,6 +71,7 @@ final class PackageSeoSourceTest extends TestCase
         self::assertSame('★★★★★', $placeholders[601]['stars_emoji']);
         self::assertSame('Mamaia', $placeholders[601]['city']);
         self::assertSame('România', $placeholders[601]['country']);
+        self::assertSame('506', $placeholders[601]['min_price'], 'with the commission of the add-on\'s settings');
         self::assertSame('SUN', $placeholders[602]['city'], 'a city with no name: its code, as the product was made');
         self::assertSame(date('Y'), $placeholders[602]['year']);
         self::assertCount(1, $queries, 'one read for every product');

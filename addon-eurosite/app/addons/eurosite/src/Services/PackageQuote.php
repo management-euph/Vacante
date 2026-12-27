@@ -20,8 +20,8 @@ use Tygh\Addons\Eurosite\Dto\PackageOffer;
  * only this one's offers are kept. A stop sale, a hidden offer or one without
  * the ids a booking sends is left out.
  *
- * The price is the offer's ProductPrice, in its currency, as Eurosite's
- * hotel offers are priced (DesignARates, add_to_cart). "Rezervă" carries a
+ * The price is what the shop sells the package for, in the offer's currency,
+ * as Eurosite's hotel offers are priced (SellingPrice). "Rezervă" carries a
  * signed PackageOfferToken; the booking form asks Eurosite again.
  *
  * @phpstan-import-type PackageService from PackageOffer
@@ -34,6 +34,7 @@ final class PackageQuote
     public function __construct(
         private readonly EurositeApiClient $api,
         private readonly PackageOfferToken $tokens,
+        private readonly SellingPrice $prices,
         private readonly string $roomOnly = '',
     ) {
     }
@@ -49,7 +50,7 @@ final class PackageQuote
     public function blocks(array $hotel, array $departure, string $transport, string $date, int $nights, array $occupancy, string $currency, string $language): array
     {
         $eurositeTransport = $transport === 'bus' ? 'bus' : 'plane';
-        $offers = $this->api->searchPackages([
+        $offers = $this->prices->packages($this->api->searchPackages([
             'country_code' => $hotel['country_code'],
             'city_code' => $hotel['city_code'],
             'dep_country_code' => $departure['country_code'],
@@ -62,7 +63,7 @@ final class PackageQuote
             'check_out' => self::checkOut($date, $nights),
             'days' => 1,
             'rooms' => RoomOccupancy::searchPayload($occupancy),
-        ]);
+        ]));
 
         /** @var array<string, Block> $blocks */
         $blocks = [];
@@ -121,8 +122,9 @@ final class PackageQuote
     /**
      * The offer a token names, asked of Eurosite again for the same
      * departure, stay and rooms (the booking form, before anything is
-     * booked): the same hotel, PackageId and VariantId, still bookable.
-     * Null when Eurosite no longer has it, or the token names no package.
+     * booked): the same hotel, PackageId and VariantId, still bookable, at
+     * its selling price. Null when Eurosite no longer has it, or the token
+     * names no package.
      *
      * @param array<string, string> $token PackageOfferToken::decode()
      * @param list<array{adults: int, children_ages: list<int>}> $occupancy
@@ -137,7 +139,7 @@ final class PackageQuote
         if (!in_array($transport, ['plane', 'bus'], true) || $productCode === '' || $packageId === '' || $variantId === '' || self::checkOut($date, (int) ($token['nights'] ?? 0)) === '') {
             return null;
         }
-        $offers = $this->api->searchPackages([
+        $offers = $this->prices->packages($this->api->searchPackages([
             'country_code' => $token['country_code'] ?? '',
             'city_code' => $token['city_code'] ?? '',
             'dep_country_code' => $token['dep_country_code'] ?? '',
@@ -150,7 +152,7 @@ final class PackageQuote
             'check_out' => self::checkOut($date, (int) ($token['nights'] ?? 0)),
             'days' => 1,
             'rooms' => RoomOccupancy::searchPayload($occupancy),
-        ]);
+        ]));
         foreach ($offers as $offer) {
             if (self::belongs($offer, $productCode) && $offer->packageId === $packageId && $offer->variantId() === $variantId) {
                 return $offer;
@@ -340,13 +342,8 @@ final class PackageQuote
     /** The board, as the store names it; the room-only label without one. */
     private static function meal(PackageOffer $offer, string $roomOnly): string
     {
-        foreach ($offer->hotel->meals as $meal) {
-            $label = trim($meal['label'] ?? '');
-            if ($label !== '') {
-                return $label;
-            }
-        }
+        $mealPlan = MealPlanNames::ofOffer($offer->hotel->meals);
 
-        return $roomOnly;
+        return $mealPlan !== '' ? $mealPlan : $roomOnly;
     }
 }

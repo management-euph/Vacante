@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tygh\Addons\Eurosite\Services;
 
+use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
+
 /**
  * The meal plan a Eurosite offer shows: the plan in the store's language,
- * then the hotel's own word for it in brackets: "Mic dejun (BB)".
+ * then the hotel's own word for it in brackets: "Mic dejun (BB)". An offer
+ * with several meals names them all: "Mic dejun + Cina" (ofOffer()).
  *
  * An offer's meal is the hotel's own text, <Meal Type="2" Code="2036">BB</Meal>
  * (Casa Georgius Krauss, 2 Nov 2026). Its Type is not the meal plan: it is
@@ -17,9 +20,11 @@ namespace Tygh\Addons\Eurosite\Services;
  * read from the text: "BB", "mic dejun", "HB", "demipensiune", "AI", "UAI"…
  *
  * The plan reads by its language variable, eurosite.meal_plan_<plan>
- * ("Mic dejun"); the hotel's text follows when it says more than that
- * ("Mic dejun (BB)"), not when it only repeats it ("Demipensiune"). Text
- * that names no known plan, or a plan with no label yet, stays as it is.
+ * ("Mic dejun"), and the hotel's text follows ("Mic dejun (BB)"), not when
+ * it only repeats the plan ("Demipensiune"). Text that has the plan's words
+ * and more is shown alone ("All Inclusive Light"): the cart leaves out what
+ * is in brackets, and would sell it as "All inclusive". Text that names no
+ * known plan, or a plan with no label yet, stays as it is.
  */
 final class MealPlanNames
 {
@@ -61,6 +66,27 @@ final class MealPlanNames
     }
 
     /**
+     * An offer's meals as every page, the cart and the order show them: each
+     * by its label, else the hotel's own text (an offer stored before
+     * labels), once: "Mic dejun + Cina". '' for an offer without a meal.
+     *
+     * @param list<array<string, mixed>> $meals the offer's meal rows
+     */
+    public static function ofOffer(array $meals): string
+    {
+        $names = [];
+        foreach ($meals as $meal) {
+            $label = trim(TypeCoerce::toString($meal['label'] ?? ''));
+            $name = $label !== '' ? $label : trim(TypeCoerce::toString($meal['name'] ?? ''));
+            if ($name !== '' && !in_array($name, $names, true)) {
+                $names[] = $name;
+            }
+        }
+
+        return implode(' + ', $names);
+    }
+
+    /**
      * @param string $name the hotel's own text for the meal ("BB")
      * @param string $lang the page's language ('ro', 'en', …); '' outside the store: the hotel's text
      * @param (\Closure(string, string): string)|null $translate key, language => label (default: CS-Cart's __())
@@ -68,6 +94,11 @@ final class MealPlanNames
     public static function label(string $name, string $lang, ?\Closure $translate = null): string
     {
         $name = trim($name);
+        // Several meals in one text ("Mic dejun + Cina"): each by its own label.
+        $meals = preg_split('/\s+\+\s+/', $name);
+        if (is_array($meals) && count($meals) > 1) {
+            return implode(' + ', array_map(static fn (string $meal): string => self::label($meal, $lang, $translate), $meals));
+        }
         $plan = self::plan($name);
         if ($lang === '' || $plan === '') {
             return $name;
@@ -79,7 +110,13 @@ final class MealPlanNames
             return $name;
         }
 
-        return self::plain($name) === self::plain($label) ? $label : "{$label} ({$name})";
+        $text = self::plain($name);
+        $words = self::plain($label);
+        if ($text === $words) {
+            return $label;
+        }
+
+        return str_contains(" {$text} ", " {$words} ") ? $name : "{$label} ({$name})";
     }
 
     private static function translated(string $key, string $lang): string

@@ -103,6 +103,37 @@ final class DesignARates
     }
 
     /**
+     * The offers a view's cards sell. Of a room's offers with the same meal
+     * and terms its card has one, the cheapest (RoomResultsBuilder): for two
+     * rooms, Phoenicia Blue View has 1539 offers and its cards 324.
+     *
+     * @param array<string, mixed> $view view()'s
+     * @param list<array{offer: HotelOffer, key: string}> $offers what it was made from
+     * @return list<HotelOffer>
+     */
+    public static function shown(array $view, array $offers): array
+    {
+        $keys = [];
+        foreach (TypeCoerce::toRowList($view['rooms'] ?? null) as $room) {
+            foreach (TypeCoerce::toRowList($room['options'] ?? null) as $option) {
+                // The key rides in the option's "Rezervă" link (rate()).
+                if (preg_match('/\boffer_key=([a-f0-9]+)/', TypeCoerce::toString($option['book_url'] ?? ''), $m) === 1) {
+                    $keys[$m[1]] = true;
+                }
+            }
+        }
+
+        $shown = [];
+        foreach ($offers as ['offer' => $offer, 'key' => $key]) {
+            if (isset($keys[$key])) {
+                $shown[] = $offer;
+            }
+        }
+
+        return $shown;
+    }
+
+    /**
      * @param list<array{offer: HotelOffer, key: string}> $offers
      * @return list<RateOffer>
      */
@@ -127,21 +158,16 @@ final class DesignARates
             return null;
         }
 
-        $meals = [];
+        $mealPlan = MealPlanNames::ofOffer($offer->meals);
         $ranks = [];
         foreach ($offer->meals as $meal) {
-            $name = self::mealLabel($meal);
-            if ($name === '' || in_array($name, $meals, true)) {
-                continue;
-            }
-            $meals[] = $name;
             $rank = MealRank::of(TypeCoerce::toString($meal['name'] ?? ''));
             if ($rank !== RateOffer::MEAL_OTHER) {
                 $ranks[] = $rank;
             }
         }
-        if ($meals === []) {
-            $meals = [$this->roomOnly];
+        if ($mealPlan === '') {
+            $mealPlan = $this->roomOnly;
             $ranks = [RateOffer::MEAL_ROOM_ONLY];
         }
 
@@ -154,7 +180,7 @@ final class DesignARates
         return new RateOffer(
             roomKey: $lines !== [] ? RoomSet::key($lines) : TypeCoerce::toString($room['code'] ?? '') . '|' . mb_strtolower($roomName),
             roomName: $lines !== [] ? RoomSet::name($lines) : $roomName,
-            mealPlan: implode(' + ', $meals),
+            mealPlan: $mealPlan,
             price: $price,
             bookUrl: ($this->url)('eurosite_booking.booking_form?' . http_build_query([
                 'offer_key' => $key,
@@ -218,19 +244,6 @@ final class DesignARates
     public static function nonRefundable(string $grila): bool
     {
         return preg_match('/nerambursabil|non[\s-]*refundable|f[aă]r[aă]\s+rambursare/iu', $grila) === 1;
-    }
-
-    /**
-     * A meal as a page shows it: its label ("Mic dejun (BB)",
-     * MealPlanNames), else the hotel's own text (an offer stored before).
-     *
-     * @param array<string, mixed> $meal an offer's meal row
-     */
-    public static function mealLabel(array $meal): string
-    {
-        $label = trim(TypeCoerce::toString($meal['label'] ?? ''));
-
-        return $label !== '' ? $label : trim(TypeCoerce::toString($meal['name'] ?? ''));
     }
 
     /**

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tygh\Addons\Eurosite\Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
+use Tygh\Addons\Eurosite\Services\EurositeProductFactory;
+use Tygh\Addons\Eurosite\Services\HotelEntries;
 use Tygh\Addons\Eurosite\Services\HotelListView;
 
 /**
@@ -35,9 +37,21 @@ final class HotelListViewTest extends TestCase
         ];
     }
 
+    /**
+     * The first row as the page shows it.
+     *
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return array<string, mixed>
+     */
+    private static function shown(array $rows, ?HotelEntries $entries = null): array
+    {
+        return HotelListView::rows($rows, false, $entries ?? new HotelEntries([]))[0];
+    }
+
     public function testAnImmediateHotelWithPicturesIsReady(): void
     {
-        $r = HotelListView::rows([self::row()], false)[0];
+        $r = self::shown([self::row()]);
 
         self::assertSame('LA:RO0363', $r['key']);
         self::assertTrue($r['eligible']);
@@ -54,20 +68,20 @@ final class HotelListViewTest extends TestCase
     /** Details never fetched: "Create products" fetches them first, so it is not "no images" yet. */
     public function testDetailsNotFetchedYetAreFetchedFirstNotSkipped(): void
     {
-        $r = HotelListView::rows([self::row(['pictures_json' => null, 'info_fetched_at' => null])], false)[0];
+        $r = self::shown([self::row(['pictures_json' => null, 'info_fetched_at' => null])]);
 
         self::assertTrue($r['eligible']);
         self::assertTrue($r['details_pending']);
         self::assertSame('not_fetched', $r['image_state']);
 
-        $fetched = HotelListView::rows([self::row(['pictures_json' => '[]'])], false)[0];
+        $fetched = self::shown([self::row(['pictures_json' => '[]'])]);
         self::assertFalse($fetched['eligible']);
         self::assertSame('no_images', $fetched['skip_reason']);
     }
 
     public function testStopSaleIsListedWithItsReason(): void
     {
-        $r = HotelListView::rows([self::row(['availability' => 'ST', 'availability_window' => 'season', 'availability_check_in' => '2027-07-15'])], false)[0];
+        $r = self::shown([self::row(['availability' => 'ST', 'availability_window' => 'season', 'availability_check_in' => '2027-07-15'])]);
 
         self::assertFalse($r['eligible']);
         self::assertSame('stop_sale', $r['skip_reason']);
@@ -75,9 +89,33 @@ final class HotelListViewTest extends TestCase
         self::assertTrue($r['is_season']);
     }
 
+    /** Eurosite's name stays as it is here: the admin must tell the two entries apart. */
+    public function testAHotelSoldFromItsOtherEntryCannotBeTicked(): void
+    {
+        $entries = new HotelEntries([
+            ['tourop_code' => 'LA', 'product_code' => 'RO0398', 'city_code' => 'RO0101', 'name' => 'PARC', 'listed' => true, 'availability' => 'IM', 'has_product' => false],
+        ]);
+        $r = self::shown([self::row(['pictures_json' => null, 'info_fetched_at' => null])], $entries);
+
+        self::assertSame('Parc CM', $r['name']);
+        self::assertFalse($r['eligible']);
+        self::assertFalse($r['details_pending'], 'nothing is fetched for it');
+        self::assertSame('other_entry', $r['skip_reason']);
+    }
+
+    /** The page prints skip_<reason> for every reason a row can have. */
+    public function testEveryReasonHasALabel(): void
+    {
+        /** @var array<string, array<string, string>> $lang */
+        $lang = require __DIR__ . '/../../../lang_keys.php';
+        foreach (EurositeProductFactory::SKIP_REASONS as $reason) {
+            self::assertArrayHasKey('eurosite.skip_' . $reason, $lang);
+        }
+    }
+
     public function testAProductShowsItsCodeAndWhetherTheCheckHidIt(): void
     {
-        $r = HotelListView::rows([self::row(['product_id' => 55, 'product_status' => 'H', 'gate_hidden' => 'Y', 'availability' => 'NONE'])], false)[0];
+        $r = self::shown([self::row(['product_id' => 55, 'product_status' => 'H', 'gate_hidden' => 'Y', 'availability' => 'NONE'])]);
 
         self::assertSame(55, $r['product_id']);
         self::assertSame('EUS-LA-RO0363', $r['product_code']);

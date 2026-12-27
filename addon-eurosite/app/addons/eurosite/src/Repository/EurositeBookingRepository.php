@@ -19,6 +19,9 @@ class EurositeBookingRepository
 
     private TravelBookingMirror $mirror;
 
+    /** Whether eurosite_bookings has base_price yet; null until create() first asks. */
+    private ?bool $hasBasePrice = null;
+
     public function __construct(?TravelBookingMirror $mirror = null)
     {
         $this->mirror = $mirror ?? new TravelBookingMirror('eurosite');
@@ -30,11 +33,25 @@ class EurositeBookingRepository
     public function create(array $data): int
     {
         $data['created_at'] ??= date('Y-m-d H:i:s');
+        // The column comes with the schema heal, from an admin page or a cron
+        // run: a customer who books right after a deploy, before either, must
+        // not lose the booking to a missing column (as TravelBookingMirror's
+        // linked_at).
+        if (array_key_exists('base_price', $data) && !$this->hasBasePrice()) {
+            unset($data['base_price']);
+        }
         db_query('INSERT INTO ?:eurosite_bookings ?e', $data);
         $bookingId = TypeCoerce::toInt(db_get_field('SELECT LAST_INSERT_ID()'));
         $this->mirror->upsert($bookingId, $this->toMirrorData($data));
 
         return $bookingId;
+    }
+
+    private function hasBasePrice(): bool
+    {
+        return $this->hasBasePrice ??= TypeCoerce::toString(
+            db_get_field("SHOW COLUMNS FROM ?:eurosite_bookings LIKE 'base_price'"),
+        ) !== '';
     }
 
     /**

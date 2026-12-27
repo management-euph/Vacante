@@ -11,9 +11,9 @@ use Tygh\Addons\Eurosite\Services\OrderCardFacts;
 
 /**
  * What the order booking card learns from the eurosite booking row: the
- * supplier reference apart from our own, a booking that never reached
- * Eurosite, why one failed, and the confirmed fee schedule and agreed
- * payment terms as the shared timeline's input.
+ * supplier reference apart from our own, what Eurosite charges for it, a
+ * booking that never reached Eurosite, why one failed, and the confirmed fee
+ * schedule and agreed payment terms as the shared timeline's input.
  */
 #[CoversClass(OrderCardFacts::class)]
 final class OrderCardFactsTest extends TestCase
@@ -44,6 +44,18 @@ final class OrderCardFactsTest extends TestCase
         self::assertSame('confirmed', $facts['status']);
         self::assertFalse($facts['not_sent']);
         self::assertArrayNotHasKey('error', $facts);
+    }
+
+    /** The guest paid 1521.45: the margin is counted from Eurosite's 1396.50. */
+    public function testTheSuppliersPriceIsTheOneBeforeTheCommission(): void
+    {
+        $sold = ['total_price' => '1521.45', 'currency' => 'eur'];
+
+        self::assertSame(['amount' => 1396.5, 'currency' => 'EUR'], OrderCardFacts::fromRow(41, self::row(['base_price' => '1396.50'] + $sold))['supplier_price'] ?? null);
+        // Booked before the add-on had a commission: sold at Eurosite's price.
+        self::assertSame(['amount' => 1521.45, 'currency' => 'EUR'], OrderCardFacts::fromRow(41, self::row(['base_price' => '0.00'] + $sold))['supplier_price'] ?? null);
+        self::assertSame(['amount' => 1521.45, 'currency' => 'EUR'], OrderCardFacts::fromRow(41, self::row($sold))['supplier_price'] ?? null);
+        self::assertArrayNotHasKey('supplier_price', OrderCardFacts::fromRow(41, self::row()));
     }
 
     public function testAPlacedBookingWithoutSupplierReferenceWasNeverSent(): void
@@ -178,14 +190,16 @@ final class OrderCardFactsTest extends TestCase
         );
     }
 
-    public function testTheBookingsFeesAreReadAsAShareOfItsTotal(): void
+    /** Eurosite's fees are parts of Eurosite's price: the whole of it is 100%, whatever the guest paid. */
+    public function testTheBookingsFeesAreReadAsAShareOfEurositesPrice(): void
     {
         $repo = new class () extends EurositeBookingRepository {
             public function findById(int $bookingId): ?array
             {
                 return [
                     'booking_id' => $bookingId,
-                    'total_price' => '1396.50',
+                    'base_price' => $bookingId === 41 ? '1396.50' : '0.00',
+                    'total_price' => $bookingId === 41 ? '1521.45' : '1396.50',
                     'currency' => 'eur',
                     'cancellation_fees_json' => (string) json_encode(['items' => [['fees' => [
                         ['from_date' => '2026-10-01', 'to_date' => '2026-11-06', 'price' => 1396.5, 'currency' => 'EUR'],
@@ -194,10 +208,11 @@ final class OrderCardFactsTest extends TestCase
             }
         };
 
-        self::assertSame(
-            [['from' => '2026-10-01', 'to' => '2026-11-06', 'percent' => 100.0]],
-            (new OrderCardFacts($repo, static fn (): array => []))->terms(['eurosite_booking_id' => 41])['cancel_windows'] ?? null,
-        );
+        $facts = new OrderCardFacts($repo, static fn (): array => []);
+        $all = [['from' => '2026-10-01', 'to' => '2026-11-06', 'percent' => 100.0]];
+
+        self::assertSame($all, $facts->terms(['eurosite_booking_id' => 41])['cancel_windows'] ?? null);
+        self::assertSame($all, $facts->terms(['eurosite_booking_id' => 40])['cancel_windows'] ?? null, 'booked before the add-on had a commission');
     }
 
     public function testOnlyEurositeLinesAreClaimed(): void

@@ -22,15 +22,16 @@ final class HotelListView
 
     /**
      * @param list<array<string, mixed>> $rows HotelListingRepository rows
+     * @param HotelEntries $entries the entries of their destinations (HotelRepository::entriesFor())
      *
      * @return list<array<string, mixed>>
      */
-    public static function rows(array $rows, bool $allowWithoutImages): array
+    public static function rows(array $rows, bool $allowWithoutImages, HotelEntries $entries): array
     {
         $out = [];
         foreach ($rows as $row) {
             $image = EurositeProductFactory::imageState($row);
-            $reason = EurositeProductFactory::skipReason($row, $allowWithoutImages);
+            $reason = EurositeProductFactory::skipReason($row, $allowWithoutImages, $entries);
             // Details never fetched: "Create products" fetches them first, so
             // "no images" is not known yet.
             $pending = $reason === 'no_images' && $image['state'] === 'not_fetched';

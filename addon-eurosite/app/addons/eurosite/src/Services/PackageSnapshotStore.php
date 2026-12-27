@@ -13,9 +13,8 @@ use Tygh\Addons\Eurosite\Helpers\SessionAccessor;
  * add-to-cart reads every price, id and guest count from here, as the hotel
  * flow reads OfferContextStore.
  *
- * Its own session key, keeping the last few: a hotel search (which replaces
- * OfferContextStore's set) or a second package opened in another tab does not
- * take away the one on the form.
+ * Its own session key, keeping the last few: a hotel search or a second
+ * package opened in another tab does not take away the one on the form.
  *
  * A snapshot has the hotel snapshot's keys (so the shared booking summary,
  * RoomOccupancy and the booking row read it as they read a hotel's), with
@@ -79,7 +78,7 @@ final class PackageSnapshotStore
             'kind' => 'package',
             'product_code' => $stay->productCode,
             'cart_product_id' => max(0, $cartProductId),
-            'product_name' => $stay->productName,
+            'product_name' => HotelName::clean($stay->productName),
             'country_code' => $stay->countryCode !== '' ? $stay->countryCode : ($token['country_code'] ?? ''),
             'city_code' => $stay->cityCode !== '' ? $stay->cityCode : ($token['city_code'] ?? ''),
             'city_name' => $stay->cityName,
@@ -87,7 +86,9 @@ final class PackageSnapshotStore
             'check_out' => $stay->checkOut,
             'variant_id' => $stay->variantId,
             'series_id' => '',
+            // What the guest pays, and what Eurosite charges us for it.
             'price' => $stay->price,
+            'supplier_price' => $stay->supplierPrice,
             'old_price' => $stay->oldPrice(),
             'offer_description' => $stay->offerDescription,
             'category' => $stay->category,

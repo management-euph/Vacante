@@ -83,6 +83,17 @@ class ConfigProvider extends AbstractConfigProvider
         return $lang !== '' ? $lang : 'RO';
     }
 
+    /**
+     * "Commission (%)": what the shop adds to Eurosite's net prices
+     * (SellingPrice). 0 until it is set; "8,4" and "8.4 %" are 8.4.
+     */
+    public static function getCommission(): float
+    {
+        $text = str_replace([',', '%', ' '], ['.', '', ''], TypeCoerce::toString(self::getSetting('commission', 0)));
+
+        return max(0.0, TypeCoerce::toFloat($text));
+    }
+
     /** Root category for hotel products; 0 = not set (no product is created). */
     public static function getHotelsCategoryId(): int
     {

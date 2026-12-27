@@ -9,6 +9,7 @@ use Tygh\Addons\Eurosite\EurositeXmlBuilder;
 use Tygh\Addons\Eurosite\EurositeXmlParser;
 use Tygh\Addons\Eurosite\Services\Container;
 use Tygh\Addons\Eurosite\Services\PackageQuote;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Registry;
 use Tygh\Tygh;
 
@@ -175,7 +176,7 @@ final class Storefront
     public function packageForm(string $departureCity): ?array
     {
         $hotel = self::HOTELS[self::AYDINBEY];
-        $blocks = (new PackageQuote(Container::getApi(), Container::packageOfferTokens()))->blocks(
+        $blocks = (new PackageQuote(Container::getApi(), Container::packageOfferTokens(), SellingPrice::forStore()))->blocks(
             ['product_code' => self::AYDINBEY, 'tourop_code' => 'LA', 'country_code' => $hotel['country_code'], 'city_code' => $hotel['city_code']],
             ['code' => $departureCity, 'country_code' => 'RO'],
             'flight',

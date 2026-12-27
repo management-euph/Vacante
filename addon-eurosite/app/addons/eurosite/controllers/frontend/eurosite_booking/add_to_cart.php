@@ -25,7 +25,7 @@ use Tygh\Addons\Eurosite\Services\BookingGuests;
 use Tygh\Addons\Eurosite\Services\BookingReturnUrl;
 use Tygh\Addons\Eurosite\Services\ConfigProvider;
 use Tygh\Addons\Eurosite\Services\Container;
-use Tygh\Addons\Eurosite\Services\DesignARates;
+use Tygh\Addons\Eurosite\Services\MealPlanNames;
 use Tygh\Addons\Eurosite\Services\OfferContextStore;
 use Tygh\Addons\Eurosite\Services\RoomOccupancy;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
@@ -143,6 +143,8 @@ $rooms = TypeCoerce::toRowList($snapshot['rooms'] ?? null);
 // sends each room's code and travellers back to Eurosite.
 $roomsData = RoomOccupancy::displayRooms($snapshot);
 $meals = TypeCoerce::toRowList($snapshot['meals'] ?? null);
+// Every meal of the offer, as the booking page showed them ("Mic dejun + Cina").
+$mealPlan = MealPlanNames::ofOffer($meals);
 $childrenAges = TypeCoerce::toIntList($snapshot['children_ages'] ?? []);
 $sessionId = function_exists('session_id') ? (string) session_id() : '';
 $session = Tygh::$app['session'];
@@ -171,11 +173,13 @@ $bookingId = Container::bookings()->create([
     'rooms_data'    => (string) json_encode($roomsData, JSON_UNESCAPED_UNICODE),
     'room_type'     => $rooms !== [] ? TypeCoerce::toString($rooms[0]['name'] ?? '') : '',
     'board_id'      => $meals !== [] ? TypeCoerce::toString($meals[0]['code'] ?? '') : '',
-    'meal_name'     => $meals !== [] ? DesignARates::mealLabel($meals[0]) : '',
+    'meal_name'     => $mealPlan,
     'guest_name'    => $holderName,
     'guest_email'   => $guestEmail,
     'guest_phone'   => $guestPhone,
     'currency'      => TypeCoerce::toString($snapshot['currency']),
+    // What Eurosite charges us, and what the customer pays (SellingPrice).
+    'base_price'    => TypeCoerce::toFloat($snapshot['supplier_price'] ?? $snapshot['price']),
     'total_price'   => TypeCoerce::toFloat($snapshot['price']),
     'guests_json'   => (string) json_encode($guests, JSON_UNESCAPED_UNICODE),
     'status'        => TravelConstants::STATUS_PENDING,
@@ -216,8 +220,7 @@ $cart['products'][$cartId] = [
         'rooms_data'          => (string) json_encode($roomsData, JSON_UNESCAPED_UNICODE),
         'num_rooms'           => count($roomsData),
         'room_name'           => $rooms !== [] ? TypeCoerce::toString($rooms[0]['name'] ?? '') : '',
-        // The meal on the cart, checkout and order cards ("Mic dejun (BB)").
-        'board_name'          => $meals !== [] ? DesignARates::mealLabel($meals[0]) : '',
+        'board_name'          => $mealPlan,
         'adults'              => TypeCoerce::toInt($snapshot['adults'] ?? 2),
         'children_ages'       => implode(',', $childrenAges),
         'guests_data'         => (string) json_encode($guests, JSON_UNESCAPED_UNICODE),
