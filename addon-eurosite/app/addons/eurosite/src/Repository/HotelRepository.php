@@ -395,6 +395,42 @@ class HotelRepository
     }
 
     /**
+     * The synced hotels with these codes, whitelisted or not, with or without
+     * an offer: which product each is linked to (complete_products). The
+     * same code may come back once per tour operator.
+     *
+     * @param list<string> $codes
+     *
+     * @return list<array<string, mixed>> tourop_code, product_code, name, city_code, product_id
+     */
+    public function findByCodes(array $codes): array
+    {
+        $rows = [];
+        foreach (array_chunk($codes, 500) as $chunk) {
+            array_push($rows, ...self::asRowList(db_get_array(
+                'SELECT tourop_code, product_code, name, city_code, product_id FROM ?:eurosite_hotels WHERE product_code IN (?a)',
+                $chunk,
+            )));
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The stars the hotel details give, for a hotel no price search has
+     * answered for yet: those bring the stars with the offers.
+     */
+    public function fillStars(string $tourop, string $productCode, int $stars): void
+    {
+        db_query(
+            'UPDATE ?:eurosite_hotels SET category = ?i WHERE tourop_code = ?s AND product_code = ?s AND category = 0',
+            $stars,
+            $tourop,
+            $productCode,
+        );
+    }
+
+    /**
      * Listed Immediate hotels that are not products yet (add_products).
      *
      * @return list<array<string, mixed>>

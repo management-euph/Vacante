@@ -36,6 +36,12 @@ final class EurositeProductFactory
 {
     public const CODE_PREFIX = 'EUS-';
 
+    /**
+     * A hotel is not stock: rooms are booked through the API, and a count of
+     * 0 would make CS-Cart show it as out of stock.
+     */
+    public const int QUANTITY = 999;
+
     /** Skip reasons, as stored in eurosite_hotels.product_skip_reason and shown in the list. */
     public const SKIP_REASONS = [
         'already_product', 'not_whitelisted', 'not_checked', 'on_request', 'stop_sale', 'no_offer',
@@ -235,14 +241,13 @@ final class EurositeProductFactory
             return ['status' => 'linked', 'product_id' => $existing, 'reason' => 'existing'];
         }
 
-        $root = ConfigProvider::getHotelsCategoryId();
-        if ($root <= 0) {
+        if (ConfigProvider::getHotelsCategoryId() <= 0) {
             $this->hotels->setSkipReason($tourop, $code, 'no_root_category');
 
             return ['status' => 'skipped', 'product_id' => 0, 'reason' => 'no_root_category'];
         }
         $placeholders = self::placeholders($hotel);
-        $categoryId = $this->category($root, TypeCoerce::toString($placeholders['country']), TypeCoerce::toString($placeholders['city']));
+        $categoryId = $this->categoryFor($hotel);
         if ($categoryId <= 0) {
             $this->hotels->setSkipReason($tourop, $code, 'category_failed');
 
@@ -256,9 +261,7 @@ final class EurositeProductFactory
         $data = array_merge([
             'product_code' => $productCode,
             'price' => $this->storePrice($hotel),
-            // A hotel is not stock: rooms are booked through the API, and a
-            // count of 0 would make CS-Cart show it as out of stock.
-            'amount' => 999,
+            'amount' => self::QUANTITY,
             'status' => 'A',
             'company_id' => ConfigProvider::getCompanyId(),
             'main_category' => $categoryId,
@@ -432,8 +435,20 @@ final class EurositeProductFactory
         return (new \Tygh\Addons\TravelCore\Services\CatalogPrice())->forHotel('eurosite', TypeCoerce::toString($hotel['product_code'] ?? ''));
     }
 
-    private function category(int $root, string $country, string $city): int
+    /**
+     * The hotel's category, [root category setting] › country › destination,
+     * created when missing; 0 without a root, or when it could not be made.
+     *
+     * @param array<string, mixed> $hotel a HotelRepository details row
+     */
+    public function categoryFor(array $hotel): int
     {
+        $root = ConfigProvider::getHotelsCategoryId();
+        if ($root <= 0) {
+            return 0;
+        }
+        $country = TypeCoerce::toString($hotel['country_name'] ?? '') ?: TypeCoerce::toString($hotel['country_code'] ?? '');
+        $city = TypeCoerce::toString($hotel['city_name'] ?? '') ?: TypeCoerce::toString($hotel['city_code'] ?? '');
         $key = $root . '/' . $country . '/' . $city;
         if (!isset($this->categoryCache[$key])) {
             $countryId = fn_travel_core_get_or_create_child_category($root, $country);
@@ -450,7 +465,7 @@ final class EurositeProductFactory
      *
      * @return non-empty-list<string>
      */
-    private static function languages(): array
+    public static function languages(): array
     {
         $primary = defined('CART_LANGUAGE') ? TypeCoerce::toString(constant('CART_LANGUAGE')) : 'en';
         $all = TypeCoerce::toStringList(db_get_fields("SELECT lang_code FROM ?:languages WHERE status = 'A'"));

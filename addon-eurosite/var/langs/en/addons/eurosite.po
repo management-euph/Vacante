@@ -588,6 +588,14 @@ msgctxt "Languages::eurosite.jobs_job_add_products_desc"
 msgid "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations."
 msgstr "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations."
 
+msgctxt "Languages::eurosite.jobs_job_complete_products"
+msgid "Complete products"
+msgstr "Complete products"
+
+msgctxt "Languages::eurosite.jobs_job_complete_products_desc"
+msgid "Fills the empty texts, category, pictures and features of products with a Eurosite code, with or without offers; nothing written is changed."
+msgstr "Fills the empty texts, category, pictures and features of products with a Eurosite code, with or without offers; nothing written is changed."
+
 msgctxt "Languages::eurosite.jobs_job_update_products"
 msgid "Update products"
 msgstr "Update products"

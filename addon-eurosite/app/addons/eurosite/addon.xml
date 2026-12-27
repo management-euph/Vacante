@@ -132,7 +132,8 @@ Diferența de 70% cu 21 de zile înainte de check-in.</default_value>
                          value across. -->
 
                     <!-- ── Hotels and products (Eurosite → Hotels, and the
-                         availability / add_products / update_products jobs) ── -->
+                         availability / add_products / complete_products /
+                         update_products jobs) ── -->
                     <item id="products_header">
                         <type>header</type>
                         <variants/>

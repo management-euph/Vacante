@@ -162,12 +162,13 @@ column (images: hotels without any first), pages the CS-Cart way, and has
 two actions for the ticked hotels: **Create products** and **Check
 availability now**.
 
-Three cron jobs take hotels to products, after `product_info` (04:00):
+Four cron jobs take hotels to products, after `product_info` (04:00):
 
 | Mode | Default slot | What it does |
 |------|--------------|--------------|
 | `availability` | daily 04:30 | One price search per destination and date: the near dates (settings: 14, 30, 60 days) plus the peak-season dates (default `07-15, 08-15`, repeating yearly), 7 nights, double room, 2 adults. Each hotel keeps its best answer (Immediate > On request > Stop sale > none), the lowest price and the date that proved it. Then, with "Hide a product when…" on, products that lost every Immediate offer are hidden (H) and shown again when one returns; products changed by hand are left alone. `&city=CODE` |
 | `add_products` | daily 05:30 | A product for every listed hotel with an Immediate offer that is not a product yet. Hotel details are fetched first when missing. Hotels without images are skipped unless "Create products for hotels without images" is on. `&city=`, `&limit=` (100), `&dry_run=1` |
+| `complete_products` | daily 05:45 | For products that already exist under a Eurosite code, with or without an offer, such as a CSV import of code and SEO name from an old store: links each to its hotel, fetches missing hotel details, and fills what is empty (name, page title, meta fields, description, category, pictures, a quantity of 0), then price and features. Nothing written is changed, the SEO name is never written, no product is created. `{{name}}` in the texts is the product's own name. Starts no hotel after 30 minutes; details without text or pictures are asked for again after 7 days. `&city=`, `&hotel_id=RO0363`, `&limit=`, `&max_time=MINUTES`, `&status=1` (the backlog only) |
 | `update_products` | daily 06:00 | Price from the latest check; description and pictures only while the product has none. `&city=`, `&limit=` (200) |
 
 Products: code `EUS-<tour op>-<hotel code>` (e.g. `EUS-LA-RO0363`; no clash
