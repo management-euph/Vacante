@@ -30,7 +30,7 @@ final class CronDispatcherTest extends TestCase
         $modes = CronDispatcher::getAvailableModes();
 
         $expected = [
-            'add_products', 'availability', 'booking_status', 'cities', 'cleanup', 'countries', 'full', 'hotels',
+            'add_products', 'availability', 'booking_status', 'cities', 'cleanup', 'complete_products', 'countries', 'full', 'hotels',
             'own_cities', 'package_routes', 'probe_availability', 'product_info', 'room_types', 'tags', 'update_products',
         ];
         self::assertSame($expected, array_keys($modes));

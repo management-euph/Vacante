@@ -45,7 +45,8 @@ final class CronPlanBuilder extends CronJobPlan
      * The order the jobs run in: the catalogs (01:00–03:45, `full` first, as
      * the one line that runs them), then each hotel's details and which
      * hotels have an Immediate offer (04:00, 04:15), then the products for
-     * them (05:30, 06:00), then the bookings, every 15 minutes, and the
+     * them (05:30, 06:00) and the ones already there to complete (05:45),
+     * then the bookings, every 15 minutes, and the
      * weekly clean-up.
      *
      * @var array<string, list<string>>
@@ -53,7 +54,7 @@ final class CronPlanBuilder extends CronJobPlan
     public const array STAGES = [
         'catalogs' => ['full', ...self::PIPELINE],
         'hotels' => ['product_info', 'availability'],
-        'products' => ['add_products', 'update_products'],
+        'products' => ['add_products', 'complete_products', 'update_products'],
         'upkeep' => ['booking_status', 'cleanup'],
     ];
 
@@ -95,6 +96,7 @@ final class CronPlanBuilder extends CronJobPlan
         'product_info' => ['cron' => '0 4 * * *', 'every_hours' => 24, 'late_after_hours' => 48],
         'availability' => ['cron' => '15 4 * * *', 'every_hours' => 24, 'late_after_hours' => 48],
         'add_products' => ['cron' => '30 5 * * *', 'every_hours' => 24, 'late_after_hours' => 48],
+        'complete_products' => ['cron' => '45 5 * * *', 'every_hours' => 24, 'late_after_hours' => 48],
         'update_products' => ['cron' => '0 6 * * *', 'every_hours' => 24, 'late_after_hours' => 48],
         'booking_status' => ['cron' => '*/15 * * * *', 'every_hours' => 1, 'late_after_hours' => 2],
         'cleanup' => ['cron' => '0 5 * * 0', 'every_hours' => 168, 'late_after_hours' => 2 * 168],
@@ -102,6 +104,9 @@ final class CronPlanBuilder extends CronJobPlan
 
     /** The recommended way to schedule the catalogs: one nightly line. */
     public const array RECOMMENDED = ['full'];
+
+    /** complete_products' status=1: how many products are missing something, and nothing done. */
+    public const array HAS_STATUS = ['complete_products'];
 
     /** product_info's full=1: every hotel's details again, also the fresh ones. */
     public const array FORCE_FULL = ['product_info'];
@@ -140,6 +145,7 @@ final class CronPlanBuilder extends CronJobPlan
         'product_info' => 'cache',
         'availability' => 'immediate',
         'add_products' => 'products',
+        'complete_products' => 'products',
         'update_products' => 'products',
     ];
 

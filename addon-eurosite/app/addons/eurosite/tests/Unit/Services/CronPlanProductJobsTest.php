@@ -42,13 +42,15 @@ final class CronPlanProductJobsTest extends TestCase
         self::assertLessThan($at['product_info'], $at['tags']);
         self::assertLessThan($at['availability'], $at['product_info']);
         self::assertLessThan($at['add_products'], $at['availability']);
-        self::assertLessThan($at['update_products'], $at['add_products']);
+        self::assertLessThan($at['complete_products'], $at['add_products']);
+        self::assertLessThan($at['update_products'], $at['complete_products']);
         self::assertLessThan($at['cleanup'], $at['update_products']);
 
         self::assertSame('15 4 * * *', $rows['availability']['cron']);
         self::assertSame('30 5 * * *', $rows['add_products']['cron']);
+        self::assertSame('45 5 * * *', $rows['complete_products']['cron']);
         self::assertSame('0 6 * * *', $rows['update_products']['cron']);
-        foreach (['availability', 'add_products', 'update_products'] as $mode) {
+        foreach (['availability', 'add_products', 'complete_products', 'update_products'] as $mode) {
             self::assertNotContains($mode, CronPlanBuilder::PIPELINE, "{$mode} is not run by full");
         }
     }
@@ -58,7 +60,7 @@ final class CronPlanProductJobsTest extends TestCase
         $plan = new CronPlanBuilder('http://shop', 'k');
         foreach (CronPlanBuilder::PLANS as $key) {
             $text = $plan->crontabFor($key, CronDispatcher::getAvailableModes(), 'cli');
-            foreach (['product_info', 'availability', 'add_products', 'update_products', 'booking_status', 'cleanup'] as $mode) {
+            foreach (['product_info', 'availability', 'add_products', 'complete_products', 'update_products', 'booking_status', 'cleanup'] as $mode) {
                 self::assertStringContainsString(' mode=' . $mode . "\n", $text . "\n", "{$key}: {$mode}");
             }
         }

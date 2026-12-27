@@ -106,6 +106,11 @@ final class Container
         );
     }
 
+    public static function productCompleter(): ProductCompleter
+    {
+        return new ProductCompleter(self::productFactory());
+    }
+
     public static function bookings(): EurositeBookingRepository
     {
         return self::$bookings ??= new EurositeBookingRepository();

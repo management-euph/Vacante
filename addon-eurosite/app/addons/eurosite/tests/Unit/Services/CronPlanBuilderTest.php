@@ -30,6 +30,7 @@ final class CronPlanBuilderTest extends TestCase
         'booking_status' => 'Check bookings waiting for confirmation',
         'cities' => 'Sync city catalogs',
         'cleanup' => 'Trim the sync log',
+        'complete_products' => 'Fill what existing products are missing',
         'countries' => 'Sync the country catalog',
         'full' => 'Run every static-data sync in order',
         'hotels' => 'Sync own hotels + rooms',
@@ -84,7 +85,7 @@ final class CronPlanBuilderTest extends TestCase
             [
                 ['full', 'countries', 'own_cities', 'cities', 'hotels', 'package_routes', 'room_types', 'tags'],
                 ['product_info', 'availability'],
-                ['add_products', 'update_products'],
+                ['add_products', 'complete_products', 'update_products'],
                 ['booking_status', 'cleanup'],
             ],
             array_map(static fn (array $stage): array => array_column($stage['jobs'], 'mode'), $stages),
@@ -257,6 +258,8 @@ final class CronPlanBuilderTest extends TestCase
         self::assertSame(['force'], CronPlanBuilder::offeredActions('full'));
         self::assertTrue($rows['product_info']['force_full']);
         self::assertSame(['force_full'], CronPlanBuilder::offeredActions('product_info'));
+        self::assertTrue($rows['complete_products']['has_status']);
+        self::assertSame(['status'], CronPlanBuilder::offeredActions('complete_products'));
         foreach (['countries', 'hotels', 'availability', 'add_products', 'booking_status', 'cleanup'] as $mode) {
             self::assertSame([], CronPlanBuilder::offeredActions($mode), $mode);
         }
@@ -273,6 +276,7 @@ final class CronPlanBuilderTest extends TestCase
         self::assertSame([], CronPlanBuilder::runParams('full', ''));
         self::assertSame(['force' => '1'], CronPlanBuilder::runParams('full', 'force'));
         self::assertSame(['full' => '1'], CronPlanBuilder::runParams('product_info', 'force_full'));
+        self::assertSame(['status' => '1'], CronPlanBuilder::runParams('complete_products', 'status'));
 
         self::assertSame([], CronPlanBuilder::runParams('countries', 'force'), 'not offered for countries');
         self::assertSame([], CronPlanBuilder::runParams('product_info', 'reset'));
@@ -301,6 +305,7 @@ final class CronPlanBuilderTest extends TestCase
         self::assertSame([42, 'eurosite.jobs_count_cache'], $rows['product_info']);
         self::assertSame([0, 'eurosite.jobs_count_immediate'], $rows['availability'], 'a zero is a figure, not a missing one');
         self::assertSame([12, 'eurosite.jobs_count_products'], $rows['add_products']);
+        self::assertSame([12, 'eurosite.jobs_count_products'], $rows['complete_products']);
         self::assertSame([12, 'eurosite.jobs_count_products'], $rows['update_products']);
         self::assertSame([null, 'eurosite.jobs_count_hotels'], $rows['hotels'], 'not counted this time');
         self::assertSame([null, ''], $rows['full'], 'no catalog of its own');
@@ -322,7 +327,7 @@ final class CronPlanBuilderTest extends TestCase
     public function testTheNightlyPlanRunsTheCatalogsThroughFull(): void
     {
         self::assertSame(
-            ['full', 'product_info', 'availability', 'add_products', 'update_products', 'booking_status', 'cleanup'],
+            ['full', 'product_info', 'availability', 'add_products', 'complete_products', 'update_products', 'booking_status', 'cleanup'],
             self::scheduled(self::plan()->crontabFor('full', self::MODES, 'cli')),
         );
     }
@@ -330,7 +335,7 @@ final class CronPlanBuilderTest extends TestCase
     public function testThePerCatalogPlanSchedulesEachCatalogAndNotFull(): void
     {
         self::assertSame(
-            ['countries', 'own_cities', 'cities', 'hotels', 'package_routes', 'room_types', 'tags', 'product_info', 'availability', 'add_products', 'update_products', 'booking_status', 'cleanup'],
+            ['countries', 'own_cities', 'cities', 'hotels', 'package_routes', 'room_types', 'tags', 'product_info', 'availability', 'add_products', 'complete_products', 'update_products', 'booking_status', 'cleanup'],
             self::scheduled(self::plan()->crontabFor('per', self::MODES, 'cli')),
         );
     }

@@ -384,6 +384,14 @@ return [
         'en' => 'A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations.',
         'ro' => 'Un produs pentru fiecare hotel cu ofertă Imediat și poze, din destinațiile din listă.',
     ],
+    'eurosite.jobs_job_complete_products' => [
+        'en' => 'Complete products',
+        'ro' => 'Completare produse',
+    ],
+    'eurosite.jobs_job_complete_products_desc' => [
+        'en' => 'Fills the empty texts, category, pictures and features of products with a Eurosite code, with or without offers; nothing written is changed.',
+        'ro' => 'Completează textele, categoria, pozele și caracteristicile lipsă ale produselor cu cod Eurosite, cu sau fără oferte; ce este deja scris rămâne neschimbat.',
+    ],
     'eurosite.jobs_job_update_products' => [
         'en' => 'Update products',
         'ro' => 'Actualizează produsele',

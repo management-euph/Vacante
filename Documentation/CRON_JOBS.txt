@@ -840,6 +840,10 @@ Modes:
   add_products  products for Immediate, whitelisted hotels with images
                 (&city=, &limit=100, &dry_run=1); needs "CS-Cart category ID
                 for Eurosite hotels" set
+  complete_products  fills what products with a Eurosite code are missing
+                (texts, category, pictures, features), with or without
+                offers, e.g. after a CSV import; nothing written is changed
+                (&city=, &hotel_id=RO0363, &limit=, &max_time=, &status=1)
   update_products  price, description, pictures of existing products
                 (&city=, &limit=200)
   cleanup       sync-log trim + orphaned product-info cache rows
@@ -850,6 +854,7 @@ exact lines):
   0 4 * * *    mode=product_info     # warm details cache after catalogs
   30 4 * * *   mode=availability     # Immediate offers, product gate
   30 5 * * *   mode=add_products     # new products
+  45 5 * * *   mode=complete_products  # fill imported products (optional)
   0 6 * * *    mode=update_products  # keep products current
   0 5 * * 0    mode=cleanup          # weekly housekeeping
 
