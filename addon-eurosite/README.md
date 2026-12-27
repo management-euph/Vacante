@@ -115,6 +115,8 @@ Addon settings (Admin → Add-ons → Eurosite), read via `ConfigProvider`:
 - `api_user` / `api_password` — the credentials embedded in `<AuditInfo>`
 - `tourop_code` — the operator code in payloads (default `EU`)
 - `default_currency` (EUR) / `default_language` (RO)
+- `commission` — the percent added to every Eurosite price (default 0: sold at
+  Eurosite's price); see [Prices](#prices)
 - `allow_insecure_api` — accept a plain `http://` `api_url` (credentials sent
   unencrypted; default off). `https://` URLs always verify the TLS certificate
   and host name regardless of this flag, and a scheme-less URL becomes `https://`
@@ -167,7 +169,7 @@ Four cron jobs take hotels to products, after `product_info` (04:00):
 | Mode | Default slot | What it does |
 |------|--------------|--------------|
 | `availability` | daily 04:30 | One price search per destination and date: the near dates (settings: 14, 30, 60 days) plus the peak-season dates (default `07-15, 08-15`, repeating yearly), 7 nights, double room, 2 adults. Each hotel keeps its best answer (Immediate > On request > Stop sale > none), the lowest price and the date that proved it. Then, with "Hide a product when…" on, products that lost every Immediate offer are hidden (H) and shown again when one returns; products changed by hand are left alone. `&city=CODE` |
-| `add_products` | daily 05:30 | A product for every listed hotel with an Immediate offer that is not a product yet. Hotel details are fetched first when missing. Hotels without images are skipped unless "Create products for hotels without images" is on. `&city=`, `&limit=` (100), `&dry_run=1` |
+| `add_products` | daily 05:30 | A product for every listed hotel with an Immediate offer that is not a product yet, one per hotel (see [Two entries of one hotel](#two-entries-of-one-hotel)). Hotel details are fetched first when missing. Hotels without images are skipped unless "Create products for hotels without images" is on. `&city=`, `&limit=` (100), `&dry_run=1` |
 | `complete_products` | daily 05:45 | For products that already exist under a Eurosite code, with or without an offer, such as a CSV import of code and SEO name from an old store: links each to its hotel, fetches missing hotel details, and fills what is empty (name, page title, meta fields, description, category, pictures, a quantity of 0), then price and features. Nothing written is changed, the SEO name is never written, no product is created. `{{name}}` in the texts is the product's own name. Starts no hotel after 30 minutes; details without text or pictures are asked for again after 7 days. `&city=`, `&hotel_id=RO0363`, `&limit=`, `&max_time=MINUTES`, `&status=1` (the backlog only) |
 | `update_products` | daily 06:00 | Price from the latest check; description and pictures only while the product has none. `&city=`, `&limit=` (200) |
 
@@ -179,6 +181,36 @@ Sphinx's) in the add-on settings first: until it is set, no product is
 created. The product page gets Travel Core's booking form, which
 searches `eurosite_booking.search` with the hotel's code (`hotel_id`) and
 shows the live offers inline.
+
+### Two entries of one hotel
+
+Eurosite lists many hotels twice: `CONDOR` and `CONDOR CM`, the same hotel
+sold through its channel manager, each with its own code, rooms and prices.
+The shop keeps one product per hotel (`HotelEntries`), for `add_products` and
+for **Create products** alike:
+
+- the entry without CM, when it has an Immediate offer or was not checked yet;
+- the CM entry only when the other one is missing or has no Immediate offer;
+- nothing more once either entry is a product, imported ones included.
+
+Two entries are the same hotel when they are in the same city and their names
+differ only by "CM", capitals, diacritics, punctuation or a remark in brackets
+(`HotelName::key()`). `ASTORIA EFORIE` and `ASTORIA CM` are two hotels to it:
+disable the product you do not want by hand. Guests never see "CM": it is left
+out of product names, the booking page, the cart and the order. The admin's
+hotel list keeps it.
+
+### Prices
+
+Eurosite answers with what it charges the shop. The shop sells at that price
+plus the **Commission (%)** of the add-on's settings, as Novoton does, in whole
+units when Travel Core's **Round hotel prices** is on (also at 0 %).
+`SellingPrice` applies it, once, to every price a guest sees or pays: the room
+cards, the booking page, packages and their extras, cancellation fees given as
+an amount, and the product's own price (from the next `update_products` run and
+Travel Core's daily price run). The booking row keeps both: `base_price` is
+what Eurosite charges, `total_price` what the guest pays; the admin's order and
+booking pages show the first as the supplier's price.
 
 Hotels are static data in the store (synced within the whitelist); prices and
 availability are live. Guests only see hotels that are store products: there

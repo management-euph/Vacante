@@ -10,7 +10,9 @@ use Tygh\Addons\Eurosite\EurositeXmlBuilder;
 use Tygh\Addons\Eurosite\EurositeXmlParser;
 use Tygh\Addons\Eurosite\Services\PackageOfferToken;
 use Tygh\Addons\Eurosite\Services\PackageQuote;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\Eurosite\Tests\Support\CannedTransport;
+use Tygh\Addons\Eurosite\Tests\Support\Prices;
 
 /**
  * "Camere și prețuri" on a Eurosite hotel's page in a package mode: the
@@ -25,13 +27,14 @@ final class PackageQuoteTest extends TestCase
 
     private ?CannedTransport $transport = null;
 
-    private function quote(string $answer): PackageQuote
+    private function quote(string $answer, ?SellingPrice $prices = null): PackageQuote
     {
         $this->transport = new CannedTransport($answer);
 
         return new PackageQuote(
             new EurositeApiClient($this->transport, new EurositeXmlBuilder('u', 'p', 'RO'), new EurositeXmlParser(), 'LA'),
             new PackageOfferToken('secret'),
+            $prices ?? Prices::net(),
             'Fără masă',
         );
     }
@@ -39,11 +42,11 @@ final class PackageQuoteTest extends TestCase
     /**
      * @return list<array<string, mixed>>
      */
-    private function sample(string $transport = 'flight'): array
+    private function sample(string $transport = 'flight', ?SellingPrice $prices = null): array
     {
         $answer = (string) file_get_contents(dirname(__DIR__, 2) . '/Fixtures/package_price_response.xml');
 
-        return $this->quote($answer)->blocks(self::HOTEL, self::DEPARTURE, $transport, '2012-09-21', 7, [['adults' => 2, 'children_ages' => []]], 'EUR', 'RO');
+        return $this->quote($answer, $prices)->blocks(self::HOTEL, self::DEPARTURE, $transport, '2012-09-21', 7, [['adults' => 2, 'children_ages' => []]], 'EUR', 'RO');
     }
 
     public function testItAsksForTheHotelsCityOperatorDepartureAndStay(): void
@@ -91,6 +94,17 @@ final class PackageQuoteTest extends TestCase
         self::assertSame(['UAI', 'on_request', 'EUR'], [$offers[0]['meal'], $offers[0]['confirmation'], $offers[0]['currency']]);
     }
 
+    /** Breakfast and dinner sent as two meals: the offer names both. */
+    public function testAnOfferNamesEveryMeal(): void
+    {
+        $answer = (string) file_get_contents(dirname(__DIR__, 2) . '/Fixtures/package_price_response.xml');
+        $answer = str_replace('>UAI</Meal>', '>Mic dejun</Meal><Meal Type="2" Code="266">Cina</Meal>', $answer);
+
+        $blocks = $this->quote($answer)->blocks(self::HOTEL, self::DEPARTURE, 'flight', '2012-09-21', 7, [['adults' => 2, 'children_ages' => []]], 'EUR', 'RO');
+
+        self::assertSame(['Mic dejun + Cina', 'Mic dejun + Cina'], array_column($blocks[0]['offers'], 'meal'));
+    }
+
     /** "Rezervă" carries what the booking form asks Eurosite again with, signed. */
     public function testEachOfferCarriesItsBookingIds(): void
     {
@@ -102,6 +116,23 @@ final class PackageQuoteTest extends TestCase
             'nights' => '7', 'package_id' => '4', 'variant_id' => '1|1068746_669_1', 'room_codes' => '274',
             'check_in' => '2012-09-21', 'check_out' => '2012-09-28', 'price' => '1321.6', 'currency' => 'EUR',
         ], $offer);
+    }
+
+    /**
+     * The page and the token both carry what the shop sells the package for.
+     * The token is only signed, so its bearer can read it: Eurosite's own
+     * price must not be in it.
+     */
+    public function testTheOffersAreSoldWithTheCommission(): void
+    {
+        $offers = $this->sample('flight', Prices::with(10.0))[0]['offers'];
+
+        self::assertIsArray($offers);
+        self::assertSame([1453.76, 1564.64], array_column($offers, 'price'));
+        self::assertIsArray($offers[0]);
+        $token = (new PackageOfferToken('secret'))->decode((string) $offers[0]['offer_id']);
+        self::assertSame('1453.76', $token['price'] ?? null);
+        self::assertNotContains('1321.6', $token);
     }
 
     /** Another hotel of the city, a stop sale, a hidden offer: none of them shown; a coach trip has no flight. */

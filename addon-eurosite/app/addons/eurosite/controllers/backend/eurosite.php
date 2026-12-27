@@ -44,8 +44,10 @@ use Tygh\Addons\Eurosite\Services\Container;
 use Tygh\Addons\Eurosite\Services\CronPlanBuilder;
 use Tygh\Addons\Eurosite\Services\DashboardSummary;
 use Tygh\Addons\Eurosite\Services\DestinationsPicker;
+use Tygh\Addons\Eurosite\Services\HotelEntries;
 use Tygh\Addons\Eurosite\Services\HotelListView;
 use Tygh\Addons\Eurosite\Services\PackageRoutesView;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\Eurosite\Services\SyncActivity;
 use Tygh\Addons\TravelCore\Cron\CronHealth;
 use Tygh\Addons\TravelCore\Cron\CronRunLog;
@@ -287,12 +289,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             return fn_travel_core_seo_page_package_apply($seoSet, EurositePackageModesProvider::PROVIDER, $_REQUEST, $seoPage);
         }
         $hotelRepo = Container::hotels();
+        $prices = SellingPrice::forStore();
 
         return fn_travel_core_seo_page_bulk_apply(
             $seoSet,
             $_REQUEST,
             static fn (int $offset, int $batch): array => $hotelRepo->linkedBatchForSeo($offset, $batch),
-            static fn (array $hotel): array => \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders(TypeCoerce::toStringMap($hotel)),
+            static fn (array $hotel): array => \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders(TypeCoerce::toStringMap($hotel), $prices),
             $seoPage,
         );
     }
@@ -456,7 +459,7 @@ if ($mode === 'seo_templates') {
         $sample = (new PackageSeo())->sample(EurositePackageModesProvider::PROVIDER, date('Y-m-d'));
     } else {
         $sampleRow = Container::hotels()->sampleForSeo();
-        $sample = $sampleRow === null ? null : \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders($sampleRow);
+        $sample = $sampleRow === null ? null : \Tygh\Addons\Eurosite\Services\EurositeProductFactory::placeholders($sampleRow, SellingPrice::forStore());
     }
     fn_travel_core_seo_page_assign(
         fn_travel_core_seo_set('eurosite', $seoType),
@@ -474,10 +477,12 @@ if ($mode === 'hotels') {
     $listing = new HotelListingRepository(is_numeric($perPageRaw) && (int) $perPageRaw > 0 ? (int) $perPageRaw : 50);
     $hotelRepo = Container::hotels();
     $rows = [];
+    $entries = new HotelEntries([]);
     $search = $listing->normalize($_REQUEST) + ['total_items' => 0];
     $summary = HotelListView::emptySummary();
     try {
         [$rows, $search] = $listing->getListing($_REQUEST);
+        $entries = $hotelRepo->entriesFor($rows);
         $summary = HotelListView::summary(
             $hotelRepo->countActive(),
             $hotelRepo->countByAvailability(),
@@ -493,7 +498,7 @@ if ($mode === 'hotels') {
     }
 
     // Pre-formatted for Smarty 5 (modifiers throw inside the admin capture).
-    $view->assign('eurosite_hotels', HotelListView::rows($rows, ConfigProvider::allowProductsWithoutImages()));
+    $view->assign('eurosite_hotels', HotelListView::rows($rows, ConfigProvider::allowProductsWithoutImages(), $entries));
     $view->assign('search', $search);
     $view->assign('eurosite_hotel_summary', $summary);
     $view->assign('eurosite_hotel_chips', HotelListView::chips($search, $summary));

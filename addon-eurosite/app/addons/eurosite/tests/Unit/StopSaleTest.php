@@ -60,19 +60,16 @@ final class StopSaleTest extends TestCase
         self::assertFalse(self::offer('ST', 'StopSale', 'd')->isBookable());
     }
 
-    /** No key means booking_form and add_to_cart have nothing to act on. */
-    public function testAStopSaleOfferGetsNoBookingKey(): void
+    /** No snapshot means booking_form and add_to_cart have nothing to act on. */
+    public function testAStopSaleOfferIsNotRemembered(): void
     {
-        $keys = OfferContextStore::remember(
-            [self::offer('IM', 'Immediate', 'a'), self::offer('ST', 'StopSale', 'b'), self::offer('OR', 'OnRequest', 'c')],
-            ['adults' => 2, 'children_ages' => []],
-        );
+        $offers = [self::offer('IM', 'Immediate', 'a'), self::offer('ST', 'StopSale', 'b'), self::offer('OR', 'OnRequest', 'c')];
+        OfferContextStore::remember($offers, ['adults' => 2, 'children_ages' => []]);
 
-        self::assertArrayHasKey(0, $keys);
-        self::assertArrayNotHasKey(1, $keys);
-        self::assertArrayHasKey(2, $keys);
-        self::assertNull(OfferContextStore::get(OfferContextStore::keyFor(self::offer('ST', 'StopSale', 'b'))));
-        self::assertSame('IM', OfferContextStore::get($keys[0])['availability_code'] ?? null);
+        self::assertSame(['IM', null, 'OR'], array_map(
+            static fn (HotelOffer $offer): ?string => OfferContextStore::get(OfferContextStore::keyFor($offer))['availability_code'] ?? null,
+            $offers,
+        ));
     }
 
     public function testAStopSaleOfferHasNoRoomCardAndCannotBeAdded(): void

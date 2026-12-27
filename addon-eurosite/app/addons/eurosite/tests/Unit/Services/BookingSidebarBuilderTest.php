@@ -79,6 +79,15 @@ final class BookingSidebarBuilderTest extends TestCase
         self::assertSame('', $vm['change_url']);
     }
 
+    /** The summary names every meal of the offer, as its room card did. */
+    public function testTheBoardNamesEveryMeal(): void
+    {
+        $meals = [['code' => '11', 'name' => 'Mic dejun', 'label' => 'Mic dejun'], ['code' => '14', 'name' => 'Cina', 'label' => 'Cina']];
+
+        self::assertSame('Mic dejun + Cina', BookingSidebarBuilder::build(self::snapshot(['meals' => $meals]), self::hotel(), [], [])->toViewArray()['board_name']);
+        self::assertSame('', BookingSidebarBuilder::build(self::snapshot(['meals' => []]), self::hotel(), [], [])->toViewArray()['board_name']);
+    }
+
     /** "Location - show map" like sphinx / novoton: no coordinates, so a Maps search. */
     public function testLocationLineCarriesAMapLink(): void
     {

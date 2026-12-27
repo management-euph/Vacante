@@ -13,7 +13,9 @@ use Tygh\Addons\Eurosite\Services\PackageOfferToken;
 use Tygh\Addons\Eurosite\Services\PackageQuote;
 use Tygh\Addons\Eurosite\Services\PackageSnapshotStore;
 use Tygh\Addons\Eurosite\Services\PackageTripSummary;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\Eurosite\Tests\Support\CannedTransport;
+use Tygh\Addons\Eurosite\Tests\Support\Prices;
 
 /**
  * The booking page of a package: the offer asked of Eurosite again, kept
@@ -54,9 +56,9 @@ final class PackageBookingFormTest extends TestCase
         return new EurositeApiClient($this->transport, new EurositeXmlBuilder('u', 'p', 'RO'), new EurositeXmlParser(), 'LA');
     }
 
-    private function found(): PackageOffer
+    private function found(?SellingPrice $prices = null, ?string $answer = null): PackageOffer
     {
-        $offer = (new PackageQuote($this->api(self::sample()), new PackageOfferToken('k')))->find(self::TOKEN, [['adults' => 2, 'children_ages' => []]], 'RO');
+        $offer = (new PackageQuote($this->api($answer ?? self::sample()), new PackageOfferToken('k'), $prices ?? Prices::net()))->find(self::TOKEN, [['adults' => 2, 'children_ages' => []]], 'RO');
         self::assertNotNull($offer);
 
         return $offer;
@@ -86,7 +88,7 @@ final class PackageBookingFormTest extends TestCase
 
     public function testAnOfferEurositeNoLongerHasIsNotFound(): void
     {
-        $quote = new PackageQuote($this->api(self::sample()), new PackageOfferToken('k'));
+        $quote = new PackageQuote($this->api(self::sample()), new PackageOfferToken('k'), Prices::net());
         $rooms = [['adults' => 2, 'children_ages' => []]];
 
         self::assertNull($quote->find(['variant_id' => '1|gone'] + self::TOKEN, $rooms, 'RO'));
@@ -94,7 +96,7 @@ final class PackageBookingFormTest extends TestCase
 
         // Not a package the store could have quoted: nothing is asked.
         $this->transport = null;
-        $quiet = new PackageQuote($this->api(self::sample()), new PackageOfferToken('k'));
+        $quiet = new PackageQuote($this->api(self::sample()), new PackageOfferToken('k'), Prices::net());
         self::assertNull($quiet->find(['transport' => 'flight'] + self::TOKEN, $rooms, 'RO'));
         self::assertNull($quiet->find(['nights' => '0', 'departure_date' => 'soon'] + self::TOKEN, $rooms, 'RO'));
         self::assertNull($quiet->find(['package_id' => ''] + self::TOKEN, $rooms, 'RO'));
@@ -120,6 +122,23 @@ final class PackageBookingFormTest extends TestCase
         self::assertSame([['adults' => 2, 'children_ages' => [5]]], $snapshot['rooms_occupancy']);
         self::assertSame('274', $snapshot['rooms'][0]['code'] ?? '');
         self::assertCount(5, $snapshot['services']);
+    }
+
+    /** What the guest pays, and beside it what Eurosite charges, for the booking row. */
+    public function testTheSnapshotHasTheSellingPriceAndEurosites(): void
+    {
+        $snapshot = PackageSnapshotStore::snapshot($this->found(Prices::with(10.0)), self::TOKEN, [['adults' => 2, 'children_ages' => []]], 77);
+
+        self::assertSame([1453.76, 1321.6], [$snapshot['price'], $snapshot['supplier_price']]);
+    }
+
+    /** The booking page and the cart name the hotel without Eurosite's channel manager mark. */
+    public function testTheSnapshotNamesTheHotelWithoutCm(): void
+    {
+        $offer = $this->found(null, str_replace('GOLD DREAMS<', 'GOLD DREAMS CM<', self::sample()));
+
+        self::assertSame('AYDINBEY GOLD DREAMS CM', $offer->hotel->productName);
+        self::assertSame('AYDINBEY GOLD DREAMS', PackageSnapshotStore::snapshot($offer, self::TOKEN, [['adults' => 2, 'children_ages' => []]], 77)['product_name']);
     }
 
     /** The form posts only a key; another package opened later does not take this one away. */

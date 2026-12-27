@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tygh\Addons\Eurosite\Repository;
 
 use Tygh\Addons\Eurosite\Services\AvailabilityPlan;
+use Tygh\Addons\Eurosite\Services\EurositeProductFactory;
+use Tygh\Addons\Eurosite\Services\HotelEntries;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Repository\RowNarrowingTrait;
 
@@ -189,14 +191,69 @@ class HotelRepository
 
     /**
      * Listed hotels with an Immediate offer and no product yet: what Add
-     * products takes next (the hotel list's Immediate + No product filters).
+     * products takes next. The second entry of a hotel sold from its other
+     * one is not waiting for anything (HotelEntries), so it does not count;
+     * the hotel list's Immediate + No product filters show it with its reason.
      */
     public function countImmediateWithoutProduct(): int
     {
-        return TypeCoerce::toInt(db_get_field(
-            "SELECT COUNT(*) FROM ?:eurosite_hotels
+        $hotels = self::asRowList(db_get_array(
+            "SELECT tourop_code, product_code, city_code, name FROM ?:eurosite_hotels
              WHERE sync_status = 'active' AND availability = 'IM' AND (product_id IS NULL OR product_id = 0)",
         ));
+        $entries = $this->entriesFor($hotels);
+
+        return count(array_filter($hotels, static fn (array $hotel): bool => $entries->skipReason($hotel) === ''));
+    }
+
+    /**
+     * The one-product-per-hotel rule for these hotels: every entry Eurosite
+     * lists in their destinations, and which of them are products. A product
+     * counts by its hotel's link or by its code (EUS-LA-RO0363): one
+     * imported from an old store is linked only by the next
+     * complete_products run.
+     *
+     * @param list<array<string, mixed>> $hotels eurosite_hotels rows
+     */
+    public function entriesFor(array $hotels): HotelEntries
+    {
+        $cities = [];
+        foreach ($hotels as $hotel) {
+            $cities[TypeCoerce::toString($hotel['city_code'] ?? '')] = true;
+        }
+        unset($cities['']);
+        if ($cities === []) {
+            return new HotelEntries([]);
+        }
+
+        $codes = db_get_fields('SELECT product_code FROM ?:products WHERE product_code LIKE ?l', EurositeProductFactory::CODE_PREFIX . '%');
+        $products = array_flip(array_map(
+            static fn (mixed $code): string => strtoupper(trim(TypeCoerce::toString($code))),
+            is_array($codes) ? $codes : [],
+        ));
+        $entries = [];
+        foreach (self::asRowList(db_get_array(
+            'SELECT h.tourop_code, h.product_code, h.name, h.city_code, h.sync_status, h.availability, p.product_id AS live_product_id
+             FROM ?:eurosite_hotels h
+             LEFT JOIN ?:products p ON p.product_id = h.product_id
+             WHERE h.city_code IN (?a)',
+            array_map('strval', array_keys($cities)),
+        )) as $row) {
+            $tourop = TypeCoerce::toString($row['tourop_code'] ?? '');
+            $code = TypeCoerce::toString($row['product_code'] ?? '');
+            $entries[] = [
+                'tourop_code' => $tourop,
+                'product_code' => $code,
+                'city_code' => TypeCoerce::toString($row['city_code'] ?? ''),
+                'name' => TypeCoerce::toString($row['name'] ?? ''),
+                'listed' => TypeCoerce::toString($row['sync_status'] ?? '') === 'active',
+                'availability' => TypeCoerce::toString($row['availability'] ?? ''),
+                'has_product' => TypeCoerce::toInt($row['live_product_id'] ?? 0) > 0
+                    || isset($products[EurositeProductFactory::productCode($tourop, $code)]),
+            ];
+        }
+
+        return new HotelEntries($entries);
     }
 
     public function countGateHidden(): int

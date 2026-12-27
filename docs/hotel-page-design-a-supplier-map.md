@@ -21,9 +21,10 @@ page, re-runs same-origin scripts in the copied part, then fires
   (`ProviderRoomLimit`), city whitelisted.
 - One `getHotelPriceRequest` per tour-operator code of the city (city-wide,
   cut down to this hotel afterwards). Prices are never cached; `refresh=1` is
-  ignored. A session snapshot (`OfferContextStore`, max 200 offers) is
-  replaced on every search; offers past index 200 get no key and render as
-  stop sale.
+  ignored. The session snapshot (`OfferContextStore`) holds every offer this
+  hotel's cards sell, then those of the hotels searched before it, up to 200
+  in all. (Until Dec 2026 it held the city's first 200 offers: a hotel after
+  them showed no offers, 20 of Mamaia's 36 in August.)
 - **Every offer covers the whole group** (all rooms, one total price). There
   is no per-room choice.
 

@@ -160,6 +160,18 @@ msgctxt "SettingsTooltips::eurosite::guest_birth_date"
 msgid "Children's dates of birth stay required, and so do a package's adults': Eurosite needs them."
 msgstr "Data nașterii copiilor rămâne obligatorie, la fel și a adulților la pachete: Eurosite o cere."
 
+msgctxt "SettingsOptions::eurosite::pricing_header"
+msgid "Prices"
+msgstr "Prețuri"
+
+msgctxt "SettingsOptions::eurosite::commission"
+msgid "Commission (%)"
+msgstr "Comision (%)"
+
+msgctxt "SettingsTooltips::eurosite::commission"
+msgid "Percentage added to Eurosite's net prices wherever customers see or pay them, packages included. Empty or 0 sells at Eurosite's own price."
+msgstr "Procentaj adăugat la prețurile nete Eurosite, peste tot unde clienții le văd sau le plătesc, inclusiv la pachete. Gol sau 0: vânzare la prețul Eurosite."
+
 msgctxt "SettingsOptions::eurosite::products_header"
 msgid "Hotels and products"
 msgstr "Hoteluri și produse"
@@ -585,8 +597,8 @@ msgid "Add products"
 msgstr "Adaugă produse"
 
 msgctxt "Languages::eurosite.jobs_job_add_products_desc"
-msgid "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations."
-msgstr "Un produs pentru fiecare hotel cu ofertă Imediat și poze, din destinațiile din listă."
+msgid "A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations. A hotel listed twice, with and without CM, gets one."
+msgstr "Un produs pentru fiecare hotel cu ofertă Imediată și poze, din destinațiile din listă. Un hotel listat de două ori, cu și fără CM, primește unul singur."
 
 msgctxt "Languages::eurosite.jobs_job_complete_products"
 msgid "Complete products"
@@ -993,8 +1005,8 @@ msgid "Eurosite — Hotels"
 msgstr "Eurosite — Hoteluri"
 
 msgctxt "Languages::eurosite.hotels_intro"
-msgid "Hotels from your whitelisted destinations, with what the live price search says about them. Only hotels with an Immediate offer can become products."
-msgstr "Hotelurile din destinațiile active, cu ce spune despre ele căutarea live de prețuri. Doar hotelurile cu ofertă Imediată pot deveni produse."
+msgid "Hotels from your whitelisted destinations, with what the live price search says about them. Only hotels with an Immediate offer can become products. A hotel Eurosite lists twice, with and without CM, becomes one product: from the entry without CM, or from the CM one when the other has no Immediate offer."
+msgstr "Hotelurile din destinațiile active, cu ce spune despre ele căutarea live de prețuri. Doar hotelurile cu ofertă Imediată pot deveni produse. Un hotel pe care Eurosite îl are de două ori, cu și fără CM, devine un singur produs: din intrarea fără CM sau, când aceasta nu are ofertă Imediată, din cea cu CM."
 
 msgctxt "Languages::eurosite.hotels_tile_listed"
 msgid "In the whitelist"
@@ -1283,6 +1295,14 @@ msgstr "Stop vânzare: nu se poate rezerva"
 msgctxt "Languages::eurosite.skip_no_offer"
 msgid "no offer on the checked dates"
 msgstr "nicio ofertă la datele verificate"
+
+msgctxt "Languages::eurosite.skip_other_entry_product"
+msgid "the hotel's other entry is already a product"
+msgstr "cealaltă intrare a hotelului este deja produs"
+
+msgctxt "Languages::eurosite.skip_other_entry"
+msgid "the hotel's entry without CM comes first"
+msgstr "intrarea fără CM a hotelului are prioritate"
 
 msgctxt "Languages::eurosite.skip_no_images"
 msgid "no images"

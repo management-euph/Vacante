@@ -79,14 +79,6 @@ final class BookingSidebarBuilder
 
         // One line per room: the offer's room with that room's guests.
         $roomNames = RoomOccupancy::displayRooms($snapshot);
-        $mealNames = [];
-        foreach (TypeCoerce::toRowList($snapshot['meals'] ?? null) as $meal) {
-            $name = DesignARates::mealLabel($meal);
-            if ($name !== '') {
-                $mealNames[] = $name;
-            }
-        }
-
         $cancelLines = self::cancelLines($fees, $currency, $feeLineTemplate, $dateFormat);
 
         // getItemFees windows → the shared timeline (each window a percent of
@@ -135,7 +127,7 @@ final class BookingSidebarBuilder
             adults: $adults,
             children: count($childrenAges),
             roomLines: $roomLines,
-            boardName: implode(', ', array_unique($mealNames)),
+            boardName: MealPlanNames::ofOffer(TypeCoerce::toRowList($snapshot['meals'] ?? null)),
             changeUrl: BookingSidebarFactory::changeSelectionUrl($productId, [
                 'check_in' => $checkIn,
                 'check_out' => $checkOut,

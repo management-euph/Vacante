@@ -11,10 +11,11 @@ namespace Tygh\Addons\Eurosite\Dto;
  * is made of: the journeys (Type 7, a flight or a coach leg), the transfer
  * (6), the airport tax (7s), the package's commission (8).
  *
- * The price is HotelOffer::$price, the offer's ProductPrice: the net Eurosite
- * invoices, which is the room, the board and every service here added up. A
- * booking sends PackageId and PackageVariantId (HotelOffer::$variantId) over
- * the offer's own period (HotelOffer::$checkIn / $checkOut), which may differ
+ * The price is HotelOffer::$price: the offer's ProductPrice, the net Eurosite
+ * invoices, which is the room, the board and every service here added up,
+ * until SellingPrice makes it what the shop sells the package for. A booking
+ * sends PackageId and PackageVariantId (HotelOffer::$variantId) over the
+ * offer's own period (HotelOffer::$checkIn / $checkOut), which may differ
  * slightly from the period searched.
  *
  * @phpstan-import-type OfferArray from HotelOffer
@@ -54,6 +55,12 @@ final class PackageOffer
     public function variantId(): string
     {
         return $this->hotel->variantId;
+    }
+
+    /** The same package with this hotel offer (SellingPrice puts its selling price in it). */
+    public function withHotel(HotelOffer $hotel): self
+    {
+        return new self($hotel, $this->packageId, $this->tourOpCode, $this->services, $this->acceptRemarks, $this->visible);
     }
 
     /**

@@ -9,6 +9,7 @@ use Tygh\Addons\Eurosite\Services\Container;
 use Tygh\Addons\Eurosite\Services\EurositeProductFactory;
 use Tygh\Addons\Eurosite\Services\PackageDepartures;
 use Tygh\Addons\Eurosite\Services\PackageHotelRoutes;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\TravelCore\Contracts\PackageModesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageRoutesProviderInterface;
 use Tygh\Addons\TravelCore\Contracts\PackageSeoSourceInterface;
@@ -77,8 +78,9 @@ final class EurositePackageModesProvider implements PackageModesProviderInterfac
     public function hotelSeoPlaceholders(array $productIds): array
     {
         $placeholders = [];
+        $prices = SellingPrice::forStore();
         foreach (Container::hotels()->forSeoByProducts($productIds) as $productId => $hotel) {
-            $placeholders[$productId] = EurositeProductFactory::placeholders($hotel);
+            $placeholders[$productId] = EurositeProductFactory::placeholders($hotel, $prices);
         }
 
         return $placeholders;

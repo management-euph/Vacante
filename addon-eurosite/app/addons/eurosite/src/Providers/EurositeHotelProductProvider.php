@@ -6,6 +6,7 @@ namespace Tygh\Addons\Eurosite\Providers;
 
 use Tygh\Addons\Eurosite\Repository\HotelRepository;
 use Tygh\Addons\Eurosite\Services\EurositeProductFactory;
+use Tygh\Addons\Eurosite\Services\HotelName;
 use Tygh\Addons\TravelCore\Contracts\HotelProductProviderInterface;
 use Tygh\Addons\TravelCore\Dto\Hotel\HotelSeoData;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
@@ -50,7 +51,7 @@ final class EurositeHotelProductProvider implements HotelProductProviderInterfac
         return new HotelSeoData(
             hotelId: TypeCoerce::toString($hotel['product_code'] ?? ''),
             providerName: 'eurosite',
-            name: EurositeProductFactory::displayName(TypeCoerce::toString($hotel['name'] ?? '')),
+            name: HotelName::clean(TypeCoerce::toString($hotel['name'] ?? '')),
             classification: $stars > 0 ? $stars : null,
             propertyType: 'hotel',
             city: self::nullable(TypeCoerce::toString($hotel['city_name'] ?? '')),

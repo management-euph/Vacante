@@ -381,8 +381,8 @@ return [
         'ro' => 'Adaugă produse',
     ],
     'eurosite.jobs_job_add_products_desc' => [
-        'en' => 'A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations.',
-        'ro' => 'Un produs pentru fiecare hotel cu ofertă Imediat și poze, din destinațiile din listă.',
+        'en' => 'A product for each hotel with an Immediate offer and pictures, in the whitelisted destinations. A hotel listed twice, with and without CM, gets one.',
+        'ro' => 'Un produs pentru fiecare hotel cu ofertă Imediată și poze, din destinațiile din listă. Un hotel listat de două ori, cu și fără CM, primește unul singur.',
     ],
     'eurosite.jobs_job_complete_products' => [
         'en' => 'Complete products',
@@ -793,8 +793,8 @@ return [
         'ro' => 'Eurosite — Hoteluri',
     ],
     'eurosite.hotels_intro' => [
-        'en' => 'Hotels from your whitelisted destinations, with what the live price search says about them. Only hotels with an Immediate offer can become products.',
-        'ro' => 'Hotelurile din destinațiile active, cu ce spune despre ele căutarea live de prețuri. Doar hotelurile cu ofertă Imediată pot deveni produse.',
+        'en' => 'Hotels from your whitelisted destinations, with what the live price search says about them. Only hotels with an Immediate offer can become products. A hotel Eurosite lists twice, with and without CM, becomes one product: from the entry without CM, or from the CM one when the other has no Immediate offer.',
+        'ro' => 'Hotelurile din destinațiile active, cu ce spune despre ele căutarea live de prețuri. Doar hotelurile cu ofertă Imediată pot deveni produse. Un hotel pe care Eurosite îl are de două ori, cu și fără CM, devine un singur produs: din intrarea fără CM sau, când aceasta nu are ofertă Imediată, din cea cu CM.',
     ],
     'eurosite.hotels_tile_listed' => [
         'en' => 'In the whitelist',
@@ -1083,6 +1083,14 @@ return [
     'eurosite.skip_no_offer' => [
         'en' => 'no offer on the checked dates',
         'ro' => 'nicio ofertă la datele verificate',
+    ],
+    'eurosite.skip_other_entry_product' => [
+        'en' => 'the hotel\'s other entry is already a product',
+        'ro' => 'cealaltă intrare a hotelului este deja produs',
+    ],
+    'eurosite.skip_other_entry' => [
+        'en' => 'the hotel\'s entry without CM comes first',
+        'ro' => 'intrarea fără CM a hotelului are prioritate',
     ],
     'eurosite.skip_no_images' => [
         'en' => 'no images',

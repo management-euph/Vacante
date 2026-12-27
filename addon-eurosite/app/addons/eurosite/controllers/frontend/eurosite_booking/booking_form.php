@@ -22,6 +22,7 @@ use Tygh\Addons\Eurosite\Services\BookingReturnUrl;
 use Tygh\Addons\Eurosite\Services\Container;
 use Tygh\Addons\Eurosite\Services\OfferContextStore;
 use Tygh\Addons\Eurosite\Services\RoomOccupancy;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\MoneyFormatter;
@@ -69,7 +70,7 @@ if ($cartProductId <= 0) {
 $fees = [];
 try {
     $tourop = $hotelRow !== null ? TypeCoerce::toString($hotelRow['tourop_code'] ?? '') : '';
-    $fees = Container::getApi()->getItemFees([
+    $fees = SellingPrice::forStore()->fees(Container::getApi()->getItemFees([
         'currency'     => TypeCoerce::toString($snapshot['currency']),
         'country_code' => TypeCoerce::toString($snapshot['country_code']),
         'city_code'    => TypeCoerce::toString($snapshot['city_code']),
@@ -79,7 +80,7 @@ try {
         'check_out'    => TypeCoerce::toString($snapshot['check_out']),
         'tourop_code'  => $tourop,
         'rooms'        => RoomOccupancy::itemRooms($snapshot),
-    ]);
+    ]));
 } catch (\Throwable $e) {
     fn_log_event('general', 'runtime', ['message' => 'Eurosite booking_form fees unavailable: ' . $e->getMessage()]);
 }

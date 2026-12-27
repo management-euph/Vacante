@@ -94,6 +94,10 @@ final class RoomOccupancyTest extends TestCase
         // An offer stored before labels existed: the hotel's own text.
         $older = self::snapshot() + ['meals' => [['type' => '2', 'code' => '2036', 'name' => 'BB']]];
         self::assertSame(['BB', 'BB'], array_column(RoomOccupancy::displayRooms($older), 'board_name'));
+
+        // Breakfast and dinner: both, on every room.
+        $two = self::snapshot() + ['meals' => [['code' => '11', 'name' => 'Mic dejun'], ['code' => '14', 'name' => 'Cina']]];
+        self::assertSame(['Mic dejun + Cina', 'Mic dejun + Cina'], array_column(RoomOccupancy::displayRooms($two), 'board_name'));
     }
 
     public function testASnapshotFromBeforeMultiRoomIsOneRoom(): void

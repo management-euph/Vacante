@@ -18,6 +18,7 @@ use Tygh\Addons\Eurosite\Services\Container;
 use Tygh\Addons\Eurosite\Services\PackageDepartures;
 use Tygh\Addons\Eurosite\Services\PackageQuote;
 use Tygh\Addons\Eurosite\Services\RoomOccupancy;
+use Tygh\Addons\Eurosite\Services\SellingPrice;
 use Tygh\Addons\TravelCore\Helpers\RequestCoerce;
 use Tygh\Addons\TravelCore\Helpers\TypeCoerce;
 use Tygh\Addons\TravelCore\Services\ProviderRoomLimit;
@@ -70,6 +71,7 @@ if ($hotel !== null && $departure !== null && PackageQuote::validOccupancy($occu
         $answer['blocks'] = (new PackageQuote(
             Container::getApi(),
             Container::packageOfferTokens(),
+            SellingPrice::forStore(),
             TypeCoerce::toString(__('travel_core.pdpa_r_room_only')),
         ))->blocks(
             [
