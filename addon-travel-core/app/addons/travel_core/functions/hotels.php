@@ -242,10 +242,9 @@ function fn_travel_core_get_or_create_child_category(int $parent_id, string $nam
 /**
  * CS-Cart's progress bar (fn_set_progress), only on a request that shows
  * one: an AJAX (comet) request. On a plain page load "echo" writes the text
- * into the page, the redirect that ends the task can no longer be sent
- * ("headers already sent") and the admin lands on a 404 under a wall of
- * "… — updated" lines (SEO Templates, "Apply templates now"). There the
- * task runs quietly and its redirect carries the result.
+ * into the page, a wall of "… — updated" lines, and the redirect that ends
+ * the task can no longer be sent ("headers already sent"). There the task
+ * runs quietly and its redirect carries the result.
  *
  * @param string $type fn_set_progress()'s type: init, echo, finish, …
  */
@@ -263,11 +262,15 @@ function fn_travel_core_progress(string $type, string $text = ''): void
  * Wraps the common controller boilerplate: set_time_limit, progress init/finish,
  * notification, and redirect. Returns a CS-Cart controller redirect array.
  *
+ * The status is CS-Cart's constant as it is, like every controller returns
+ * it. It used to be turned into text here only, and here only the task ended
+ * on a 404 (SEO Templates, "Apply templates now").
+ *
  * @param string $progressLabel Translation key for the progress bar
  * @param callable $task fn(): mixed — the work to execute
  * @param string $redirectUrl CS-Cart dispatch URL to redirect to after completion
  * @param callable|null $onResult fn(mixed $result): void — optional post-task notification
- * @return array{0: string, 1: string} CS-Cart [CONTROLLER_STATUS_REDIRECT, $url]
+ * @return array{0: mixed, 1: string} CS-Cart [CONTROLLER_STATUS_REDIRECT, $url]
  */
 function fn_travel_core_run_long_task(string $progressLabel, callable $task, string $redirectUrl, ?callable $onResult = null): array
 {
@@ -282,7 +285,7 @@ function fn_travel_core_run_long_task(string $progressLabel, callable $task, str
         $onResult($result);
     }
 
-    return [TypeCoerce::toString(CONTROLLER_STATUS_REDIRECT), $redirectUrl];
+    return [CONTROLLER_STATUS_REDIRECT, $redirectUrl];
 }
 
 /**

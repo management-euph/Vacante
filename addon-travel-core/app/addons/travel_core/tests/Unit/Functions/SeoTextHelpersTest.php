@@ -13,7 +13,7 @@ namespace {
     }
     // fn_travel_core_run_long_task() returns [CONTROLLER_STATUS_REDIRECT, $url].
     if (!defined('CONTROLLER_STATUS_REDIRECT')) {
-        define('CONTROLLER_STATUS_REDIRECT', 'redirect');
+        define('CONTROLLER_STATUS_REDIRECT', 302);
     }
     // Progress-bar shim — the long-task wrapper drives CS-Cart's native bar.
     // It records each call, so a test can see whether the bar was driven.
@@ -243,13 +243,15 @@ namespace Tygh\Addons\TravelCore\Tests\Unit\Functions {
 
             $this->assertTrue($ran);
             $this->assertSame('RESULT', $received);
+            // The constant as it is (a number): as text, the store showed a 404.
+            $this->assertIsInt(CONTROLLER_STATUS_REDIRECT);
             $this->assertSame([CONTROLLER_STATUS_REDIRECT, 'dispatch=travel_core.done'], $result);
         }
 
         /**
          * A plain page load has no progress bar: "echo" wrote into the page,
-         * the redirect could not be sent and the admin got a 404 under a
-         * wall of "… — updated" (SEO Templates, "Apply templates now").
+         * a wall of "… — updated", and the redirect could not be sent (SEO
+         * Templates, "Apply templates now").
          */
         public function testAPlainPageLoadRunsWithoutTheProgressBar(): void
         {

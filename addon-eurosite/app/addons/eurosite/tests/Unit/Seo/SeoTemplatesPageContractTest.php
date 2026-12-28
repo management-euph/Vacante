@@ -40,6 +40,8 @@ final class SeoTemplatesPageContractTest extends TestCase
         self::assertSame(3, substr_count($controller, "\$seoType = fn_travel_core_seo_page_type('eurosite', \$_REQUEST);"));
         self::assertStringContainsString("fn_travel_core_seo_page_save(fn_travel_core_seo_set('eurosite', \$seoType), \$_REQUEST);\n\n        return [CONTROLLER_STATUS_REDIRECT, 'eurosite.seo_templates?type=' . \$seoType];", $controller);
         self::assertStringContainsString("if (\$mode === 'apply_seo_templates') {", $controller);
+        // The address opened as a page (a reload) goes back to the templates.
+        self::assertStringContainsString("if (\$mode === 'apply_seo_templates') {\n    return [CONTROLLER_STATUS_REDIRECT, 'eurosite.seo_templates?type=' . fn_travel_core_seo_page_type('eurosite', \$_REQUEST)];", $controller);
         self::assertStringContainsString('$hotelRepo->linkedBatchForSeo($offset, $batch)', $controller);
         self::assertStringContainsString('return fn_travel_core_seo_page_package_apply($seoSet, EurositePackageModesProvider::PROVIDER, $_REQUEST, $seoPage);', $controller);
         self::assertStringContainsString("if (\$mode === 'seo_templates') {", $controller);

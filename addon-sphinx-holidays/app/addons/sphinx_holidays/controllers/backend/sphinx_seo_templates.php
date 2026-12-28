@@ -94,6 +94,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// The apply address opened or reloaded as a page (it only takes a POST): back
+// to the templates, not a 404.
+if ($mode === 'bulk_apply') {
+    return [CONTROLLER_STATUS_REDIRECT, $seoPage];
+}
+
 if ($mode === 'manage' || $mode === '') {
     // The preview uses the first linked hotel (or circuit); the Packages tab
     // a hotel with a departure ahead.

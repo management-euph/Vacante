@@ -7,7 +7,7 @@ namespace {
         define('BOOTSTRAP', true);
     }
     if (!defined('CONTROLLER_STATUS_REDIRECT')) {
-        define('CONTROLLER_STATUS_REDIRECT', 'redirect');
+        define('CONTROLLER_STATUS_REDIRECT', 302);
     }
     if (!defined('CONTROLLER_STATUS_NO_PAGE')) {
         define('CONTROLLER_STATUS_NO_PAGE', 'no_page');

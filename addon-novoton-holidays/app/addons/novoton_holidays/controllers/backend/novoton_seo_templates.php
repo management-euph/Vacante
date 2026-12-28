@@ -72,6 +72,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// The apply address opened or reloaded as a page (it only takes a POST): back
+// to the templates, not a 404.
+if ($mode === 'bulk_apply') {
+    return [CONTROLLER_STATUS_REDIRECT, 'novoton_seo_templates.manage'];
+}
+
 if ($mode === 'manage' || $mode === '') {
     // The preview uses the first linked hotel.
     $sampleRows = Container::getInstance()->hotelRepository()->findLinkedForSeo(0, 1);

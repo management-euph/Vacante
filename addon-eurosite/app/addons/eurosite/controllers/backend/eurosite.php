@@ -451,6 +451,12 @@ if ($mode === 'search_destinations') {
     exit;
 }
 
+// The apply address opened or reloaded as a page (it only takes a POST): back
+// to the templates, not a 404.
+if ($mode === 'apply_seo_templates') {
+    return [CONTROLLER_STATUS_REDIRECT, 'eurosite.seo_templates?type=' . fn_travel_core_seo_page_type('eurosite', $_REQUEST)];
+}
+
 if ($mode === 'seo_templates') {
     // The preview uses a hotel that is a product, else any listed hotel; the
     // Packages tab a hotel with a departure ahead.

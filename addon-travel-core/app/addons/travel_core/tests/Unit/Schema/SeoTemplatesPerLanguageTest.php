@@ -143,6 +143,8 @@ final class SeoTemplatesPerLanguageTest extends TestCase
             foreach (['fn_travel_core_seo_page_save(', 'fn_travel_core_seo_page_bulk_apply(', 'fn_travel_core_seo_page_assign('] as $call) {
                 self::assertStringContainsString($call, $controller, $name . ': ' . $call);
             }
+            // The apply address opened as a page (a reload): the templates, not a 404.
+            self::assertMatchesRegularExpression("/^if \\(\\\$mode === '(bulk_apply|apply_seo_templates)'\\) \\{\\n    return \\[CONTROLLER_STATUS_REDIRECT, /m", $controller, $name);
         }
 
         // The shared save writes the mode and the ticks globally (those of
